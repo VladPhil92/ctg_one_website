@@ -21,8 +21,38 @@ UPDATE public.profiles
 SET role = 'admin'
 WHERE id = '00000000-0000-0000-0000-000000000057'::uuid;
 
+-- The clean installation has no bound owner; provision only the rolled-back
+-- test identity as the CI database owner, without weakening the production guard.
+INSERT INTO private.ctg_superadmin_owner(singleton, user_id)
+VALUES (true, '00000000-0000-0000-0000-000000000057'::uuid);
+
 INSERT INTO public.investment_participant_profiles(user_id, investment_role)
 VALUES ('00000000-0000-0000-0000-000000000057'::uuid, 'SUPER_ADMIN');
+
+-- Verify that even a privileged write cannot assign the exclusive role to a
+-- different account or accidentally demote the bound owner.
+INSERT INTO auth.users(id, email, aud, role, raw_user_meta_data)
+VALUES ('00000000-0000-0000-0000-000000000058'::uuid,
+        'owner-guard-smoke@ctgone.local', 'authenticated', 'authenticated', '{}'::jsonb);
+
+DO $owner_test$
+BEGIN
+  BEGIN
+    INSERT INTO public.investment_participant_profiles(user_id, investment_role)
+    VALUES ('00000000-0000-0000-0000-000000000058'::uuid, 'SUPER_ADMIN')
+    ON CONFLICT (user_id) DO UPDATE SET investment_role = EXCLUDED.investment_role;
+    RAISE EXCEPTION 'unexpected promotion of a non-owner';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM <> 'CTG_SUPERADMIN_OWNER_ONLY' THEN RAISE; END IF;
+  END;
+  BEGIN
+    UPDATE public.investment_participant_profiles SET investment_role = 'PARTICIPANT'
+    WHERE user_id = '00000000-0000-0000-0000-000000000057'::uuid;
+    RAISE EXCEPTION 'unexpected demotion of the owner';
+  EXCEPTION WHEN insufficient_privilege THEN
+    IF SQLERRM <> 'CTG_SUPERADMIN_OWNER_IMMUTABLE' THEN RAISE; END IF;
+  END;
+END $owner_test$;
 
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000057', true);
 SELECT set_config('request.jwt.claim.role', 'authenticated', true);

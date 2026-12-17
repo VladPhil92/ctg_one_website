@@ -31,6 +31,7 @@ import {
 
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
+import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
 import { DASHBOARD_HERO_IMAGE } from '@/data/dashboardHeroImage';
 import { useAccountTransactions } from '@/hooks/useAccountTransactions';
 import { useInvestmentSummary } from '@/hooks/useInvestmentSummary';
@@ -77,8 +78,14 @@ function resolveSearch(query: string) {
   return '/products';
 }
 
-export default function InvestorDashboard() {
-  const { profile, email, isAuthenticated, isLoading, signOut } = useAuth();
+export default function InvestorDashboard({
+  adminEntry = null,
+  adminUserId = null,
+}: { adminEntry?: DashboardAdminEntry; adminUserId?: string | null } = {}) {
+  const { userId, profile, email, isAuthenticated, isLoading, signOut } = useAuth();
+  // If the browser's account changes, do not expose a stale server-rendered
+  // entry. Actual authorization is still enforced by /admin and its APIs.
+  const adminAccess = adminEntry && adminUserId === userId ? adminEntry : null;
   const {
     wallet,
     isLoading: walletLoading,
@@ -207,6 +214,15 @@ export default function InvestorDashboard() {
           </form>
 
           <div className="ml-auto flex items-center gap-2.5">
+            {adminAccess ? (
+              <Link href="/admin" prefetch={false}
+                aria-label={adminAccess === 'superadmin' ? 'Cambiar a Superadmin' : 'Cambiar a administración'}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-[#e3b653]/30 bg-[#e3b653]/[.07] px-3 text-xs font-semibold text-[#f0c668] hover:bg-[#e3b653]/[.13]"
+              >
+                <ShieldCheck size={17} aria-hidden="true" />
+                <span className="hidden sm:inline">{adminAccess === 'superadmin' ? 'Superadmin' : 'Administración'}</span>
+              </Link>
+            ) : null}
             <a href="#actividad" className="relative grid h-10 w-10 place-items-center rounded-xl text-white/65 transition hover:bg-white/[0.04]" aria-label={`${notificationsCount} notificaciones`}>
               <Bell size={18} />
               {notificationsCount > 0 ? <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#e3b653] px-1 text-[8px] font-black text-[#151006]">{notificationsCount}</span> : null}
@@ -221,7 +237,7 @@ export default function InvestorDashboard() {
           </div>
         </header>
 
-        {mobileNavOpen ? <MobileNav onClose={() => setMobileNavOpen(false)} notifications={notificationsCount} /> : null}
+        {mobileNavOpen ? <MobileNav onClose={() => setMobileNavOpen(false)} notifications={notificationsCount} adminAccess={adminAccess} /> : null}
 
         <main>
           <section
@@ -521,7 +537,7 @@ function SidebarItem({ href, icon, label, active = false, badge = 0 }: { href: s
   );
 }
 
-function MobileNav({ onClose, notifications }: { onClose: () => void; notifications: number }) {
+function MobileNav({ onClose, notifications, adminAccess }: { onClose: () => void; notifications: number; adminAccess: DashboardAdminEntry }) {
   return (
     <div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm lg:hidden" role="dialog" aria-modal="true">
       <div className="h-full w-[84%] max-w-[330px] border-r border-white/[0.08] bg-[#080a0c] p-4 shadow-2xl">
@@ -540,6 +556,9 @@ function MobileNav({ onClose, notifications }: { onClose: () => void; notificati
           <SidebarItem href="#actividad" icon={<Bell size={18} />} label="Notificaciones" badge={notifications} />
           <SidebarItem href="/dashboard/seguridad/mfa" icon={<UserRound size={18} />} label="Perfil y seguridad" />
           <SidebarItem href="/contact" icon={<CircleHelp size={18} />} label="Ayuda" />
+          {adminAccess ? (
+            <SidebarItem href="/admin" icon={<ShieldCheck size={18} />} label={adminAccess === 'superadmin' ? 'Cambiar a Superadmin' : 'Cambiar a administración'} />
+          ) : null}
         </nav>
       </div>
     </div>

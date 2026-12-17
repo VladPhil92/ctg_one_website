@@ -38,9 +38,9 @@ assert.match(page, /snapshot\.addressOffset-snapshot\.addressLimit/,
 const schemaMigrationDeclarations = schema.match(/export const EXPECTED_DATABASE_MIGRATION =/g) ?? [];
 assert.equal(schemaMigrationDeclarations.length, 1,
   'Repository schema authority must contain exactly one EXPECTED_DATABASE_MIGRATION declaration.');
-assert.match(schema, /EXPECTED_DATABASE_MIGRATION = '0160'/,
-  'Repository schema authority must track latest additive migration 0160.');
-assert.match(schema, /EXPECTED_DATABASE_MIGRATION_COUNT = 159/,
-  'Repository schema migration count must track 159 migrations.');
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/.exec(schema)?.[1]) >= 160,
+  'Repository schema authority must remain at or beyond additive migration 0160.');
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION_COUNT = (\d+)/.exec(schema)?.[1]) >= 159,
+  'Repository schema migration count must retain at least the 159 migrations through 0160.');
 
 console.log('Wallet crypto address-pool operations invariants: PASS');

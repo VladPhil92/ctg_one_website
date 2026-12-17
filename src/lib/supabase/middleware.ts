@@ -11,6 +11,12 @@ import {
 type InvestmentRole = 'SUPER_ADMIN'|'FINANCE_ADMIN'|'PRODUCTION_MANAGER'|'INVENTORY_MANAGER'|'SALES_MANAGER'|'AUDITOR'|'PARTICIPANT';
 
 const routeRoles: Array<{ prefix:string; roles:InvestmentRole[] }> = [
+  { prefix:'/admin/system-health', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/analytics', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/rewards', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/worldmakers', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/roles', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/finance/crypto-address-pool', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/operations/settlement', roles:['SUPER_ADMIN','FINANCE_ADMIN'] },
   { prefix:'/admin/operations/labels', roles:['SUPER_ADMIN','PRODUCTION_MANAGER','INVENTORY_MANAGER'] },
   { prefix:'/admin/operations/scanner', roles:['SUPER_ADMIN','PRODUCTION_MANAGER','INVENTORY_MANAGER','SALES_MANAGER'] },
