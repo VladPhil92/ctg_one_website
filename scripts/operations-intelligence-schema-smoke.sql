@@ -35,7 +35,7 @@ INSERT INTO auth.users(id, email, aud, role, raw_user_meta_data)
 VALUES ('00000000-0000-0000-0000-000000000058'::uuid,
         'owner-guard-smoke@ctgone.local', 'authenticated', 'authenticated', '{}'::jsonb);
 
-DO $
+DO $owner_test$
 BEGIN
   BEGIN
     INSERT INTO public.investment_participant_profiles(user_id, investment_role)
@@ -52,7 +52,7 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     IF SQLERRM <> 'CTG_SUPERADMIN_OWNER_IMMUTABLE' THEN RAISE; END IF;
   END;
-END $;
+END $owner_test$;
 
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000057', true);
 SELECT set_config('request.jwt.claim.role', 'authenticated', true);
