@@ -8,6 +8,8 @@ import {
   setNvetSessionCookies,
 } from '@/lib/nvetcareapp/session';
 
+import { IDENTITY_REVIEW_ROLES, IDENTITY_REVIEW_ROUTE_PREFIXES } from '@/lib/auth/identity-review-access';
+
 type InvestmentRole = 'SUPER_ADMIN'|'FINANCE_ADMIN'|'PRODUCTION_MANAGER'|'INVENTORY_MANAGER'|'SALES_MANAGER'|'AUDITOR'|'PARTICIPANT';
 
 const routeRoles: Array<{ prefix:string; roles:InvestmentRole[] }> = [
@@ -17,6 +19,7 @@ const routeRoles: Array<{ prefix:string; roles:InvestmentRole[] }> = [
   { prefix:'/admin/worldmakers', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/roles', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/finance/crypto-address-pool', roles:['SUPER_ADMIN'] },
+  ...IDENTITY_REVIEW_ROUTE_PREFIXES.map(prefix => ({ prefix, roles:[...IDENTITY_REVIEW_ROLES] as InvestmentRole[] })),
   { prefix:'/admin/operations/settlement', roles:['SUPER_ADMIN','FINANCE_ADMIN'] },
   { prefix:'/admin/operations/labels', roles:['SUPER_ADMIN','PRODUCTION_MANAGER','INVENTORY_MANAGER'] },
   { prefix:'/admin/operations/scanner', roles:['SUPER_ADMIN','PRODUCTION_MANAGER','INVENTORY_MANAGER','SALES_MANAGER'] },

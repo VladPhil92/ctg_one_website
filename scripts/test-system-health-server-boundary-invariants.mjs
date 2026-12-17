@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const [migration, health, infra, route, version] = await Promise.all([
-  read('supabase/migrations/20261217223000_0162_system_health_server_boundary.sql'),
+  read('supabase/migrations/20261217222820_0162_system_health_server_boundary.sql'),
   read('src/lib/observability/health.ts'),
   read('src/lib/observability/infrastructure-health.ts'),
   read('src/app/api/admin/system-health/route.ts'),
