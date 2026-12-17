@@ -27,9 +27,6 @@ export const HeroSection: React.FC = () => {
     void trackFunnelEvent('home_viewed', { sourcePath: '/' });
   }, []);
 
-  // Release-ready public acquisition contract: the first viewport identifies
-  // CTG One as a multi-service portal and routes users to one shared account.
-
   // Canonical maturity remains attached to the Hero contract without forcing
   // technical status language into the first consumer-facing message.
   const identityStatus = getPublicProofStatus(getCapabilityProof('identity-auth'));
@@ -38,8 +35,8 @@ export const HeroSection: React.FC = () => {
 
   const eyebrow = es ? 'Portal multiservicios · Una sola cuenta' : 'Multi-service portal · One account';
   const description = es
-    ? 'Crea tu cuenta CTG One y accede con una sola identidad a nuestro portal multiservicios. Usa tu Wallet, conecta con Nvet Care y descubre productos, servicios y nuevas experiencias desde un mismo lugar.'
-    : 'Create your CTG One account and access our multi-service portal with a single identity. Use your Wallet, connect with Nvet Care, and discover products, services and new experiences from one place.';
+    ? 'Crea tu cuenta CTG One para conocer oportunidades de inversión y acceder a los productos y servicios de nuestras marcas.'
+    : 'Create your CTG One account to explore investment opportunities and access products and services from our brands.';
 
   return (
     <section
@@ -70,20 +67,12 @@ export const HeroSection: React.FC = () => {
 
             <FadeInSection delay={0.08}>
               <h1 className="mb-7 max-w-[780px] font-outfit text-[clamp(3rem,5.4vw,5.7rem)] font-semibold leading-[.96] tracking-[-0.05em]">
-                <span className="text-white">{es ? 'Todo CTG One,' : 'All of CTG One,'}</span>
+                <span className="text-white">{es ? 'Una cuenta para' : 'One account to'}</span>{' '}
                 <br />
                 <span className="bg-gradient-to-r from-[#f1c75b] via-[#d6ae56] to-[#b88932] bg-clip-text text-transparent">
-                  {es ? 'en un solo lugar.' : 'in one place.'}
+                  {es ? 'invertir y acceder a más.' : 'invest and discover more.'}
                 </span>
               </h1>
-            </FadeInSection>
-
-            <FadeInSection delay={0.12}>
-              <div className="mb-5 border-l border-[#d6ae56]/65 pl-4 sm:pl-5">
-                <p className="max-w-xl text-base font-medium leading-relaxed text-text-secondary sm:text-lg">
-                  {es ? 'Productos, servicios, pagos y beneficios conectados para ti.' : 'Products, services, payments and benefits connected for you.'}
-                </p>
-              </div>
             </FadeInSection>
 
             <FadeInSection delay={0.16}>
@@ -91,7 +80,7 @@ export const HeroSection: React.FC = () => {
             </FadeInSection>
 
             <FadeInSection delay={0.2}>
-              <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
                 <Button
                   href="/registro"
                   onClick={() => { void trackFunnelEvent('create_account_clicked', { sourcePath: '/' }); }}
@@ -102,8 +91,8 @@ export const HeroSection: React.FC = () => {
                 >
                   {es ? 'Crear mi cuenta' : 'Create my account'}
                 </Button>
-                <Button href="/ecosystem" variant="secondary" size="md" arrow className="rounded-xl border-[#248cff]/35 bg-[#07111d]/45 px-6 hover:-translate-y-px hover:border-[#248cff]/55 hover:bg-[#071a32]/45">
-                  {es ? 'Explorar CTG One' : 'Explore CTG One'}
+                <Button href="/inversion" variant="secondary" size="md" arrow className="rounded-xl border-[#248cff]/35 bg-[#07111d]/45 px-6 hover:-translate-y-px hover:border-[#248cff]/55 hover:bg-[#071a32]/45">
+                  {es ? 'Ver oportunidades de inversión' : 'View investment opportunities'}
                 </Button>
               </div>
             </FadeInSection>

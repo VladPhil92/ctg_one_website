@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import {
   ArrowUpRight,
-  BookOpenCheck,
+  Beer,
+  Building2,
   Fingerprint,
   Gift,
-  LayoutDashboard,
+  Utensils,
   WalletCards,
 } from 'lucide-react';
 
@@ -21,59 +22,41 @@ export const AccountValueSection: React.FC = () => {
   const { locale } = useLanguage();
   const es = locale === 'es';
 
-  const benefits = es
-    ? [
-        {
-          icon: Fingerprint,
-          title: 'Una identidad CTG One',
-          text: 'Usa una sola cuenta para tu perfil, verificación de identidad y acceso a las experiencias compatibles del ecosistema.',
-          status: 'Disponible',
-        },
-        {
-          icon: WalletCards,
-          title: 'Wallet y actividad',
-          text: 'Consulta tu saldo, movimientos y capacidades financieras habilitadas sin administrar cuentas separadas para cada producto.',
-          status: 'Disponible',
-        },
-        {
-          icon: BookOpenCheck,
-          title: 'Tu educación',
-          text: 'Conserva en tu cuenta cursos, conferencias, recursos y accesos educativos que hayas activado o adquirido.',
-          status: 'Disponible',
-        },
-        {
-          icon: LayoutDashboard,
-          title: 'Un centro de control',
-          text: 'Reúne identidad, Wallet, inversión, educación y accesos a servicios habilitados desde un dashboard personal.',
-          status: 'Disponible',
-        },
-      ]
-    : [
-        {
-          icon: Fingerprint,
-          title: 'One CTG One identity',
-          text: 'Use one account for your profile, identity verification and access to compatible ecosystem experiences.',
-          status: 'Available',
-        },
-        {
-          icon: WalletCards,
-          title: 'Wallet and activity',
-          text: 'Review your balance, activity and enabled financial capabilities without managing separate accounts for each product.',
-          status: 'Available',
-        },
-        {
-          icon: BookOpenCheck,
-          title: 'Your education',
-          text: 'Keep courses, talks, resources and educational access you activate or purchase attached to your account.',
-          status: 'Available',
-        },
-        {
-          icon: LayoutDashboard,
-          title: 'One control center',
-          text: 'Bring identity, Wallet, investment, education and enabled service access together in one personal dashboard.',
-          status: 'Available',
-        },
-      ];
+  const businesses = [
+    {
+      icon: Utensils,
+      sector: es ? 'Gastronomía' : 'Dining',
+      name: 'PISÁO La casa del patacón',
+      description: es ? 'Descubre su propuesta gastronómica en Cartagena.' : 'Discover its dining experience in Cartagena.',
+      href: 'https://pisaogastrobar.com',
+      external: true,
+    },
+    {
+      icon: Beer,
+      sector: es ? 'Bebidas' : 'Beverages',
+      name: 'CTG Craft Beer®',
+      description: es
+        ? 'Explora los lotes de producción y consulta las condiciones para participar cuando se abra la financiación.'
+        : 'Explore production batches and review the conditions for participating when funding opens.',
+      href: '/inversion',
+      note: es
+        ? 'Cada lote tiene sus propias condiciones y riesgos. La rentabilidad no está garantizada.'
+        : 'Each batch has its own terms and risks. Returns are not guaranteed.',
+    },
+    {
+      icon: Building2,
+      sector: es ? 'Hospitalidad' : 'Hospitality',
+      name: 'CTG Suites',
+      description: es ? 'Conoce nuestra propuesta de alojamiento.' : 'Discover our accommodation offering.',
+    },
+    {
+      icon: WalletCards,
+      sector: es ? 'Tu cuenta' : 'Your account',
+      name: es ? 'Wallet y actividad' : 'Wallet and activity',
+      description: es ? 'Consulta tu saldo y movimientos en CTG One Wallet.' : 'Review your balance and transactions in CTG One Wallet.',
+      href: '/wallet',
+    },
+  ];
 
   const quickLinks = es
     ? [
@@ -117,15 +100,15 @@ export const AccountValueSection: React.FC = () => {
                 id="account-value-title"
                 className="max-w-[720px] font-outfit text-4xl font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-5xl md:text-6xl"
               >
-                {es ? '¿Para qué crear una cuenta CTG One?' : 'Why create a CTG One account?'}
+                {es ? '¿Qué puedes hacer con tu cuenta?' : 'What can you do with your account?'}
               </h2>
             </div>
 
             <div className="max-w-2xl lg:justify-self-end">
               <p className="text-base leading-relaxed text-white/68 sm:text-lg">
                 {es
-                  ? 'Porque tu cuenta no es solo un inicio de sesión: es la identidad que conecta las funciones que ya puedes usar dentro de CTG One y conserva tu actividad a medida que el ecosistema crece.'
-                  : 'Because your account is more than a sign-in: it is the identity that connects the CTG One capabilities you can already use and keeps your activity together as the ecosystem grows.'}
+                  ? 'Explora oportunidades de inversión, descubre los productos y servicios de nuestras marcas y consulta tu actividad desde tu cuenta CTG One.'
+                  : 'Explore investment opportunities, discover products and services from our brands, and review your activity from your CTG One account.'}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 {isLoading ? (
@@ -145,10 +128,10 @@ export const AccountValueSection: React.FC = () => {
                   </Link>
                 )}
                 <Link
-                  href="/ecosystem"
+                  href="/inversion"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.025] px-5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:border-[#d6ae56]/35 hover:bg-white/[0.05]"
                 >
-                  {es ? 'Ver ecosistema' : 'View ecosystem'}
+                  {es ? 'Ver oportunidades de inversión' : 'View investment opportunities'}
                 </Link>
               </div>
             </div>
@@ -156,19 +139,29 @@ export const AccountValueSection: React.FC = () => {
         </FadeInSection>
 
         <div className="mt-10 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {benefits.map(({ icon: Icon, title, text, status }, index) => (
-            <FadeInSection key={title} delay={0.04 * index}>
+          {businesses.map(({ icon: Icon, sector, name, description, href, external, note }, index) => (
+            <FadeInSection key={name} delay={0.04 * index}>
               <article className="h-full rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 sm:p-6">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#d6ae56]/20 bg-[#d6ae56]/[0.05] text-[#f1c75b]">
                     <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
                   </span>
-                  <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-emerald-300/85">
-                    {status}
-                  </span>
+                  <span className="text-xs font-semibold text-[#f1c75b]">{sector}</span>
                 </div>
-                <h3 className="mt-5 font-outfit text-xl font-semibold tracking-[-0.025em] text-white">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/52">{text}</p>
+                <h3 className="mt-5 font-outfit text-xl font-semibold tracking-[-0.025em] text-white">
+                  {href ? (
+                    <Link
+                      href={href}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noopener noreferrer' : undefined}
+                      className="underline decoration-[#d6ae56]/60 underline-offset-4 hover:text-[#f1c75b]"
+                    >
+                      {name}
+                    </Link>
+                  ) : name}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/68">{description}</p>
+                {note && <p className="mt-3 text-xs leading-relaxed text-white/60">{note}</p>}
               </article>
             </FadeInSection>
           ))}

@@ -15,11 +15,14 @@ assert.ok(
 );
 
 for (const required of [
-  '¿Para qué crear una cuenta CTG One?',
-  'Una identidad CTG One',
+  '¿Qué puedes hacer con tu cuenta?',
+  'PISÁO La casa del patacón',
+  'https://pisaogastrobar.com',
+  'CTG Craft Beer®',
+  'CTG Suites',
+  'cuando se abra la financiación',
+  'La rentabilidad no está garantizada.',
   'Wallet y actividad',
-  'Tu educación',
-  'Un centro de control',
   'CTG Rewards',
 ]) {
   assert.ok(valueSection.includes(required), `Missing account-value contract: ${required}`);
