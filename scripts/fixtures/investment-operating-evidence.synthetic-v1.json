@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0161",
-    "schemaMigrationName": "ctg_superadmin_owner_guard",
-    "schemaMigrationCount": 160,
+    "schemaMigration": "0162",
+    "schemaMigrationName": "system_health_server_boundary",
+    "schemaMigrationCount": 161,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

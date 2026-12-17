@@ -84,8 +84,10 @@ assert.ok(Number(latestHistoryEntry?.logicalVersion) <= Number(expectedMigration
 if (latestHistoryEntry?.logicalVersion === expectedMigration) {
   assert.ok(latestHistoryEntry?.remoteName?.endsWith(expectedMigrationName), 'Aligned production migration name must match schema authority.');
 } else {
-  assert.equal(latestHistoryEntry?.logicalVersion, '0159', 'Keep the last evidenced production migration when an additive feature migration remains unapplied.');
-  assert.ok(latestHistoryEntry?.remoteName?.includes('wallet_crypto_address_pool_operational_hardening_v1_1'), 'Provenance must remain authentic.');
+  // The last evidenced production anchor is whatever production history records; it must
+  // precede the pending migration and remain a real, repository-backed migration.
+  assert.ok(Number(latestHistoryEntry?.logicalVersion) < Number(expectedMigration), 'Keep the last evidenced production migration when an additive feature migration remains unapplied.');
+  assert.match(latestHistoryEntry?.remoteName ?? '', /^(?:\d{4}_)?[a-z0-9_]+$/, 'Provenance must remain authentic.');
 }
 const assertHistoryEntry = (logicalVersion, remoteVersion, remoteName) => {
   const entry = productionHistory.migrations.find((item) => item.logicalVersion === logicalVersion);

@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0161",
-  "expectedMigrationName": "ctg_superadmin_owner_guard",
-  "expectedMigrationCount": 160,
+  "expectedMigration": "0162",
+  "expectedMigrationName": "system_health_server_boundary",
+  "expectedMigrationCount": 161,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
