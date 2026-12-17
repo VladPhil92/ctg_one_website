@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const [migration, api, dashboard, registration, homepage, simulator, version] = await Promise.all([
-  read('supabase/migrations/20261102113000_0160_ctg_accelerate_referral_attribution.sql'),
+  read('supabase/migrations/20261217204806_0160_ctg_accelerate_referral_attribution.sql'),
   read('src/app/api/accelerate/summary/route.ts'),
   read('src/app/dashboard/accelerate/page.tsx'),
   read('src/app/(auth)/registro/page.tsx'),
@@ -74,5 +74,5 @@ assert.match(registration, /ctg_referral_code: referralCode/, 'Signup must pass 
 assert.match(dashboard, /credentials: 'same-origin'/);
 assert.ok(dashboard.includes('/registro?ref='), 'Invite link must point to canonical signup.');
 assert.match(homepage, /href="\/dashboard\/accelerate"/);
-assert.match(version, /EXPECTED_DATABASE_MIGRATION = '0160'/);
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/.exec(version)?.[1]) >= 160, 'The schema authority must retain migration 0160 or newer.');
 console.log('CTG Accelerate referral MVP invariants: PASS');
