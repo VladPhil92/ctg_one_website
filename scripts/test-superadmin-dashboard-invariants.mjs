@@ -4,7 +4,8 @@ import vm from 'node:vm';
 import ts from 'typescript';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-const [policy, personalPage, personalUi, adminNav, middleware, rolesLayout, rolesUi, migration, version] = await Promise.all([
+const [rolesApi, policy, personalPage, personalUi, adminNav, middleware, rolesLayout, rolesUi, migration, version] = await Promise.all([
+  read('src/app/api/admin/roles/route.ts'),
   read('src/lib/auth/dashboard-access.ts'),
   read('src/app/dashboard/page.tsx'),
   read('src/components/dashboard/InvestorDashboard.tsx'),
@@ -48,6 +49,22 @@ assert.match(rolesLayout, /auth\.getUser\(\)/);
 assert.match(rolesLayout, /investment\.data\?\.investment_role !== 'SUPER_ADMIN'/);
 assert.match(rolesUi, /row\.investment_role==='SUPER_ADMIN'\|\|role==='SUPER_ADMIN'/);
 assert.match(rolesUi, /const ASSIGNABLE_ROLES:Role\[\]=\['FINANCE_ADMIN'/);
+
+// The roles console must not call service-only RPCs from the browser (EXECUTE was
+// revoked for authenticated in migrations 0114/0144). Reads go through a
+// SUPER_ADMIN-authorized server route; writes go through the step-up/MFA gated
+// financial-control boundary.
+assert.doesNotMatch(rolesUi, /supabase\.rpc|@\/lib\/supabase\/client/, 'Roles UI must not use the browser Supabase client.');
+assert.doesNotMatch(rolesUi, /set_investment_user_role|list_investment_role_assignments/, 'Roles UI must not call legacy RPCs.');
+assert.match(rolesUi, /fetch\('\/api\/admin\/roles'/);
+assert.match(rolesUi, /runFinancialControl\(\{operation:'role\.set'/);
+assert.match(rolesApi, /auth\.getUser\(\)/);
+assert.match(rolesApi, /profile\.data\?\.role !== 'admin' \|\| investment\.data\?\.investment_role !== 'SUPER_ADMIN'/);
+assert.match(rolesApi, /noStoreJson\(\{ error: 'No autorizado' \}, 403\)/);
+assert.match(rolesApi, /createAdminClient\(\)/);
+assert.match(rolesApi, /\.limit\(ROSTER_LIMIT\)/, 'Role roster read must be bounded.');
+assert.ok(rolesApi.indexOf("investment.data?.investment_role !== 'SUPER_ADMIN'") < rolesApi.indexOf('createAdminClient()'), 'Authorize before using the service-role client.');
+assert.doesNotMatch(rolesApi, /export async function (POST|PUT|PATCH|DELETE)/, 'Roster route is read-only.');
 
 assert.match(migration, /create table private\.ctg_superadmin_owner/i);
 assert.match(migration, /enable row level security/i);
