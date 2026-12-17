@@ -67,7 +67,7 @@ export const HeroSection: React.FC = () => {
 
             <FadeInSection delay={0.08}>
               <h1 className="mb-7 max-w-[780px] font-outfit text-[clamp(3rem,5.4vw,5.7rem)] font-semibold leading-[.96] tracking-[-0.05em]">
-                <span className="text-white">{es ? 'Una cuenta para' : 'One account to'}</span>
+                <span className="text-white">{es ? 'Una cuenta para' : 'One account to'}</span>{' '}
                 <br />
                 <span className="bg-gradient-to-r from-[#f1c75b] via-[#d6ae56] to-[#b88932] bg-clip-text text-transparent">
                   {es ? 'invertir y acceder a más.' : 'invest and discover more.'}
