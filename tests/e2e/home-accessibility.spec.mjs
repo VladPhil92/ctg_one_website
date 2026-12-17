@@ -38,15 +38,16 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
 
     await expectImmutableBrandName(page);
     await expect(page.getByText('Portal multiservicios · Una sola cuenta', { exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Todo CTG One,');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('en un solo lugar.');
-    await expect(page.getByText('Productos, servicios, pagos y beneficios conectados para ti.', { exact: true })).toBeVisible();
-    await expect(page.getByText('Crea tu cuenta CTG One y accede con una sola identidad a nuestro portal multiservicios.', { exact: false })).toBeVisible();
-    await expect(page.getByRole('heading', { name: '¿Para qué crear una cuenta CTG One?' })).toBeVisible();
-    await expect(page.getByText('Una identidad CTG One', { exact: true })).toBeVisible();
-    await expect(page.getByText('Wallet y actividad', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Tu educación', { exact: true })).toBeVisible();
-    await expect(page.getByText('Un centro de control', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Una cuenta para invertir y acceder a más.');
+    await expect(page.getByText('Crea tu cuenta CTG One para conocer oportunidades de inversión', { exact: false })).toBeVisible();
+
+    const accountValue = page.getByRole('region', { name: '¿Qué puedes hacer con tu cuenta?' });
+    await expect(accountValue.getByRole('link', { name: 'PISÁO La casa del patacón' })).toHaveAttribute('href', 'https://pisaogastrobar.com');
+    await expect(accountValue.getByRole('link', { name: 'CTG Craft Beer®' })).toHaveAttribute('href', '/inversion');
+    await expect(accountValue.getByRole('heading', { name: 'CTG Suites' })).toBeVisible();
+    await expect(accountValue.getByText('La rentabilidad no está garantizada.', { exact: false })).toBeVisible();
+    await expect(accountValue.getByRole('link', { name: 'Wallet y actividad' })).toHaveAttribute('href', '/wallet');
+    await expect(page.locator('#home').getByRole('link', { name: 'Ver oportunidades de inversión' })).toHaveAttribute('href', '/inversion');
     await expect(page.getByText('Empieza por lo que necesitas', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Una cuenta que conecta experiencias distintas.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Entra a lo que ya puedes usar.' })).toBeVisible();
@@ -56,9 +57,9 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
 
     for (const englishFallback of [
       'Multi-service portal · One account',
-      'Products, services, payments and benefits connected for you.',
-      'Create your CTG One account and access our multi-service portal with a single identity.',
-      'Why create a CTG One account?',
+      'One account to invest and discover more.',
+      'Create your CTG One account to explore investment opportunities and access products and services from our brands.',
+      'What can you do with your account?',
       'Start with what you need',
       'One account connecting different experiences.',
       'Enter what you can use today.',
@@ -73,7 +74,7 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
 
     for (const label of [
       'Crear mi cuenta',
-      'Explorar CTG One',
+      'Ver oportunidades de inversión',
       'Explorar Wallet',
       'Ver servicios',
       'Conocer VÉRTICE',
