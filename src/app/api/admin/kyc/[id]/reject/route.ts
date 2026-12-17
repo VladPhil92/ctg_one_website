@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
+import { canAccessIdentityReview } from '@/lib/auth/identity-review-access';
 
 const bodySchema = z.object({ reason: z.string().trim().min(1, 'Motivo requerido').max(2000) });
 
@@ -12,6 +13,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const { data: isAdmin, error: adminCheckError } = await supabase.rpc('is_admin');
   if (adminCheckError || isAdmin !== true) {
+    return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
+  }
+
+  // Owner decision: only Finance, Audit and Superadmin handle identity review.
+  const { data: investmentRole, error: roleError } = await supabase.rpc('get_investment_role');
+  if (roleError || !canAccessIdentityReview(investmentRole)) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
   }
 
