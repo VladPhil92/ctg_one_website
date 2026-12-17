@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { collectSystemHealth } from '@/lib/observability/health';
 import { addInfrastructureHealth } from '@/lib/observability/infrastructure-health';
 import { logger } from '@/lib/observability/logger';
@@ -29,8 +29,8 @@ export async function GET() {
   }
 
   try {
-    const coreSnapshot = await collectSystemHealth(supabase, user.id);
-    const snapshot = await addInfrastructureHealth(supabase, coreSnapshot);
+    const coreSnapshot = await collectSystemHealth(supabase, user.id, createAdminClient());
+    const snapshot = await addInfrastructureHealth(coreSnapshot);
     logger.info('system_health_checked', {
       userId: user.id,
       status: snapshot.status,

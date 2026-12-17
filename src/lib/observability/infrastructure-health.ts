@@ -1,11 +1,7 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { HealthCheck, SystemHealthSnapshot } from './health';
 import { getDeploymentMetadata } from './deployment';
-import { EXPECTED_DATABASE_MIGRATION } from './schema-version';
-
-type MigrationHealthRow = {
-  latest_migration: string | null;
-};
+import { probeRuntimeSchemaCompatibility } from './runtime-schema';
+import { EXPECTED_DATABASE_MIGRATION, EXPECTED_DATABASE_MIGRATION_COUNT } from './schema-version';
 
 function summarize(checks: HealthCheck[]) {
   return checks.reduce(
@@ -21,7 +17,6 @@ function summarize(checks: HealthCheck[]) {
 }
 
 export async function addInfrastructureHealth(
-  supabase: SupabaseClient,
   snapshot: SystemHealthSnapshot
 ): Promise<SystemHealthSnapshot> {
   const checks = [...snapshot.checks];
@@ -36,26 +31,32 @@ export async function addInfrastructureHealth(
       : 'Runtime does not expose an authoritative Render commit SHA.',
   });
 
+  // The legacy get_system_migration_health RPC is service_role-only since 0144 and
+  // compared a remote timestamp version with the logical version, so it could never
+  // report alignment. Use the canonical server-side probe that the production build
+  // gate and /api/health already rely on.
   const started = Date.now();
-  const { data, error } = await supabase.rpc('get_system_migration_health');
+  const schema = await probeRuntimeSchemaCompatibility();
   const latencyMs = Date.now() - started;
-  const latestMigration = error
-    ? null
-    : ((((data ?? []) as MigrationHealthRow[])[0]?.latest_migration) ?? null);
+  const observed = schema.observedMigrationCount;
 
   checks.push({
     id: 'schema-drift',
     label: 'Git ↔ Supabase migration alignment',
-    status: error
+    status: !schema.probeAvailable
       ? 'degraded'
-      : latestMigration === EXPECTED_DATABASE_MIGRATION
-        ? 'healthy'
-        : 'unhealthy',
-    detail: error
-      ? `Could not verify authoritative migration history: ${error.code ?? 'unknown error'}.`
-      : latestMigration === EXPECTED_DATABASE_MIGRATION
-        ? `Repository/runtime expects ${EXPECTED_DATABASE_MIGRATION} and Supabase reports ${latestMigration}. No migration drift detected.`
-        : `Migration drift detected: repository/runtime expects ${EXPECTED_DATABASE_MIGRATION}, Supabase reports ${latestMigration ?? 'none'}.`,
+      : !schema.compatible
+        ? 'unhealthy'
+        : schema.exact
+          ? 'healthy'
+          : 'degraded',
+    detail: !schema.probeAvailable
+      ? `Could not verify authoritative migration history: ${schema.errorCode ?? 'unknown error'}.`
+      : !schema.compatible
+        ? `Migration drift detected: repository/runtime expects ${EXPECTED_DATABASE_MIGRATION} (${EXPECTED_DATABASE_MIGRATION_COUNT} migrations) and Supabase reports ${observed ?? 'unknown'} migrations${schema.requiredMigrationPresent ? '' : ' without the required migration'}.`
+        : schema.exact
+          ? `Repository/runtime expects ${EXPECTED_DATABASE_MIGRATION} and Supabase reports the same semantic migration (${observed} migrations). No migration drift detected.`
+          : `Database is ahead of this release (${observed} vs ${EXPECTED_DATABASE_MIGRATION_COUNT} migrations) and contains the required migration ${EXPECTED_DATABASE_MIGRATION}: compatible DB-first rollout.`,
     latencyMs,
   });
 

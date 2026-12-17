@@ -47,9 +47,15 @@ async function timed<T>(fn: () => PromiseLike<T>): Promise<{ value: T; latencyMs
   return { value, latencyMs: Date.now() - started };
 }
 
+/**
+ * `privileged` is a service-role client. Supply it only after the caller has been
+ * authorized as SUPER_ADMIN: the role-administration and migration-health RPCs are
+ * service_role-only since migration 0144 and cannot run with the caller's session.
+ */
 export async function collectSystemHealth(
   supabase: SupabaseClient,
-  userId: string
+  userId: string,
+  privileged: SupabaseClient
 ): Promise<SystemHealthSnapshot> {
   const checks: HealthCheck[] = [];
 
@@ -115,7 +121,11 @@ export async function collectSystemHealth(
     latencyMs: rbacProbe.latencyMs,
   });
 
-  const roleAdminProbe = await timed(() => supabase.rpc('list_investment_role_assignments'));
+  // Role administration is served by /api/admin/roles with the service-role client,
+  // so probe that exact read path instead of the retired browser RPC.
+  const roleAdminProbe = await timed(() =>
+    privileged.from('investment_participant_profiles').select('user_id', { count: 'exact', head: true })
+  );
   checks.push({
     id: 'migration-0011',
     label: 'Migration 0011 · Role administration',
@@ -123,12 +133,12 @@ export async function collectSystemHealth(
       ? (isMissingSchema(roleAdminProbe.value.error) ? 'pending_schema' : 'degraded')
       : 'healthy',
     detail: roleAdminProbe.value.error
-      ? (isMissingSchema(roleAdminProbe.value.error) ? 'Role administration RPCs are not installed yet.' : `Role administration probe returned ${roleAdminProbe.value.error.code ?? 'an error'}.`)
-      : 'SUPER_ADMIN role administration RPC is available.',
+      ? (isMissingSchema(roleAdminProbe.value.error) ? 'Role administration tables are not installed yet.' : `Role administration probe returned ${roleAdminProbe.value.error.code ?? 'an error'}.`)
+      : 'Server-side role administration read path is available.',
     latencyMs: roleAdminProbe.latencyMs,
   });
 
-  const migrationHealthProbe = await timed(() => supabase.rpc('get_system_migration_health'));
+  const migrationHealthProbe = await timed(() => privileged.rpc('get_system_migration_health_server', { p_actor_user_id: userId }));
   const migrationHealth = migrationHealthProbe.value.error
     ? null
     : (((migrationHealthProbe.value.data ?? []) as MigrationHealthRow[])[0] ?? null);

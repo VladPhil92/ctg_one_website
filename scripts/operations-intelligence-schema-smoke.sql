@@ -101,6 +101,25 @@ BEGIN
   END IF;
 END $$;
 
+-- System Health server boundary (0162): service_role only; the actor is
+-- revalidated as SUPER_ADMIN inside PostgreSQL before any delegation happens.
+DO $$
+BEGIN
+  IF has_function_privilege('anon', 'public.get_system_migration_health_server(uuid)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.get_system_migration_health_server(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'System Health server boundary must not be executable by browser-facing roles';
+  END IF;
+  IF NOT has_function_privilege('service_role', 'public.get_system_migration_health_server(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'System Health server boundary must be executable by service_role';
+  END IF;
+  BEGIN
+    PERFORM public.get_system_migration_health_server('00000000-0000-0000-0000-000000000058'::uuid);
+    RAISE EXCEPTION 'a non-SUPER_ADMIN actor must be rejected by the System Health server boundary';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM NOT LIKE 'INVESTMENT_%' THEN RAISE; END IF;
+  END;
+END $$;
+
 -- Browser-facing aggregate admin command snapshot remains authenticated.
 SET LOCAL ROLE authenticated;
 DO $$
