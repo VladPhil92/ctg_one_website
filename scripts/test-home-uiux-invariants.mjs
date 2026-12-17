@@ -122,7 +122,7 @@ assert.doesNotMatch(layout, /fonts\.googleapis\.com|fonts\.gstatic\.com/, 'Root 
 
 // UX-04 — mobile hero is content-first; account acquisition and the interactive ecosystem architecture are the primary paths.
 assert.match(hero, /href="\/registro"/, 'Hero must lead new users to CTG One account registration.');
-assert.match(hero, /Gastronomía · Bebidas · Hospitalidad/, 'Hero must identify CTG One as a multi-service portal with one account.');
+assert.match(hero, /Portal multiservicios · Una sola cuenta/, 'Hero must identify CTG One as a multi-service portal with one account.');
 assert.match(hero, /conocer oportunidades de inversión y acceder a los productos y servicios/, 'Hero must state the consumer-facing multi-service value proposition.');
 assert.match(hero, /href="\/inversion"/, 'Hero must link directly to the investment opportunities.');
 assert.match(hero, /<BlockchainNetwork size="lg" interactive\s*\/>/, 'Hero must expose the interactive CTG ecosystem network as its primary visual.');

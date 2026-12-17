@@ -33,7 +33,7 @@ export const HeroSection: React.FC = () => {
   const dataStatus = getPublicProofStatus(getCapabilityProof('data-security'));
   const aiStatus = getPublicProofStatus(getCapabilityProof('ai-layer'));
 
-  const eyebrow = es ? 'Gastronomía · Bebidas · Hospitalidad' : 'Dining · Beverages · Hospitality';
+  const eyebrow = es ? 'Portal multiservicios · Una sola cuenta' : 'Multi-service portal · One account';
   const description = es
     ? 'Crea tu cuenta CTG One para conocer oportunidades de inversión y acceder a los productos y servicios de nuestras marcas.'
     : 'Create your CTG One account to explore investment opportunities and access products and services from our brands.';
