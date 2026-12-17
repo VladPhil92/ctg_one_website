@@ -70,6 +70,10 @@ export const AdminNav: React.FC<{ investmentRole: InvestmentRole }> = ({ investm
         <select className="min-w-0 flex-1 rounded-xl border border-white/[.08] bg-white/[.035] px-3 py-2 text-[9px] uppercase tracking-[.1em] text-white outline-none xl:hidden" value={active?.href ?? '/admin'} onChange={e=>{window.location.href=e.target.value}}>{visibleItems.map(i=><option key={i.href} value={i.href}>{i.label}</option>)}</select>
 
         <div className="ml-auto flex shrink-0 items-center border-l border-white/[.07] pl-3 sm:pl-4">
+          <Link href="/dashboard" prefetch={false} aria-label="Cambiar a mi dashboard de usuario"
+            className="mr-1 inline-flex min-h-11 shrink-0 items-center rounded-lg border border-accent/25 bg-accent/[.06] px-2.5 text-[10px] font-semibold text-accent transition hover:bg-accent/[.12] sm:px-3">
+            <span className="hidden sm:inline">Dashboard de usuario</span><span className="sm:hidden">Mi cuenta</span>
+          </Link>
           <button onClick={signOut} className="rounded-lg px-2.5 py-2 text-[8px] uppercase tracking-[.13em] text-text-dim transition-colors hover:bg-white/[.04] hover:text-white">Cerrar sesión</button>
         </div>
       </div>

@@ -1,0 +1,7 @@
+# Exclusive owner authority and dashboard navigation
+
+The two dashboard surfaces represent navigation, not separate accounts or role changes. The authenticated owner can open /dashboard for their own account and /admin for Superadmin OS. The personal page derives the return navigation entry from database roles using authenticated SSR; the browser receives no additional privileges. Ordinary participants see no admin entry. Middleware, server pages, RLS and RPCs retain independent authorization.
+
+Migration 0161 binds the currently unique global-admin/SUPER_ADMIN identity to a private singleton owner record without hardcoding a personal identifier. The owner record cannot be mutated by browser or service roles. A partial unique index prevents a second SUPER_ADMIN; a database trigger rejects a promotion of any other identity or demotion/transfer of the current SUPER_ADMIN; the legacy role setter retains revoked execution and rejects any owner-role change. A fresh database without an owner stays fail-closed until a DBA establishes the approved owner through audited provisioning. Database administrators remain capable of controlled recovery at the database-admin boundary; normal application users cannot self-assign this authority.
+
+Production migration provenance: 0160 applied at remote version 20261217204806, 0161 applied at 20261217205933. Repository filenames track the actual applied versions. The runtime expected count is 160 (0148 is a documented non-database phase). No financial ledger or balance changes are part of this release.

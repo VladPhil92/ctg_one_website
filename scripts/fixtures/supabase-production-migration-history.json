@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "project": "CTG One Web",
   "projectId": "mdscwjvlihdiflcvghhk",
-  "capturedAt": "2026-09-30T15:18:50Z",
+  "capturedAt": "2026-12-17T20:59:33Z",
   "source": "Supabase production migration history",
   "migrations": [
     {"logicalVersion":"0095","remoteVersion":"20260901214059","remoteName":"jp_education_commerce"},
@@ -68,6 +68,8 @@
     {"logicalVersion":"0156","remoteVersion":"20260930124946","remoteName":"0156_public_read_model_service_role_boundary_stage"},
     {"logicalVersion":"0157","remoteVersion":"20260930134358","remoteName":"0157_public_read_model_browser_execution_revocation"},
     {"logicalVersion":"0158","remoteVersion":"20260930135346","remoteName":"0158_wallet_crypto_address_pool_operations_v1"},
-    {"logicalVersion":"0159","remoteVersion":"20260930151850","remoteName":"0159_wallet_crypto_address_pool_operational_hardening_v1_1"}
+    {"logicalVersion":"0159","remoteVersion":"20260930151850","remoteName":"0159_wallet_crypto_address_pool_operational_hardening_v1_1"},
+    {"logicalVersion":"0160","remoteVersion":"20261217204806","remoteName":"0160_ctg_accelerate_referral_attribution"},
+    {"logicalVersion":"0161","remoteVersion":"20261217205933","remoteName":"0161_ctg_superadmin_owner_guard"}
   ]
 }
