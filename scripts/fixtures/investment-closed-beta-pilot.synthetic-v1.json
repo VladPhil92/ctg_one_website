@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0164",
-    "schemaMigrationName": "private_financing_controls",
-    "schemaMigrationCount": 163,
+    "schemaMigration": "0165",
+    "schemaMigrationName": "unique_verified_identity",
+    "schemaMigrationCount": 164,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

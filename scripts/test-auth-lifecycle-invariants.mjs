@@ -169,7 +169,7 @@ for (const [name, source, rpc] of [
   ['wallet top-up verify', walletTopupVerifyRoute, 'verify_wallet_topup_claim_server'],
   ['wallet top-up reconcile', walletTopupReconcileRoute, 'reconcile_wallet_topup_claim_server'],
   ['wallet top-up reject', walletTopupRejectRoute, 'reject_wallet_topup_claim_server'],
-  ['KYC approve', kycApproveRoute, 'approve_kyc_server'],
+  ['KYC approve', kycApproveRoute, 'approve_kyc_unique_identity_server'],
   ['KYC reject', kycRejectRoute, 'reject_kyc_server'],
 ]) {
   assert.match(source, /auth\.getUser\(\)/, `${name} must establish the canonical authenticated actor.`);
