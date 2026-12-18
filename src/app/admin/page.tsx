@@ -128,6 +128,13 @@ export default async function AdminOverviewPage() {
                 ? 'Vista ejecutiva del ecosistema CTG One. Desde aquí puedes priorizar excepciones, entrar a controles críticos y supervisar identidad, finanzas, inversión, producción, seguridad y gobierno de acceso sin mezclar este entorno con el dashboard de usuario.'
                 : 'Control central de identidad, operaciones, inversión, producción, trazabilidad y conocimiento. Cada dominio conserva su propia autorización y fuente de verdad.'}
             </p>
+            <div className="mt-6">
+              <Link href="/dashboard" prefetch={false}
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-accent/40 bg-accent px-5 py-3 text-sm font-semibold text-black transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+                Ver mi experiencia de usuario <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+              <p className="mt-2 text-xs text-text-muted">Accede con tu misma cuenta y regresa al panel administrativo cuando lo desees.</p>
+            </div>
           </div>
 
           <div className="grid min-w-[250px] grid-cols-2 gap-2 sm:min-w-[320px]">

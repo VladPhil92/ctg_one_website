@@ -216,11 +216,12 @@ export default function InvestorDashboard({
           <div className="ml-auto flex items-center gap-2.5">
             {adminAccess ? (
               <Link href="/admin" prefetch={false}
-                aria-label={adminAccess === 'superadmin' ? 'Cambiar a Superadmin' : 'Cambiar a administración'}
+                aria-label={adminAccess === 'superadmin' ? 'Volver a Superadmin' : 'Volver a administración'}
                 className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-[#e3b653]/30 bg-[#e3b653]/[.07] px-3 text-xs font-semibold text-[#f0c668] hover:bg-[#e3b653]/[.13]"
               >
                 <ShieldCheck size={17} aria-hidden="true" />
-                <span className="hidden sm:inline">{adminAccess === 'superadmin' ? 'Superadmin' : 'Administración'}</span>
+                <span className="hidden sm:inline">{adminAccess === 'superadmin' ? 'Volver a Superadmin' : 'Volver a administración'}</span>
+                <span className="sm:hidden">Admin</span>
               </Link>
             ) : null}
             <a href="#actividad" className="relative grid h-10 w-10 place-items-center rounded-xl text-white/65 transition hover:bg-white/[0.04]" aria-label={`${notificationsCount} notificaciones`}>
@@ -557,7 +558,7 @@ function MobileNav({ onClose, notifications, adminAccess }: { onClose: () => voi
           <SidebarItem href="/dashboard/seguridad/mfa" icon={<UserRound size={18} />} label="Perfil y seguridad" />
           <SidebarItem href="/contact" icon={<CircleHelp size={18} />} label="Ayuda" />
           {adminAccess ? (
-            <SidebarItem href="/admin" icon={<ShieldCheck size={18} />} label={adminAccess === 'superadmin' ? 'Cambiar a Superadmin' : 'Cambiar a administración'} />
+            <SidebarItem href="/admin" icon={<ShieldCheck size={18} />} label={adminAccess === 'superadmin' ? 'Volver a Superadmin' : 'Volver a administración'} />
           ) : null}
         </nav>
       </div>
