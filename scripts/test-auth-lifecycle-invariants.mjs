@@ -174,8 +174,8 @@ for (const [name, source, rpc] of [
 ]) {
   if (name.startsWith('KYC ')) {
     assert.match(source, /identityRecoveryReviewer\(\)/, `${name} must use the shared MFA reviewer boundary.`);
-    const reviewer = await read('src/lib/auth/identity-recovery.ts');
-    const account = await read('src/lib/auth/account-security.ts');
+    const reviewer = await readFile('src/lib/auth/identity-recovery.ts', 'utf8');
+    const account = await readFile('src/lib/auth/account-security.ts', 'utf8');
     assert.match(account, /auth\.getUser\(\)/, 'Reviewer must establish the canonical actor.');
     assert.match(reviewer, /rpc\('is_admin'\)/, 'Reviewer must check admin role.');
     assert.match(reviewer, /currentLevel !== 'aal2'/, 'Reviewer must require AAL2.');
