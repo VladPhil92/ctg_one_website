@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0168",
-    "schemaMigrationName": "kyc_review_attestations",
-    "schemaMigrationCount": 167,
+    "schemaMigration": "0169",
+    "schemaMigrationName": "kyc_operational_readiness",
+    "schemaMigrationCount": 168,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
