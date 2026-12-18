@@ -11,12 +11,12 @@ export async function POST(request: Request) {
   if (!input.success || input.data.currentPassword === input.data.password) return securityResponse('invalid_password', 400);
   const fresh = await reauthenticate(account.user.email!, account.user.id, input.data.currentPassword);
   if (!fresh) return securityResponse('reauthentication_failed', 401);
-  const { error } = await fresh.auth.updateUser({ password: input.data.password });
+  await fresh.auth.signOut({ scope: 'local' });
+  // Preserve the browser session's AAL2 assurance when MFA is enabled.
+  const { error } = await account.client.auth.updateUser({ password: input.data.password });
   if (error) {
-    await fresh.auth.signOut({ scope: 'local' });
     return securityResponse('password_update_failed', 400);
   }
-  await fresh.auth.signOut({ scope: 'global' });
-  await account.client.auth.signOut({ scope: 'local' });
+  await account.client.auth.signOut({ scope: 'global' });
   return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 }
