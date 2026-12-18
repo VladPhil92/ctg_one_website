@@ -23,7 +23,7 @@ export const ContactSection: React.FC = () => {
     ? {
         badge: 'Contacto', title: 'Tecnología para', titleHighlight: 'operaciones reales',
         description: 'Así construimos y operamos tecnología en nuestros negocios, y en qué punto está nuestro trabajo de IA.',
-        emailLabel: 'Correo', phoneLabel: 'Teléfono', locationLabel: 'Ubicación',
+        emailLabel: 'Correo', phoneLabel: 'Teléfono', locationLabel: 'Sedes',
         ctaTitle: '¿Tienes un proyecto o una pregunta?',
         ctaText: 'Escríbenos y te respondemos directamente.',
         ctaButton: 'Escríbenos',
@@ -31,7 +31,7 @@ export const ContactSection: React.FC = () => {
     : {
         badge: CONTACT.badge, title: CONTACT.title, titleHighlight: CONTACT.titleHighlight,
         description: CONTACT.description,
-        emailLabel: 'Email', phoneLabel: 'Phone', locationLabel: 'Location',
+        emailLabel: 'Email', phoneLabel: 'Phone', locationLabel: 'Offices',
         ctaTitle: 'Have a project or a question?',
         ctaText: "Send us a message and we'll get back to you directly.",
         ctaButton: 'Send us a message',
@@ -70,7 +70,15 @@ export const ContactSection: React.FC = () => {
               <div className="flex flex-col items-center text-center">
                 <MapPin size={20} className="text-accent mb-4" strokeWidth={1.5} />
                 <h3 className="text-[11px] uppercase tracking-[0.15em] text-text-dim mb-3 font-medium">{copy.locationLabel}</h3>
-                <p className="text-[13px] md:text-sm text-text-secondary">{CONTACT.location}</p>
+                <div className="space-y-3 text-[13px] text-text-secondary md:text-sm">
+                  {CONTACT.offices.map(office => (
+                    <p key={office.city}>
+                      <strong className="block text-white">{office.city}</strong>
+                      {office.address}
+                      {office.administrative && <span className="block text-text-muted">{es ? 'Oficina administrativa' : 'Administrative office'}</span>}
+                    </p>
+                  ))}
+                </div>
               </div>
             </div>
           </FadeInSection>

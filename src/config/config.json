@@ -2,8 +2,20 @@
   "contact": {
     "email": "direccion@ctgone.com",
     "phone": "+57 (5) 6661 7000",
-    "location": "Cl. 17 Mz 10 L 21, El Campestre, Cartagena de Indias",
-    "website": "www.ctgone.com"
+    "location": "Bocagrande, Cra. 2 #7 - 88, Of. 17A, Cartagena de Indias",
+    "website": "www.ctgone.com",
+    "offices": [
+      {
+        "city": "Cartagena",
+        "address": "Bocagrande, Cra. 2 #7 - 88, Of. 17A",
+        "administrative": true
+      },
+      {
+        "city": "Floridablanca",
+        "address": "Cra. 21 #35 - 109",
+        "administrative": false
+      }
+    ]
   },
   "company": {
     "name": "CTG One Technology",

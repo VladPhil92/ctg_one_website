@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { ArrowLeft, Shield } from 'lucide-react';
 import Link from 'next/link';
+import { CONTACT } from '@/data/content';
 
 export default function PrivacidadPage() {
   return (
@@ -76,8 +77,8 @@ export default function PrivacidadPage() {
           {/* Introduction */}
           <section>
             <p className="text-text-muted">
-              CTG One Technology (en adelante, &quot;CTG One&quot;, &quot;nosotros&quot; o &quot;la Empresa&quot;), con domicilio en
-              Cl. 17 Mz 10 L 21, El Campestre, Cartagena de Indias, Colombia, se compromete a proteger la
+              CTG One Technology (en adelante, &quot;CTG One&quot;, &quot;nosotros&quot; o &quot;la Empresa&quot;), con oficina administrativa en
+              {CONTACT.location}, se compromete a proteger la
               privacidad y los datos personales de los usuarios de sus plataformas digitales, incluyendo el
               sitio web <strong className="text-white">ctgone.com</strong> y la aplicación móvil{' '}
               <strong className="text-white">CTG Wallet</strong>.
@@ -97,7 +98,9 @@ export default function PrivacidadPage() {
             <div className="glass-card rounded-lg p-6">
               <ul className="space-y-2 text-text-muted text-sm">
                 <li><strong className="text-text-secondary">Razón Social:</strong> CTG One Technology</li>
-                <li><strong className="text-text-secondary">Dirección:</strong> Cl. 17 Mz 10 L 21, El Campestre, Cartagena de Indias, Colombia</li>
+                <li><strong className="text-text-secondary">Oficinas de contacto:</strong>
+                  <ul>{CONTACT.offices.map(office => <li key={office.city}>{office.city} · {office.address}</li>)}</ul>
+                </li>
                 <li><strong className="text-text-secondary">Correo electrónico:</strong> direccion@ctgone.com</li>
                 <li><strong className="text-text-secondary">Teléfono:</strong> +57 (5) 6661 7000</li>
                 <li><strong className="text-text-secondary">Sitio web:</strong> www.ctgone.com</li>
@@ -328,7 +331,9 @@ export default function PrivacidadPage() {
                   <a href="mailto:direccion@ctgone.com" style={{ color: 'var(--accent)' }}>direccion@ctgone.com</a>
                 </li>
                 <li><strong className="text-text-secondary">Teléfono:</strong> +57 (5) 6661 7000</li>
-                <li><strong className="text-text-secondary">Dirección:</strong> Cl. 17 Mz 10 L 21, El Campestre, Cartagena de Indias, Colombia</li>
+                <li><strong className="text-text-secondary">Oficinas de contacto:</strong>
+                  <ul>{CONTACT.offices.map(office => <li key={office.city}>{office.city} · {office.address}</li>)}</ul>
+                </li>
                 <li><strong className="text-text-secondary">Sitio web:</strong>{' '}
                   <a href="https://ctgone.com" style={{ color: 'var(--accent)' }}>www.ctgone.com</a>
                 </li>

@@ -35,7 +35,7 @@ export const HERO = {
     { value: String(OPERATING_BUSINESS_UNIT_COUNT), label: 'Operating Businesses', icon: 'building' },
     { value: 'One', label: 'Shared Technology', icon: 'layers' },
     { value: '2024', label: 'Founded', icon: 'calendar' },
-    { value: 'Cartagena', label: 'Headquarters', icon: 'location' },
+    { value: String(config.contact.offices.length), label: 'Offices', icon: 'location', caption: config.contact.offices.map(office => office.city).join(' · ') },
   ],
 };
 
@@ -162,6 +162,7 @@ export const CONTACT = {
   email: config.contact.email,
   phone: config.contact.phone,
   location: config.contact.location,
+  offices: config.contact.offices,
   website: config.contact.website,
   socials: [
     { name: 'Twitter', url: config.social.twitter, icon: 'twitter' },
