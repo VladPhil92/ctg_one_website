@@ -63,6 +63,7 @@ export const AccountValueSection: React.FC = () => {
         { href: '/wallet', label: 'Explorar Wallet' },
         { href: CTG_WALLET_URL, label: 'Abrir CTG Wallet' },
         { href: '/ecosystem', label: 'Ver servicios' },
+        { href: '#desarrollo-tecnologico', label: 'Desarrollo tecnológico' },
         { href: 'https://vertice.ctgone.com', label: 'Conocer VÉRTICE', external: true },
         { href: '/jpvalderrama/learningcenter', label: 'Explorar educación' },
       ]
@@ -70,6 +71,7 @@ export const AccountValueSection: React.FC = () => {
         { href: '/wallet', label: 'Explore Wallet' },
         { href: CTG_WALLET_URL, label: 'Open CTG Wallet' },
         { href: '/ecosystem', label: 'View services' },
+        { href: '#desarrollo-tecnologico', label: 'Technology development' },
         { href: 'https://vertice.ctgone.com', label: 'Explore VÉRTICE', external: true },
         { href: '/jpvalderrama/learningcenter', label: 'Explore education' },
       ];
@@ -170,7 +172,7 @@ export const AccountValueSection: React.FC = () => {
         <FadeInSection delay={0.16}>
           <nav
             aria-label={es ? 'Accesos rápidos de CTG One' : 'CTG One quick access'}
-            className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5"
+            className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
           >
             {quickLinks.map(({ href, label, external }) => {
               const classes = 'group inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.018] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/68 transition hover:-translate-y-0.5 hover:border-[#d6ae56]/28 hover:bg-white/[0.035] hover:text-white';
