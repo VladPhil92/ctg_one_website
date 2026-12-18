@@ -51,7 +51,7 @@ const PUBLIC_STATUS_LABELS: Record<PublicProofStatus, { es: string; en: string }
 export const HomeProductShowcases: React.FC = () => {
   const { locale } = useLanguage();
   const es = locale === 'es';
-  const nvetStatusLabel = es ? 'New Vet Care App · En desarrollo' : 'New Vet Care App · In development';
+  const nvetStatusLabel = es ? 'New Vets Care App · En desarrollo' : 'New Vets Care App · In development';
   const ctgoProof = getCapabilityProof('web3');
   const ctgoStatus = getPublicProofStatus(ctgoProof);
   const ctgoStatusLabel = PUBLIC_STATUS_LABELS[ctgoStatus][es ? 'es' : 'en'];
@@ -185,7 +185,7 @@ export const HomeProductShowcases: React.FC = () => {
               >
                 <Image
                   src={nvetHomeBannerSrc}
-                  alt={es ? 'Visual oficial de New Vet Care App' : 'Official New Vet Care App visual'}
+                  alt={es ? 'Visual oficial de New Vets Care App' : 'Official New Vets Care App visual'}
                   fill
                   unoptimized
                   sizes="(min-width: 1024px) 50vw, 100vw"
@@ -196,16 +196,16 @@ export const HomeProductShowcases: React.FC = () => {
             <div className="p-7 sm:p-9">
               <div aria-label={nvetStatusLabel} className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#23885e]">
                 <PawPrint size={14} aria-hidden="true" />
-                <span>New Vet Care App</span>
+                <span>New Vets Care App</span>
                 <span aria-hidden="true">·</span>
                 <span>{es ? 'En desarrollo' : 'In development'}</span>
               </div>
-              <h3 className="mt-4 font-outfit text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">New Vet Care App</h3>
+              <h3 className="mt-4 font-outfit text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">New Vets Care App</h3>
               <p className="mt-4 text-sm leading-6 text-[#4A5A68]">
                 {es ? 'Cuidado veterinario, más cerca. Mascotas, citas, seguimiento y atención dentro de una sola experiencia digital.' : 'Veterinary care, closer. Pets, appointments, follow-up and care in one digital experience.'}
               </p>
               <div className="mt-7">
-                <LinkButton href="/nvetcareapp" accent="green">{es ? 'Explorar New Vet Care App' : 'Explore New Vet Care App'}</LinkButton>
+                <LinkButton href="/nvetcareapp" accent="green">{es ? 'Explorar New Vets Care App' : 'Explore New Vets Care App'}</LinkButton>
               </div>
             </div>
           </motion.article>

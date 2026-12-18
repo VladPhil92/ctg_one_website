@@ -18,8 +18,8 @@ export const nvetPublicAssets = {
     id: 'home-app',
     src: '/images/nvetcareapp/home-screen-phone.jpg',
     kind: 'product-ui',
-    altEs: 'Pantalla principal de New Vet Care App en un teléfono móvil',
-    altEn: 'New Vet Care App home screen on a mobile phone',
+    altEs: 'Pantalla principal de New Vets Care App en un teléfono móvil',
+    altEn: 'New Vets Care App home screen on a mobile phone',
   },
   trackingEs: {
     id: 'tracking-es',
@@ -46,8 +46,8 @@ export const nvetPublicAssets = {
     id: 'feature-showcase',
     src: '/images/nvetcareapp/feature-showcase.jpg',
     kind: 'brand-visual',
-    altEs: 'Composición visual de la experiencia conectada de New Vet Care App',
-    altEn: 'Visual composition of the connected New Vet Care App experience',
+    altEs: 'Composición visual de la experiencia conectada de New Vets Care App',
+    altEn: 'Visual composition of the connected New Vets Care App experience',
   },
   mission: {
     id: 'mission',

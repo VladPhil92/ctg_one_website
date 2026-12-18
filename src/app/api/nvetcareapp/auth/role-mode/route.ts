@@ -35,13 +35,13 @@ export async function POST(request: NextRequest) {
 
   const accessToken = request.cookies.get(NVET_ACCESS_COOKIE)?.value;
   if (!accessToken) {
-    return NextResponse.json({ message: 'Sesión de New Vet Care App no encontrada' }, { status: 401 });
+    return NextResponse.json({ message: 'Sesión de New Vets Care App no encontrada' }, { status: 401 });
   }
 
   const currentUser = await fetchNvetCurrentUser(accessToken);
   if (!currentUser.ok) {
     return NextResponse.json(
-      { message: 'No se pudo validar la sesión de New Vet Care App' },
+      { message: 'No se pudo validar la sesión de New Vets Care App' },
       { status: currentUser.status },
     );
   }

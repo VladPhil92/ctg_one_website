@@ -64,7 +64,7 @@ for (const [href, label] of [
   assert.ok(template.includes(href), `SUPERADMIN navigation must expose ${label}.`);
 }
 
-assert.match(governancePage, /Centro de gobierno de New Vet Care App/, 'Root dashboard must be a governance command center.');
+assert.match(governancePage, /Centro de gobierno de New Vets Care App/, 'Root dashboard must be a governance command center.');
 assert.match(governancePage, /Usuarios y acceso/, 'Governance hub must expose identity and access governance.');
 assert.match(governancePage, /Auditoría y seguridad/, 'Governance hub must expose audit and security governance.');
 assert.match(usersPage, /twoFactorEnabled/, 'User governance must surface MFA posture.');
@@ -94,4 +94,4 @@ assert.match(transactionsPage, /Exportar CSV/, 'Root transaction governance must
 assert.match(governanceModel, /\/api\/admin\/governance\/overview/, 'Web governance model must use the backend SUPERADMIN control plane.');
 assert.match(governanceModel, /\/api\/admin\/governance\/audit-log/, 'Web governance model must use the backend audit control plane.');
 
-console.log('New Vet Care App SUPERADMIN governance invariants: PASS');
+console.log('New Vets Care App SUPERADMIN governance invariants: PASS');

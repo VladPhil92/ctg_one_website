@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     'software for businesses',
     'business ecosystem',
     'CTG Craft Beer',
-    'New Vet Care App',
+    'New Vets Care App',
     'Applied AI',
     'Digital Infrastructure',
     'digital platforms',

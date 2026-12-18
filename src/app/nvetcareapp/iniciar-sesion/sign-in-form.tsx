@@ -61,12 +61,12 @@ export function SignInForm() {
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#34B27A]">
             <PawPrint className="h-5 w-5 text-white" strokeWidth={2.5} />
           </span>
-          <span className="text-lg font-semibold text-[#0D1B2A]">New Vet Care App</span>
+          <span className="text-lg font-semibold text-[#0D1B2A]">Nvets</span>
         </div>
 
         <div className="rounded-2xl border border-black/5 bg-white p-8 shadow-sm">
           <h1 className="text-xl font-semibold text-[#0D1B2A] mb-1">Iniciar sesión</h1>
-          <p className="text-sm text-[#4A5A68] mb-6">Accede a tu cuenta para continuar en New Vet Care App.</p>
+          <p className="text-sm text-[#4A5A68] mb-6">Accede a tu cuenta para continuar en New Vets Care App.</p>
 
           <ContinueWithCtgButton next={next} hasExplicitNext={Boolean(requestedNext)} />
 
@@ -141,7 +141,7 @@ export function SignInForm() {
             </button>
           </form>
           <p className="mt-5 text-center text-[11px] leading-5 text-[#69757F]">
-            Al utilizar New Vet Care App aplican nuestros <Link className="font-semibold text-[#237754]" href="/nvetcareapp/terminos">Términos</Link>,{' '}
+            Al utilizar New Vets Care App aplican nuestros <Link className="font-semibold text-[#237754]" href="/nvetcareapp/terminos">Términos</Link>,{' '}
             <Link className="font-semibold text-[#237754]" href="/nvetcareapp/privacidad">Privacidad</Link> y{' '}
             <Link className="font-semibold text-[#237754]" href="/nvetcareapp/cookies">Cookies</Link>.
           </p>

@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         message: success
-          ? 'La cuenta New Vet Care App fue eliminada. Los registros que deban conservarse permanecen limitados o pseudonimizados según la política vigente.'
+          ? 'La cuenta New Vets Care App fue eliminada. Los registros que deban conservarse permanecen limitados o pseudonimizados según la política vigente.'
           : 'No se pudo completar la eliminación. El código puede ser inválido, haber expirado o existir obligaciones pendientes.',
       },
       { status: upstream.status },

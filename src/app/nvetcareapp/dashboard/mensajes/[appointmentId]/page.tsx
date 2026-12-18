@@ -59,7 +59,7 @@ export default async function NvetAppointmentConversationPage({ params }: { para
 
   const metadata = metadataResult.data;
   const vet = metadata.participants.find((participant) => participant.role === 'VET');
-  const vetName = [vet?.firstName, vet?.lastName].filter(Boolean).join(' ').trim() || 'Veterinario New Vet Care App';
+  const vetName = [vet?.firstName, vet?.lastName].filter(Boolean).join(' ').trim() || 'Veterinario New Vets Care App';
   const appointmentStatus = statusLabel(metadata.appointment.status);
 
   return (
@@ -69,7 +69,7 @@ export default async function NvetAppointmentConversationPage({ params }: { para
           <Link href="/nvetcareapp/dashboard/mensajes" className="text-xs font-bold text-[#237754] hover:underline">← Todas las conversaciones</Link>
           <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">New Vet Care App · Cita {appointmentStatus.toLowerCase()}</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">New Vets Care App · Cita {appointmentStatus.toLowerCase()}</p>
               <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0D1B2A]">{vetName}</h1>
               <p className="mt-1 text-sm text-[#5B6670]">{metadata.appointment.serviceType}</p>
             </div>

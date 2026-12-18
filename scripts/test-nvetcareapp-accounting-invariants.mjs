@@ -85,4 +85,4 @@ assert.match(dashboardPage, /\/nvetcareapp\/dashboard\/contabilidad/, 'Admin das
 // generic admin-role contract without merge conflicts.
 await import('./test-nvetcareapp-superadmin-governance-invariants.mjs');
 
-console.log('New Vet Care App accounting invariants: PASS');
+console.log('New Vets Care App accounting invariants: PASS');

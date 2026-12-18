@@ -133,7 +133,7 @@ export const NvetCareAppSection: React.FC = () => {
         heroTitleA: 'Cuidado veterinario,',
         heroTitleB: 'cuando más lo necesitas.',
         heroText: 'Una experiencia diseñada para conectar familias y profesionales veterinarios, coordinar atención en casa y conservar el contexto de cada mascota en un solo lugar.',
-        heroPrimary: 'Entrar a New Vet Care App',
+        heroPrimary: 'Entrar a New Vets Care App',
         heroSecondary: 'Conocer servicios',
         heroMicro: ['Profesionales verificados', 'Atención a domicilio', 'Seguimiento conectado'],
         servicesEyebrow: 'Servicios',
@@ -149,7 +149,7 @@ export const NvetCareAppSection: React.FC = () => {
         ],
         homeEyebrow: 'Atención en casa',
         homeTitle: 'La tecnología acompaña la consulta; no compite con ella.',
-        homeText: 'New Vet Care App organiza la solicitud y el seguimiento, mientras la experiencia de atención permanece centrada en la mascota y su familia.',
+        homeText: 'New Vets Care App organiza la solicitud y el seguimiento, mientras la experiencia de atención permanece centrada en la mascota y su familia.',
         steps: [
           ['01', 'Solicita', 'Indica qué necesita tu mascota y dónde debe realizarse la atención.'],
           ['02', 'Coordina', 'La plataforma organiza disponibilidad, información y contexto del servicio.'],
@@ -191,12 +191,12 @@ export const NvetCareAppSection: React.FC = () => {
         missionText: 'Una página menos saturada permite que la fotografía humana, la interfaz del producto y la propuesta profesional se complementen en lugar de competir entre sí.',
         faqTitle: 'Preguntas frecuentes',
         faqs: [
-          ['¿New Vet Care App ya está disponible?', 'New Vet Care App continúa en desarrollo y Cartagena es su mercado inicial. La disponibilidad de funciones se comunicará a medida que cada capacidad complete su validación.'],
-          ['¿New Vet Care App reemplaza una clínica de urgencias?', 'No. Ante una emergencia veterinaria, contacta un servicio de urgencias habilitado.'],
-          ['¿Cómo se gestiona la identidad profesional?', 'Las credenciales, permisos y roles profesionales forman parte de la experiencia de New Vet Care App y se administran de acuerdo con el flujo del servicio.'],
+          ['¿New Vets Care App ya está disponible?', 'New Vets Care App continúa en desarrollo y Cartagena es su mercado inicial. La disponibilidad de funciones se comunicará a medida que cada capacidad complete su validación.'],
+          ['¿New Vets Care App reemplaza una clínica de urgencias?', 'No. Ante una emergencia veterinaria, contacta un servicio de urgencias habilitado.'],
+          ['¿Cómo se gestiona la identidad profesional?', 'Las credenciales, permisos y roles profesionales forman parte de la experiencia de New Vets Care App y se administran de acuerdo con el flujo del servicio.'],
         ],
         finalTitle: 'El cuidado empieza con una mejor conexión.',
-        finalText: 'Explora New Vet Care App y conoce una experiencia veterinaria diseñada para ser clara, cercana y conectada.',
+        finalText: 'Explora New Vets Care App y conoce una experiencia veterinaria diseñada para ser clara, cercana y conectada.',
         finalPrimary: 'Iniciar sesión',
         finalSecondary: 'Ver cómo funciona',
       }
@@ -212,7 +212,7 @@ export const NvetCareAppSection: React.FC = () => {
         heroTitleA: 'Veterinary care,',
         heroTitleB: 'when you need it most.',
         heroText: 'An experience designed to connect families and veterinary professionals, coordinate at-home care, and keep each pet’s context in one place.',
-        heroPrimary: 'Enter New Vet Care App',
+        heroPrimary: 'Enter New Vets Care App',
         heroSecondary: 'Explore services',
         heroMicro: ['Verified professionals', 'At-home care', 'Connected follow-up'],
         servicesEyebrow: 'Services',
@@ -228,7 +228,7 @@ export const NvetCareAppSection: React.FC = () => {
         ],
         homeEyebrow: 'Care at home',
         homeTitle: 'Technology supports the visit instead of competing with it.',
-        homeText: 'New Vet Care App organizes the request and follow-up while the care experience remains centered on the pet and family.',
+        homeText: 'New Vets Care App organizes the request and follow-up while the care experience remains centered on the pet and family.',
         steps: [
           ['01', 'Request', 'Tell us what your pet needs and where care should take place.'],
           ['02', 'Coordinate', 'The platform organizes availability, information, and service context.'],
@@ -270,12 +270,12 @@ export const NvetCareAppSection: React.FC = () => {
         missionText: 'A less crowded page lets human photography, the product interface, and the professional proposition support one another rather than compete.',
         faqTitle: 'Frequently asked questions',
         faqs: [
-          ['Is New Vet Care App already available?', 'New Vet Care App remains in development and Cartagena is its initial market. Feature availability will be communicated as each capability completes validation.'],
-          ['Does New Vet Care App replace an emergency clinic?', 'No. In a veterinary emergency, contact an authorized emergency service.'],
-          ['How is professional identity managed?', 'Professional credentials, permissions, and roles are managed within the New Vet Care App experience according to the service flow.'],
+          ['Is New Vets Care App already available?', 'New Vets Care App remains in development and Cartagena is its initial market. Feature availability will be communicated as each capability completes validation.'],
+          ['Does New Vets Care App replace an emergency clinic?', 'No. In a veterinary emergency, contact an authorized emergency service.'],
+          ['How is professional identity managed?', 'Professional credentials, permissions, and roles are managed within the New Vets Care App experience according to the service flow.'],
         ],
         finalTitle: 'Better care starts with a better connection.',
-        finalText: 'Explore New Vet Care App and discover a veterinary experience designed to feel clear, close, and connected.',
+        finalText: 'Explore New Vets Care App and discover a veterinary experience designed to feel clear, close, and connected.',
         finalPrimary: 'Sign in',
         finalSecondary: 'See how it works',
       };
@@ -289,16 +289,16 @@ export const NvetCareAppSection: React.FC = () => {
       <header className="sticky top-0 z-40 border-b border-[#0D1B2A]/[0.06] bg-white/92 backdrop-blur-xl">
         <Container>
           <div className="flex min-h-16 items-center justify-between gap-5">
-            <a href="#nvet-top" className="flex items-center gap-2.5" aria-label="New Vet Care App">
+            <a href="#nvet-top" className="flex items-center gap-2.5" aria-label="New Vets Care App">
               <span className="relative h-9 w-11">
                 <Image src="/images/logo/nvet-care-icon.png" alt="" fill sizes="44px" className="object-contain" priority />
               </span>
               <span className="text-base font-bold tracking-[-0.02em]" style={poppinsFont}>
-                New Vet Care <span className="text-[#34B27A]">App</span>
+                Nvets
               </span>
             </a>
 
-            <nav className="hidden items-center gap-6 text-xs font-medium text-[#52606C] xl:flex" aria-label="New Vet Care App">
+            <nav className="hidden items-center gap-6 text-xs font-medium text-[#52606C] xl:flex" aria-label="New Vets Care App">
               <a href="#servicios" className="transition hover:text-[#0D1B2A]">{copy.navServices}</a>
               <a href="#como-funciona" className="transition hover:text-[#0D1B2A]">{copy.navHow}</a>
               <a href="#producto" className="transition hover:text-[#0D1B2A]">{copy.navApp}</a>
@@ -387,7 +387,7 @@ export const NvetCareAppSection: React.FC = () => {
                         </div>
                       </div>
                       <div className="relative hidden h-[220px] w-[145px] overflow-hidden rounded-[1.45rem] border-4 border-white bg-white shadow-[0_20px_44px_rgba(13,27,42,0.22)] sm:block">
-                        <Image src="/images/nvetcareapp/home-screen-phone.jpg" alt="New Vet Care App mobile app" fill sizes="145px" className="object-cover object-top" />
+                        <Image src="/images/nvetcareapp/home-screen-phone.jpg" alt="New Vets Care App mobile app" fill sizes="145px" className="object-cover object-top" />
                       </div>
                     </div>
                   </div>
@@ -621,7 +621,7 @@ export const NvetCareAppSection: React.FC = () => {
             <FadeInSection>
               <div className="grid items-center gap-8 lg:grid-cols-[1.02fr_0.98fr]">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#72DBA2]">New Vet Care App</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#72DBA2]">New Vets Care App</p>
                   <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-[-0.035em] sm:text-4xl" style={poppinsFont}>{copy.missionTitle}</h2>
                   <p className="mt-5 max-w-2xl text-sm leading-7 text-white/65 sm:text-base">{copy.missionText}</p>
                   <div className="mt-7 flex flex-wrap gap-3 text-xs text-white/72">

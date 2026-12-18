@@ -11,7 +11,7 @@ function formatDate(value: string) {
 }
 
 function displayName(firstName?: string | null, lastName?: string | null) {
-  return [firstName, lastName].filter(Boolean).join(' ').trim() || 'Veterinario New Vet Care App';
+  return [firstName, lastName].filter(Boolean).join(' ').trim() || 'Veterinario New Vets Care App';
 }
 
 export default async function NvetMessagesPage() {
@@ -36,7 +36,7 @@ export default async function NvetMessagesPage() {
       <div className="mx-auto max-w-5xl">
         <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">New Vet Care App · Mensajería de cita</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">New Vets Care App · Mensajería de cita</p>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0D1B2A] sm:text-3xl">Mensajes</h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-[#5B6670]">
               Conversa con el profesional únicamente dentro de citas confirmadas o en curso. La conversación permanece vinculada a la cita real.
@@ -52,7 +52,7 @@ export default async function NvetMessagesPage() {
           <div>
             <p className="text-sm font-semibold text-[#0D1B2A]">Conversaciones asociadas a atención verificable</p>
             <p className="mt-1 text-xs leading-5 text-[#5B6670]">
-              New Vet Care App no crea chats ficticios ni conversaciones fuera del ciclo de una cita. Los mensajes quedan asociados a la cita para soporte y arbitraje.
+              New Vets Care App no crea chats ficticios ni conversaciones fuera del ciclo de una cita. Los mensajes quedan asociados a la cita para soporte y arbitraje.
             </p>
           </div>
         </div>
@@ -76,7 +76,7 @@ export default async function NvetMessagesPage() {
             </div>
           </section>
         ) : (
-          <section className="space-y-3" aria-label="Conversaciones activas de New Vet Care App">
+          <section className="space-y-3" aria-label="Conversaciones activas de New Vets Care App">
             {chats.map((chat) => {
               const vet = chat.participants.find((participant) => participant.role === 'VET');
               return (

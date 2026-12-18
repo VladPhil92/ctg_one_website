@@ -194,7 +194,7 @@ export function VetWorkspace({
         <section className="rounded-3xl bg-[#0D1B2A] p-6 text-white sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8BE0B5]">New Vet Care App · Workspace veterinario</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8BE0B5]">New Vets Care App · Workspace veterinario</p>
               <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Hola, {firstName}</h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-white/65">
                 Gestiona agenda, atención clínica, comunicación, tarifas, disponibilidad y rendimiento desde un único centro operativo.

@@ -98,7 +98,7 @@ export const ECOSYSTEM_TECHNOLOGY_UNITS: EcosystemTechnologyUnit[] = [
   },
   {
     id: 'veterinary',
-    name: 'New Vet Care App',
+    name: 'New Vets Care App',
     icon: 'nvetcare',
     businessEs: 'Marketplace veterinario',
     businessEn: 'Veterinary marketplace',

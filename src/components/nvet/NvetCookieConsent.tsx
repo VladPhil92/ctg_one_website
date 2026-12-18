@@ -97,9 +97,9 @@ export function NvetCookieConsent() {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 id="nvet-cookie-title" className="text-base font-bold">Tus preferencias de cookies en New Vet Care App</h2>
+              <h2 id="nvet-cookie-title" className="text-base font-bold">Tus preferencias de cookies en New Vets Care App</h2>
               <p className="mt-1 text-xs leading-5 text-[#5B6670]">
-                Usamos tecnologías necesarias para sesión y seguridad. Las analíticas de Nvet solo deben activarse cuando las aceptas.
+                Usamos tecnologías necesarias para sesión y seguridad. Las analíticas de Nvets solo deben activarse cuando las aceptas.
                 Consulta la <Link className="font-semibold text-[#237754] underline-offset-2 hover:underline" href="/nvetcareapp/cookies">Política de Cookies</Link>.
               </p>
             </div>
@@ -117,11 +117,11 @@ export function NvetCookieConsent() {
                 <input type="checkbox" checked readOnly disabled aria-label="Cookies necesarias, siempre activas" />
               </label>
               <label className="flex items-start justify-between gap-4 border-t border-[#0D1B2A]/8 pt-3">
-                <span><strong>Analíticas</strong><span className="mt-1 block text-[#5B6670]">Medición de uso y mejora del producto Nvet.</span></span>
+                <span><strong>Analíticas</strong><span className="mt-1 block text-[#5B6670]">Medición de uso y mejora del producto Nvets.</span></span>
                 <input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} aria-label="Permitir cookies analíticas" />
               </label>
               <div className="flex items-start justify-between gap-4 border-t border-[#0D1B2A]/8 pt-3 opacity-70">
-                <span><strong>Marketing</strong><span className="mt-1 block text-[#5B6670]">New Vet Care App no las habilita en esta versión.</span></span>
+                <span><strong>Marketing</strong><span className="mt-1 block text-[#5B6670]">New Vets Care App no las habilita en esta versión.</span></span>
                 <input type="checkbox" checked={false} readOnly disabled aria-label="Cookies de marketing no habilitadas" />
               </div>
             </div>

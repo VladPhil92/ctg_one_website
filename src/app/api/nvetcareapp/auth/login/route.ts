@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({ email, password, twoFactorCode }),
     });
   } catch {
-    return NextResponse.json({ message: 'No se pudo contactar el servicio de New Vet Care App' }, { status: 502 });
+    return NextResponse.json({ message: 'No se pudo contactar el servicio de New Vets Care App' }, { status: 502 });
   }
 
   const data = await upstream.json().catch(() => null);

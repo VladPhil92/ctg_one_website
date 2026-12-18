@@ -153,7 +153,7 @@ export function ProfileAccountCenter({
             <div>
               <h2 className="text-base font-bold text-[#0D1B2A]">Datos de contacto</h2>
               <p className="mt-1 text-xs leading-5 text-[#5B6670]">
-                Estos datos pertenecen a tu perfil operativo de New Vet Care App. La identidad de acceso no se modifica desde esta pantalla.
+                Estos datos pertenecen a tu perfil operativo de New Vets Care App. La identidad de acceso no se modifica desde esta pantalla.
               </p>
             </div>
           </div>
@@ -222,7 +222,7 @@ export function ProfileAccountCenter({
                 <div>
                   <dt className="font-semibold text-[#5B6670]">Fuente de identidad</dt>
                   <dd className="mt-1 font-medium text-[#0D1B2A]">
-                    {profile.identitySource === 'CTG_ONE' ? 'Cuenta CTG One' : 'Cuenta Nvet local'}
+                    {profile.identitySource === 'CTG_ONE' ? 'Cuenta CTG One' : 'Cuenta Nvets local'}
                   </dd>
                 </div>
                 <KeyRound className="h-4 w-4 text-[#34B27A]" aria-hidden="true" />
@@ -251,7 +251,7 @@ export function ProfileAccountCenter({
             </div>
             <div className="mt-4 space-y-3 text-xs">
               <div className="flex items-center justify-between rounded-xl bg-[#34B27A]/[0.07] px-3 py-2.5">
-                <span className="font-semibold text-[#0D1B2A]">Notificaciones dentro de Nvet</span>
+                <span className="font-semibold text-[#0D1B2A]">Notificaciones dentro de Nvets</span>
                 <span className="font-bold text-[#237754]">Activas</span>
               </div>
               <div className="flex items-center justify-between rounded-xl bg-[#F2F4F7] px-3 py-2.5">
@@ -275,7 +275,7 @@ export function ProfileAccountCenter({
           <div>
             <h2 className="text-base font-bold text-[#0D1B2A]">Sesiones activas</h2>
             <p className="mt-1 text-xs leading-5 text-[#5B6670]">
-              Revisa los dispositivos con sesión Nvet vigente y revoca los que ya no reconozcas o no utilices.
+              Revisa los dispositivos con sesión Nvets vigente y revoca los que ya no reconozcas o no utilices.
             </p>
           </div>
         </div>

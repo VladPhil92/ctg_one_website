@@ -37,7 +37,7 @@ export function PasswordRecoveryForm() {
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#34B27A]/10 text-[#237754]"><Mail className="h-5 w-5" /></span>
         <h1 className="mt-5 text-2xl font-bold">Recuperar contraseña</h1>
         <p className="mt-2 text-sm leading-6 text-[#5B6670]">
-          Este flujo aplica a cuentas Nvet con contraseña local. Si accedes mediante CTG One, gestiona las credenciales desde tu identidad CTG One.
+          Este flujo aplica a cuentas Nvets con contraseña local. Si accedes mediante CTG One, gestiona las credenciales desde tu identidad CTG One.
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4">

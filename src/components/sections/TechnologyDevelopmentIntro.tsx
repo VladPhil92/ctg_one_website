@@ -10,7 +10,7 @@ export const TechnologyDevelopmentIntro: React.FC = () => {
   const es = locale === 'es';
   const projects = [
     { name: 'World Makers', href: '#world-makers', icon: Blocks, label: es ? 'Videojuego educativo' : 'Educational game' },
-    { name: 'New Vet Care App', href: '/nvetcareapp', icon: PawPrint, label: es ? 'Salud veterinaria' : 'Veterinary care' },
+    { name: 'New Vets Care App', href: '/nvetcareapp', icon: PawPrint, label: es ? 'Salud veterinaria' : 'Veterinary care' },
     { name: 'MyLearning', href: '/valderrama-learning-center', icon: GraduationCap, label: 'Valderrama Learning Center App' },
     { name: 'VÉRTICE', href: 'https://vertice.ctgone.com', icon: Landmark, label: es ? 'Tecnología cívica' : 'Civic technology', external: true },
   ];

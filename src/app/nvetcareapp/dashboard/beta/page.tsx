@@ -15,7 +15,7 @@ export default async function NvetBetaOperationsPage() {
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Phase 12G · Cartagena Closed Beta</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-[#0D1B2A]">Operaciones Beta</h1>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-            Control plane canónico para readiness, evidencia, cohorte y autorización operacional. La autoridad permanece en el backend Nvet y todas las escrituras se revalidan server-side.
+            Control plane canónico para readiness, evidencia, cohorte y autorización operacional. La autoridad permanece en el backend Nvets y todas las escrituras se revalidan server-side.
           </p>
         </header>
 
@@ -23,7 +23,7 @@ export default async function NvetBetaOperationsPage() {
           <section className="rounded-2xl border border-red-200 bg-red-50 p-6">
             <h2 className="font-bold text-red-950">No fue posible cargar el Control Plane</h2>
             <p className="mt-2 text-sm text-red-800">
-              El backend Nvet respondió con estado {result.status}. No se muestran datos parciales ni simulados; verifica el deployment y la sesión SUPERADMIN antes de operar la beta.
+              El backend Nvets respondió con estado {result.status}. No se muestran datos parciales ni simulados; verifica el deployment y la sesión SUPERADMIN antes de operar la beta.
             </p>
           </section>
         ) : (

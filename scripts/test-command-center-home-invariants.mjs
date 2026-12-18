@@ -82,14 +82,14 @@ assert.match(hero, /href="\/registro"/, 'Hero primary action must route new user
 assert.match(hero, /<BlockchainNetwork size="lg" interactive\s*\/>/, 'Hero must render the interactive ecosystem network in its primary visual column.');
 assert.match(hero, /CTG ONE CORE/, 'Hero network must identify the central CTG One core.');
 assert.doesNotMatch(hero, /href="\/craft-beer"/, 'Craft Beer product media belongs to the dedicated product showcase, not the ecosystem hero visual.');
-assert.doesNotMatch(hero, /href="\/nvetcareapp"/, 'New Vet Care App product media belongs to the dedicated product showcase, not the ecosystem hero visual.');
+assert.doesNotMatch(hero, /href="\/nvetcareapp"/, 'New Vets Care App product media belongs to the dedicated product showcase, not the ecosystem hero visual.');
 assert.doesNotMatch(hero, /Cuentas seguras|Actualización y despliegue|IA aplicada/, 'Technical capability labels must not dominate the consumer hero.');
 
 assert.match(productShowcases, /href="\/craft-beer"/, 'Craft Beer must remain directly accessible from the dedicated product showcase.');
 assert.match(productShowcases, /Cerveza artesanal\. Producción real\./, 'Craft Beer showcase must lead with the physical product and production reality.');
 assert.match(productShowcases, /href="\/inversion"/, 'Craft Beer showcase must keep investment as a separate user journey.');
-assert.match(productShowcases, /href="\/nvetcareapp"/, 'New Vet Care App must remain directly accessible from the dedicated product showcase.');
-assert.match(productShowcases, /New Vet Care App · En desarrollo/, 'New Vet Care App showcase must state its real development status.');
+assert.match(productShowcases, /href="\/nvetcareapp"/, 'New Vets Care App must remain directly accessible from the dedicated product showcase.');
+assert.match(productShowcases, /New Vets Care App · En desarrollo/, 'New Vets Care App showcase must state its real development status.');
 
 for (const phrase of ['Core online', 'LIVE PRODUCT / CASE-001', 'Physical production layer']) {
   assert.ok(translations.includes(phrase), `Command-center microcopy must remain registered for legacy/deeper surfaces: ${phrase}`);

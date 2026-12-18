@@ -128,7 +128,7 @@ export function AccountSecurityActions({
             <p className="mt-1 text-xs leading-5 text-[#5B6670]">
               {identitySource === 'NVET_LOCAL'
                 ? 'Cambia tu contraseña local. Al hacerlo se cierran las sesiones y deberás iniciar sesión de nuevo.'
-                : 'Esta cuenta usa identidad federada de CTG One; Nvet no mantiene una contraseña local independiente para este acceso.'}
+                : 'Esta cuenta usa identidad federada de CTG One; Nvets no mantiene una contraseña local independiente para este acceso.'}
             </p>
           </div>
         </div>
