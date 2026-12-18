@@ -41,7 +41,7 @@ const ITEMS: Item[] = [
 
 export const AdminNav: React.FC<{ investmentRole: InvestmentRole }> = ({ investmentRole }) => {
   const pathname = usePathname();
-  const { signOut } = useAuth();
+  const { signOut, isSigningOut } = useAuth();
   const visibleItems = ITEMS.filter(item => !item.roles || (investmentRole && item.roles.includes(investmentRole)));
   const active = visibleItems.slice().sort((a,b)=>b.href.length-a.href.length).find(i=>pathname===i.href||pathname.startsWith(i.href+'/'));
   const isSuperAdmin = investmentRole === 'SUPER_ADMIN';
@@ -76,7 +76,7 @@ export const AdminNav: React.FC<{ investmentRole: InvestmentRole }> = ({ investm
             className="mr-1 inline-flex min-h-11 shrink-0 items-center rounded-lg border border-accent/25 bg-accent/[.06] px-2.5 text-[10px] font-semibold text-accent transition hover:bg-accent/[.12] sm:px-3">
             <span className="hidden sm:inline">Dashboard de usuario</span><span className="sm:hidden">Mi cuenta</span>
           </Link>
-          <button onClick={signOut} className="rounded-lg px-2.5 py-2 text-[8px] uppercase tracking-[.13em] text-text-dim transition-colors hover:bg-white/[.04] hover:text-white">Cerrar sesión</button>
+          <button type="button" disabled={isSigningOut} onClick={() => void signOut()} className="rounded-lg px-2.5 py-2 text-[8px] uppercase tracking-[.13em] text-text-dim transition-colors hover:bg-white/[.04] hover:text-white">{isSigningOut ? 'Cerrando…' : 'Cerrar sesión'}</button>
         </div>
       </div>
     </nav>
