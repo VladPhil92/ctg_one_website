@@ -9,7 +9,7 @@ const [migration, api, dashboard, registration, homepage, simulator, version] = 
   read('src/app/api/accelerate/summary/route.ts'),
   read('src/app/dashboard/accelerate/page.tsx'),
   read('src/app/(auth)/registro/page.tsx'),
-  read('src/components/dashboard/InvestorDashboard.tsx'),
+  read('src/app/dashboard/accelerate/page.tsx'),
   read('src/lib/accelerate/simulation.ts'),
   read('src/lib/observability/schema-version.ts'),
 ]);
@@ -73,6 +73,6 @@ assert.doesNotMatch(api, /export async function POST/, 'Participants cannot crea
 assert.match(registration, /ctg_referral_code: referralCode/, 'Signup must pass validated invitation code.');
 assert.match(dashboard, /credentials: 'same-origin'/);
 assert.ok(dashboard.includes('/registro?ref='), 'Invite link must point to canonical signup.');
-assert.match(homepage, /href="\/dashboard\/accelerate"/);
+assert.match(await read('src/components/dashboard/InvestorDashboard.tsx'), /href="\/dashboard\/accelerate"/);
 assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/.exec(version)?.[1]) >= 160, 'The schema authority must retain migration 0160 or newer.');
 console.log('CTG Accelerate referral MVP invariants: PASS');

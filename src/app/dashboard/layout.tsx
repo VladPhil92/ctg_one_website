@@ -51,7 +51,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <>
-      {isAuthenticated ? <EcosystemSwitcher /> : null}
+      {isAuthenticated && pathname !== '/dashboard' && pathname !== '/dashboard/invertir' ? <EcosystemSwitcher /> : null}
       {children}
     </>
   );
