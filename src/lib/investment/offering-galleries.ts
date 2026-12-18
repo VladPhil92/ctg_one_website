@@ -5,6 +5,13 @@ const image = (name: string, caption: string): OfferingImage => ({
 
 // Visual references supplied for the commercial offering.
 export const offeringGalleries: Record<string, OfferingImage[]> = {
+  'worldmakers': [
+    { src: '/images/offerings/worldmakers-hero-banner.png', caption: 'World Makers · Arte promocional oficial' },
+    { src: '/images/offerings/worldmakers-gameplay-overview.png', caption: 'World Makers · Modos de juego' },
+    { src: '/images/offerings/worldmakers-gameplay-build.png', caption: 'World Makers · Modo de construcción' },
+    { src: '/images/offerings/worldmakers-gameplay-science.png', caption: 'World Makers · Misión científica' },
+    { src: '/images/offerings/worldmakers-universe-overview.png', caption: 'World Makers · Universo del proyecto' },
+  ],
   'pisao-mall-plaza': [
     image('pisao-concepto', 'Concepto de PISÁO Gastrobar'),
   ],
