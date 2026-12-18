@@ -222,6 +222,7 @@ export default function KycUploadPage() {
           </form>
         </section>
       )}
+      <p className="mt-5"><Link className="text-accent underline" href="/dashboard/kyc/provider">Verificación asistida de identidad</Link></p>
       <p className="mt-5"><Link className="text-accent underline" href="/dashboard/identity-recovery">Solicitar recuperación de identidad</Link></p>
     </AccountSurface>
   );
@@ -272,4 +273,5 @@ function FileField({
     </label>
   );
 }
+
 
