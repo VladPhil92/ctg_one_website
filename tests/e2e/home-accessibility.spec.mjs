@@ -45,6 +45,9 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await expect(accountValue.getByRole('link', { name: 'PISÁO La casa del patacón' })).toHaveAttribute('href', 'https://pisaogastrobar.com');
     await expect(accountValue.getByRole('link', { name: 'CTG Craft Beer®' })).toHaveAttribute('href', '/inversion');
     await expect(accountValue.getByRole('heading', { name: 'CTG Suites' })).toBeVisible();
+    await expect(accountValue.getByRole('link', { name: 'Desarrollo y Software' })).toHaveAttribute('href', '#desarrollo-tecnologico');
+    await accountValue.getByRole('link', { name: 'Desarrollo y Software' }).click();
+    await expect(page.locator('#desarrollo-tecnologico').getByRole('heading', { name: 'Desarrollo Tecnológico' })).toBeVisible();
     await expect(accountValue.getByText('La rentabilidad no está garantizada.', { exact: false })).toBeVisible();
     await expect(accountValue.getByRole('link', { name: 'Wallet y actividad' })).toHaveAttribute('href', '/wallet');
     await expect(page.locator('#home').getByRole('link', { name: 'Ver oportunidades de inversión' })).toHaveAttribute('href', '/inversion');
