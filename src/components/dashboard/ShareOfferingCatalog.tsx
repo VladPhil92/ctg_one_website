@@ -29,7 +29,7 @@ function ShareCard({ offer, email }: { offer: Offering; email: string }) {
       <div><dt className="text-white/60">Oferta máxima</dt><dd className="mt-1 font-semibold">{offer.maxPercent} %</dd></div>
     </dl>
     <div className="mt-5 border-t border-white/10 pt-4">
-      <label className="flex items-center gap-2 text-sm font-semibold" htmlFor={offer.id}><Calculator size={16} className="text-[#e3b653]" /> Porcentaje de interés</label>
+      <label className="flex items-center gap-2 text-sm font-semibold" htmlFor={offer.id}><Calculator size={16} className="text-[#e3b653]" /> Porcentaje de participación</label>
       <input id={offer.id} inputMode="decimal" value={percentage} onChange={event => setPercentage(event.target.value)}
         aria-describedby={`${offer.id}-help`} aria-invalid={tenths === null}
         className="mt-2 min-h-11 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 text-white focus:border-[#e3b653] focus:outline-none" />
