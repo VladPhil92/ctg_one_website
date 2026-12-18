@@ -16,6 +16,7 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const SIGNOUT_STORAGE_EVENT = 'ctg-one:signout';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
@@ -50,6 +51,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const supabase = createClient();
     let mounted = true;
+
+    const onOtherTabSignOut = (event: StorageEvent) => {
+      if (event.key !== SIGNOUT_STORAGE_EVENT || !event.newValue) return;
+      mounted = false;
+      clearIdentity();
+      window.location.replace('/iniciar-sesion?closed=1');
+    };
+    window.addEventListener('storage', onOtherTabSignOut);
 
     const bootstrapValidatedIdentity = async () => {
       // getUser() validates the access token with Supabase Auth. Do not use the
@@ -98,6 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       mounted = false;
       subscription.unsubscribe();
+      window.removeEventListener('storage', onOtherTabSignOut);
     };
   }, [clearIdentity, fetchProfile]);
 
@@ -114,6 +124,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!response.ok) throw new Error('SIGNOUT_FAILED');
       }
       clearIdentity();
+      // Notify other tabs without storing credentials or identity data.
+      try { window.localStorage.setItem(SIGNOUT_STORAGE_EVENT, String(Date.now()) + ':' + Math.random()); } catch {}
       // A full navigation discards cached protected routes and in-memory auth.
       window.location.replace('/iniciar-sesion?closed=1');
     } catch {

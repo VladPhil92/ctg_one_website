@@ -18,4 +18,6 @@ assert.match(route, /signOut\(\{ scope: 'local' \}\)/);
 assert.match(route, /maxAge: 0/);
 assert.match(context, /window\.location\.replace\('\/iniciar-sesion\?closed=1'\)/);
 assert.match(context, /setSignOutError\(true\)/);
+assert.match(context, /addEventListener\('storage', onOtherTabSignOut\)/);
+assert.match(context, /localStorage\.setItem\(SIGNOUT_STORAGE_EVENT/);
 console.log('Browser sign-out invariants: PASS');
