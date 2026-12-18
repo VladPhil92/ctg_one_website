@@ -61,3 +61,10 @@ export const offeringGalleries: Record<string, OfferingImage[]> = {
     image('suites-bano-3', 'Baño · vista 3'),
   ],
 };
+
+// Build-time WebP derivatives are served directly as static files.
+export function galleryPreviewSource(source: string, width: 640 | 960): string {
+  const match = /^\/images\/offerings\/([a-zA-Z0-9_-]+)\.(?:png|webp|jpe?g)$/i.exec(source);
+  if (!match) throw new Error('Unsupported gallery image path');
+  return `/images/gallery-preview-v1/${match[1]}-${width}.webp`;
+}
