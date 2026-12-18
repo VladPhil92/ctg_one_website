@@ -24,12 +24,16 @@ function ShareCard({ offer, email }: { offer: Offering; email: string }) {
       <div className="min-w-0">
         <h2 className="font-outfit text-xl font-semibold">{offer.name}</h2>
         <p className="mt-1 text-sm text-white/65">{offer.location}</p>
+        {'issuer' in offer && <p className="mt-1 text-sm text-white/65">Sociedad emisora propuesta · {offer.issuer}</p>}
       </div>
     </div>
     <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
       <div><dt className="text-white/60">Precio por 1 %</dt><dd className="mt-1 font-semibold">{cop(offer.pricePerPercentCOP)}</dd></div>
       <div><dt className="text-white/60">Oferta máxima</dt><dd className="mt-1 font-semibold">{offer.maxPercent} %</dd></div>
     </dl>
+    {offer.id === 'big-day-tota' && <p className="mt-4 text-sm leading-6 text-white/70">
+      Participación propuesta en la operación hotelera de CTG Suites S.A.S., mediante arrendamiento y acuerdos de uso de marca sujetos a formalización. El 50 % equivale a COP 265.000.000 al precio publicado. Los derechos societarios y económicos se definirán en los documentos definitivos.
+    </p>}
     <div className="mt-5 border-t border-white/10 pt-4">
       <label className="flex items-center gap-2 text-sm font-semibold" htmlFor={offer.id}><Calculator size={16} className="text-[#e3b653]" /> Porcentaje de participación</label>
       <input id={offer.id} inputMode="decimal" value={percentage} onChange={event => setPercentage(event.target.value)}
