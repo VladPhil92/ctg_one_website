@@ -45,4 +45,4 @@ assert.match(page, /hasMore/, 'Veterinarians page must check the backend\'s hasM
 assert.match(page, /offset:\s*Math\.max\(0, offset - vetsResult\.page\.limit\)|offset - vetsResult\.page\.limit/, 'Veterinarians page must offer a way back to the previous page.');
 assert.match(page, /offset \+ vetsResult\.page\.limit/, 'Veterinarians page must offer a way to reach the next page when hasMore is true.');
 
-console.log('Nvet Care tiers invariants: PASS');
+console.log('New Vet Care App tiers invariants: PASS');

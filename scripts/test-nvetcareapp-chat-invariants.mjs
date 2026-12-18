@@ -57,4 +57,4 @@ assert.equal(
   'ChatPanel must be wired into both AppointmentTrackingPanel (CLIENT) and VetAgendaPanel (VET).',
 );
 
-console.log('Nvet Care chat invariants: PASS');
+console.log('New Vet Care App chat invariants: PASS');

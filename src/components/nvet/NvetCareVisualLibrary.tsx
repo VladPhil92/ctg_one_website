@@ -74,7 +74,7 @@ export function NvetCareVisualLibrary() {
     ? {
         eyebrow: 'Experiencia visual',
         title: 'Menos explicación. Más experiencia visible.',
-        text: 'Esta galería usa únicamente activos que ya existen en el producto público de Nvet Care. Cada imagen representa un momento concreto del recorrido: atención en casa, producto digital, seguimiento y continuidad.',
+        text: 'Esta galería usa únicamente activos que ya existen en el producto público de New Vet Care App. Cada imagen representa un momento concreto del recorrido: atención en casa, producto digital, seguimiento y continuidad.',
         swipe: 'Desliza para explorar',
         cards: [
           {
@@ -130,7 +130,7 @@ export function NvetCareVisualLibrary() {
     : {
         eyebrow: 'Visual experience',
         title: 'Less explanation. More visible experience.',
-        text: 'This gallery uses only assets already present in the public Nvet Care product. Each image represents a concrete moment in the journey: at-home care, the digital product, tracking, and continuity.',
+        text: 'This gallery uses only assets already present in the public New Vet Care App product. Each image represents a concrete moment in the journey: at-home care, the digital product, tracking, and continuity.',
         swipe: 'Swipe to explore',
         cards: [
           {

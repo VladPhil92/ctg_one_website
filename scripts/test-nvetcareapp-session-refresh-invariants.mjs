@@ -53,7 +53,7 @@ function fakeResponse(status) {
   );
 }
 
-// Every client write component in the Nvet Care surface must route its
+// Every client write component in the New Vet Care App surface must route its
 // write through the shared refresh-and-retry helper, not a bare fetch —
 // this is the same bug class Codex review flagged on PR #192
 // (tier-select.tsx bypassing the refresh path on an idle-expired session).
@@ -115,4 +115,4 @@ assert.ok(
   'Render blueprint must declare the same canonical Nvet backend origin.',
 );
 
-console.log('Nvet Care session-refresh invariants: PASS');
+console.log('New Vet Care App session-refresh invariants: PASS');

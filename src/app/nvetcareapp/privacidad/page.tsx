@@ -4,17 +4,17 @@ import { NvetLegalPage } from '@/components/nvet/NvetLegalPage';
 import { NVET_BETA_PRIVACY_VERSION } from '@/lib/nvetcareapp/legal';
 
 export const metadata: Metadata = {
-  title: 'Privacidad | Nvet Care',
-  description: 'Política y aviso de privacidad de Nvet Care para el tratamiento de datos personales en Colombia.',
+  title: 'Privacidad | New Vet Care App',
+  description: 'Política y aviso de privacidad de New Vet Care App para el tratamiento de datos personales en Colombia.',
   alternates: { canonical: 'https://ctgone.com/nvetcareapp/privacidad' },
 };
 
 export default function NvetPrivacyPage() {
   return (
-    <NvetLegalPage eyebrow="Privacidad y datos personales" title="Política de Privacidad de Nvet Care" version={NVET_BETA_PRIVACY_VERSION}>
+    <NvetLegalPage eyebrow="Privacidad y datos personales" title="Política de Privacidad de New Vet Care App" version={NVET_BETA_PRIVACY_VERSION}>
       <section>
         <p>
-          Nvet Care es una experiencia digital de CTG One Technology para coordinar servicios veterinarios y conservar
+          New Vet Care App es una experiencia digital de CTG One Technology para coordinar servicios veterinarios y conservar
           el contexto operativo de cada mascota. Esta política explica qué información se trata, para qué se utiliza,
           con quién puede procesarse y cómo ejercer los derechos del titular.
         </p>

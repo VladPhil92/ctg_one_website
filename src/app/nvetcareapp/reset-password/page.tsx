@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { NvetResetPasswordForm } from '@/components/nvet/NvetResetPasswordForm';
 
 export const metadata: Metadata = {
-  title: 'Restablecer contraseña | Nvet Care',
+  title: 'Restablecer contraseña | New Vet Care App',
   robots: { index: false, follow: false },
 };
 

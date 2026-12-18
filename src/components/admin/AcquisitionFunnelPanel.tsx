@@ -54,7 +54,7 @@ const SERVICE_LABELS: Record<string, string> = {
   wallet: 'Wallet',
   identity: 'Identity',
   knowledge: 'Knowledge',
-  nvet: 'Nvet Care',
+  nvet: 'New Vet Care App',
 };
 
 function formatPct(value: number) {

@@ -90,7 +90,7 @@ export default async function NvetPetClinicalRecordPage({
           <FileClock className="mx-auto h-7 w-7 text-[#5B6670]" aria-hidden="true" />
           <h1 className="mt-3 text-lg font-bold text-[#0D1B2A]">No pudimos sincronizar este expediente</h1>
           <p className="mt-2 text-sm leading-6 text-[#5B6670]">
-            {recordResult.message}. Nvet Care no sustituirá datos clínicos reales por información simulada.
+            {recordResult.message}. New Vet Care App no sustituirá datos clínicos reales por información simulada.
           </p>
           <Link
             href="/nvetcareapp/dashboard/mascotas"
@@ -119,7 +119,7 @@ export default async function NvetPetClinicalRecordPage({
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Mis mascotas
             </Link>
             <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">
-              Nvet Care · Clinical Record V3
+              New Vet Care App · Clinical Record V3
             </p>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0D1B2A] sm:text-3xl">
               Expediente clínico · {record.pet.name}

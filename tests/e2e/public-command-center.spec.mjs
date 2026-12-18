@@ -78,13 +78,13 @@ test.describe('CTG One public command-center design system', () => {
     await expect(page.getByRole('heading', { name: 'En evolución' })).toBeVisible();
 
     const beerLink = page.getByRole('link', { name: 'Explorar Craft Beer' });
-    const nvetLink = page.getByRole('link', { name: 'Explorar Nvet Care' });
+    const nvetLink = page.getByRole('link', { name: 'Explorar New Vet Care App' });
     await expect(beerLink).toBeVisible();
     await expect(beerLink).toHaveAttribute('href', '/craft-beer');
     await expect(nvetLink).toBeVisible();
     await expect(nvetLink).toHaveAttribute('href', '/nvetcareapp');
 
-    const nvetCard = page.getByRole('heading', { name: 'Nvet Care App' }).locator('..');
+    const nvetCard = page.getByRole('heading', { name: 'New Vet Care App' }).locator('..');
     await expect(nvetCard.getByText('En desarrollo', { exact: true })).toBeVisible();
 
     await expect(page.getByText('CTG Rewards ya tiene Foundation v1 en desarrollo:', { exact: false })).toBeVisible();

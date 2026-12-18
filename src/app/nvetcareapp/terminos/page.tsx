@@ -4,17 +4,17 @@ import { NvetLegalPage } from '@/components/nvet/NvetLegalPage';
 import { NVET_BETA_TERMS_VERSION } from '@/lib/nvetcareapp/legal';
 
 export const metadata: Metadata = {
-  title: 'Términos | Nvet Care',
-  description: 'Términos de uso y participación de Nvet Care en su fase controlada de Cartagena.',
+  title: 'Términos | New Vet Care App',
+  description: 'Términos de uso y participación de New Vet Care App en su fase controlada de Cartagena.',
   alternates: { canonical: 'https://ctgone.com/nvetcareapp/terminos' },
 };
 
 export default function NvetTermsPage() {
   return (
-    <NvetLegalPage eyebrow="Condiciones de uso" title="Términos de Nvet Care" version={NVET_BETA_TERMS_VERSION}>
+    <NvetLegalPage eyebrow="Condiciones de uso" title="Términos de New Vet Care App" version={NVET_BETA_TERMS_VERSION}>
       <section>
         <p>
-          Estos términos regulan el acceso y participación en Nvet Care durante su fase controlada en Cartagena de Indias.
+          Estos términos regulan el acceso y participación en New Vet Care App durante su fase controlada en Cartagena de Indias.
           Nvet es una plataforma tecnológica para coordinar servicios veterinarios; no sustituye el criterio clínico del
           profesional que presta la atención.
         </p>
@@ -84,7 +84,7 @@ export default function NvetTermsPage() {
       <section>
         <h2>8. Datos personales y privacidad</h2>
         <p className="mt-3">
-          El tratamiento de datos se rige por la <Link href="/nvetcareapp/privacidad">Política de Privacidad de Nvet Care</Link>.
+          El tratamiento de datos se rige por la <Link href="/nvetcareapp/privacidad">Política de Privacidad de New Vet Care App</Link>.
           Cuando el backend exige una versión vigente de términos y privacidad, la reserva puede permanecer bloqueada hasta
           que el usuario realice una aceptación afirmativa de esas versiones.
         </p>

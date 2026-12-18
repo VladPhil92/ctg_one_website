@@ -74,7 +74,7 @@ export default async function NvetDashboardTemplate({ children }: { children: Re
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold">Superadmin Nvet Care</p>
+                  <p className="text-sm font-semibold">Superadmin New Vet Care App</p>
                   <span className="rounded-full border border-[#34B27A]/50 bg-[#34B27A]/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8BE0B5]">Identidad raíz única</span>
                   <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white/75">
                     {modeLabel}

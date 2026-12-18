@@ -113,7 +113,7 @@ export default async function NvetPreventiveAgendaPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">Nvet Care · Prevención</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">New Vet Care App · Prevención</p>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0D1B2A] sm:text-3xl">Agenda preventiva</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5B6670]">
               Reúne en una sola línea de tiempo las próximas vacunas, desparasitaciones y controles que registraste para tus mascotas.
@@ -132,7 +132,7 @@ export default async function NvetPreventiveAgendaPage() {
           <div>
             <p className="text-sm font-semibold text-[#0D1B2A]">Agenda basada en datos reportados, no en diagnóstico automático</p>
             <p className="mt-1 text-xs leading-5 text-[#5B6670]">
-              Nvet Care clasifica fechas que ya existen en tu expediente. No genera indicaciones médicas, esquemas de vacunación ni tratamientos por cuenta propia.
+              New Vet Care App clasifica fechas que ya existen en tu expediente. No genera indicaciones médicas, esquemas de vacunación ni tratamientos por cuenta propia.
             </p>
           </div>
         </div>

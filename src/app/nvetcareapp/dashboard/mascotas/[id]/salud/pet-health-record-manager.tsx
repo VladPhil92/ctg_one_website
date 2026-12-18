@@ -171,7 +171,7 @@ export function PetHealthRecordManager({ pet }: { pet: NvetPet }) {
       const saved = payload as NvetPet;
       setProfile(initialHealthProfile(saved));
       setUpdatedAt(saved.healthProfileUpdatedAt ?? new Date().toISOString());
-      setSuccess('Expediente preventivo sincronizado con Nvet Care.');
+      setSuccess('Expediente preventivo sincronizado con New Vet Care App.');
     } catch {
       setError('No se pudo sincronizar el expediente preventivo en este momento.');
     } finally {

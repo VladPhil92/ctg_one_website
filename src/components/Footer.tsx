@@ -12,7 +12,7 @@ import styles from '@/styles/CommandCenter.module.css';
 
 const productLinks = [
   { label: 'CTG One Wallet', href: CTG_WALLET_URL },
-  { label: 'Nvet Care', href: '/nvetcareapp' },
+  { label: 'New Vet Care App', href: '/nvetcareapp' },
   { label: 'VÉRTICE OS', href: VERTICE_URL },
   { label: 'CTG Craft Beer', href: '/craft-beer' },
   { label: 'PISÁO Gastrobar', href: 'https://pisaogastrobar.com' },
