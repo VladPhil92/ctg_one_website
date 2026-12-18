@@ -14,3 +14,7 @@ export function isValidFinancingAmount(value: number): boolean {
 export function illustrativeMonthlyAmount(value: number): number | null {
   return isValidFinancingAmount(value) ? Math.round(value * privateFinancing.monthlyRate) : null;
 }
+
+export function effectiveAnnualRate(monthlyRate: number): number {
+  return Math.pow(1 + monthlyRate, 12) - 1;
+}

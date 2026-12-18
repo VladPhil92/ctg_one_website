@@ -4,7 +4,7 @@ import { Beer, Building2, CalendarDays, ChartNoAxesCombined, ArrowRight } from '
 export const investmentRoutes = [
   { id: 'acciones', title: 'Acciones de negocios', description: 'Conoce las participaciones de restaurantes, bares, hoteles, hostales y empresas digitales.', action: 'Explorar acciones', icon: ChartNoAxesCombined },
   { id: 'franquicias', title: 'Franquicias', description: 'Explora las franquicias de PISÁO y CTG Craft Beer Pub.', action: 'Ver franquicias', icon: Building2 },
-  { id: 'financiamiento', title: 'Financiamiento privado', description: 'Consulta los plazos y las condiciones del financiamiento privado.', action: 'Consultar opciones', icon: CalendarDays },
+  { id: 'financiamiento', title: 'Financiamiento privado', description: 'Interés propuesto del 3% mensual. Consulta los plazos y las condiciones aplicables.', action: 'Consultar opciones', icon: CalendarDays },
   { id: 'lotes', title: 'Lotes CTG Craft Beer', description: 'Consulta los lotes de producción y sus condiciones de participación.', action: 'Ver lotes', icon: Beer },
 ] as const;
 

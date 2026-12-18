@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, CalendarDays, Wallet } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { privateFinancing } from '@/lib/investment/private-financing';
+import { effectiveAnnualRate, privateFinancing } from '@/lib/investment/private-financing';
 
 export function PrivateFinancingSection() {
   const { locale } = useLanguage();
@@ -24,9 +24,18 @@ export function PrivateFinancingSection() {
           </h2>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
             {es
-              ? 'La propuesta se estructura mediante un contrato de mutuo con interés. La tasa se define según las condiciones de cada operación y el límite legal aplicable. Se propone devolver el capital durante los tres últimos meses del plazo.'
-              : 'The proposal uses an interest-bearing loan agreement. The rate depends on each operation and the applicable legal limit. Principal is proposed to be repaid during the final three months.'}
+              ? 'Grupo PISÁO Food & Drinks S.A.S. propone financiar su actividad empresarial mediante un contrato de mutuo con interés. Se propone devolver el capital durante los tres últimos meses del plazo.'
+              : 'Grupo PISÁO Food & Drinks S.A.S. proposes funding its business activity through an interest-bearing loan agreement. Principal is proposed to be repaid during the final three months.'}
           </p>
+          <div className="mt-6 rounded-2xl border border-[#e3b653]/35 bg-[#e3b653]/[0.06] p-5">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#e3b653]">{es ? 'Interés mensual propuesto' : 'Proposed monthly interest'}</p>
+            <p className="mt-1 font-outfit text-4xl font-semibold text-[#e3b653]">{(privateFinancing.monthlyRate * 100).toFixed(0)}%</p>
+            <p className="mt-2 text-sm text-white/70">
+              {es ? 'Equivalente a ' : 'Equivalent to '}
+              {new Intl.NumberFormat(es ? 'es-CO' : 'en-US', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(effectiveAnnualRate(privateFinancing.monthlyRate))}
+              {es ? ' efectivo anual. Calculado sobre el saldo de capital pendiente.' : ' effective annually. Calculated on outstanding principal.'}
+            </p>
+          </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
               <Wallet size={20} className="text-[#e3b653]" aria-hidden="true" />
@@ -40,7 +49,7 @@ export function PrivateFinancingSection() {
             </div>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-white/65">
-            {es ? 'Tasa y disponibilidad sujetas a evaluación jurídica y contractual.' : 'Rate and availability are subject to legal and contractual review.'}
+            {es ? 'La tasa propuesta y la disponibilidad dependen de la clasificación legal y del límite vigente para cada operación.' : 'The proposed rate and availability depend on the legal classification and applicable limit for each operation.'}
           </p>
           <p className="mt-5 text-sm leading-relaxed text-white/65">
             {es
