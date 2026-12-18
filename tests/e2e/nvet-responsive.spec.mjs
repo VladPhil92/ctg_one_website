@@ -39,7 +39,7 @@ test.describe('New Vet Care App responsive public landing', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('#servicios')).toBeVisible();
     await expect(page.getByRole('link', { name: /iniciar sesión|sign in/i }).first()).toBeVisible();
-    await expect(page.getByRole('complementary', { name: /acciones rápidas de nvet care|nvet care quick actions/i })).toBeHidden();
+    await expect(page.getByRole('complementary', { name: /acciones rápidas de new vet care app|new vet care app quick actions/i })).toBeHidden();
 
     const visualLibrary = page.getByTestId('nvet-visual-library');
     await expect(visualLibrary).toBeVisible();
@@ -52,7 +52,7 @@ test.describe('New Vet Care App responsive public landing', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(route, { waitUntil: 'networkidle' });
 
-    const actionBar = page.getByRole('complementary', { name: /acciones rápidas de nvet care|nvet care quick actions/i });
+    const actionBar = page.getByRole('complementary', { name: /acciones rápidas de new vet care app|new vet care app quick actions/i });
     await expect(actionBar).toBeVisible();
     await expect(actionBar.getByRole('link', { name: /servicios|services/i })).toBeVisible();
     await expect(actionBar.getByRole('link', { name: /solicitar atención|request care/i })).toBeVisible();
