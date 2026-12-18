@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const [sql, route, form, queue] = await Promise.all([
-  read('supabase/migrations/20261218160000_0164_unique_verified_identity.sql'),
+  read('supabase/migrations/20261218170000_0165_unique_verified_identity.sql'),
   read('src/app/api/admin/kyc/[id]/approve/route.ts'),
   read('src/app/dashboard/kyc/page.tsx'),
   read('src/components/admin/KycReviewQueue.tsx'),
