@@ -107,7 +107,16 @@ function IniciarSesionForm() {
         email: parsed.data.email,
         password: parsed.data.password,
       });
+      if (signInError?.code === 'email_not_confirmed') {
+        router.replace('/verificar-correo');
+        return;
+      }
       if (signInError) throw signInError;
+      if (!signInData.user?.email_confirmed_at) {
+        await supabase.auth.signOut({ scope: 'local' });
+        router.replace('/verificar-correo');
+        return;
+      }
 
       // Generic sign-in has a role-aware landing destination. Explicit `next`
       // destinations (World Makers, recovery flows, etc.) remain authoritative.

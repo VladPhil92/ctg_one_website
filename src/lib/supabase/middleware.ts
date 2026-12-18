@@ -91,6 +91,21 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Supabase may return a session when email confirmation is disabled.
+  // Require the server-verified email timestamp for protected application routes.
+  if (user && !user.email_confirmed_at &&
+      (isDashboardRoute || isAdminRoute || isKnowledgeRoute || isInvestmentAppRoute ||
+       isInvestmentAdminRoute || pathname.startsWith('/api/'))) {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json({ error: 'email_verification_required' }, { status: 403 });
+    }
+    const url = request.nextUrl.clone();
+    url.pathname = '/verificar-correo';
+    url.search = '';
+    url.searchParams.set('next', pathname);
+    return NextResponse.redirect(url);
+  }
+
   if ((isAdminRoute || isInvestmentAdminRoute) && user) {
     const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
     if (profile?.role !== 'admin') {

@@ -164,7 +164,7 @@ function RegistroForm() {
         ? { emailRedirectTo: `${siteUrl}/auth/callback?next=/dashboard` }
         : { emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(redirectTo)}` };
       void trackFunnelEvent('signup_started', { sourcePath: isWorldMakersFlow ? '/worldmakers' : '/registro' });
-      const { error: signUpError } = await supabase.auth.signUp({
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email: parsed.data.email,
         password,
         options: {
@@ -178,6 +178,8 @@ function RegistroForm() {
         },
       });
       if (signUpError) throw signUpError;
+      // Never retain an automatically issued session from an unconfirmed signup.
+      if (signUpData.session) await supabase.auth.signOut({ scope: 'local' });
       setEmail(parsed.data.email);
       setSubmittedEmail(parsed.data.email);
     } catch (err) {
@@ -195,6 +197,9 @@ function RegistroForm() {
         <p className="text-sm leading-relaxed text-text-muted">
           {copy.checkPrefix} <strong className="break-all text-white">{submittedEmail}</strong>. {copy.checkSuffix}
         </p>
+        <Link href="/verificar-correo" className="mt-4 inline-flex min-h-11 items-center text-sm text-accent">
+          {locale === 'es' ? 'Reenviar confirmación' : 'Resend confirmation'}
+        </Link>
       </div>
     );
   }

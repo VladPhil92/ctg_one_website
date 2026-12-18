@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, KeyRound, LockKeyhole, QrCode, ShieldCheck } from 'lucide-react';
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
@@ -163,6 +164,7 @@ export default function MfaSecurityPage() {
       description="Protege las operaciones financieras críticas de CTG One con un segundo factor TOTP y una sesión AAL2 verificada por Supabase Auth."
       icon={<ShieldCheck size={22} />}
     >
+      <Link href="/dashboard/seguridad/cuenta" className="inline-flex min-h-11 items-center text-sm text-accent">Gestionar contraseña y eliminación de cuenta</Link>
       <section className="accountPanel">
         <div className="accountPanelHeader">
           <div>
