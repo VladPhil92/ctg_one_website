@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0167",
-  "expectedMigrationName": "kyc_reviewer_mfa_boundary",
-  "expectedMigrationCount": 166,
+  "expectedMigration": "0168",
+  "expectedMigrationName": "kyc_review_attestations",
+  "expectedMigrationCount": 167,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
@@ -20,4 +20,5 @@
   },
   "failures": []
 }
+
 
