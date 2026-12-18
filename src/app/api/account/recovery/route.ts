@@ -12,12 +12,14 @@ async function recoveryAccount() {
 
 export async function GET() {
   const account = await recoveryAccount();
-  return Response.json({ valid: Boolean(account) }, { headers: { 'Cache-Control': 'no-store' } });
+  const assured = account ? await verifiedAccount() : null;
+  return Response.json({ valid: Boolean(assured), mfaRequired: Boolean(account && !assured) }, { headers: { 'Cache-Control': 'no-store' } });
 }
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return securityResponse('invalid_origin', 403);
   const account = await recoveryAccount();
   if (!account) return securityResponse('invalid_recovery', 403);
+  if (!await verifiedAccount()) return securityResponse('mfa_required', 403);
   const input = z.object({ password: strongPasswordSchema.max(1024) }).safeParse(await request.json().catch(() => null));
   if (!input.success) return securityResponse('invalid_password', 400);
   const { error } = await account.client.auth.updateUser({ password: input.data.password });
