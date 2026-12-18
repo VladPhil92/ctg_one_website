@@ -24,7 +24,7 @@ function ShareCard({ offer, email }: { offer: Offering; email: string }) {
       <div className="min-w-0">
         <h2 className="font-outfit text-xl font-semibold">{offer.name}</h2>
         <p className="mt-1 text-sm text-white/65">{offer.location}</p>
-        {'issuer' in offer && offer.id !== 'worldmakers' && <p className="mt-1 text-sm text-white/65">{offer.id === 'worldmakers' ? 'Empresa emisora' : 'Sociedad emisora propuesta'} · {offer.issuer}</p>}
+        {'issuer' in offer && offer.id !== 'worldmakers' && <p className="mt-1 text-sm text-white/65">Sociedad emisora propuesta · {offer.issuer}</p>}
       </div>
     </div>
     {'description' in offer && <p className="mt-4 text-sm leading-6 text-white/65">{offer.description}</p>}
