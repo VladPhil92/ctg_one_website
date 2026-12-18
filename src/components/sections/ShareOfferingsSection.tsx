@@ -1,11 +1,40 @@
 'use client';
 
-import Image from 'next/image';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { shareOfferings } from '@/lib/investment/share-offerings';
 import { offeringGalleries } from '@/lib/investment/offering-galleries';
+import previewSources from '@/lib/investment/public-share-previews.json';
 import { useLanguage } from '@/contexts/LanguageContext';
+
+// Pre-rendered WebP previews load directly from public assets on mobile and
+// desktop, independently of the server-side image optimizer.
+function PublicSharePreview({ id, alt }: { id: string; alt: string }) {
+  const [stage, setStage] = useState<'preview' | 'original' | 'unavailable'>('preview');
+  const source = (previewSources as Record<string, string>)[id];
+  const base = `/images/share-previews/${id}`;
+
+  if (!source || stage === 'unavailable') {
+    return <div className="grid h-full place-items-center text-sm text-white/65" role="img" aria-label={alt}>
+      <span>CTG One</span>
+    </div>;
+  }
+
+  return (
+    <picture>
+      {stage === 'preview' && <source
+        srcSet={`${base}-640.webp 640w, ${base}-1200.webp 1200w`}
+        sizes="(max-width: 639px) 86vw, (max-width: 1023px) 46vw, (max-width: 1279px) 32vw, 24vw"
+        type="image/webp" />}
+      {/* These are pre-sized local assets, so the browser can load them directly. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={stage === 'preview' ? `${base}-640.webp` : source} alt={alt}
+        width={640} height={400} loading="lazy" decoding="async"
+        onError={() => setStage(stage === 'preview' ? 'original' : 'unavailable')}
+        className="absolute inset-0 h-full w-full object-contain" />
+    </picture>
+  );
+}
 
 export function ShareOfferingsSection() {
   const track = useRef<HTMLDivElement>(null);
@@ -58,9 +87,7 @@ export function ShareOfferingsSection() {
             return (
               <article key={offer.id} className="flex min-w-0 shrink-0 basis-[86%] snap-start flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141a20] sm:basis-[46%] lg:basis-[31.5%] xl:basis-[24%]">
                 <div className="relative aspect-[16/10] overflow-hidden bg-[#1b232b]">
-                  {photo && <Image src={photo.src} alt={photo.caption} fill
-                    sizes="(max-width: 639px) 86vw, (max-width: 1023px) 46vw, (max-width: 1279px) 32vw, 24vw"
-                    className="object-cover transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none" />}
+                  {photo && <PublicSharePreview id={offer.id} alt={photo.caption} />}
                 </div>
                 <div className="flex flex-1 flex-col p-4 sm:p-5">
                   <h3 className="break-words font-outfit text-xl font-semibold leading-snug">{offer.name}</h3>
