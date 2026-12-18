@@ -29,10 +29,15 @@ for (const [href, label] of [['/admin/usuarios', 'Usuarios'], ['/admin/kyc', 'KY
 }
 
 // KYC review endpoints must not rely on the page gate alone (direct POST).
+const reviewer = await read('src/lib/auth/identity-recovery.ts');
+const account = await read('src/lib/auth/account-security.ts');
+assert.match(account, /auth\.getUser\(\)/);
+assert.match(reviewer, /rpc\('is_admin'\)/);
+assert.match(reviewer, /rpc\('get_investment_role'\)/);
+assert.match(reviewer, /canAccessIdentityReview\(role.data\)/);
+assert.match(reviewer, /currentLevel !== 'aal2'/);
 for (const [name, source] of [['approve', approve], ['reject', reject]]) {
-  assert.match(source, /rpc\('is_admin'\)/, `${name} keeps the global admin check.`);
-  assert.match(source, /rpc\('get_investment_role'\)/, `${name} must check the investment role server-side.`);
-  assert.match(source, /canAccessIdentityReview\(investmentRole\)/, `${name} must use the shared policy.`);
-  assert.ok(source.indexOf('canAccessIdentityReview') < source.indexOf('createAdminClient()'), `${name} must authorize before using the service-role client.`);
+  assert.match(source, /identityRecoveryReviewer\(\)/, `${name} must require the shared MFA reviewer policy.`);
+  assert.ok(source.indexOf('identityRecoveryReviewer()') < source.indexOf('createAdminClient()'), `${name} must authorize before using the service-role client.`);
 }
 console.log('Identity review access invariants: PASS');
