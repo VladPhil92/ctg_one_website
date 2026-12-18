@@ -78,7 +78,32 @@ export function AccountVisualExplorer() {
   }
 
   return (
-    <div className="mt-10">
+    <div className="mt-10 flex flex-col">
+      <div role="tablist" aria-label={lang ? 'Explore CTG One experiences' : 'Explorar experiencias CTG One'}
+        className={styles.rail}>
+        {experiences.map((experience, index) => {
+          const TileIcon = experience.icon;
+          const name = lang && 'nameEn' in experience ? experience.nameEn : experience.name;
+          return (
+            <button key={experience.id} type="button" role="tab" id={`account-experience-tab-${experience.id}`}
+              ref={node => { tabs.current[index] = node; }}
+              aria-selected={selected === index} aria-controls="account-experience-panel"
+              tabIndex={selected === index ? 0 : -1}
+              onClick={() => setSelected(index)} onKeyDown={event => navigate(event, index)}
+              className={styles.tile}>
+              <span className={styles.thumb} aria-hidden="true">
+                {'image' in experience
+                  ? <Image src={experience.image} alt="" fill sizes="80px" className={styles.thumbPhoto} />
+                  : <TileIcon size={21} />}
+              </span>
+              <span className={styles.tileText}>
+                <span className={styles.tileSector}>{experience.sector[lang]}</span>
+                <span className={styles.tileName}>{name}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
       <div className={styles.stage} id="account-experience-panel" role="tabpanel"
         aria-labelledby={`account-experience-tab-${item.id}`} tabIndex={0}>
         <div key={item.id} className={styles.scene}>
@@ -117,31 +142,6 @@ export function AccountVisualExplorer() {
             )}
           </div>
         </div>
-      </div>
-      <div role="tablist" aria-label={lang ? 'Explore CTG One experiences' : 'Explorar experiencias CTG One'}
-        className={styles.rail}>
-        {experiences.map((experience, index) => {
-          const TileIcon = experience.icon;
-          const name = lang && 'nameEn' in experience ? experience.nameEn : experience.name;
-          return (
-            <button key={experience.id} type="button" role="tab" id={`account-experience-tab-${experience.id}`}
-              ref={node => { tabs.current[index] = node; }}
-              aria-selected={selected === index} aria-controls="account-experience-panel"
-              tabIndex={selected === index ? 0 : -1}
-              onClick={() => setSelected(index)} onKeyDown={event => navigate(event, index)}
-              className={styles.tile}>
-              <span className={styles.thumb} aria-hidden="true">
-                {'image' in experience
-                  ? <Image src={experience.image} alt="" fill sizes="80px" className={styles.thumbPhoto} />
-                  : <TileIcon size={21} />}
-              </span>
-              <span className={styles.tileText}>
-                <span className={styles.tileSector}>{experience.sector[lang]}</span>
-                <span className={styles.tileName}>{name}</span>
-              </span>
-            </button>
-          );
-        })}
       </div>
     </div>
   );

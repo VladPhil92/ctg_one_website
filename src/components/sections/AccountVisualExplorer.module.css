@@ -1,4 +1,5 @@
 .stage {
+  order: 0;
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(214, 174, 86, .25);
@@ -26,7 +27,7 @@
 .projects { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
 .projects a { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #ffffff35; border-radius: 20px; padding: 6px 10px; color: white; font-size: 12px; }
 .projects a:hover { border-color: #f1c75b; }
-.rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.rail { order: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .tile { display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0; padding: 9px; border: 1px solid #ffffff18; border-radius: 14px; background: #ffffff06; transition: background .2s, border-color .2s, transform .2s; }
 .tile:hover { background: #ffffff0d; border-color: #d6ae5680; }
 .tile[aria-selected=true] { border-color: #d6ae56; background: #d6ae5614; box-shadow: inset 0 2px #d6ae56; }

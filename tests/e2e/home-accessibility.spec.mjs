@@ -50,6 +50,8 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await dining.focus();
     await page.keyboard.press('ArrowRight');
     await expect(beer).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Tab');
+    await expect(accountValue.getByRole('tabpanel')).toBeFocused();
     await expect(accountValue.getByRole('link', { name: 'Ver oportunidades', exact: true })).toHaveAttribute('href', '/inversion');
     await expect(accountValue.getByText('La rentabilidad no está garantizada.', { exact: false })).toBeVisible();
     await technology.click();
