@@ -25,6 +25,14 @@ insert into auth.users (
   '{}'::jsonb,'{}'::jsonb,now(),now()
 );
 
+-- Synthetic identity binding for this isolated, rolled-back smoke fixture.
+insert into private.verified_identity_people(fingerprint,user_id)
+values (repeat('1',64),'22000000-0000-0000-0000-000000000001');
+insert into private.verified_identity_documents
+  (fingerprint,user_id,submission_id,document_kind,issuing_country,verified_by)
+values (repeat('2',64),'22000000-0000-0000-0000-000000000001',
+  '22000000-0000-0000-0000-000000000004','CO_CC','CO','22000000-0000-0000-0000-000000000002');
+
 update public.profiles
 set kyc_status = 'verified'
 where id = '22000000-0000-0000-0000-000000000001';
@@ -35,6 +43,54 @@ where id in (
   '22000000-0000-0000-0000-000000000002',
   '22000000-0000-0000-0000-000000000003'
 );
+
+
+-- Exercise the identity binding boundary with synthetic documents in the
+-- isolated database. All fixtures are rolled back at the end of this script.
+do $identity$
+declare
+  u1 uuid := '22000000-0000-0000-0000-000000000005';
+  u2 uuid := '22000000-0000-0000-0000-000000000006';
+  reviewer uuid := '22000000-0000-0000-0000-000000000002';
+  sub1 uuid; sub2 uuid; u uuid; sub uuid; typ text; path text;
+begin
+  insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,
+    raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  values
+    ('00000000-0000-0000-0000-000000000000',u1,'authenticated','authenticated','identity-one@example.invalid','',now(),'{}','{}',now(),now()),
+    ('00000000-0000-0000-0000-000000000000',u2,'authenticated','authenticated','identity-two@example.invalid','',now(),'{}','{}',now(),now());
+  foreach u in array array[u1,u2] loop
+    perform set_config('request.jwt.claim.sub',u::text,true);
+    perform set_config('request.jwt.claim.role','authenticated',true);
+    perform public.record_identity_consent();
+    sub := public.begin_kyc_submission();
+    if u=u1 then sub1:=sub; else sub2:=sub; end if;
+    typ := 'passport_bio';
+    path := u::text || '/' || sub::text || '/' || typ;
+    insert into storage.objects(bucket_id,name) values ('kyc-documents',path);
+    perform public.register_kyc_document(sub,typ,path);
+    perform public.finalize_kyc_submission(sub);
+  end loop;
+  perform public.approve_kyc_unique_identity_server(reviewer,sub1,'PASSPORT','CO','TEST12345',
+    true,true,'PERSONA PRUEBA UNO',date '1990-01-01',null);
+  begin
+    perform public.approve_kyc_unique_identity_server(reviewer,sub2,'PASSPORT','CO','TEST12345',
+      true,true,'PERSONA PRUEBA DOS',date '1991-01-01',null);
+    raise exception 'duplicate document was accepted';
+  exception when others then
+    if sqlerrm <> 'IDENTITY_ALREADY_BOUND' then raise; end if;
+  end;
+  begin
+    perform public.approve_kyc_unique_identity_server(reviewer,sub2,'PASSPORT','CO','OTHER12345',
+      true,true,'PERSONA PRUEBA UNO',date '1990-01-01',null);
+    raise exception 'duplicate person was accepted';
+  exception when others then
+    if sqlerrm <> 'PERSON_REVIEW_REQUIRED' then raise; end if;
+  end;
+  if (select kyc_status from public.profiles where id=u2) <> 'pending' then
+    raise exception 'duplicate identity changed verification status';
+  end if;
+end $identity$;
 
 -- Server-only proof submission: claim creation must leave COP untouched.
 select set_config('request.jwt.claim.role', 'service_role', true);
