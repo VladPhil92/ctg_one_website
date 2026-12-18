@@ -126,6 +126,7 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
         <div>
           <h1 className="text-3xl font-outfit font-bold text-white">Revisión de KYC</h1>
           <Link className="text-accent underline" href="/admin/kyc/recovery">Recuperación y alertas de identidad</Link>
+          <div><Link className="text-accent underline" href="/admin/kyc/provider">Resultados del proveedor</Link></div>
           <p className="mt-2 text-xs text-text-dim">Cola pendiente paginada · {totalCount} solicitudes finalizadas</p>
         </div>
       </div>
@@ -142,4 +143,5 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
     </div>
   );
 }
+
 
