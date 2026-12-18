@@ -249,3 +249,30 @@ $$;
 revoke all on function private.guard_profile_identity_binding() from public,anon,authenticated;
 create trigger profile_verified_identity_binding before insert or update of kyc_status on public.profiles
 for each row execute function private.guard_profile_identity_binding();
+
+-- A resumed intake may switch document type. Remove obsolete registrations
+-- only after Storage has removed the corresponding private objects.
+create function public.clear_kyc_alternate_documents(p_submission_id uuid, p_kind text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_user uuid := auth.uid();
+begin
+  if v_user is null or p_kind not in ('CO_CC','PASSPORT') or p_kind is null then
+    raise exception 'invalid request';
+  end if;
+  perform 1 from public.kyc_submissions where id=p_submission_id and user_id=v_user
+    and intake_state='uploading' for update;
+  if not found then raise exception 'kyc intake not available'; end if;
+  if exists (select 1 from public.kyc_documents d join storage.objects o
+    on o.bucket_id='kyc-documents' and o.name=d.storage_path
+    where d.submission_id=p_submission_id and
+      ((p_kind='CO_CC' and d.document_type='passport_bio') or
+       (p_kind='PASSPORT' and d.document_type in ('cedula_front','cedula_back')))) then
+    raise exception 'alternate storage objects must be removed first';
+  end if;
+  delete from public.kyc_documents d where d.submission_id=p_submission_id and
+    ((p_kind='CO_CC' and d.document_type='passport_bio') or
+     (p_kind='PASSPORT' and d.document_type in ('cedula_front','cedula_back')));
+end;
+$$;
+revoke all on function public.clear_kyc_alternate_documents(uuid,text) from public,anon;
+grant execute on function public.clear_kyc_alternate_documents(uuid,text) to authenticated;
