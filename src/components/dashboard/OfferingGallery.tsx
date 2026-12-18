@@ -13,7 +13,7 @@ export function OfferingGallery({ offeringId }: { offeringId: string }) {
   return <figure className="-mx-5 -mt-5 mb-5 overflow-hidden rounded-t-2xl sm:-mx-6 sm:-mt-6">
     <div className="relative aspect-[16/10] bg-[#080a0c]">
       <Image src={current.src} alt={current.caption} fill sizes="(max-width: 1024px) 90vw, 380px"
-        className="object-cover" />
+        className={offeringId === 'worldmakers' ? 'object-contain' : 'object-cover'} />
       {images.length > 1 && <div className="absolute inset-x-3 bottom-3 flex items-center justify-between">
         <button type="button" aria-label="Imagen anterior" onClick={() => setIndex((index + images.length - 1) % images.length)}
           className="grid h-10 w-10 place-items-center rounded-full bg-black/75 text-white"><ChevronLeft size={20} /></button>
