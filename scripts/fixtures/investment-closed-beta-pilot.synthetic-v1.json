@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0162",
-    "schemaMigrationName": "system_health_server_boundary",
-    "schemaMigrationCount": 161,
+    "schemaMigration": "0163",
+    "schemaMigrationName": "account_deletion_requests",
+    "schemaMigrationCount": 162,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
