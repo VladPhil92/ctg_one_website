@@ -12,8 +12,8 @@ const poppins = Poppins({
   weight: ['400', '500', '600', '700', '800'],
 });
 
-const title = 'Nvet Care | Atención veterinaria conectada en Cartagena';
-const description = 'Nvet Care está en desarrollo en Cartagena y construye una experiencia para conectar familias y profesionales veterinarios, coordinar atención a domicilio y mantener el contexto de cada mascota.';
+const title = 'New Vet Care App | Atención veterinaria conectada en Cartagena';
+const description = 'New Vet Care App está en desarrollo en Cartagena y construye una experiencia para conectar familias y profesionales veterinarios, coordinar atención a domicilio y mantener el contexto de cada mascota.';
 
 export const metadata: Metadata = {
   title,
@@ -27,13 +27,13 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/images/nvetcareapp/mission-banner.jpg',
-        alt: 'Nvet Care',
+        alt: 'New Vet Care App',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nvet Care',
+    title: 'New Vet Care App',
     description: 'Atención veterinaria conectada para familias y profesionales. En desarrollo en Cartagena.',
     images: ['/images/nvetcareapp/mission-banner.jpg'],
   },

@@ -26,7 +26,7 @@ function formatCop(value: number): string {
 }
 
 function providerName(vet: NvetVetSearchItem): string {
-  return [vet.user.firstName, vet.user.lastName].filter(Boolean).join(' ').trim() || 'Veterinario Nvet Care';
+  return [vet.user.firstName, vet.user.lastName].filter(Boolean).join(' ').trim() || 'Veterinario New Vet Care App';
 }
 
 function minimumPrice(vet: NvetVetSearchItem): number | null {
@@ -139,7 +139,7 @@ export function ClientServicesMarketplace({
     return (
       <main className="min-h-screen bg-[#F2F4F7] px-4 py-10 sm:px-8 sm:py-14">
         <div className="mx-auto max-w-5xl rounded-3xl border border-[#B45309]/20 bg-white p-8 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#B45309]">Servicios Nvet Care</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#B45309]">Servicios New Vet Care App</p>
           <h1 className="mt-2 text-2xl font-semibold text-[#0D1B2A]">El marketplace veterinario no está disponible temporalmente</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#5B6670]">
             No mostramos profesionales ni servicios simulados. Intenta nuevamente más tarde o revisa tus citas y el expediente de tus mascotas.
@@ -166,7 +166,7 @@ export function ClientServicesMarketplace({
             </div>
             <h1 className="mt-2 text-2xl font-semibold text-[#0D1B2A]">Encuentra servicios veterinarios y agenda atención</h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-[#5B6670]">
-              Explora profesionales aprobados por Nvet Care, sus servicios publicados, tarifas vigentes y disponibilidad declarada. La reserva final vuelve a validar servicio, precio y horario antes de crear la cita.
+              Explora profesionales aprobados por New Vet Care App, sus servicios publicados, tarifas vigentes y disponibilidad declarada. La reserva final vuelve a validar servicio, precio y horario antes de crear la cita.
             </p>
           </div>
           <Link href="/nvetcareapp/dashboard/reservar" className="inline-flex items-center gap-2 rounded-xl bg-[#0D1B2A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#172B3F]">
@@ -228,7 +228,7 @@ export function ClientServicesMarketplace({
               {activeQuery || availableNowOnly ? 'No encontramos profesionales con esos criterios' : 'Aún no hay profesionales verificados publicados'}
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-[#5B6670]">
-              Nvet Care solo publica perfiles que han superado la verificación. Puedes ajustar la búsqueda o preparar el expediente de tus mascotas mientras ampliamos la oferta real.
+              New Vet Care App solo publica perfiles que han superado la verificación. Puedes ajustar la búsqueda o preparar el expediente de tus mascotas mientras ampliamos la oferta real.
             </p>
           </section>
         ) : (

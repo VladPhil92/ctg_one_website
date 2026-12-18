@@ -36,7 +36,7 @@ const [mainSignIn, authCallback, nvetSignIn] = await Promise.all([
 for (const [name, source] of [
   ['main sign-in page', mainSignIn],
   ['auth callback route', authCallback],
-  ['Nvet Care sign-in form', nvetSignIn],
+  ['New Vet Care App sign-in form', nvetSignIn],
 ]) {
   assert.match(source, /safeRedirectPath/, `${name} must validate its "next" redirect target with safeRedirectPath.`);
   assert.doesNotMatch(

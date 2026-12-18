@@ -237,7 +237,7 @@ export default function ReferenceDashboard() {
           <SidebarItem href="/dashboard/wallet" icon={<WalletCards size={18} />} label="Wallet" />
           <SidebarItem href="/inversion/app" icon={<BarChart3 size={18} />} label="Inversiones" />
           <SidebarItem href="/products" icon={<Box size={18} />} label="Productos" />
-          <SidebarItem href="/nvetcareapp" icon={<PawPrint size={18} />} label="Nvet Care" />
+          <SidebarItem href="/nvetcareapp" icon={<PawPrint size={18} />} label="New Vet Care App" />
           <SidebarItem href="/dashboard/kyc" icon={<ShieldCheck size={18} />} label="Identidad" />
           <SidebarItem href="/services" icon={<ShoppingBag size={18} />} label="Servicios" />
           <SidebarItem href="/products" icon={<Compass size={18} />} label="Explorar" chevron />
@@ -357,7 +357,7 @@ export default function ReferenceDashboard() {
                 <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 2xl:grid-cols-4">
                   <ActionCard href="/dashboard/wallet" icon={<WalletCards size={27} />} title="Mi Wallet" subtitle="Saldo, activos y movimientos" />
                   <ActionCard href="/inversion/app" icon={<BarChart3 size={27} />} title="Invertir" subtitle="Explorar oportunidades" />
-                  <ActionCard href="/nvetcareapp" icon={<PawPrint size={27} />} title="Nvet Care" subtitle="Cuidado veterinario" />
+                  <ActionCard href="/nvetcareapp" icon={<PawPrint size={27} />} title="New Vet Care App" subtitle="Cuidado veterinario" />
                   <ActionCard href="/products" icon={<ShoppingBag size={27} />} title="Productos" subtitle="Tienda y servicios" />
                 </div>
               </section>

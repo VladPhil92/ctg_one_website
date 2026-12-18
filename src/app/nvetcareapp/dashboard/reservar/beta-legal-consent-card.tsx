@@ -107,7 +107,7 @@ export function BetaLegalConsentCard({ onAcceptanceChange }: { onAcceptanceChang
             <div className="mt-3 space-y-3">
               <label className="flex cursor-pointer items-start gap-2 text-xs leading-5 text-[#33414D]">
                 <input className="mt-1" type="checkbox" checked={checked} onChange={(event) => setChecked(event.target.checked)} />
-                <span>He leído y acepto los Términos y la Política de Privacidad vigentes de Nvet Care.</span>
+                <span>He leído y acepto los Términos y la Política de Privacidad vigentes de New Vet Care App.</span>
               </label>
               <button
                 type="button"

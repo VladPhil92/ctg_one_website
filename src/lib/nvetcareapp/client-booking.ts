@@ -196,7 +196,7 @@ export async function requireNvetClient(accessToken: string): Promise<NvetResult
     return {
       ok: false,
       status: currentUser.status,
-      message: currentUser.status === 401 ? 'No autenticado' : 'No se pudo validar la sesión de Nvet Care',
+      message: currentUser.status === 401 ? 'No autenticado' : 'No se pudo validar la sesión de New Vet Care App',
     };
   }
   if (currentUser.user.role !== 'CLIENT') {

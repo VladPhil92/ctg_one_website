@@ -31,7 +31,7 @@ async function expectVisualLibraryImagesLoaded(page) {
   }
 }
 
-test.describe('Nvet Care responsive public landing', () => {
+test.describe('New Vet Care App responsive public landing', () => {
   test('desktop keeps the hero, service hierarchy and visual library stable', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(route, { waitUntil: 'networkidle' });

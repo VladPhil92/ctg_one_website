@@ -3,18 +3,18 @@ import { NvetLegalPage } from '@/components/nvet/NvetLegalPage';
 import { NVET_COOKIE_POLICY_VERSION } from '@/lib/nvetcareapp/legal';
 
 export const metadata: Metadata = {
-  title: 'Cookies | Nvet Care',
-  description: 'Política de cookies y tecnologías similares de Nvet Care.',
+  title: 'Cookies | New Vet Care App',
+  description: 'Política de cookies y tecnologías similares de New Vet Care App.',
   alternates: { canonical: 'https://ctgone.com/nvetcareapp/cookies' },
 };
 
 export default function NvetCookiesPage() {
   return (
-    <NvetLegalPage eyebrow="Preferencias de navegación" title="Política de Cookies de Nvet Care" version={NVET_COOKIE_POLICY_VERSION}>
+    <NvetLegalPage eyebrow="Preferencias de navegación" title="Política de Cookies de New Vet Care App" version={NVET_COOKIE_POLICY_VERSION}>
       <section>
         <p>
           Esta política explica las cookies, almacenamiento local y tecnologías similares utilizadas en las superficies web
-          de Nvet Care. El control “Cookies” permite revisar y modificar las preferencias en cualquier momento.
+          de New Vet Care App. El control “Cookies” permite revisar y modificar las preferencias en cualquier momento.
         </p>
       </section>
 
@@ -39,7 +39,7 @@ export default function NvetCookiesPage() {
       <section>
         <h2>3. Marketing</h2>
         <p className="mt-3">
-          Las cookies de marketing no están habilitadas en esta versión de Nvet Care. Si en el futuro se integran redes
+          Las cookies de marketing no están habilitadas en esta versión de New Vet Care App. Si en el futuro se integran redes
           publicitarias, remarketing o perfiles comerciales, la política y el panel de consentimiento deberán actualizarse
           antes de su activación.
         </p>

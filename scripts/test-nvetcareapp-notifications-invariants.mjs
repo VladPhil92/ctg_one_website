@@ -49,4 +49,4 @@ assert.match(layout, /!userResult\.user\.isVetTesterMode/, 'Dashboard chrome mus
 assert.match(layout, /role === 'CLIENT' \|\| role === 'VET'/, 'Unread badge must be scoped to CLIENT and VET roles.');
 assert.match(layout, /href="\/nvetcareapp\/dashboard\/notificaciones"/, 'Authenticated CLIENT/VET chrome must link to the notification center.');
 
-console.log('Nvet Care durable notification inbox invariants: PASS');
+console.log('New Vet Care App durable notification inbox invariants: PASS');

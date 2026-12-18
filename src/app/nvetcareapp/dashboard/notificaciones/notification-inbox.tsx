@@ -90,7 +90,7 @@ export function NotificationInbox({ initialItems }: { initialItems: Notification
   }
 
   return (
-    <section className="space-y-4" aria-label="Centro de notificaciones Nvet Care">
+    <section className="space-y-4" aria-label="Centro de notificaciones New Vet Care App">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[#5B6670]">
           {unread > 0 ? `${unread} notificación${unread === 1 ? '' : 'es'} sin leer` : 'No tienes notificaciones pendientes de lectura'}

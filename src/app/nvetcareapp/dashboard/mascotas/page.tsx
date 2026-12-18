@@ -23,7 +23,7 @@ export default async function NvetPetsPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">Nvet Care · Salud conectada</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">New Vet Care App · Salud conectada</p>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0D1B2A] sm:text-3xl">Mis mascotas</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5B6670]">
               Construye el expediente base de tus mascotas desde ahora. Esta información queda lista para citas y seguimiento cuando haya profesionales verificados disponibles.

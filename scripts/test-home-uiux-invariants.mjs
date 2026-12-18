@@ -108,8 +108,8 @@ assert.match(navbar, /PLATFORM_NAV_ITEMS/, 'Secondary surfaces must remain group
 assert.match(navbar, /aria-haspopup="menu"/, 'Explore grouping must expose accessible menu semantics.');
 assert.match(productShowcases, /href="\/craft-beer"/, 'Craft Beer must have a direct public product path.');
 assert.match(productShowcases, /href="\/inversion"/, 'Investment must remain a distinct path from beer purchasing.');
-assert.match(productShowcases, /href="\/nvetcareapp"/, 'Nvet Care must have a direct public product path.');
-assert.match(productShowcases, /Nvet Care · En desarrollo/, 'Nvet Care must communicate its development status in plain language.');
+assert.match(productShowcases, /href="\/nvetcareapp"/, 'New Vet Care App must have a direct public product path.');
+assert.match(productShowcases, /New Vet Care App · En desarrollo/, 'New Vet Care App must communicate its development status in plain language.');
 assert.match(spotlight, /variant="primary"[\s\S]*?variant="ghost"/, 'Investment spotlight must keep one primary CTA and a subordinate ghost CTA on its own surface.');
 assert.doesNotMatch(spotlight, /ctgone\.com\/inversion/, 'Investment spotlight must not duplicate its primary CTA with a raw-path link.');
 
@@ -128,7 +128,7 @@ assert.match(hero, /href="\/inversion"/, 'Hero must link directly to the investm
 assert.match(hero, /<BlockchainNetwork size="lg" interactive\s*\/>/, 'Hero must expose the interactive CTG ecosystem network as its primary visual.');
 assert.match(hero, /Arquitectura del ecosistema/, 'Hero must explain the ecosystem architecture in Spanish.');
 assert.doesNotMatch(hero, /href="\/craft-beer"/, 'Hero must not duplicate the Craft Beer product card already present in the product showcase.');
-assert.doesNotMatch(hero, /href="\/nvetcareapp"/, 'Hero must not duplicate the Nvet Care product card already present in the product showcase.');
+assert.doesNotMatch(hero, /href="\/nvetcareapp"/, 'Hero must not duplicate the New Vet Care App product card already present in the product showcase.');
 assert.doesNotMatch(hero, /scale-\[/, 'Hero must not create mobile whitespace by transform-scaling a fixed-size composition.');
 assert.match(network, /aspect-square w-full/, 'Ecosystem diagram must retain its responsive intrinsic layout in the hero and dedicated surfaces.');
 
@@ -136,7 +136,7 @@ assert.match(network, /aspect-square w-full/, 'Ecosystem diagram must retain its
 assert.match(footer, /<h2 className="sr-only">/, 'Footer region must have an explicit H2 landmark heading.');
 assert.match(footer, /<h3 className=/, 'Footer columns must sit under the footer H2 as H3 headings.');
 assert.doesNotMatch(footer, /<h4/, 'Footer must not reintroduce H4 column headings.');
-assert.match(footer, /href: '\/nvetcareapp'/, 'Footer must expose Nvet Care publicly.');
+assert.match(footer, /href: '\/nvetcareapp'/, 'Footer must expose New Vet Care App publicly.');
 assert.match(footer, /href: '\/craft-beer'/, 'Footer must expose CTG Craft Beer publicly.');
 
 // CONT-02 — improve route consistency without breaking established product contracts.
@@ -144,7 +144,7 @@ assert.match(nextConfig, /source:\s*'\/privacidad'[\s\S]*?destination:\s*'\/priv
 assert.match(nextConfig, /source:\s*'\/investment'[\s\S]*?destination:\s*'\/inversion'/, 'English investment alias must preserve the established /inversion product namespace.');
 assert.match(sitemap, /path:\s*'\/privacy'/, 'Sitemap must publish the canonical privacy route.');
 assert.match(sitemap, /path:\s*'\/craft-beer'/, 'Sitemap must publish the Craft Beer hub.');
-assert.match(sitemap, /path:\s*'\/nvetcareapp'/, 'Sitemap must publish Nvet Care.');
+assert.match(sitemap, /path:\s*'\/nvetcareapp'/, 'Sitemap must publish New Vet Care App.');
 assert.doesNotMatch(sitemap, /path:\s*'\/privacidad'/, 'Legacy privacy route must not remain in the public sitemap.');
 assert.match(privacyLayout, /canonical:\s*'https:\/\/ctgone\.com\/privacy'/, 'Privacy route must self-canonicalize.');
 

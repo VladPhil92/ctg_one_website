@@ -253,7 +253,7 @@ export function VetTesterDashboard() {
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8BE0B5]">Nvet Care · Vet Tester</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8BE0B5]">New Vet Care App · Vet Tester</p>
                 <span className="rounded-full border border-[#D4A24C]/35 bg-[#D4A24C]/15 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-[#F0CD85]">No productivo</span>
               </div>
               <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Dashboard veterinario completo para pruebas de SUPERADMIN</h1>
