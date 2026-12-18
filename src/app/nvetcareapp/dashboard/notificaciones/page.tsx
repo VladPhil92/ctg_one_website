@@ -39,7 +39,7 @@ export default async function NvetNotificationsPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-7">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">
-            New Vet Care App · Notification OS
+            New Vets Care App · Notification OS
           </p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0D1B2A] sm:text-3xl">
             Notificaciones

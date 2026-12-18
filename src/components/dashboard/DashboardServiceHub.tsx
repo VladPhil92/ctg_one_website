@@ -115,7 +115,7 @@ export function DashboardServiceHub() {
               Un acceso para todo el ecosistema
             </h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-white/45">
-              Wallet, inversión, Craft Beer, New Vet Care App, VÉRTICE OS, Token, conocimiento y educación organizados desde un único centro de servicios.
+              Wallet, inversión, Craft Beer, New Vets Care App, VÉRTICE OS, Token, conocimiento y educación organizados desde un único centro de servicios.
             </p>
           </div>
 

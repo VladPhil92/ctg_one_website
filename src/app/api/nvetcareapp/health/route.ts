@@ -8,7 +8,7 @@ const NO_STORE_HEADERS = {
 };
 
 /**
- * Public, credential-free readiness probe for the New Vet Care App BFF -> backend
+ * Public, credential-free readiness probe for the New Vets Care App BFF -> backend
  * dependency. It intentionally returns only coarse health metadata: no
  * upstream URL, credentials, database details or provider error payloads.
  *

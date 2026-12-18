@@ -103,7 +103,7 @@ export default async function GovernancePage() {
                   Identidad raíz única
                 </span>
               </div>
-              <h1 className="text-2xl font-bold sm:text-3xl">Centro de gobierno de New Vet Care App</h1>
+              <h1 className="text-2xl font-bold sm:text-3xl">Centro de gobierno de New Vets Care App</h1>
               <p className="mt-2 text-sm leading-6 text-white/70">
                 Control institucional de usuarios, veterinarios, operación clínica, tesorería, seguridad y auditoría desde una sola superficie privilegiada.
               </p>

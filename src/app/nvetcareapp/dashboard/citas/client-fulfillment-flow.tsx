@@ -144,7 +144,7 @@ export function ClientFulfillmentFlow({
       <div className="mx-auto max-w-5xl">
         <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#34B27A]">New Vet Care App</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#34B27A]">New Vets Care App</p>
             <h1 className="mt-1 text-2xl font-semibold text-[#0D1B2A]">Pagos, servicio y calificación</h1>
             <p className="mt-2 max-w-2xl text-sm text-[#5B6670]">
               Sigue el estado operativo de cada cita, registra la transferencia para verificación y califica el servicio cuando termine.

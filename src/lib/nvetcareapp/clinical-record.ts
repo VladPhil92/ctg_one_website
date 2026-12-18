@@ -223,7 +223,7 @@ export async function fetchNvetClinicalRecord(
     return {
       ok: false,
       status: 502,
-      message: 'No se pudo contactar el servicio clínico de New Vet Care App',
+      message: 'No se pudo contactar el servicio clínico de New Vets Care App',
     };
   }
 }

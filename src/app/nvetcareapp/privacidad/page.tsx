@@ -4,17 +4,17 @@ import { NvetLegalPage } from '@/components/nvet/NvetLegalPage';
 import { NVET_BETA_PRIVACY_VERSION } from '@/lib/nvetcareapp/legal';
 
 export const metadata: Metadata = {
-  title: 'Privacidad | New Vet Care App',
-  description: 'Política y aviso de privacidad de New Vet Care App para el tratamiento de datos personales en Colombia.',
+  title: 'Privacidad | New Vets Care App',
+  description: 'Política y aviso de privacidad de New Vets Care App para el tratamiento de datos personales en Colombia.',
   alternates: { canonical: 'https://ctgone.com/nvetcareapp/privacidad' },
 };
 
 export default function NvetPrivacyPage() {
   return (
-    <NvetLegalPage eyebrow="Privacidad y datos personales" title="Política de Privacidad de New Vet Care App" version={NVET_BETA_PRIVACY_VERSION}>
+    <NvetLegalPage eyebrow="Privacidad y datos personales" title="Política de Privacidad de New Vets Care App" version={NVET_BETA_PRIVACY_VERSION}>
       <section>
         <p>
-          New Vet Care App es una experiencia digital de CTG One Technology para coordinar servicios veterinarios y conservar
+          New Vets Care App es una experiencia digital de CTG One Technology para coordinar servicios veterinarios y conservar
           el contexto operativo de cada mascota. Esta política explica qué información se trata, para qué se utiliza,
           con quién puede procesarse y cómo ejercer los derechos del titular.
         </p>
@@ -57,7 +57,7 @@ export default function NvetPrivacyPage() {
       <section>
         <h2>3. Autorización y consentimiento</h2>
         <p className="mt-3">
-          Cuando la normativa exige autorización, Nvet solicita una acción afirmativa previa e informada. La aceptación de
+          Cuando la normativa exige autorización, Nvets solicita una acción afirmativa previa e informada. La aceptación de
           términos, privacidad y consentimientos específicos se registra por versión y fecha cuando el flujo lo requiere.
           Las comunicaciones de marketing, cuando lleguen a habilitarse, deben manejarse de forma separada de los avisos
           estrictamente necesarios para prestar el servicio.
@@ -67,7 +67,7 @@ export default function NvetPrivacyPage() {
       <section>
         <h2>4. Proveedores e integraciones</h2>
         <p className="mt-3">
-          Para operar Nvet pueden intervenir proveedores tecnológicos bajo el alcance realmente habilitado en producción.
+          Para operar Nvets pueden intervenir proveedores tecnológicos bajo el alcance realmente habilitado en producción.
           La configuración actual contempla infraestructura de Railway, almacenamiento de archivos mediante Cloudinary,
           entrega de correo mediante SendGrid cuando el canal productivo se encuentra activo, observabilidad con Sentry y
           federación opcional de identidad con CTG One/Supabase. Los medios de pago se declaran únicamente cuando hayan
@@ -83,7 +83,7 @@ export default function NvetPrivacyPage() {
         <h2>5. Transferencias y transmisiones internacionales</h2>
         <p className="mt-3">
           Algunos proveedores de infraestructura pueden procesar información fuera de Colombia. Cuando aplique una
-          transferencia o transmisión internacional de datos, Nvet debe mantener la relación jurídica, instrucciones y
+          transferencia o transmisión internacional de datos, Nvets debe mantener la relación jurídica, instrucciones y
           salvaguardas exigibles conforme al régimen colombiano de protección de datos.
         </p>
       </section>
@@ -112,14 +112,14 @@ export default function NvetPrivacyPage() {
         </p>
         <p className="mt-3">
           Solicitudes: <a href="mailto:direccion@ctgone.com">direccion@ctgone.com</a>. La eliminación de cuenta también
-          dispone de un flujo de autoservicio desde el centro de cuenta de Nvet.
+          dispone de un flujo de autoservicio desde el centro de cuenta de Nvets.
         </p>
       </section>
 
       <section>
         <h2>8. Cookies y tecnologías similares</h2>
         <p className="mt-3">
-          Nvet distingue tecnologías necesarias de analíticas opcionales. Puedes aceptar, rechazar o modificar las
+          Nvets distingue tecnologías necesarias de analíticas opcionales. Puedes aceptar, rechazar o modificar las
           preferencias desde el control de Cookies visible en la interfaz. Consulta la{' '}
           <Link href="/nvetcareapp/cookies">Política de Cookies</Link>.
         </p>

@@ -136,7 +136,7 @@ export function BetaOperationsPanel({ snapshot }: { snapshot: NvetBetaOperations
       setFeedback('La autorización debe durar entre 1 y 168 horas.');
       return;
     }
-    if (!window.confirm('Nvet revalidará todos los gates antes de emitir la autorización. ¿Continuar?')) return;
+    if (!window.confirm('Nvets revalidará todos los gates antes de emitir la autorización. ¿Continuar?')) return;
     await mutate(
       'activation/authorize',
       {
@@ -358,7 +358,7 @@ export function BetaOperationsPanel({ snapshot }: { snapshot: NvetBetaOperations
 
       <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
         <h2 className="font-bold text-[#0D1B2A]">Frontera de activación</h2>
-        <p className="mt-2">Esta consola no cambia automáticamente Railway ni autoriza un lanzamiento comercial. Una autorización activa sigue requiriendo que el proveedor tenga la configuración correcta y que Nvet revalide evidencia, cohorte, cobertura veterinaria, soporte y mercado en cada reserva.</p>
+        <p className="mt-2">Esta consola no cambia automáticamente Railway ni autoriza un lanzamiento comercial. Una autorización activa sigue requiriendo que el proveedor tenga la configuración correcta y que Nvets revalide evidencia, cohorte, cobertura veterinaria, soporte y mercado en cada reserva.</p>
       </section>
     </div>
   );

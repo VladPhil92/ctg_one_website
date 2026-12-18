@@ -28,7 +28,7 @@ export default async function NvetPetHealthPage({ params }: { params: Promise<{ 
       <main className="min-h-screen bg-[#F2F4F7] px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl rounded-3xl border border-[#0D1B2A]/10 bg-white p-8 text-center">
           <h1 className="text-lg font-bold text-[#0D1B2A]">No pudimos sincronizar el expediente de salud</h1>
-          <p className="mt-2 text-sm text-[#5B6670]">New Vet Care App no sustituirá los datos reales por información simulada.</p>
+          <p className="mt-2 text-sm text-[#5B6670]">New Vets Care App no sustituirá los datos reales por información simulada.</p>
         </div>
       </main>
     );
@@ -45,7 +45,7 @@ export default async function NvetPetHealthPage({ params }: { params: Promise<{ 
             <Link href="/nvetcareapp/dashboard/mascotas" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#237754] hover:text-[#1B6144]">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Mis mascotas
             </Link>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">New Vet Care App · Salud longitudinal</p>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">New Vets Care App · Salud longitudinal</p>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0D1B2A] sm:text-3xl">Salud preventiva · {pet.name}</h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-[#5B6670]">
               Mantén un registro estructurado de prevención y antecedentes conocidos para que futuras atenciones comiencen con mejor contexto.

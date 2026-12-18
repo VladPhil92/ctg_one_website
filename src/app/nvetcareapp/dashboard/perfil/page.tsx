@@ -37,13 +37,13 @@ export default async function NvetClientProfilePage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-7">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">
-            New Vet Care App · Account Center
+            New Vets Care App · Account Center
           </p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0D1B2A] sm:text-3xl">
             Perfil y cuenta
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[#5B6670]">
-            Administra tus datos de contacto Nvet y revisa el estado de seguridad de tu cuenta sin crear una identidad paralela a CTG One.
+            Administra tus datos de contacto Nvets y revisa el estado de seguridad de tu cuenta sin crear una identidad paralela a CTG One.
           </p>
         </div>
 
@@ -52,7 +52,7 @@ export default async function NvetClientProfilePage() {
           <div>
             <p className="text-sm font-semibold text-[#0D1B2A]">Una identidad, un alcance claro</p>
             <p className="mt-1 text-xs leading-5 text-[#5B6670]">
-              Tu correo e identidad de acceso son de solo lectura en esta superficie. Aquí solo se modifican nombre, apellido y teléfono del perfil Nvet. Las notificaciones in-app están activas; correo y push no se presentan como canales desplegados todavía.
+              Tu correo e identidad de acceso son de solo lectura en esta superficie. Aquí solo se modifican nombre, apellido y teléfono del perfil Nvets. Las notificaciones in-app están activas; correo y push no se presentan como canales desplegados todavía.
             </p>
           </div>
         </div>

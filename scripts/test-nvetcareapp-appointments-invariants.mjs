@@ -228,4 +228,4 @@ assert.doesNotMatch(vetOperationsFlow, /confirm-transfer|reject-transfer|liquida
 assert.match(dashboardLayout, /role === 'VET'/, 'Dashboard must expose VET actions only to VET users.');
 assert.match(dashboardLayout, /\/nvetcareapp\/dashboard\/servicios/, 'VET dashboard must expose the service-operations journey.');
 
-console.log('New Vet Care App appointments invariants: PASS');
+console.log('New Vets Care App appointments invariants: PASS');

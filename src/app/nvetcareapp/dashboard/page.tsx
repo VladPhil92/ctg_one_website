@@ -296,7 +296,7 @@ function ClientDashboardHome({
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
   const latestAppointments = appointments.slice(0, 3);
   const onboarding = [
-    { label: 'Cuenta New Vet Care App activa', done: true },
+    { label: 'Cuenta New Vets Care App activa', done: true },
     { label: 'Registrar primera mascota', done: petsAvailable && pets.length > 0 },
     { label: 'Crear primera solicitud o cita', done: appointmentsAvailable && appointments.length > 0 },
   ];
@@ -308,7 +308,7 @@ function ClientDashboardHome({
         <section className="overflow-hidden rounded-3xl bg-[#0D1B2A] p-6 text-white sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8BE0B5]">New Vet Care App · Centro de cuidado</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8BE0B5]">New Vets Care App · Centro de cuidado</p>
               <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl" style={poppinsFont}>
                 Hola, {firstName}. Todo el cuidado de tus mascotas, en un solo lugar.
               </h1>
@@ -463,7 +463,7 @@ function ClientDashboardHome({
 
         <section className="mt-8">
           <div className="mb-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#34B27A]">Servicios New Vet Care App</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#34B27A]">Servicios New Vets Care App</p>
             <h2 className="mt-1 text-lg font-bold text-[#0D1B2A]">Funcionalidades del ecosistema</h2>
             <p className="mt-1 max-w-2xl text-xs leading-5 text-[#5B6670]">El estado de cada servicio refleja lo que realmente puede utilizarse hoy. Las capacidades dependientes de veterinarios no se presentan como disponibles.</p>
           </div>
@@ -545,7 +545,7 @@ export default async function NvetDashboardPage() {
 
   if (!userResult.ok) {
     return (
-      <DashboardShell title="Panel de New Vet Care App" subtitle="No se pudo cargar tu cuenta.">
+      <DashboardShell title="Panel de New Vets Care App" subtitle="No se pudo cargar tu cuenta.">
         <ErrorPanel message="No se pudo cargar tu cuenta en este momento." />
       </DashboardShell>
     );
@@ -563,7 +563,7 @@ export default async function NvetDashboardPage() {
       redirect('/nvetcareapp/iniciar-sesion');
     }
     return (
-      <DashboardShell title="Panel de New Vet Care App" subtitle="Métricas generales de la operación.">
+      <DashboardShell title="Panel de New Vets Care App" subtitle="Métricas generales de la operación.">
         {result.ok ? (
           <>
             <div className="mb-4 flex flex-wrap gap-4">

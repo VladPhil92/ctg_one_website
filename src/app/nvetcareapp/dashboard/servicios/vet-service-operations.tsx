@@ -188,7 +188,7 @@ export function VetServiceOperations({
       <div className="mx-auto max-w-6xl">
         <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#34B27A]">New Vet Care App · Operación VET</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#34B27A]">New Vets Care App · Operación VET</p>
             <h1 className="mt-1 text-2xl font-semibold text-[#0D1B2A]">Servicios de {firstName}</h1>
             <p className="mt-2 max-w-3xl text-sm text-[#5B6670]">
               Valida la evidencia de transferencia, inicia únicamente citas con pago confirmado, registra el diagnóstico y completa la atención.

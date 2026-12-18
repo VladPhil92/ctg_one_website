@@ -19,7 +19,7 @@ export async function GET() {
       cache: 'no-store',
     });
   } catch {
-    return NextResponse.json({ message: 'No se pudo contactar New Vet Care App' }, { status: 502 });
+    return NextResponse.json({ message: 'No se pudo contactar New Vets Care App' }, { status: 502 });
   }
 
   if (!upstream.ok) {

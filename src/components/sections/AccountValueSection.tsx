@@ -55,8 +55,8 @@ export const AccountValueSection: React.FC = () => {
       sector: es ? 'Tecnología' : 'Technology',
       name: es ? 'Desarrollo y Software' : 'Development and Software',
       description: es
-        ? 'Explora nuestros proyectos de software: World Makers, New Vet Care App, MyLearning y VÉRTICE.'
-        : 'Explore our software projects: World Makers, New Vet Care App, MyLearning and VÉRTICE.',
+        ? 'Explora nuestros proyectos de software: World Makers, New Vets Care App, MyLearning y VÉRTICE.'
+        : 'Explore our software projects: World Makers, New Vets Care App, MyLearning and VÉRTICE.',
       href: '#desarrollo-tecnologico',
     },
     {
