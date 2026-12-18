@@ -22,6 +22,7 @@ export default function RestablecerContrasenaPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const copy = es
@@ -58,10 +59,11 @@ export default function RestablecerContrasenaPage() {
     }
 
     let mounted = true;
-    void fetch('/api/account/recovery', { cache: 'no-store' }).then(r => r.json()).then((result: { valid: boolean }) => {
+    void fetch('/api/account/recovery', { cache: 'no-store' }).then(r => r.json()).then((result: { valid: boolean; mfaRequired?: boolean }) => {
       if (!mounted) return;
+      setMfaRequired(Boolean(result.mfaRequired));
       setReady(result.valid);
-      setError(result.valid ? null : copy.invalidLink);
+      setError(result.valid || result.mfaRequired ? null : copy.invalidLink);
     }).catch(() => {
       if (mounted) { setReady(false); setError(copy.invalidLink); }
     });
@@ -102,6 +104,10 @@ export default function RestablecerContrasenaPage() {
 
   return (
     <form noValidate onSubmit={(event) => { event.preventDefault(); void handleSubmit(); }}>
+      {mfaRequired && <p role="status" className="mb-4 text-sm text-text-muted">
+        {es ? 'Verifica tu segundo factor para continuar. ' : 'Verify your second factor to continue. '}
+        <Link className="text-accent underline" href="/dashboard/seguridad/mfa?next=%2Frestablecer-contrasena">{es ? 'Verificar' : 'Verify'}</Link>
+      </p>}
       <h1 className="mb-1 font-outfit text-2xl font-semibold tracking-tight text-white">{copy.title}</h1>
       <p className="mb-8 text-sm leading-relaxed text-text-muted">{copy.subtitle}</p>
       <AuthInput
