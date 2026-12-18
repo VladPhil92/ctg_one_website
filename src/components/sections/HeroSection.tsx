@@ -44,7 +44,7 @@ export const HeroSection: React.FC = () => {
       data-identity-status={identityStatus}
       data-data-status={dataStatus}
       data-ai-status={aiStatus}
-      className={`${styles.theme} ${styles.heroShell} relative overflow-hidden pb-16 pt-28 sm:pb-20 sm:pt-32 md:pt-36 lg:min-h-screen lg:pb-20 lg:pt-36 xl:pt-40`}
+      className={`${styles.theme} ${styles.heroShell} relative overflow-hidden pb-12 pt-[calc(5.75rem+env(safe-area-inset-top))] sm:pb-20 sm:pt-32 md:pt-36 lg:min-h-screen lg:pb-20 lg:pt-36 xl:pt-40`}
     >
       <div className={styles.heroSweep} aria-hidden="true" />
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -53,10 +53,10 @@ export const HeroSection: React.FC = () => {
       </div>
 
       <Container size="large" className="relative z-10">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 xl:grid-cols-[0.84fr_1.16fr] xl:gap-12 2xl:gap-16">
+        <div className="grid grid-cols-1 items-center gap-7 sm:gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 xl:grid-cols-[0.84fr_1.16fr] xl:gap-12 2xl:gap-16">
           <div className="order-1 max-w-2xl">
             <FadeInSection delay={0.02}>
-              <div className={`${styles.eyebrow} mb-6 max-w-full`}>
+              <div className={`${styles.eyebrow} mb-4 max-w-full sm:mb-6`}>
                 <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-[#ffd56a]/25" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[#f1c75b] shadow-[0_0_9px_rgba(241,199,91,.6)]" />
@@ -66,7 +66,7 @@ export const HeroSection: React.FC = () => {
             </FadeInSection>
 
             <FadeInSection delay={0.08}>
-              <h1 className="mb-7 max-w-[780px] font-outfit text-[clamp(3rem,5.4vw,5.7rem)] font-semibold leading-[.96] tracking-[-0.05em]">
+              <h1 className="mb-4 max-w-[780px] text-balance font-outfit text-[clamp(2rem,9vw,2.75rem)] font-semibold leading-[1.02] sm:mb-7 sm:text-[clamp(3rem,5.4vw,5.7rem)] sm:leading-[.96] tracking-[-0.05em]">
                 <span className="text-white">{es ? 'Una cuenta para' : 'One account to'}</span>{' '}
                 <br />
                 <span className="bg-gradient-to-r from-[#f1c75b] via-[#d6ae56] to-[#b88932] bg-clip-text text-transparent">
@@ -76,22 +76,22 @@ export const HeroSection: React.FC = () => {
             </FadeInSection>
 
             <FadeInSection delay={0.16}>
-              <p className="mb-9 max-w-[640px] text-sm leading-[1.75] text-text-muted sm:text-base">{description}</p>
+              <p className="mb-6 max-w-[640px] text-[15px] leading-relaxed text-text-muted sm:mb-9 sm:text-base sm:leading-[1.75]">{description}</p>
             </FadeInSection>
 
             <FadeInSection delay={0.2}>
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+              <div className="grid gap-2.5 sm:flex sm:flex-row sm:flex-wrap sm:gap-4">
                 <Button
                   href="/registro"
                   onClick={() => { void trackFunnelEvent('create_account_clicked', { sourcePath: '/' }); }}
                   variant="primary"
                   size="md"
                   arrow
-                  className="rounded-xl border border-[#ffd56a]/30 bg-[#d6ae56] px-6 shadow-[0_0_28px_rgba(214,174,86,.1)] hover:-translate-y-px hover:bg-[#f1c75b]"
+                  className="min-h-12 rounded-xl border border-[#ffd56a]/30 bg-[#d6ae56] px-6 shadow-[0_0_28px_rgba(214,174,86,.1)] hover:-translate-y-px hover:bg-[#f1c75b]"
                 >
                   {es ? 'Crear mi cuenta' : 'Create my account'}
                 </Button>
-                <Button href="/inversion" variant="secondary" size="md" arrow className="rounded-xl border-[#248cff]/35 bg-[#07111d]/45 px-6 hover:-translate-y-px hover:border-[#248cff]/55 hover:bg-[#071a32]/45">
+                <Button href="/inversion" variant="secondary" size="md" arrow className="min-h-12 rounded-xl border-[#248cff]/35 bg-[#07111d]/45 px-6 hover:-translate-y-px hover:border-[#248cff]/55 hover:bg-[#071a32]/45">
                   {es ? 'Ver oportunidades de inversión' : 'View investment opportunities'}
                 </Button>
               </div>
@@ -124,10 +124,10 @@ export const HeroSection: React.FC = () => {
               {HERO.metrics.map((metric, index) => {
                 const Icon = METRIC_ICONS[metric.icon as keyof typeof METRIC_ICONS] ?? Layers3;
                 return (
-                  <div key={`${metric.label}-${metric.value}`} className={`flex min-h-[112px] items-center gap-4 border-b border-r border-white/[.05] px-4 py-5 sm:px-6 lg:min-h-[126px] lg:border-b-0 lg:px-7 ${index % 2 === 1 ? 'border-r-0 lg:border-r' : ''} ${index === HERO.metrics.length - 1 ? 'lg:border-r-0' : ''}`}>
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#d6ae56]/20 bg-[#d6ae56]/[.025] text-[#f1c75b] sm:h-14 sm:w-14"><Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.3} aria-hidden="true" /></span>
+                  <div key={`${metric.label}-${metric.value}`} className={`flex min-h-[92px] min-w-0 items-center gap-2 sm:min-h-[112px] sm:gap-4 border-b border-r border-white/[.05] px-2.5 py-4 sm:px-6 sm:py-5 lg:min-h-[126px] lg:border-b-0 lg:px-7 ${index % 2 === 1 ? 'border-r-0 lg:border-r' : ''} ${index === HERO.metrics.length - 1 ? 'lg:border-r-0' : ''}`}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#d6ae56]/20 bg-[#d6ae56]/[.025] text-[#f1c75b] sm:h-14 sm:w-14"><Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.3} aria-hidden="true" /></span>
                     <div className="min-w-0">
-                      <span className="mb-1 block font-outfit text-2xl font-semibold leading-none text-[#f1c75b] sm:text-3xl">{t(metric.value)}</span>
+                      <span className="mb-1 block break-words font-outfit text-xl font-semibold sm:text-2xl leading-none text-[#f1c75b] sm:text-3xl">{t(metric.value)}</span>
                       <span className="block text-[11px] font-semibold uppercase tracking-[.1em] text-text-muted sm:text-xs">{t(metric.label)}</span>
                     </div>
                   </div>

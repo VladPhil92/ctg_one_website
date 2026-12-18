@@ -210,6 +210,30 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     expect(undersizedTargets).toEqual([]);
   });
 
+  test('phone viewports keep the registration action above the fold and clear of navigation', async ({ page }) => {
+    await preferSpanish(page);
+
+    for (const viewport of [
+      { width: 320, height: 568 },
+      { width: 360, height: 640 },
+      { width: 390, height: 844 },
+      { width: 430, height: 932 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      const nav = page.getByRole('navigation', { name: 'Navegación principal' });
+      const heading = page.getByRole('heading', { level: 1 });
+      const register = page.locator('#home').getByRole('link', { name: 'Crear mi cuenta' });
+      await expect(register).toBeInViewport({ ratio: 1 });
+      const [navBox, headingBox, registerBox] = await Promise.all([
+        nav.boundingBox(), heading.boundingBox(), register.boundingBox(),
+      ]);
+      expect(headingBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height);
+      expect(registerBox.height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width + 1);
+    }
+  });
+
   test('ecosystem-first home remains discoverable and overflow-safe across target breakpoints', async ({ page }) => {
     await preferSpanish(page);
 

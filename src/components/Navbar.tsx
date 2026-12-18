@@ -88,9 +88,9 @@ export const Navbar: React.FC = () => {
   return (
     <>
       <SkipLink />
-      <nav aria-label={primaryLabel} className="fixed left-0 right-0 top-0 z-50 px-2.5 pt-2.5 sm:px-4 sm:pt-4 lg:px-6">
-        <div className={`${styles.theme} ${styles.navFrame} ${isScrolled ? styles.navFrameScrolled : ''} mx-auto max-w-[1500px] px-4 sm:px-5 lg:px-7`}>
-          <div className="relative z-10 flex min-h-[72px] items-center justify-between gap-4 lg:min-h-[78px]">
+      <nav aria-label={primaryLabel} className="fixed left-0 right-0 top-0 z-50 px-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-4 sm:pt-4 lg:px-6">
+        <div className={`${styles.theme} ${styles.navFrame} ${isScrolled ? styles.navFrameScrolled : ''} mx-auto max-w-[1500px] px-2.5 sm:px-5 lg:px-7`}>
+          <div className="relative z-10 flex min-h-[60px] items-center justify-between gap-2 sm:min-h-[72px] sm:gap-4 lg:min-h-[78px]">
             <Link href="/" className="z-10 flex min-h-12 shrink-0 items-center" aria-label={logoLabel}><BrandLogo priority className="transition-transform duration-300 hover:-translate-y-px" /></Link>
 
             <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 xl:flex 2xl:gap-5">
@@ -132,7 +132,7 @@ export const Navbar: React.FC = () => {
               ))}
             </div>
 
-            <div className="z-50 flex items-center gap-2 xl:hidden">
+            <div className="z-50 flex shrink-0 items-center gap-1.5 sm:gap-2 xl:hidden">
               <LanguageSwitcher compact />
               <button ref={menuButtonRef} type="button" onClick={() => setIsOpen((open) => !open)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#d6ae56]/20 bg-[#050a10]/80" aria-label={isOpen ? closeMenuLabel : openMenuLabel} aria-expanded={isOpen} aria-controls={MOBILE_NAVIGATION_ID}>{isOpen ? <X size={21} className="text-white" aria-hidden="true" /> : <Menu size={21} className="text-text-secondary" aria-hidden="true" />}</button>
             </div>
@@ -145,8 +145,8 @@ export const Navbar: React.FC = () => {
       {isOpen && (
         <>
           <button type="button" className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm xl:hidden" onClick={() => setIsOpen(false)} aria-label={closeMenuLabel} />
-          <div id={MOBILE_NAVIGATION_ID} role="dialog" aria-modal="true" aria-label={mobileLabel} className={`${styles.theme} fixed bottom-0 right-0 top-0 z-40 w-[88%] max-w-sm overflow-y-auto border-l border-[#d6ae56]/20 bg-[#050a10]/[.985] xl:hidden`}>
-            <div className="relative flex min-h-full flex-col px-6 pb-8 pt-28 sm:px-8 sm:pt-32">
+          <div id={MOBILE_NAVIGATION_ID} role="dialog" aria-modal="true" aria-label={mobileLabel} className={`${styles.theme} fixed bottom-0 right-0 top-0 z-40 w-[88%] max-w-sm overflow-y-auto overscroll-contain border-l border-[#d6ae56]/20 bg-[#050a10]/[.985] xl:hidden`}>
+            <div className="relative flex min-h-full flex-col px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(5.5rem+env(safe-area-inset-top))] sm:px-8 sm:pt-32">
               <div className="mb-7 border-b border-white/[.07] pb-6"><BrandLogo /></div>
               <div className="flex-1">
                 <div className="space-y-1">
