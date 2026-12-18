@@ -16,7 +16,8 @@ export const WorldMakersFeaturedSection: React.FC = () => {
 
   return (
     <section
-      className="relative overflow-hidden border-b border-white/[0.06] bg-[#05080d] py-16 sm:py-20 md:py-24"
+      id="world-makers"
+      className="relative scroll-mt-28 overflow-hidden border-b border-white/[0.06] bg-[#05080d] py-16 sm:py-20 md:py-24"
       aria-labelledby="world-makers-feature-title"
     >
       <div
@@ -107,7 +108,7 @@ export const WorldMakersFeaturedSection: React.FC = () => {
                     <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-[#f1c75b]">
                       {es ? 'Visual oficial del proyecto' : 'Official project visual'}
                     </span>
-                    <span className="mt-1 block text-xs text-white/70">World Makers · Gameplay de construcción</span>
+                    <span className="mt-1 block text-xs text-white/70">{es ? 'World Makers · Gameplay de construcción' : 'World Makers · Building gameplay'}</span>
                   </div>
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md transition group-hover:border-[#d6ae56]/50 group-hover:text-[#f1c75b]">
                     <ArrowUpRight size={17} aria-hidden="true" />

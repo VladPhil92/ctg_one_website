@@ -5,6 +5,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { AccountValueSection } from '@/components/sections/AccountValueSection';
+import { TechnologyDevelopmentIntro } from '@/components/sections/TechnologyDevelopmentIntro';
 import { WorldMakersFeaturedSection } from '@/components/sections/WorldMakersFeaturedSection';
 import { HomeProductShowcases } from '@/components/sections/HomeProductShowcases';
 import { EcosystemDirectorySection } from '@/components/sections/EcosystemDirectorySection';
@@ -22,6 +23,7 @@ export default function Home() {
       >
         <HeroSection />
         <AccountValueSection />
+        <TechnologyDevelopmentIntro />
         <WorldMakersFeaturedSection />
         <HomeProductShowcases />
         <EcosystemDirectorySection />
