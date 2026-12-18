@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import { Building2, CalendarDays, Layers3, MapPin } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, Building2, CalendarDays, Compass, Layers3, MapPin } from 'lucide-react';
 import { Container } from '@/components/ui';
 import { FadeInSection } from '@/components/ui/FadeInSection';
 import { Button } from '@/components/ui/Button';
 import { BlockchainNetwork } from '@/components/BlockchainNetwork';
 import { trackFunnelEvent } from '@/lib/analytics/client';
 import { HERO } from '@/data/content';
+import { HERO_ECOSYSTEM_PREVIEWS } from '@/data/hero-ecosystem-previews';
 import { getCapabilityProof, getPublicProofStatus } from '@/data/technology-proof';
 import { useLanguage } from '@/contexts/LanguageContext';
 import styles from '@/styles/CommandCenter.module.css';
@@ -22,6 +23,15 @@ const METRIC_ICONS = {
 export const HeroSection: React.FC = () => {
   const { locale, t } = useLanguage();
   const es = locale === 'es';
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const preview = HERO_ECOSYSTEM_PREVIEWS.find((unit) => unit.id === previewId);
+
+  function previewNode(event: React.SyntheticEvent<HTMLDivElement>) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const id = target.closest('[data-ecosystem-process-link]')?.getAttribute('data-ecosystem-process-link');
+    if (id && HERO_ECOSYSTEM_PREVIEWS.some((unit) => unit.id === id)) setPreviewId(id);
+  }
 
   useEffect(() => {
     void trackFunnelEvent('home_viewed', { sourcePath: '/' });
@@ -100,19 +110,40 @@ export const HeroSection: React.FC = () => {
 
           <div className="order-2 flex min-w-0 justify-center lg:justify-end">
             <FadeInSection delay={0.1} direction="right" className="flex w-full justify-center lg:justify-end">
-              <div className="w-full max-w-[720px]">
-                <div className="mb-1 flex items-center justify-between px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-text-dim">
-                  <span>{es ? 'Arquitectura del ecosistema' : 'Ecosystem architecture'}</span>
-                  <span className="text-[#d6ae56]">CTG ONE CORE</span>
+              <div className={`${styles.heroStage} w-full max-w-[720px]`}>
+                <div className={styles.heroStageHeader}>
+                  <span className={styles.stageLabel}><Compass size={15} aria-hidden="true" />{es ? 'Arquitectura del ecosistema' : 'Ecosystem architecture'}</span>
+                  <span className={styles.stageCore}>CTG ONE CORE</span>
                 </div>
-                <div className={`${styles.networkField} w-full max-w-[680px] xl:max-w-[760px]`}>
+                <div className={`${styles.networkField} ${styles.stageNetwork}`} onMouseOver={previewNode} onFocus={previewNode}>
                   <BlockchainNetwork size="lg" interactive />
                 </div>
-                <p className="mx-auto -mt-2 max-w-[560px] text-center text-[11px] leading-relaxed text-text-dim sm:text-xs">
-                  {es
-                    ? 'Selecciona un nodo para abrir la categoría correspondiente y explorar su proceso dentro del ecosistema.'
-                    : 'Select a node to open its category and explore the corresponding process in the ecosystem.'}
-                </p>
+                <div className={styles.stagePreview}>
+                  <div className={styles.stagePreviewText} aria-live="polite" aria-atomic="true">
+                    <span className={styles.stagePreviewTitle}>
+                      {preview ? (es ? preview.es : preview.en) : (es ? 'Explora las categorías' : 'Explore the categories')}
+                    </span>
+                    <p>
+                      {preview
+                        ? (es ? preview.descriptionEs : preview.descriptionEn)
+                        : (es ? 'Selecciona un nodo para abrir su proceso.' : 'Select a node to open its process.')}
+                    </p>
+                  </div>
+                  <a className={styles.stageAction} href={preview?.href ?? '/ecosystem'}>
+                    {preview ? (es ? 'Abrir proceso' : 'Open process') : (es ? 'Ver ecosistema' : 'View ecosystem')}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
+                <details className={styles.stageMobileNav}>
+                  <summary>{es ? 'Ver categorías en lista' : 'View categories as a list'}</summary>
+                  <nav aria-label={es ? 'Categorías del ecosistema' : 'Ecosystem categories'}>
+                    {HERO_ECOSYSTEM_PREVIEWS.map((unit) => (
+                      <a key={unit.id} href={unit.href}>
+                        {es ? unit.es : unit.en}<ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                    ))}
+                  </nav>
+                </details>
               </div>
             </FadeInSection>
           </div>
