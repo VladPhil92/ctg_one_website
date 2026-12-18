@@ -2,7 +2,7 @@ export const privateFinancing = {
   monthlyRate: 0.03,
   minimumCOP: 100_000,
   maximumCOP: 100_000_000,
-  terms: [12, 24, 36, 48, 60] as const,
+  terms: [12, 24, 36] as const,
 } as const;
 
 export function isValidFinancingAmount(value: number): boolean {
