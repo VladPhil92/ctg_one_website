@@ -6,7 +6,7 @@ const source = await readFile(new URL('../src/lib/investment/private-financing.t
 const js = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 });
 const { privateFinancing, isValidFinancingAmount, illustrativeMonthlyAmount } =
   await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
-assert.deepEqual(privateFinancing.terms, [12, 24, 36, 48, 60]);
+assert.deepEqual(privateFinancing.terms, [12, 24, 36]);
 assert.equal(illustrativeMonthlyAmount(100_000), 3_000);
 assert.equal(illustrativeMonthlyAmount(1_000_000), 30_000);
 assert.equal(illustrativeMonthlyAmount(100_000_000), 3_000_000);
