@@ -1,6 +1,7 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { canAccessIdentityReview } from '@/lib/auth/identity-review-access';
 import { KycReviewQueue } from '@/components/admin/KycReviewQueue';
 import { ServerPagination } from '@/components/admin/ServerPagination';
 import { ADMIN_PAGE_SIZE, pageCount, pageRange, parsePageParam } from '@/lib/pagination';
@@ -16,6 +17,13 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
   } = await supabase.auth.getUser();
   if (!user) redirect('/iniciar-sesion?next=%2Fadmin%2Fkyc');
 
+  const { data: isAdmin } = await supabase.rpc('is_admin');
+  const { data: role } = await supabase.rpc('get_investment_role');
+  if (!isAdmin || !canAccessIdentityReview(role)) redirect('/dashboard');
+
+  const admin = createAdminClient();
+  const { data: legacy, error: legacyError } = await admin.rpc('list_legacy_identity_reviews_server');
+  const legacyIds = (legacy ?? []).map((row: { submission_id: string }) => row.submission_id);
   const { page: rawPage } = await searchParams;
   const page = parsePageParam(rawPage);
   const { from, to } = pageRange(page, ADMIN_PAGE_SIZE);
@@ -46,7 +54,13 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
     redirect(totalPages === 1 ? '/admin/kyc' : `/admin/kyc?page=${totalPages}`);
   }
 
-  const rows = submissions ?? [];
+  const { data: legacyRows, error: legacyRowsError } = legacyIds.length
+    ? await supabase.from('kyc_submissions').select('id,user_id,status,created_at').in('id', legacyIds)
+    : { data: [], error: null };
+  if (legacyError || legacyRowsError) {
+    return <p role="alert">No se pudo consultar la vinculación de identidades anteriores.</p>;
+  }
+  const rows = [...(legacyRows ?? []), ...(submissions ?? [])];
   const userIds = [...new Set(rows.map((row) => row.user_id))];
   const submissionIds = rows.map((row) => row.id);
 
@@ -110,6 +124,9 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
           <p className="mt-2 text-xs text-text-dim">Cola pendiente paginada · {totalCount} solicitudes finalizadas</p>
         </div>
       </div>
+      {legacyIds.length > 0 && <p role="alert" className="mb-4 text-amber-300">
+        Hay identidades anteriores pendientes de vinculación. Revísalas antes de aprobar nuevas solicitudes.
+      </p>}
       <KycReviewQueue submissions={withSignedUrls as React.ComponentProps<typeof KycReviewQueue>['submissions']} />
       <ServerPagination
         basePath="/admin/kyc"

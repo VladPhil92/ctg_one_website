@@ -56,6 +56,8 @@ test.describe('CTG One authenticated critical journey', () => {
       buffer: Buffer.from('critical-e2e-back'),
     });
 
+    await page.getByRole('checkbox', { name: /Autorizo el tratamiento/ }).check();
+
     let failBackUploadOnce = true;
     await page.route('**/storage/v1/object/kyc-documents/**', async (route) => {
       const url = decodeURIComponent(route.request().url());

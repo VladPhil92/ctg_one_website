@@ -25,11 +25,13 @@ export const KycReviewQueue: React.FC<{ submissions: KycSubmissionRow[] }> = ({ 
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const approve = async (id: string) => {
+  const approve = async (id: string, data: Record<string, unknown>) => {
     setError(null);
     setPendingId(id);
     try {
-      const res = await fetch(`/api/admin/kyc/${id}/approve`, { method: 'POST', body: '{}' });
+      const res = await fetch(`/api/admin/kyc/${id}/approve`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+      });
       if (!res.ok) throw new Error((await res.json()).error ?? 'No se pudo aprobar');
       router.refresh();
     } catch (err) {
@@ -76,9 +78,6 @@ export const KycReviewQueue: React.FC<{ submissions: KycSubmissionRow[] }> = ({ 
               </p>
             </div>
             <div className="flex gap-2">
-              <Button onClick={() => approve(s.id)} disabled={pendingId === s.id} variant="primary" size="sm">
-                Aprobar
-              </Button>
               <Button onClick={() => reject(s.id)} disabled={pendingId === s.id} variant="secondary" size="sm">
                 Rechazar
               </Button>
@@ -98,8 +97,59 @@ export const KycReviewQueue: React.FC<{ submissions: KycSubmissionRow[] }> = ({ 
               </a>
             ))}
           </div>
+          <IdentityApprovalForm
+            documents={s.kyc_documents.map(d => d.document_type)}
+            disabled={pendingId === s.id}
+            onApprove={data => approve(s.id, data)}
+          />
         </div>
       ))}
     </div>
   );
 };
+
+function IdentityApprovalForm({ documents, disabled, onApprove }: {
+  documents: string[];
+  disabled: boolean;
+  onApprove: (data: Record<string, unknown>) => Promise<void>;
+}) {
+  const passport = documents.includes('passport_bio');
+  const [country, setCountry] = useState(passport ? '' : 'CO');
+  const [number, setNumber] = useState('');
+  const [legalName, setLegalName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [authentic, setAuthentic] = useState(false);
+  const [holder, setHolder] = useState(false);
+  return (
+    <form className="mt-5 space-y-3" autoComplete="off" onSubmit={async event => {
+      event.preventDefault();
+      await onApprove({ kind: passport ? 'PASSPORT' : 'CO_CC', country: country.toUpperCase(),
+        documentNumber: number, legalName, birthDate, authenticityChecked: authentic, holderChecked: holder });
+      setNumber('');
+      setLegalName('');
+      setBirthDate('');
+    }}>
+      <p className="text-sm">Revisión de identidad · {passport ? 'Pasaporte' : 'Cédula colombiana'}</p>
+      {passport && <label className="block text-sm">País emisor (código ISO de dos letras)
+        <input required pattern="[A-Za-z]{2}" maxLength={2} value={country} onChange={e => setCountry(e.target.value.toUpperCase())}
+          className="accountFile" />
+      </label>}
+      <label className="block text-sm">Número del documento verificado
+        <input required type="password" autoComplete="off" minLength={4} maxLength={32} value={number}
+          onChange={e => setNumber(e.target.value)} className="accountFile" />
+      </label>
+      <label className="block text-sm">Nombre legal completo según el documento
+        <input required minLength={4} maxLength={200} value={legalName} onChange={e => setLegalName(e.target.value)} className="accountFile" />
+      </label>
+      <label className="block text-sm">Fecha de nacimiento verificada
+        <input required type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} className="accountFile" />
+      </label>
+      <label className="block text-sm"><input type="checkbox" required checked={authentic}
+        onChange={e => setAuthentic(e.target.checked)} /> Comprobé autenticidad y vigencia del documento.</label>
+      <label className="block text-sm"><input type="checkbox" required checked={holder}
+        onChange={e => setHolder(e.target.checked)} /> Comprobé la titularidad y revisé posibles identidades existentes.</label>
+      <Button type="submit" disabled={disabled || !authentic || !holder} variant="primary" size="sm">Vincular y aprobar</Button>
+    </form>
+  );
+}
+

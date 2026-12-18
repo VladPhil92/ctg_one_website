@@ -160,6 +160,10 @@ BEGIN
       WHEN a.signature IN (
         'public.approve_deposit(p_transaction_id uuid, p_admin_notes text)',
         'public.consume_api_rate_limit(p_scope text)',
+        'public.clear_kyc_alternate_documents(p_submission_id uuid, p_kind text)',
+        'public.record_identity_consent()',
+        'public.finalize_kyc_submission(p_submission_id uuid)',
+        'public.register_kyc_document(p_submission_id uuid, p_document_type text, p_storage_path text)',
         'public.reconcile_wallet_topup_claim(p_claim_id uuid, p_admin_notes text)',
         'public.reject_wallet_topup_claim(p_claim_id uuid, p_reason text)',
         'public.verify_wallet_topup_claim(p_claim_id uuid, p_verification_notes text)'
