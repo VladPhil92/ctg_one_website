@@ -281,3 +281,19 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await expect(page).toHaveURL(/\/inversion$/);
   });
 });
+
+
+test('ecosystem stage previews focused nodes and offers a mobile category list', async ({ page }) => {
+  await preferSpanish(page);
+  await page.goto('/');
+  const hero = page.locator('section#home');
+  await hero.getByRole('link', { name: 'Abrir proceso de Hospitalidad' }).focus();
+  await expect(hero.getByText('Explora el proceso de alojamiento y hospitalidad.')).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Abrir proceso', exact: true })).toHaveAttribute('href', '/ecosystem/process/hospitality');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await hero.getByText('Ver categorías en lista').click();
+  const categories = hero.getByRole('navigation', { name: 'Categorías del ecosistema' });
+  await expect(categories.getByRole('link')).toHaveCount(8);
+  await expect(categories.getByRole('link', { name: 'Hospitalidad' })).toHaveAttribute('href', '/ecosystem/process/hospitality');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
