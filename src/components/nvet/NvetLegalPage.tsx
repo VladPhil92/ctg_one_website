@@ -21,7 +21,7 @@ export function NvetLegalPage({
           className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-[#44505B] hover:text-[#237754]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Volver a Nvet Care
+          Volver a New Vet Care App
         </Link>
 
         <header className="mt-6 rounded-[2rem] border border-[#0D1B2A]/10 bg-white p-6 shadow-sm sm:p-9">
@@ -31,7 +31,7 @@ export function NvetLegalPage({
           </div>
           <h1 className="mt-4 text-3xl font-bold tracking-[-0.035em] sm:text-4xl">{title}</h1>
           <p className="mt-3 text-sm leading-6 text-[#5B6670]">
-            Versión: {version}. Esta publicación documenta la operación web actual de Nvet Care y debe mantenerse
+            Versión: {version}. Esta publicación documenta la operación web actual de New Vet Care App y debe mantenerse
             alineada con los proveedores, finalidades y funciones realmente habilitados.
           </p>
         </header>
@@ -40,7 +40,7 @@ export function NvetLegalPage({
           {children}
         </article>
 
-        <nav aria-label="Documentos legales de Nvet Care" className="mt-6 flex flex-wrap gap-3 text-sm">
+        <nav aria-label="Documentos legales de New Vet Care App" className="mt-6 flex flex-wrap gap-3 text-sm">
           <Link className="rounded-xl border border-[#0D1B2A]/10 bg-white px-4 py-3 font-semibold" href="/nvetcareapp/privacidad">
             Privacidad
           </Link>

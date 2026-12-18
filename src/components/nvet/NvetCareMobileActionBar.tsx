@@ -9,12 +9,12 @@ export function NvetCareMobileActionBar() {
   const es = locale === 'es';
   const copy = es
     ? {
-        label: 'Acciones rápidas de Nvet Care',
+        label: 'Acciones rápidas de New Vet Care App',
         services: 'Servicios',
         primary: 'Solicitar atención',
       }
     : {
-        label: 'Nvet Care quick actions',
+        label: 'New Vet Care App quick actions',
         services: 'Services',
         primary: 'Request care',
       };

@@ -64,7 +64,7 @@ export default async function NvetClinicalHistoryPage() {
         <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34B27A]">
-              Nvet Care · Expediente clínico
+              New Vet Care App · Expediente clínico
             </p>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0D1B2A] sm:text-3xl">
               Historial clínico
@@ -116,7 +116,7 @@ export default async function NvetClinicalHistoryPage() {
           <div>
             <p className="text-sm font-semibold text-[#0D1B2A]">Historial basado en evidencia clínica real</p>
             <p className="mt-1 text-xs leading-5 text-[#5B6670]">
-              Nvet Care no inventa diagnósticos, tratamientos ni antecedentes. Una atención entra al historial únicamente cuando tiene `completedAt`; si después queda en disputa, la evidencia clínica permanece visible y la cita conserva su estado actual por separado.
+              New Vet Care App no inventa diagnósticos, tratamientos ni antecedentes. Una atención entra al historial únicamente cuando tiene `completedAt`; si después queda en disputa, la evidencia clínica permanece visible y la cita conserva su estado actual por separado.
             </p>
           </div>
         </div>

@@ -70,7 +70,7 @@ function messageFrom(value: unknown, fallback: string): string {
 }
 
 function vetName(vet: NvetVetSearchItem): string {
-  return [vet.user.firstName, vet.user.lastName].filter(Boolean).join(' ').trim() || 'Veterinario Nvet Care';
+  return [vet.user.firstName, vet.user.lastName].filter(Boolean).join(' ').trim() || 'Veterinario New Vet Care App';
 }
 
 export function ClientBookingFlow({
@@ -387,7 +387,7 @@ export function ClientBookingFlow({
       <div className="mx-auto max-w-6xl">
         <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#34B27A]">Nvet Care</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#34B27A]">New Vet Care App</p>
             <h1 className="mt-1 text-2xl font-semibold text-[#0D1B2A]">Agenda una cita{firstName ? `, ${firstName}` : ''}</h1>
             <p className="mt-1 max-w-2xl text-sm text-[#5B6670]">Selecciona tu mascota, un veterinario verificado, el servicio y un horario disponible.</p>
           </div>
@@ -440,7 +440,7 @@ export function ClientBookingFlow({
                 {vets.map((vet) => (
                   <button key={vet.id} type="button" onClick={() => void selectVet(vet.id)} className={`w-full rounded-xl border p-3 text-left transition ${selectedVetId === vet.id ? 'border-[#34B27A] bg-[#34B27A]/5' : 'border-black/10 hover:border-[#34B27A]/40'}`}>
                     <div className="flex items-start justify-between gap-3">
-                      <div><p className="text-sm font-semibold text-[#0D1B2A]">{vetName(vet)}</p><p className="mt-0.5 text-xs text-[#5B6670]">{vet.city || 'Atención Nvet Care'}{vet.yearsExperience ? ` · ${vet.yearsExperience} años de experiencia` : ''}</p></div>
+                      <div><p className="text-sm font-semibold text-[#0D1B2A]">{vetName(vet)}</p><p className="mt-0.5 text-xs text-[#5B6670]">{vet.city || 'Atención New Vet Care App'}{vet.yearsExperience ? ` · ${vet.yearsExperience} años de experiencia` : ''}</p></div>
                       {typeof vet.rating === 'number' && <span className="text-xs font-semibold text-[#0D1B2A]">★ {vet.rating.toFixed(1)}</span>}
                     </div>
                     {vet.specialties && vet.specialties.length > 0 && <p className="mt-2 text-xs text-[#5B6670]">{vet.specialties.slice(0, 3).join(' · ')}</p>}

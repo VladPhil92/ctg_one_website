@@ -30,7 +30,7 @@ const iconMap: Record<string, React.ReactNode> = {
   hotel: <Building2 size={24} strokeWidth={1.5} />,
   building: <Home size={24} strokeWidth={1.5} />,
   cpu: <Cpu size={24} strokeWidth={1.5} />,
-  nvetcare: <Image src="/images/logo/nvet-care-icon.png" alt="Nvet Care" width={46} height={36} className="object-contain" />,
+  nvetcare: <Image src="/images/logo/nvet-care-icon.png" alt="New Vet Care App" width={46} height={36} className="object-contain" />,
   valderrama: <Image src="/images/logo/valderrama-icon.png" alt="Valderrama International School" width={31} height={36} className="object-contain" />,
   bechara: <Image src="/images/logo/bechara-icon.png" alt="Bechara Real Estate" width={26} height={36} className="object-contain" />,
   ctgone: <Image src="/images/logo/ctg-one-coin-icon.png" alt="CTG One Technology" width={36} height={36} className="object-contain" />,

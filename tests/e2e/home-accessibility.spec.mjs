@@ -247,7 +247,7 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('section#home [data-ecosystem-diagram]')).toBeVisible();
       await expect(page.getByRole('link', { name: 'Explorar Craft Beer' })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Explorar Nvet Care' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Explorar New Vet Care App' })).toBeVisible();
       await expect(page.getByRole('link', { name: 'Ver ecosistema completo' })).toBeVisible();
 
       const layout = await page.evaluate(() => ({

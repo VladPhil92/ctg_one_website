@@ -141,12 +141,12 @@ export function ClientDashboardShell({
               <PawPrint className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#0D1B2A]">Nvet Care</p>
+              <p className="text-sm font-bold text-[#0D1B2A]">New Vet Care App</p>
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#34B27A]">Centro de cuidado</p>
             </div>
           </Link>
 
-          <nav className="space-y-1" aria-label="Navegación de usuario Nvet Care">
+          <nav className="space-y-1" aria-label="Navegación de usuario New Vet Care App">
             {navItems.map((item) => (
               <NavLink key={`${item.label}-${item.href ?? 'disabled'}`} item={item} pathname={pathname} />
             ))}
@@ -179,13 +179,13 @@ export function ClientDashboardShell({
             <div className="mb-3 flex items-center justify-between gap-3">
               <Link href="/nvetcareapp/dashboard" className="flex items-center gap-2 text-sm font-bold text-[#0D1B2A]">
                 <PawPrint className="h-5 w-5 text-[#34B27A]" aria-hidden="true" />
-                Nvet Care
+                New Vet Care App
               </Link>
               <span className="rounded-full border border-[#34B27A]/25 bg-[#34B27A]/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-[#237754]">
                 Modo usuario
               </span>
             </div>
-            <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Navegación móvil Nvet Care">
+            <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Navegación móvil New Vet Care App">
               {mobileItems.map((item) => (
                 <NavLink key={`mobile-${item.label}`} item={item} pathname={pathname} compact />
               ))}

@@ -158,7 +158,7 @@ assert.match(roleSwitch, /\/api\/nvetcareapp\/auth\/role-mode/, 'Role switch UI 
 // Root UI: privileged nav is hidden in CLIENT and Vet Tester; tester renders sandbox.
 assert.match(dashboardTemplate, /userResult\.user\.isSuperadmin/, 'Dashboard template must render root chrome only from the dual-bound user result.');
 assert.doesNotMatch(dashboardTemplate, /isCanonicalNvetSuperadminSession/, 'Dashboard template must not independently infer root authority from the CTG cookie alone.');
-assert.match(dashboardTemplate, /Superadmin Nvet Care/, 'Canonical root must receive an explicit SUPERADMIN dashboard surface.');
+assert.match(dashboardTemplate, /Superadmin New Vet Care App/, 'Canonical root must receive an explicit SUPERADMIN dashboard surface.');
 assert.match(dashboardTemplate, /Identidad raíz única/, 'SUPERADMIN dashboard must communicate singleton root authority.');
 assert.match(dashboardTemplate, /Modo usuario/, 'Root chrome must disclose CLIENT mode.');
 assert.match(dashboardTemplate, /Vet Tester/, 'Root chrome must disclose Vet Tester mode.');
@@ -260,4 +260,4 @@ assert.match(
 );
 assert.doesNotMatch(continueWithCtg, /\/admin\/login/, 'CTG One continuation must not reveal a separate privileged login path.');
 
-console.log('Nvet Care canonical root + Vet Tester sandbox + integrated veterinarian workspace invariants: PASS');
+console.log('New Vet Care App canonical root + Vet Tester sandbox + integrated veterinarian workspace invariants: PASS');

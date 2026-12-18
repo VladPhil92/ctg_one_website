@@ -153,7 +153,7 @@ export function ProfileAccountCenter({
             <div>
               <h2 className="text-base font-bold text-[#0D1B2A]">Datos de contacto</h2>
               <p className="mt-1 text-xs leading-5 text-[#5B6670]">
-                Estos datos pertenecen a tu perfil operativo de Nvet Care. La identidad de acceso no se modifica desde esta pantalla.
+                Estos datos pertenecen a tu perfil operativo de New Vet Care App. La identidad de acceso no se modifica desde esta pantalla.
               </p>
             </div>
           </div>
