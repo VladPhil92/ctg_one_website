@@ -49,8 +49,9 @@ export const AdminNav: React.FC<{ investmentRole: InvestmentRole }> = ({ investm
     <nav className="fixed inset-x-0 top-0 z-50 border-b border-white/[.07] bg-black/85 backdrop-blur-2xl">
       <div className="mx-auto flex h-[72px] max-w-[1540px] items-center gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/admin" className="group flex shrink-0 items-center gap-3 pr-2">
-          <div className="relative h-9 w-9 overflow-hidden rounded-full border border-white/10 shadow-[0_0_28px_rgba(201,169,98,.08)]">
-            <Image src="/images/logo/CTGLOGO.jpeg" alt="CTG One Logo" fill className="object-cover" />
+          <div className="relative h-12 w-12 shrink-0 sm:h-14 sm:w-14">
+            <Image src="/images/logo/ctg-one-coin-icon.png" alt="Mariamulata de CTG One" fill
+              sizes="(min-width: 640px) 56px, 48px" priority className="object-contain" />
           </div>
           <div className="hidden lg:block min-w-[140px]">
             <span className="block text-[12px] font-outfit font-medium tracking-tight text-white">{isSuperAdmin ? 'CTG One Superadmin OS' : 'CTG One Admin OS'}</span>
