@@ -102,7 +102,7 @@ export async function createAuthenticatedRequestContext(
     );
 
     const { data, error } = await supabase.auth.getUser(validatedBearerToken);
-    if (error || !data.user) return null;
+    if (error || !data.user || !data.user.email_confirmed_at) return null;
 
     return {
       supabase,
@@ -115,7 +115,7 @@ export async function createAuthenticatedRequestContext(
 
   const supabase: SupabaseClient = await createClient();
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
+  if (error || !data.user || !data.user.email_confirmed_at) return null;
   return {
     supabase,
     user: data.user,
