@@ -34,7 +34,7 @@ function IniciarSesionForm() {
   const requestedNext = searchParams.get('next');
   const hasExplicitNext = Boolean(requestedNext);
   const isWorldMakersFlow = redirectTo.startsWith('/worldmakers');
-  const registrationHref = isWorldMakersFlow
+  const registrationHref = hasExplicitNext
     ? `/registro?next=${encodeURIComponent(redirectTo)}`
     : '/registro';
   const authError = searchParams.get('error');

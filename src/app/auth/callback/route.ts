@@ -3,6 +3,7 @@ import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { recordFunnelEvent } from '@/lib/analytics/server';
 import { ANALYTICS_COOKIE_NAME, isAnalyticsAnonymousId } from '@/lib/analytics/funnel';
 import { safeRedirectPath } from '@/lib/security/safe-redirect';
+import { shareOfferings } from '@/lib/investment/share-offerings';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
@@ -33,13 +34,13 @@ export async function GET(request: NextRequest) {
       : crypto.randomUUID();
 
   // Registration confirmation is the only callback that contributes to this
-  // funnel. Both CTG One and World Makers registration destinations are
-  // validated local paths; password recovery redirects elsewhere and must not
-  // inflate email verification or first-login activation milestones.
+  // Include known business destinations in the signup funnel. Password
+  // recovery redirects elsewhere and must not count as registration.
   const isRegistrationConfirmation =
     next === '/dashboard' ||
     next === '/worldmakers/account' ||
-    next === '/worldmakers/dashboard';
+    next === '/worldmakers/dashboard' ||
+    shareOfferings.some(offer => next === `/socios/${offer.id}`);
   if (isRegistrationConfirmation && user && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     await Promise.all([
       recordFunnelEvent({
