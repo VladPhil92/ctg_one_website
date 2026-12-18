@@ -5,6 +5,22 @@ const image = (name: string, caption: string): OfferingImage => ({
 
 // Visual references supplied for the commercial offering.
 export const offeringGalleries: Record<string, OfferingImage[]> = {
+  'worldmakers': [
+    image('worldmakers-portada', 'WorldMakers · Portada del universo'),
+    image('worldmakers-antes-despues', 'WorldMakers · Transformación del mundo'),
+    image('worldmakers-construccion', 'WorldMakers · Construcción ecológica'),
+    image('worldmakers-experimento', 'WorldMakers · Laboratorio de experimentación'),
+    image('worldmakers-logo', 'WorldMakers · Identidad de marca'),
+    image('worldmakers-repo-gameplay-overview', 'WorldMakers · Vista general del juego'),
+    image('worldmakers-repo-universe-overview', 'WorldMakers · Universo de exploración'),
+    image('worldmakers-repo-hero-banner', 'WorldMakers · Presentación visual'),
+    image('worldmakers-repo-character-01-curious-explorer', 'Personaje · Explorador curioso'),
+    image('worldmakers-repo-character-02-scientist-inventor', 'Personaje · Científica inventora'),
+    image('worldmakers-repo-character-03-nature-guardian', 'Personaje · Guardián de la naturaleza'),
+    image('worldmakers-repo-character-04-luna-explorer', 'Personaje · Luna exploradora'),
+    image('worldmakers-repo-visual-identity-guide', 'Guía de identidad visual'),
+    image('worldmakers-repo-forms-style-policy', 'Guía de formas y estilo'),
+  ],
   'big-day-tota': [
     image('big-day-tota-1', 'Acceso principal · Hotel Big Day'),
     image('big-day-tota-2', 'Vista aérea del hotel y el lago'),
