@@ -239,6 +239,13 @@ export default async function AdminOverviewPage() {
               text="Administra privilegios globales y valida que cada operador conserve únicamente el alcance necesario."
             />
             <CommandCard
+              href="/admin/finance/wallet-health"
+              icon={<CircleDollarSign size={18} />}
+              title="Estado operativo de Wallet"
+              eyebrow="FINANCE"
+              text="Consulta alertas y estados agregados de envíos en Polygon con autenticación multifactor."
+            />
+            <CommandCard
               href="/admin/finance/reconciliation"
               icon={<CircleDollarSign size={18} />}
               title="Financial Reconciliation"
