@@ -10,8 +10,13 @@ const [proxy,services,render,landing,home,demo,engine,robots] = await Promise.al
   read('public/valderrama-learning-center/robots.txt')
 ]);
 assert.match(proxy,/valderramalearnigncenter\.ctgone\.com/);
-assert.match(proxy,/handleValderramaLearningCenterHost\(request\)/);
-assert.match(proxy,/status: 404/);
+assert.match(proxy, /status: 503/);
+const proxyEntry = proxy.slice(proxy.indexOf('export async function proxy'));
+const healthGuard = proxyEntry.indexOf("request.nextUrl.pathname === '/api/health'");
+const pauseGuard = proxyEntry.indexOf("normalizeHost(request) === 'valderramalearnigncenter.ctgone.com'");
+assert.ok(healthGuard >= 0 && pauseGuard > healthGuard, 'The shared health probe must precede the Learning Center pause.');
+assert.ok(proxyEntry.includes("pathname.startsWith('/valderrama-learning-center/')"));
+assert.ok(proxyEntry.includes("'/valderrama-learning-center/:path*'"));
 assert.match(proxy,/\/valderrama-learning-center/);
 assert.match(services,/id: 'learning-center-marketplace'/);
 assert.match(services,/status: 'DEVELOPMENT'/);
