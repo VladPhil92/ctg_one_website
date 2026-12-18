@@ -305,5 +305,42 @@ begin
   end if;
 end $$;
 
+-- Recovery contract in the isolated database; all fixtures roll back.
+do $recovery$
+declare
+  u uuid := '22000000-0000-0000-0000-000000000001';
+  reviewer uuid := '22000000-0000-0000-0000-000000000002';
+  rid uuid; repeated uuid; i integer;
+begin
+  insert into public.investment_participant_profiles(user_id,investment_role)
+    values(reviewer,'FINANCE_ADMIN') on conflict(user_id) do update set investment_role='FINANCE_ADMIN';
+  select id into rid from public.request_identity_recovery_server(u,'duplicate_identity');
+  select id into repeated from public.request_identity_recovery_server(u,'lost_email');
+  if rid is distinct from repeated then raise exception 'active recovery duplicated'; end if;
+  begin
+    perform public.transition_identity_recovery_server(u,rid,'start');
+    raise exception 'unauthorized reviewer accepted';
+  exception when others then
+    if sqlerrm <> 'REVIEWER_FORBIDDEN' then raise; end if;
+  end;
+  perform public.transition_identity_recovery_server(reviewer,rid,'start');
+  perform public.transition_identity_recovery_server(reviewer,rid,'recovery_guidance');
+  for i in 2..3 loop
+    select id into rid from public.request_identity_recovery_server(u,'other');
+    perform public.transition_identity_recovery_server(reviewer,rid,'start');
+    perform public.transition_identity_recovery_server(reviewer,rid,'unable_to_verify');
+  end loop;
+  begin
+    perform public.request_identity_recovery_server(u,'other');
+    raise exception 'recovery rate limit bypassed';
+  exception when others then
+    if sqlerrm <> 'RECOVERY_RATE_LIMIT' then raise; end if;
+  end;
+  if has_function_privilege('authenticated','public.request_identity_recovery_server(uuid,text)','EXECUTE')
+    or has_function_privilege('anon','public.list_identity_recovery_server(uuid)','EXECUTE') then
+    raise exception 'recovery server RPC exposed to client';
+  end if;
+end $recovery$;
+
 rollback;
 select 'Wallet COP top-up canonical ledger PostgreSQL contract: PASS' as result;
