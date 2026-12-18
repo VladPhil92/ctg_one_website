@@ -18,8 +18,7 @@ import { useLatestKycSubmission } from '@/hooks/useLatestKycSubmission';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
-const REQUIRED_DOCUMENTS = ['cedula_front', 'cedula_back'] as const;
-type RequiredDocument = (typeof REQUIRED_DOCUMENTS)[number];
+type RequiredDocument = 'cedula_front' | 'cedula_back' | 'passport_bio';
 
 function isAlreadyUploadedError(error: { message?: string; statusCode?: string } | null) {
   if (!error) return false;
@@ -32,8 +31,11 @@ export default function KycUploadPage() {
   const router = useRouter();
   const [frontFile, setFrontFile] = useState<File | null>(null);
   const [backFile, setBackFile] = useState<File | null>(null);
+  const [kind, setKind] = useState<'cedula' | 'passport'>('cedula');
+  const [passportFile, setPassportFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [justSubmitted, setJustSubmitted] = useState(false);
 
   useEffect(() => {
@@ -49,28 +51,30 @@ export default function KycUploadPage() {
       setError('La verificación de identidad no está disponible todavía.');
       return;
     }
-    if (!frontFile || !backFile) {
-      setError('Sube ambas caras de tu cédula.');
+    if ((kind === 'cedula' && (!frontFile || !backFile)) || (kind === 'passport' && !passportFile)) {
+      setError('Adjunta los documentos requeridos para continuar.');
       return;
     }
-    if (frontFile.size > MAX_FILE_BYTES || backFile.size > MAX_FILE_BYTES) {
+    if ((kind === 'cedula' ? [frontFile, backFile] : [passportFile]).some(file => file && file.size > MAX_FILE_BYTES)) {
       setError('Cada archivo debe pesar menos de 8MB.');
       return;
     }
 
+    if (!consent) { setError('Debes autorizar el tratamiento de tus datos para continuar.'); return; }
     setIsSubmitting(true);
     try {
       const supabase = createClient();
+      const { error: consentError } = await supabase.rpc('record_identity_consent');
+      if (consentError) throw consentError;
       const { data: submissionId, error: beginError } = await supabase.rpc('begin_kyc_submission');
       if (beginError) throw beginError;
       if (typeof submissionId !== 'string' || !submissionId) {
         throw new Error('No se pudo iniciar la presentación KYC.');
       }
 
-      const uploads: Array<{ documentType: RequiredDocument; file: File }> = [
-        { documentType: 'cedula_front', file: frontFile },
-        { documentType: 'cedula_back', file: backFile },
-      ];
+      const uploads: Array<{ documentType: RequiredDocument; file: File }> = kind === 'cedula'
+        ? [{ documentType: 'cedula_front', file: frontFile! }, { documentType: 'cedula_back', file: backFile! }]
+        : [{ documentType: 'passport_bio', file: passportFile! }];
 
       for (const { documentType, file } of uploads) {
         const path = `${userId}/${submissionId}/${documentType}`;
@@ -150,12 +154,20 @@ export default function KycUploadPage() {
             <div>
               <p className="accountMicro">Document capture</p>
               <h2>Registrar documento</h2>
-              <p>Adjunta ambas caras de tu cédula. Cada archivo debe ser una imagen o PDF de máximo 8 MB.</p>
+              <p>Selecciona tu documento vigente. Adjunta archivos legibles de hasta 8 MB cada uno.</p>
             </div>
             <div className="accountNode"><ScanFace size={17} /></div>
           </div>
 
           <form onSubmit={(event) => { event.preventDefault(); void handleSubmit(); }}>
+            <label className="accountField">
+              <span className="accountFieldLabel">Tipo de documento</span>
+              <select value={kind} onChange={event => setKind(event.target.value as 'cedula' | 'passport')} className="accountFile">
+                <option value="cedula">Cédula de ciudadanía colombiana</option>
+                <option value="passport">Pasaporte</option>
+              </select>
+            </label>
+            {kind === 'cedula' ? <>
             <FileField
               label="Cédula — lado frontal"
               hint="Frente del documento, legible y completo"
@@ -166,8 +178,16 @@ export default function KycUploadPage() {
               hint="Reverso del documento, legible y completo"
               onChange={setBackFile}
             />
+            </> : <FileField label="Pasaporte — página de datos" hint="Incluye la fotografía y la zona de lectura mecánica completas" onChange={setPassportFile} />}
+            <p className="accountNotice mb-5">La revisión vinculará tu documento a una sola cuenta. Si ya tienes una cuenta, utiliza la recuperación de acceso.</p>
 
-            {error && <p className="accountError" role="alert">{error}</p>}
+            <label className="accountField mb-5">
+              <span><input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)} />{' '}
+                Autorizo el tratamiento de mi documento y datos de identidad para verificar mi titularidad y prevenir cuentas duplicadas. La revisión la realiza personal autorizado. Puedo solicitar acceso, corrección o supresión conforme a la política de privacidad de CTG One.
+              </span>
+            </label>
+
+            {error && <p className="accountError"  role="alert">{error}</p>}
 
             <div className="accountNotice mb-5">
               <FileCheck2 size={17} />
@@ -239,3 +259,4 @@ function FileField({
     </label>
   );
 }
+
