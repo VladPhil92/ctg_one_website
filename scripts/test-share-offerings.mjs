@@ -28,4 +28,20 @@ for (const name of ['hero-banner', 'gameplay-overview', 'gameplay-build', 'gamep
   const asset = await readFile(new URL(`../public/images/offerings/worldmakers-${name}.png`, import.meta.url));
   assert.equal(asset.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
 }
+// Every gallery entry must point to a real, supported image.
+const galleryExports = {};
+vm.runInNewContext(ts.transpileModule(gallerySource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: galleryExports });
+const worldMakersGallery = galleryExports.offeringGalleries.worldmakers;
+assert.ok(worldMakersGallery.length >= 14);
+assert.equal(new Set(worldMakersGallery.map(image => image.src)).size, worldMakersGallery.length);
+for (const { src } of worldMakersGallery) {
+  const asset = await readFile(new URL('../public' + src, import.meta.url));
+  if (src.endsWith('.webp')) {
+    assert.equal(asset.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(asset.toString('ascii', 8, 12), 'WEBP');
+  } else {
+    assert.ok(src.endsWith('.png'));
+    assert.equal(asset.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  }
+}
 console.log('Share offerings: PASS');
