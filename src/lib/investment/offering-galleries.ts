@@ -20,6 +20,11 @@ export const offeringGalleries: Record<string, OfferingImage[]> = {
     image('worldmakers-repo-character-04-luna-explorer', 'Personaje · Luna exploradora'),
     image('worldmakers-repo-visual-identity-guide', 'Guía de identidad visual'),
     image('worldmakers-repo-forms-style-policy', 'Guía de formas y estilo'),
+    { src: '/images/offerings/worldmakers-hero-banner.png', caption: 'World Makers · Arte promocional oficial' },
+    { src: '/images/offerings/worldmakers-gameplay-overview.png', caption: 'World Makers · Modos de juego' },
+    { src: '/images/offerings/worldmakers-gameplay-build.png', caption: 'World Makers · Modo de construcción' },
+    { src: '/images/offerings/worldmakers-gameplay-science.png', caption: 'World Makers · Misión científica' },
+    { src: '/images/offerings/worldmakers-universe-overview.png', caption: 'World Makers · Universo del proyecto' },
   ],
   'big-day-tota': [
     image('big-day-tota-1', 'Acceso principal · Hotel Big Day'),

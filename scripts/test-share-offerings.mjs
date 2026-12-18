@@ -21,4 +21,11 @@ for (const [index, cap, price] of [[0,30,4600000],[1,50,4850000],[2,50,3500000],
 }
 assert.equal(sharePriceCOP(5_300_000, 500), 265_000_000);
 for (const value of ['', '0', '-1', '0.01', '1e2', 'Infinity']) assert.equal(parseShareTenths(value, 30), null);
+assert.equal(shareOfferings.find(x => x.id === 'worldmakers').issuer, 'CTG One Technology S.A.S.');
+const gallerySource = await readFile(new URL('../src/lib/investment/offering-galleries.ts', import.meta.url), 'utf8');
+for (const name of ['hero-banner', 'gameplay-overview', 'gameplay-build', 'gameplay-science', 'universe-overview']) {
+  assert.ok(gallerySource.includes(`/images/offerings/worldmakers-${name}.png`));
+  const asset = await readFile(new URL(`../public/images/offerings/worldmakers-${name}.png`, import.meta.url));
+  assert.equal(asset.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+}
 console.log('Share offerings: PASS');
