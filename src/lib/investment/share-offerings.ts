@@ -3,7 +3,7 @@ export const shareOfferings = [
   { id: 'pisao-mall-plaza', name: 'PISÁO Gastrobar', location: 'Mall Plaza, Cartagena', maxPercent: 30, pricePerPercentCOP: 4_600_000 },
   { id: 'pisao-bocagrande', name: 'PISÁO Gastrobar', location: 'Bocagrande, Cartagena', maxPercent: 50, pricePerPercentCOP: 4_850_000 },
   { id: 'ctg-pub-sincelejo', name: 'CTG Craft Beer PUB', location: 'Sincelejo', maxPercent: 50, pricePerPercentCOP: 3_500_000 },
-  { id: 'ctg-suites-floridablanca', name: 'CTG Suites', location: 'Floridablanca', maxPercent: 30, pricePerPercentCOP: 4_600_000 },
+  { id: 'ctg-suites-floridablanca', name: 'CTG Suites', location: 'Cañaveral, Floridablanca', maxPercent: 30, pricePerPercentCOP: 4_600_000 },
   { id: 'worldmakers', name: 'WorldMakers', location: 'Empresa digital', maxPercent: 20, pricePerPercentCOP: 10_800_000 },
 ] as const;
 
