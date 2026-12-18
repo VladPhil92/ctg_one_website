@@ -7,7 +7,8 @@ import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, U
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
-import { useAccountTransactions } from '@/hooks/useAccountTransactions';
+import { InvestorHistory } from './InvestorHistory';
+import { DASHBOARD_HERO_IMAGE } from '@/data/dashboardHeroImage';
 import { useInvestmentSummary } from '@/hooks/useInvestmentSummary';
 import { useWallet } from '@/hooks/useWallet';
 import { formatCents } from '@/lib/format';
@@ -27,7 +28,6 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const { userId, profile, isAuthenticated, isLoading, signOut } = useAuth();
   const { wallet, state: walletState, refresh: refreshWallet } = useWallet();
   const { summary, state: investmentState, refresh: refreshInvestment } = useInvestmentSummary();
-  const { transactions, state: transactionState, refresh: refreshTransactions } = useAccountTransactions(5);
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [retrying, setRetrying] = useState(false);
@@ -43,11 +43,11 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const currency = wallet?.currency ?? 'COP';
   const balance = walletState === 'error' ? 'No disponible' : walletState === 'loading' ? 'Cargando…' : formatCents(wallet?.balance_cents ?? 0, currency);
   const invested = investmentState === 'error' ? 'No disponible' : investmentState === 'loading' ? 'Cargando…' : formatCents(summary.activeCapitalCents, currency);
-  const hasError = [walletState, investmentState, transactionState].includes('error');
+  const hasError = [walletState, investmentState].includes('error');
 
   async function retry() {
     setRetrying(true);
-    try { await Promise.all([refreshWallet(), refreshInvestment(), refreshTransactions()]); }
+    try { await Promise.all([refreshWallet(), refreshInvestment()]); }
     finally { setRetrying(false); }
   }
 
@@ -88,8 +88,12 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           </div>
         </div>}
         <main className="mx-auto max-w-[1200px] space-y-8 px-4 py-7 sm:px-8 sm:py-10">
-          <div><h1 className="font-outfit text-3xl font-semibold tracking-tight sm:text-4xl">Hola, {firstName}</h1>
-            <p className="mt-2 text-sm text-white/65">Tu dinero y tus oportunidades de inversión.</p></div>
+          <section className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#101315] px-5 py-8 sm:px-8 sm:py-10"
+            style={{ backgroundImage: `linear-gradient(90deg,rgba(8,10,12,.96) 0%,rgba(8,10,12,.8) 38%,rgba(8,10,12,.27) 75%,rgba(8,10,12,.38) 100%),url('${DASHBOARD_HERO_IMAGE}')`, backgroundSize: 'cover', backgroundPosition: 'center 52%' }}>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[.16em] text-[#e3b653]">CTG One</p>
+            <h1 className="font-outfit text-4xl font-semibold tracking-tight sm:text-5xl">Hola, {firstName}<span className="text-[#e3b653]">.</span></h1>
+            <p className="mt-3 max-w-md text-sm leading-6 text-white/80 sm:text-base">Tu dinero y tus oportunidades de inversión.</p>
+          </section>
           {!profile || profile.kyc_status !== 'verified' ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e3b653]/25 bg-[#e3b653]/5 p-4">
             <p className="text-sm text-white/80">Verifica tu identidad para habilitar las funciones que lo requieren.</p>
             <Link href="/dashboard/kyc" className="text-sm font-semibold text-[#e3b653]">Verificar identidad →</Link>
@@ -108,18 +112,8 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
               <Link href="/inversion/app" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
             </div>
           </section>
+          <InvestorHistory />
           <InvestmentRoutes />
-          <section id="actividad" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
-            <div className="flex items-center justify-between gap-3"><h2 className="font-outfit text-xl font-semibold">Actividad reciente</h2>
-              <Link href="/dashboard/wallet" className="text-sm text-[#e3b653]">Ver movimientos</Link></div>
-            {transactionState === 'error' ? <p className="mt-3 text-sm text-white/60">Movimientos no disponibles.</p>
-              : transactionState === 'loading' ? <p className="mt-3 text-sm text-white/60">Cargando movimientos…</p>
-              : transactions.length === 0 ? <p className="mt-3 text-sm text-white/60">Aún no hay movimientos recientes.</p>
-              : <ul className="mt-3 divide-y divide-white/10">{transactions.slice(0, 4).map((t) => <li key={t.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
-                <span>{t.type === 'deposit' ? 'Recarga' : t.type === 'purchase' ? 'Compra' : 'Movimiento'} · {new Date(t.created_at).toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}</span>
-                <span>{formatCents(t.amount_cents, currency)} · {t.status === 'approved' ? 'Aprobado' : t.status === 'pending' ? 'Pendiente' : t.status === 'rejected' ? 'Rechazado' : t.status}</span>
-              </li>)}</ul>}
-          </section>
           <div className="flex flex-wrap gap-5 text-sm text-white/65">
             <Link href="/dashboard/accelerate">Referidos</Link><Link href="/dashboard/educacion">Educación</Link><Link href="/products">Productos y servicios</Link>
           </div>
