@@ -28,10 +28,13 @@ insert into auth.users (
 -- Synthetic identity binding for this isolated, rolled-back smoke fixture.
 insert into private.verified_identity_people(fingerprint,user_id)
 values (repeat('1',64),'22000000-0000-0000-0000-000000000001');
+-- Seed a historical binding predating review attestations in this rolled-back fixture.
+alter table private.verified_identity_documents disable trigger verified_document_review_attestation;
 insert into private.verified_identity_documents
   (fingerprint,user_id,submission_id,document_kind,issuing_country,verified_by)
 values (repeat('2',64),'22000000-0000-0000-0000-000000000001',
   '22000000-0000-0000-0000-000000000004','CO_CC','CO','22000000-0000-0000-0000-000000000002');
+alter table private.verified_identity_documents enable trigger verified_document_review_attestation;
 
 update public.profiles
 set kyc_status = 'verified'
@@ -44,6 +47,10 @@ where id in (
   '22000000-0000-0000-0000-000000000003'
 );
 
+
+insert into public.investment_participant_profiles(user_id,investment_role)
+values ('22000000-0000-0000-0000-000000000002','FINANCE_ADMIN')
+on conflict(user_id) do update set investment_role='FINANCE_ADMIN';
 
 -- Exercise the identity binding boundary with synthetic documents in the
 -- isolated database. All fixtures are rolled back at the end of this script.
@@ -71,18 +78,32 @@ begin
     perform public.register_kyc_document(sub,typ,path);
     perform public.finalize_kyc_submission(sub);
   end loop;
-  perform public.approve_kyc_unique_identity_server(reviewer,sub1,'PASSPORT','CO','TEST12345',
-    true,true,'PERSONA PRUEBA UNO',date '1990-01-01',null);
   begin
-    perform public.approve_kyc_unique_identity_server(reviewer,sub2,'PASSPORT','CO','TEST12345',
-      true,true,'PERSONA PRUEBA DOS',date '1991-01-01',null);
+    perform public.approve_kyc_unique_identity_server(reviewer,sub1,'PASSPORT','CO','TEST12345',
+      true,true,'PERSONA PRUEBA UNO',date '1990-01-01',null);
+    raise exception 'unattested identity was accepted';
+  exception when others then
+    if sqlerrm <> 'KYC_REVIEW_ATTESTATION_REQUIRED' then raise; end if;
+  end;
+  begin
+    perform public.approve_kyc_attested_server(reviewer,sub1,'PASSPORT','CO','TEST12345',
+      'PERSONA PRUEBA UNO',date '1990-01-01','unknown','in_person',null);
+    raise exception 'invalid review method was accepted';
+  exception when others then
+    if sqlerrm <> 'INVALID_REVIEW_METHOD' then raise; end if;
+  end;
+  perform public.approve_kyc_attested_server(reviewer,sub1,'PASSPORT','CO','TEST12345',
+      'PERSONA PRUEBA UNO',date '1990-01-01','supervised_document_check','in_person',null);
+  begin
+    perform public.approve_kyc_attested_server(reviewer,sub2,'PASSPORT','CO','TEST12345',
+      'PERSONA PRUEBA DOS',date '1991-01-01','supervised_document_check','in_person',null);
     raise exception 'duplicate document was accepted';
   exception when others then
     if sqlerrm <> 'IDENTITY_ALREADY_BOUND' then raise; end if;
   end;
   begin
-    perform public.approve_kyc_unique_identity_server(reviewer,sub2,'PASSPORT','CO','OTHER12345',
-      true,true,'PERSONA PRUEBA UNO',date '1990-01-01',null);
+    perform public.approve_kyc_attested_server(reviewer,sub2,'PASSPORT','CO','OTHER12345',
+      'PERSONA PRUEBA UNO',date '1990-01-01','supervised_document_check','in_person',null);
     raise exception 'duplicate person was accepted';
   exception when others then
     if sqlerrm <> 'PERSON_REVIEW_REQUIRED' then raise; end if;
@@ -344,3 +365,4 @@ end $recovery$;
 
 rollback;
 select 'Wallet COP top-up canonical ledger PostgreSQL contract: PASS' as result;
+
