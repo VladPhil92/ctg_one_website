@@ -420,3 +420,168 @@
   .coreEnergyRay { opacity: .24; stroke-dasharray: 2 9; stroke-dashoffset: 0; }
   .coreEnergySpark { opacity: .28; transform: none; }
 }
+
+
+/* Home ecosystem stage */
+.heroStage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(214, 174, 86, .23);
+  border-radius: clamp(20px, 2vw, 30px);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(214,174,86,.075), transparent 45%),
+    linear-gradient(145deg, #0b131d, #05090f 65%, #080e16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 22px 65px rgba(0,0,0,.28);
+}
+
+.heroStage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(214,174,86,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36,140,255,.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at center, black 12%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 12%, transparent 80%);
+}
+
+.heroStageHeader,
+.stagePreview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heroStageHeader {
+  padding: 14px clamp(14px, 2vw, 24px);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.stageLabel,
+.stageCore {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.stageLabel { color: #c8d2de; }
+.stageLabel svg { color: var(--ctg-gold-light, #f1c75b); flex-shrink: 0; }
+.stageCore { color: #f1c75b; white-space: nowrap; }
+
+.stageNetwork {
+  min-height: 0;
+  padding: clamp(8px, 1.3vw, 18px);
+}
+
+.stageNetwork > nav {
+  max-width: 570px;
+}
+
+.stagePreview {
+  min-height: 84px;
+  padding: 12px clamp(14px, 2vw, 24px);
+  border-top: 1px solid rgba(255,255,255,.075);
+  background: rgba(3, 8, 14, .68);
+}
+
+.stagePreviewText { min-width: 0; }
+.stagePreviewTitle {
+  display: block;
+  color: #f1c75b;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.stagePreviewText p {
+  margin: 3px 0 0;
+  color: #b4c0ce;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.stageAction {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(214,174,86,.26);
+  border-radius: 10px;
+  color: #f1c75b;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color .2s, border-color .2s;
+}
+.stageAction:hover { background: rgba(214,174,86,.1); border-color: #d6ae56; }
+.stageAction:focus-visible,
+.stageMobileNav summary:focus-visible,
+.stageMobileNav a:focus-visible {
+  outline: 2px solid #f1c75b;
+  outline-offset: 3px;
+}
+
+.stageMobileNav { display: none; }
+
+@media (max-width: 767px) {
+  .heroStage { border-radius: 19px; }
+  .heroStageHeader { padding: 11px 13px; }
+  .stageLabel, .stageCore { font-size: 9px; letter-spacing: .065em; }
+  .stageNetwork { padding: 4px 10px; }
+  .stageNetwork > nav { max-width: 380px; }
+  .stagePreview { min-height: 76px; padding: 10px 13px; flex-wrap: wrap; }
+  .stageAction { min-height: 40px; }
+  .stageMobileNav {
+    display: block;
+    border-top: 1px solid rgba(255,255,255,.075);
+    padding: 0 13px;
+  }
+  .stageMobileNav summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #d6ae56;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .stageMobileNav summary::-webkit-details-marker { display: none; }
+  .stageMobileNav summary::after { content: '+'; font-size: 20px; font-weight: 400; }
+  .stageMobileNav[open] summary::after { content: '−'; }
+  .stageMobileNav nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding-bottom: 13px;
+  }
+  .stageMobileNav a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 7px 9px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 9px;
+    color: #e0e6ee;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .stageMobileNav a svg { flex-shrink: 0; color: #d6ae56; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stageAction { transition: none; }
+}
