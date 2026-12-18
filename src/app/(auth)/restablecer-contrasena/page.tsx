@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { AuthInput } from '@/components/auth/AuthInput';
 import { PasswordRequirements } from '@/components/auth/PasswordRequirements';
@@ -58,16 +58,12 @@ export default function RestablecerContrasenaPage() {
     }
 
     let mounted = true;
-    const supabase = createClient();
-    void supabase.auth.getUser().then(({ data, error: userError }) => {
+    void fetch('/api/account/recovery', { cache: 'no-store' }).then(r => r.json()).then((result: { valid: boolean }) => {
       if (!mounted) return;
-      if (userError || !data.user) {
-        setReady(false);
-        setError(copy.invalidLink);
-        return;
-      }
-      setError(null);
-      setReady(true);
+      setReady(result.valid);
+      setError(result.valid ? null : copy.invalidLink);
+    }).catch(() => {
+      if (mounted) { setReady(false); setError(copy.invalidLink); }
     });
 
     return () => {
@@ -91,10 +87,10 @@ export default function RestablecerContrasenaPage() {
 
     setIsSubmitting(true);
     try {
-      const supabase = createClient();
-      const { error: updateError } = await supabase.auth.updateUser({ password });
-      if (updateError) throw updateError;
-      await supabase.auth.signOut();
+      const response = await fetch('/api/account/recovery', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }),
+      });
+      if (!response.ok) throw new Error('Recovery failed');
       router.replace('/iniciar-sesion?password_reset=success');
       router.refresh();
     } catch (err) {
