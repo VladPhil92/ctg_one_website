@@ -321,7 +321,7 @@ jobs:
         run: supabase stop --no-backup
 
   required-gate:
-    name: Complete application CI
+    name: Test, typecheck and build
     runs-on: ubuntu-latest
     needs: [validate, golden-path-database, critical-authenticated-e2e]
     if: ${{ always() }}
