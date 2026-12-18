@@ -8,7 +8,7 @@
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "schemaMigration": "0165",
-    "schemaMigrationName": "private_financing_controls",
+    "schemaMigrationName": "unique_verified_identity",
     "schemaMigrationCount": 164,
     "schemaCompatible": true,
     "productionReadinessVerified": false
