@@ -52,8 +52,11 @@ assert.ok(callbackRoute.includes('safeRedirectPath'), 'Auth callback must reject
 assert.ok(loginPage.includes('/recuperar-contrasena'), 'Login must expose password recovery.');
 assert.ok(recoveryPage.includes('resetPasswordForEmail'), 'Password recovery must request a Supabase reset email.');
 assert.ok(recoveryPage.includes('/auth/callback?next=/restablecer-contrasena'), 'Password recovery must return through the SSR auth callback.');
-assert.ok(resetPage.includes('auth.updateUser({ password'), 'Password reset must update the authenticated recovery session password.');
-assert.ok(resetPage.includes('auth.signOut()'), 'Password reset must invalidate the recovery session after success.');
+const recoveryRoute = await readFile('src/app/api/account/recovery/route.ts', 'utf8');
+assert.ok(resetPage.includes('/api/account/recovery'), 'Password reset must use the server recovery boundary.');
+assert.ok(recoveryRoute.includes('validRecovery('), 'Password reset must require a signed recovery proof.');
+assert.ok(recoveryRoute.includes('auth.updateUser({ password'), 'Password reset must update the authenticated recovery session password.');
+assert.ok(recoveryRoute.includes("auth.signOut({ scope: 'global' })"), 'Password reset must revoke refresh sessions after success.');
 
 // Client identity must be validated against Auth on bootstrap rather than
 // inferred only from a cached browser session.
