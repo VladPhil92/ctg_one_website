@@ -55,6 +55,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     p_holder_checked: parsed.data.holderChecked,
     p_admin_notes: parsed.data.notes ?? null,
   });
+  if (error?.message === 'IDENTITY_ALREADY_BOUND' || error?.message === 'PERSON_REVIEW_REQUIRED') {
+    const { error: auditError } = await admin.rpc('record_identity_risk_server', {
+      p_actor: user.id, p_submission: id,
+      p_event: error.message === 'IDENTITY_ALREADY_BOUND' ? 'duplicate_document' : 'identity_match_review',
+    });
+    if (auditError) console.error('Identity risk event could not be recorded');
+  }
   if (error?.message === 'LEGACY_IDENTITY_REVIEW_REQUIRED') {
     return NextResponse.json({ error: 'Completa primero la vinculación de identidades previamente verificadas.' }, { status: 409 });
   }

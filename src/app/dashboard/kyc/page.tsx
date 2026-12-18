@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   CheckCircle2,
   FileCheck2,
@@ -221,6 +222,7 @@ export default function KycUploadPage() {
           </form>
         </section>
       )}
+      <p className="mt-5"><Link className="text-accent underline" href="/dashboard/identity-recovery">Solicitar recuperación de identidad</Link></p>
     </AccountSurface>
   );
 }
