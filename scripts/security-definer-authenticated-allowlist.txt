@@ -39,6 +39,5 @@ public.reject_reinvestment_request(p_request_id uuid, p_reason text)
 public.request_reinvestment_cases(p_source_settlement_id uuid, p_target_lot_id uuid, p_case_equivalent_units integer, p_idempotency_key text)
 public.request_withdrawal(p_amount_cents bigint)
 public.set_investment_payout_destination(p_destination_masked text, p_destination_fingerprint text)
-
 public.clear_kyc_alternate_documents(p_submission_id uuid, p_kind text)
 public.record_identity_consent()
