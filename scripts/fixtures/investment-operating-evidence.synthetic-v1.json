@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0163",
-    "schemaMigrationName": "account_deletion_requests",
-    "schemaMigrationCount": 162,
+    "schemaMigration": "0164",
+    "schemaMigrationName": "private_financing_controls",
+    "schemaMigrationCount": 163,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
