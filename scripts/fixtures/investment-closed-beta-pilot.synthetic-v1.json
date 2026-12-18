@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0166",
-    "schemaMigrationName": "identity_recovery_risk_controls",
-    "schemaMigrationCount": 165,
+    "schemaMigration": "0167",
+    "schemaMigrationName": "kyc_reviewer_mfa_boundary",
+    "schemaMigrationCount": 166,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
@@ -35,3 +35,4 @@
     "manualVerificationRequired": true
   }
 }
+
