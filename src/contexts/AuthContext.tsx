@@ -11,6 +11,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   signOut: () => Promise<void>;
+  isSigningOut: boolean;
   refreshProfile: () => Promise<void>;
 }
 
@@ -21,6 +22,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
+  const signingOut = React.useRef(false);
 
   const fetchProfile = useCallback(async (uid: string) => {
     if (!isSupabaseConfigured) return null;
@@ -98,12 +102,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [clearIdentity, fetchProfile]);
 
   const signOut = async () => {
-    if (isSupabaseConfigured) {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
+    if (signingOut.current) return;
+    signingOut.current = true;
+    setIsSigningOut(true);
+    setSignOutError(false);
+    try {
+      if (isSupabaseConfigured) {
+        const response = await fetch('/api/auth/signout', {
+          method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        });
+        if (!response.ok) throw new Error('SIGNOUT_FAILED');
+      }
+      clearIdentity();
+      // A full navigation discards cached protected routes and in-memory auth.
+      window.location.replace('/iniciar-sesion?closed=1');
+    } catch {
+      signingOut.current = false;
+      setIsSigningOut(false);
+      setSignOutError(true);
     }
-    clearIdentity();
   };
 
   const refreshProfile = async () => {
@@ -120,10 +137,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !!userId,
         isLoading,
         signOut,
+        isSigningOut,
         refreshProfile,
       }}
     >
       {children}
+      {signOutError && <div role="alert" className="fixed bottom-4 right-4 z-[100] max-w-sm rounded-xl border border-amber-400/40 bg-slate-950 p-4 text-sm text-white">
+        No se pudo cerrar la sesión. Comprueba tu conexión y vuelve a intentarlo.
+        <button type="button" onClick={() => void signOut()} className="ml-2 underline">Reintentar</button>
+      </div>}
     </AuthContext.Provider>
   );
 }
