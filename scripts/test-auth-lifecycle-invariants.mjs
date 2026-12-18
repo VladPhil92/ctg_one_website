@@ -172,8 +172,17 @@ for (const [name, source, rpc] of [
   ['KYC approve', kycApproveRoute, 'approve_kyc_unique_identity_server'],
   ['KYC reject', kycRejectRoute, 'reject_kyc_server'],
 ]) {
+  if (name.startsWith('KYC ')) {
+    assert.match(source, /identityRecoveryReviewer\(\)/, `${name} must use the shared MFA reviewer boundary.`);
+    const reviewer = await read('src/lib/auth/identity-recovery.ts');
+    const account = await read('src/lib/auth/account-security.ts');
+    assert.match(account, /auth\.getUser\(\)/, 'Reviewer must establish the canonical actor.');
+    assert.match(reviewer, /rpc\('is_admin'\)/, 'Reviewer must check admin role.');
+    assert.match(reviewer, /currentLevel !== 'aal2'/, 'Reviewer must require AAL2.');
+  } else {
   assert.match(source, /auth\.getUser\(\)/, `${name} must establish the canonical authenticated actor.`);
   assert.match(source, /rpc\('is_admin'\)/, `${name} must fail before privileged execution when the user is not an admin.`);
+  }
   assert.match(source, /createAdminClient\(\)/, `${name} must execute the mutation through the server-only client.`);
   assert.ok(source.includes(`rpc('${rpc}'`), `${name} must call ${rpc}.`);
   assert.match(source, /p_actor_user_id:\s*user\.id/, `${name} must bind the server mutation to the authenticated actor id.`);
