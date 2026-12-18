@@ -13,9 +13,8 @@ export function OfferingGallery({ offeringId }: { offeringId: string }) {
   return <figure className="-mx-5 -mt-5 mb-5 overflow-hidden rounded-t-2xl sm:-mx-6 sm:-mt-6">
     <div className="relative aspect-[4/3] bg-[#080a0c]">
       <Image src={current.src} alt={current.caption} fill sizes="(max-width: 1024px) 90vw, 380px"
-        className={offeringId === 'worldmakers' ? 'object-contain' : 'object-cover'} />
-      {images.length > 1 && <div className="absolute inset-x-3 bottom-3 flex items-center justify-between">
-        className="object-contain object-center" />
+        className={offeringId === 'worldmakers' ? 'object-contain object-center' : 'object-cover object-center'} />
+
     </div>
     <figcaption className="flex min-h-11 items-center justify-between gap-2 bg-[#15191b] px-3 py-1">
       <span className="min-w-0 text-xs text-white/70" aria-live="polite">{current.caption}</span>
