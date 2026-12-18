@@ -74,22 +74,22 @@ language sql security definer set search_path = '' as $$
   from private.kyc_provider_sessions where user_id=p_user order by created_at desc limit 1;
 $$;
 
-create function public.list_kyc_provider_reviews_server(p_actor uuid)
+create function public.list_kyc_provider_reviews_server(p_actor uuid, p_offset integer)
 returns table(session_id uuid, user_id uuid, state text, result text, document_kind text,
  authenticity boolean, liveness boolean, holder_match boolean, created_at timestamptz)
 language plpgsql security definer set search_path = '' as $$
 begin
   perform private.assert_identity_reviewer(p_actor);
   return query select s.id,s.user_id,s.state,s.result,s.document_kind,s.authenticity,s.liveness,s.holder_match,s.created_at
-   from private.kyc_provider_sessions s where s.state='review' order by s.created_at desc limit 100;
+   from private.kyc_provider_sessions s where s.state='review' order by s.created_at desc, s.id desc limit 100 offset greatest(coalesce(p_offset, 0), 0);
 end $$;
 
 revoke all on function public.reserve_kyc_provider_server(uuid,boolean),
  public.finish_kyc_provider_server(uuid,uuid,text,text,boolean,boolean,boolean),
  public.fail_kyc_provider_server(uuid,uuid), public.get_kyc_provider_server(uuid),
- public.list_kyc_provider_reviews_server(uuid) from public, anon, authenticated;
+ public.list_kyc_provider_reviews_server(uuid,integer) from public, anon, authenticated;
 grant execute on function public.reserve_kyc_provider_server(uuid,boolean),
  public.finish_kyc_provider_server(uuid,uuid,text,text,boolean,boolean,boolean),
  public.fail_kyc_provider_server(uuid,uuid), public.get_kyc_provider_server(uuid),
- public.list_kyc_provider_reviews_server(uuid) to service_role;
+ public.list_kyc_provider_reviews_server(uuid,integer) to service_role;
 
