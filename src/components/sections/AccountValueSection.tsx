@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Beer,
   Building2,
+  Code2,
   Fingerprint,
   Gift,
   Utensils,
@@ -48,6 +49,15 @@ export const AccountValueSection: React.FC = () => {
       sector: es ? 'Hospitalidad' : 'Hospitality',
       name: 'CTG Suites',
       description: es ? 'Conoce nuestra propuesta de alojamiento.' : 'Discover our accommodation offering.',
+    },
+    {
+      icon: Code2,
+      sector: es ? 'Tecnología' : 'Technology',
+      name: es ? 'Desarrollo y Software' : 'Development and Software',
+      description: es
+        ? 'Explora nuestros proyectos de software: World Makers, Nvet Care App, MyLearning y VÉRTICE.'
+        : 'Explore our software projects: World Makers, Nvet Care App, MyLearning and VÉRTICE.',
+      href: '#desarrollo-tecnologico',
     },
     {
       icon: WalletCards,
@@ -140,7 +150,7 @@ export const AccountValueSection: React.FC = () => {
           </div>
         </FadeInSection>
 
-        <div className="mt-10 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {businesses.map(({ icon: Icon, sector, name, description, href, external, note }, index) => (
             <FadeInSection key={name} delay={0.04 * index}>
               <article className="h-full rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 sm:p-6">

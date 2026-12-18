@@ -20,6 +20,8 @@ for (const required of [
   'https://pisaogastrobar.com',
   'CTG Craft Beer®',
   'CTG Suites',
+  'Desarrollo y Software',
+  '#desarrollo-tecnologico',
   'cuando se abra la financiación',
   'La rentabilidad no está garantizada.',
   'Wallet y actividad',
