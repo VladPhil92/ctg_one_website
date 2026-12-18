@@ -31,7 +31,7 @@ language plpgsql security definer set search_path = '' as $$
 declare v_id uuid;
 begin
   if p_user is null or p_reason is null or p_reason not in ('lost_email','duplicate_identity','other')
-    or not exists(select 1 from auth.users where id=p_user and email_confirmed_at is not null) then
+    or not exists(select 1 from auth.users u where u.id=p_user and u.email_confirmed_at is not null) then
     raise exception 'INVALID_REQUEST';
   end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_user::text, 821166));
