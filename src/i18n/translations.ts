@@ -33,6 +33,7 @@ export const PHRASES: Pair[] = [
   { en: 'Shared Technology', es: 'Tecnología compartida' },
   { en: 'Founded', es: 'Fundada' },
   { en: 'Headquarters', es: 'Sede principal' },
+  { en: 'Offices', es: 'Sedes' },
 
   { en: 'About CTG One', es: 'Sobre CTG One' },
   { en: 'Technology Built for', es: 'Tecnología construida para' },
