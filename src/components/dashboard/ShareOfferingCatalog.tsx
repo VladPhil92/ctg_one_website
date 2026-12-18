@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Mail, Calculator, Building2 } from 'lucide-react';
 import { shareOfferings, parseShareTenths, sharePriceCOP, formatSharePercent } from '@/lib/investment/share-offerings';
+import { OfferingGallery } from './OfferingGallery';
 import { inquirySubject } from '@/lib/investment/commercial-fiches';
 
 type Offering = (typeof shareOfferings)[number];
@@ -17,6 +18,7 @@ function ShareCard({ offer, email }: { offer: Offering; email: string }) {
     `Hola, quisiera consultar la adquisición de ${formatSharePercent(tenths)} % de ${offer.name} · ${offer.location}, por ${cop(amount)}. Agradezco confirmar disponibilidad y condiciones contractuales.`;
   const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   return <article className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
+    <OfferingGallery offeringId={offer.id} />
     <div className="flex items-start gap-3">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e3b653]/10 text-[#e3b653]"><Building2 size={21} aria-hidden="true" /></span>
       <div className="min-w-0">
