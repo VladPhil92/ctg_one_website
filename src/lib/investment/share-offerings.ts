@@ -4,7 +4,6 @@ export const shareOfferings = [
   { id: 'pisao-bocagrande', name: 'PISÁO Gastrobar', location: 'Bocagrande, Cartagena', maxPercent: 50, pricePerPercentCOP: 4_850_000 },
   { id: 'ctg-pub-sincelejo', name: 'CTG Craft Beer PUB', location: 'Sincelejo', maxPercent: 50, pricePerPercentCOP: 3_500_000 },
   { id: 'ctg-suites-floridablanca', name: 'CTG Suites', location: 'Cañaveral, Floridablanca', maxPercent: 30, pricePerPercentCOP: 4_600_000 },
-  { id: 'worldmakers', name: 'WorldMakers', location: 'CTG One Technology S.A.S.', maxPercent: 20, pricePerPercentCOP: 10_800_000 },
   { id: 'worldmakers', name: 'World Makers', location: 'Empresa digital', issuer: 'CTG One Technology S.A.S.', description: 'Proyecto de videojuego educativo 3D de mundo abierto que combina exploración, construcción y experimentación científica.', maxPercent: 20, pricePerPercentCOP: 10_800_000 },
   { id: 'big-day-tota', name: 'Hotel Big Day', location: 'Lago de Tota, Cuítiva, Boyacá', issuer: 'CTG Suites S.A.S.', maxPercent: 50, pricePerPercentCOP: 5_300_000 },
 ] as const;
