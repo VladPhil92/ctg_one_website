@@ -18,8 +18,9 @@ for (const token of [
 assert.match(route, /identityRecoveryReviewer\(\)/);
 assert.match(reviewer, /canAccessIdentityReview\(role.data\)/);
 assert.match(reviewer, /currentLevel !== 'aal2'/);
-assert.match(route, /approve_kyc_unique_identity_server/);
+assert.match(route, /approve_kyc_attested_server/);
 assert.match(form, /record_identity_consent/);
 assert.match(form, /passport_bio/);
 assert.match(queue, /holderChecked/);
 console.log('Unique identity static invariants: PASS');
+
