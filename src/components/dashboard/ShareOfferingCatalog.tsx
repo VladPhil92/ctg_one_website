@@ -15,7 +15,7 @@ function ShareCard({ offer, email }: { offer: Offering; email: string }) {
   const amount = tenths === null ? null : sharePriceCOP(offer.pricePerPercentCOP, tenths);
   const subject = inquirySubject('Acciones', `${offer.name} · ${offer.location}`);
   const body = tenths === null || amount === null ? '' :
-    `Hola, quisiera consultar la adquisición de ${formatSharePercent(tenths)} % de ${offer.name} · ${offer.location}, por ${cop(amount)}. Agradezco confirmar disponibilidad y condiciones contractuales.`;
+    `Hola, quisiera consultar la adquisición de ${formatSharePercent(tenths)} % de ${offer.name} · ${offer.location}${'issuer' in offer ? ` · Emisora: ${offer.issuer}` : ''}, por ${cop(amount)}. Agradezco confirmar disponibilidad y condiciones contractuales.`;
   const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   return <article className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
     <OfferingGallery offeringId={offer.id} />
@@ -24,9 +24,10 @@ function ShareCard({ offer, email }: { offer: Offering; email: string }) {
       <div className="min-w-0">
         <h2 className="font-outfit text-xl font-semibold">{offer.name}</h2>
         <p className="mt-1 text-sm text-white/65">{offer.location}</p>
-        {'issuer' in offer && <p className="mt-1 text-sm text-white/65">Sociedad emisora propuesta · {offer.issuer}</p>}
+        {'issuer' in offer && <p className="mt-1 text-sm text-white/65">{offer.id === 'worldmakers' ? 'Empresa emisora' : 'Sociedad emisora propuesta'} · {offer.issuer}</p>}
       </div>
     </div>
+    {'description' in offer && <p className="mt-4 text-sm leading-6 text-white/65">{offer.description}</p>}
     <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
       <div><dt className="text-white/60">Precio por 1 %</dt><dd className="mt-1 font-semibold">{cop(offer.pricePerPercentCOP)}</dd></div>
       <div><dt className="text-white/60">Oferta máxima</dt><dd className="mt-1 font-semibold">{offer.maxPercent} %</dd></div>
