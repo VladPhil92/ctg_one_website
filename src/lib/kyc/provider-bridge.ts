@@ -1,4 +1,5 @@
 import 'server-only';
+import { evaluateRelease } from './provider-release.mjs';
 import { signProviderMessage } from './provider-signature.mjs';
 
 function secureUrl(value: string | undefined) {
@@ -9,15 +10,13 @@ function secureUrl(value: string | undefined) {
   } catch { return null; }
 }
 
+export function providerReleaseStatus() {
+  const { state, expiresAt } = evaluateRelease(process.env);
+  return { state, expiresAt: expiresAt ?? null };
+}
+
 export function providerConfig() {
-  if (process.env.KYC_BRIDGE_ENABLED !== 'true') return null;
-  const endpoint = secureUrl(process.env.KYC_BRIDGE_URL);
-  const hosted = secureUrl(process.env.KYC_BRIDGE_ALLOWED_ORIGIN);
-  const secret = process.env.KYC_BRIDGE_SECRET;
-  const name = process.env.KYC_BRIDGE_NAME?.trim();
-  const privacy = secureUrl(process.env.KYC_BRIDGE_PRIVACY_URL);
-  if (!endpoint || !hosted || hosted.pathname !== '/' || hosted.search || !name || name.length > 120 || !privacy || !secret || Buffer.byteLength(secret) < 32) return null;
-  return { endpoint: endpoint.href, origin: hosted.origin, secret, name, privacyUrl: privacy.href };
+  return evaluateRelease(process.env).config;
 }
 
 export async function startProviderSession(config: NonNullable<ReturnType<typeof providerConfig>>, session: string) {
@@ -45,4 +44,5 @@ export async function startProviderSession(config: NonNullable<ReturnType<typeof
   if (!url || url.origin !== config.origin || data.session_id !== session) throw new Error('BRIDGE_RESPONSE_INVALID');
   return url.href;
 }
+
 
