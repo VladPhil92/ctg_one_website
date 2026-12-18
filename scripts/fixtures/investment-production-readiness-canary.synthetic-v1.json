@@ -7,7 +7,7 @@
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
   "expectedMigration": "0165",
-  "expectedMigrationName": "private_financing_controls",
+  "expectedMigrationName": "unique_verified_identity",
   "expectedMigrationCount": 164,
   "observed": {
     "readinessHttp": 200,
