@@ -40,7 +40,7 @@ function RegistroForm() {
   const incomingReferral = (searchParams.get('ref') ?? '').toUpperCase();
   const referralCode = /^CTG-[A-F0-9]{16}$/.test(incomingReferral) ? incomingReferral : null;
   const isWorldMakersFlow = redirectTo.startsWith('/worldmakers');
-  const signInHref = isWorldMakersFlow
+  const signInHref = redirectTo !== '/dashboard'
     ? `/iniciar-sesion?next=${encodeURIComponent(redirectTo)}`
     : '/iniciar-sesion';
   const [fullName, setFullName] = useState('');

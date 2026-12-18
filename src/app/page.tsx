@@ -4,6 +4,7 @@ import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { HeroSection } from '@/components/sections/HeroSection';
+import { ShareOfferingsSection } from '@/components/sections/ShareOfferingsSection';
 import { AccountValueSection } from '@/components/sections/AccountValueSection';
 import { TechnologyDevelopmentIntro } from '@/components/sections/TechnologyDevelopmentIntro';
 import { WorldMakersFeaturedSection } from '@/components/sections/WorldMakersFeaturedSection';
@@ -22,6 +23,7 @@ export default function Home() {
         style={{ backgroundColor: 'var(--bg-primary)' }}
       >
         <HeroSection />
+        <ShareOfferingsSection />
         <AccountValueSection />
         <TechnologyDevelopmentIntro />
         <WorldMakersFeaturedSection />

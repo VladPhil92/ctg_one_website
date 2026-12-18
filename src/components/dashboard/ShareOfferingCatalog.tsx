@@ -17,7 +17,7 @@ function ShareCard({ offer, email }: { offer: Offering; email: string }) {
   const body = tenths === null || amount === null ? '' :
     `Hola, quisiera consultar la adquisición de ${formatSharePercent(tenths)} % de ${offer.name} · ${offer.location}${'issuer' in offer ? ` · Emisora: ${offer.issuer}` : ''}, por ${cop(amount)}. Agradezco confirmar disponibilidad y condiciones contractuales.`;
   const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  return <article className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
+  return <article id={`oferta-${offer.id}`} className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
     <OfferingGallery offeringId={offer.id} />
     <div className="flex items-start gap-3">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e3b653]/10 text-[#e3b653]"><Building2 size={21} aria-hidden="true" /></span>
