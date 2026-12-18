@@ -10,6 +10,7 @@ const [sql, helper, user, admin, approve] = await Promise.all([
 ]);
 for (const token of ['enable row level security','pg_advisory_xact_lock','RECOVERY_RATE_LIMIT',
   'REVIEWER_FORBIDDEN','INVALID_TRANSITION','to service_role','duplicate_document']) assert.ok(sql.includes(token), token);
+assert.match(sql, /from auth\.users u where u\.id=p_user/);
 assert.match(helper, /currentLevel !== 'aal2'/);
 assert.match(helper, /canAccessIdentityReview/);
 for (const route of [user, admin]) assert.match(route, /sameOrigin\(request\)/);
