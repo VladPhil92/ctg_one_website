@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { canAccessIdentityReview } from '@/lib/auth/identity-review-access';
@@ -121,6 +122,7 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
       <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-outfit font-bold text-white">Revisión de KYC</h1>
+          <Link className="text-accent underline" href="/admin/kyc/recovery">Recuperación y alertas de identidad</Link>
           <p className="mt-2 text-xs text-text-dim">Cola pendiente paginada · {totalCount} solicitudes finalizadas</p>
         </div>
       </div>
