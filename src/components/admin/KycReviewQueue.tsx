@@ -48,7 +48,7 @@ export const KycReviewQueue: React.FC<{ submissions: KycSubmissionRow[] }> = ({ 
     setPendingId(id);
     try {
       const res = await fetch(`/api/admin/kyc/${id}/reject`, {
-        method: 'POST',
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason }),
       });
       if (!res.ok) throw new Error((await res.json()).error ?? 'No se pudo rechazar');
@@ -152,4 +152,5 @@ function IdentityApprovalForm({ documents, disabled, onApprove }: {
     </form>
   );
 }
+
 

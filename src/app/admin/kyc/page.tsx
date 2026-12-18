@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { identityRecoveryReviewer } from '@/lib/auth/identity-recovery';
 import { canAccessIdentityReview } from '@/lib/auth/identity-review-access';
 import { KycReviewQueue } from '@/components/admin/KycReviewQueue';
 import { ServerPagination } from '@/components/admin/ServerPagination';
@@ -21,6 +22,8 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
   const { data: isAdmin } = await supabase.rpc('is_admin');
   const { data: role } = await supabase.rpc('get_investment_role');
   if (!isAdmin || !canAccessIdentityReview(role)) redirect('/dashboard');
+
+  if (!(await identityRecoveryReviewer())) redirect('/dashboard/security/identity-review');
 
   const admin = createAdminClient();
   const { data: legacy, error: legacyError } = await admin.rpc('list_legacy_identity_reviews_server');
@@ -139,3 +142,4 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
     </div>
   );
 }
+

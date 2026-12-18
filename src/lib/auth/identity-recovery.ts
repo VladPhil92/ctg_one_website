@@ -20,7 +20,7 @@ export function recoveryJson(data: unknown, status = 200) {
 }
 
 // Bound the body before parsing, including requests without Content-Length.
-export async function recoveryBody(request: Request): Promise<unknown> {
+export async function recoveryBody(request: Request, maxBytes = 1024): Promise<unknown> {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -31,9 +31,10 @@ export async function recoveryBody(request: Request): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > 1024) { await reader.cancel(); return null; }
+      if (length > maxBytes) { await reader.cancel(); return null; }
       chunks.push(value);
     }
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch { return null; }
 }
+
