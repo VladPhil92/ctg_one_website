@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0167",
-    "schemaMigrationName": "kyc_reviewer_mfa_boundary",
-    "schemaMigrationCount": 166,
+    "schemaMigration": "0168",
+    "schemaMigrationName": "kyc_review_attestations",
+    "schemaMigrationCount": 167,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
@@ -56,4 +56,5 @@
     }
   ]
 }
+
 

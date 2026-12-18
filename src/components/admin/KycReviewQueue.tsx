@@ -118,13 +118,15 @@ function IdentityApprovalForm({ documents, disabled, onApprove }: {
   const [number, setNumber] = useState('');
   const [legalName, setLegalName] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const [authenticityMethod, setAuthenticityMethod] = useState('');
+  const [holderMethod, setHolderMethod] = useState('');
   const [authentic, setAuthentic] = useState(false);
   const [holder, setHolder] = useState(false);
   return (
     <form className="mt-5 space-y-3" autoComplete="off" onSubmit={async event => {
       event.preventDefault();
       await onApprove({ kind: passport ? 'PASSPORT' : 'CO_CC', country: country.toUpperCase(),
-        documentNumber: number, legalName, birthDate, authenticityChecked: authentic, holderChecked: holder });
+        documentNumber: number, legalName, birthDate, authenticityMethod, holderMethod, authenticityChecked: authentic, holderChecked: holder });
       setNumber('');
       setLegalName('');
       setBirthDate('');
@@ -144,13 +146,28 @@ function IdentityApprovalForm({ documents, disabled, onApprove }: {
       <label className="block text-sm">Fecha de nacimiento verificada
         <input required type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} className="accountFile" />
       </label>
+      <label className="block text-sm">Método de revisión documental
+        <select required className="accountFile" value={authenticityMethod} onChange={e => setAuthenticityMethod(e.target.value)}>
+          <option value="">Seleccione el método</option>
+          <option value="issuer_registry">Consulta a fuente emisora autorizada</option>
+          <option value="supervised_document_check">Inspección documental supervisada</option>
+        </select>
+      </label>
+      <label className="block text-sm">Comprobación de titularidad
+        <select required className="accountFile" value={holderMethod} onChange={e => setHolderMethod(e.target.value)}>
+          <option value="">Seleccione el método</option>
+          <option value="in_person">Presencial</option>
+          <option value="supervised_remote">Remota supervisada</option>
+        </select>
+      </label>
       <label className="block text-sm"><input type="checkbox" required checked={authentic}
         onChange={e => setAuthentic(e.target.checked)} /> Comprobé autenticidad y vigencia del documento.</label>
       <label className="block text-sm"><input type="checkbox" required checked={holder}
         onChange={e => setHolder(e.target.checked)} /> Comprobé la titularidad y revisé posibles identidades existentes.</label>
-      <Button type="submit" disabled={disabled || !authentic || !holder} variant="primary" size="sm">Vincular y aprobar</Button>
+      <Button type="submit" disabled={disabled || !authentic || !holder || !authenticityMethod || !holderMethod} variant="primary" size="sm">Vincular y aprobar</Button>
     </form>
   );
 }
+
 
 

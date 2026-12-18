@@ -55,7 +55,9 @@ begin
     raise exception 'recovery normalization refused: no application tables found in public schema';
   end if;
 
-  execute 'truncate table ' || v_tables || ' restart identity';
+  -- The private KYC attestation table references public.kyc_submissions.
+  -- Include it explicitly in this guarded local-only reset.
+  execute 'truncate table ' || v_tables || ', private.kyc_review_attestations restart identity';
 
   -- Fail closed if any non-extension application table retained rows. This turns
   -- the normalization step into a verified boundary rather than an assumed one.

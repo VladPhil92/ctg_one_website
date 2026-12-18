@@ -169,7 +169,7 @@ for (const [name, source, rpc] of [
   ['wallet top-up verify', walletTopupVerifyRoute, 'verify_wallet_topup_claim_server'],
   ['wallet top-up reconcile', walletTopupReconcileRoute, 'reconcile_wallet_topup_claim_server'],
   ['wallet top-up reject', walletTopupRejectRoute, 'reject_wallet_topup_claim_server'],
-  ['KYC approve', kycApproveRoute, 'approve_kyc_unique_identity_server'],
+  ['KYC approve', kycApproveRoute, 'approve_kyc_attested_server'],
   ['KYC reject', kycRejectRoute, 'reject_kyc_server'],
 ]) {
   if (name.startsWith('KYC ')) {
@@ -185,8 +185,9 @@ for (const [name, source, rpc] of [
   }
   assert.match(source, /createAdminClient\(\)/, `${name} must execute the mutation through the server-only client.`);
   assert.ok(source.includes(`rpc('${rpc}'`), `${name} must call ${rpc}.`);
-  assert.match(source, /p_actor_user_id:\s*user\.id/, `${name} must bind the server mutation to the authenticated actor id.`);
+  assert.match(source, /p_actor(?:_user_id)?:\s*user\.id/, `${name} must bind the server mutation to the authenticated actor id.`);
   assert.doesNotMatch(source, /error:\s*error\.message/, `${name} must not expose raw database errors to the browser.`);
 }
 
 console.log('Auth lifecycle invariants: PASS');
+

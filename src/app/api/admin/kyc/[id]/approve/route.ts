@@ -11,6 +11,8 @@ const bodySchema = z.object({
   documentNumber: z.string().trim().min(4).max(32),
   legalName: z.string().trim().min(4).max(200),
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  authenticityMethod: z.enum(['issuer_registry','supervised_document_check']),
+  holderMethod: z.enum(['in_person','supervised_remote']),
   authenticityChecked: z.literal(true),
   holderChecked: z.literal(true),
 });
@@ -27,17 +29,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!parsed.success) return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 });
 
   const admin = createAdminClient();
-  const { error } = await admin.rpc('approve_kyc_unique_identity_server', {
-    p_actor_user_id: user.id,
-    p_submission_id: id,
+  const { error } = await admin.rpc('approve_kyc_attested_server', {
+    p_actor: user.id,
+    p_submission: id,
     p_kind: parsed.data.kind,
     p_country: parsed.data.country,
     p_document_number: parsed.data.documentNumber,
     p_legal_name: parsed.data.legalName,
     p_birth_date: parsed.data.birthDate,
-    p_authenticity_checked: parsed.data.authenticityChecked,
-    p_holder_checked: parsed.data.holderChecked,
-    p_admin_notes: parsed.data.notes ?? null,
+    p_authenticity_method: parsed.data.authenticityMethod,
+    p_holder_method: parsed.data.holderMethod,
+    p_notes: parsed.data.notes ?? null,
   });
   if (error?.message === 'IDENTITY_ALREADY_BOUND' || error?.message === 'PERSON_REVIEW_REQUIRED') {
     const { error: auditError } = await admin.rpc('record_identity_risk_server', {
@@ -58,5 +60,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (error) return NextResponse.json({ error: 'No fue posible aprobar la verificación' }, { status: 400 });
   return NextResponse.json({ ok: true });
 }
+
 
 
