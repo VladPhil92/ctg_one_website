@@ -342,11 +342,3 @@ jobs:
             exit 1
           fi
           echo "All critical CI jobs passed; required main-branch gate is satisfied."
-
-  required-quality-check:
-    name: Test, typecheck and build
-    needs: [validate]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Confirm application quality gates
-        run: echo "Application quality gates passed"
