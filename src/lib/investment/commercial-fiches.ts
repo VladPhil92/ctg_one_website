@@ -15,9 +15,9 @@ export const commercialFiches = {
   },
   financiamiento: {
     title: 'Financiamiento privado',
-    summary: 'Consulta los plazos propuestos y las condiciones que deben validarse antes de contratar.',
+    summary: 'Interés mensual propuesto del 3% (42,58% efectivo anual). Consulta los plazos y las condiciones aplicables.',
     options: ['12 meses', '24 meses', '36 meses'],
-    details: 'El contrato propuesto es un mutuo con interés. La tasa se define para cada operación según el límite legal aplicable. Se propone devolver el capital durante los tres últimos meses, con intereses sobre el saldo pendiente. Existe riesgo de incumplimiento.',
+    details: 'El contrato propuesto es un mutuo con interés. La tasa propuesta es del 3% mensual (42,58% efectivo anual), sujeta a la clasificación y al límite legal aplicable a cada operación. Se propone devolver el capital durante los tres últimos meses, con intereses sobre el saldo pendiente. Existe riesgo de incumplimiento.',
     action: 'Consultar condiciones',
   },
 } as const;
