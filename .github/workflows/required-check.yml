@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   required:
-    name: Main branch verification
+    name: Test, typecheck and build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
