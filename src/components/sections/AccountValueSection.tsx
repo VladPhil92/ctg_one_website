@@ -3,16 +3,12 @@
 import Link from 'next/link';
 import {
   ArrowUpRight,
-  Beer,
-  Building2,
-  Code2,
   Fingerprint,
   Gift,
-  Utensils,
-  WalletCards,
 } from 'lucide-react';
 
 import { Container } from '@/components/ui';
+import { AccountVisualExplorer } from './AccountVisualExplorer';
 import { FadeInSection } from '@/components/ui/FadeInSection';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -22,51 +18,6 @@ export const AccountValueSection: React.FC = () => {
   const { isAuthenticated, isLoading } = useAuth();
   const { locale } = useLanguage();
   const es = locale === 'es';
-
-  const businesses = [
-    {
-      icon: Utensils,
-      sector: es ? 'Gastronomía' : 'Dining',
-      name: 'PISÁO La casa del patacón',
-      description: es ? 'Descubre su propuesta gastronómica en Cartagena.' : 'Discover its dining experience in Cartagena.',
-      href: 'https://pisaogastrobar.com',
-      external: true,
-    },
-    {
-      icon: Beer,
-      sector: es ? 'Bebidas' : 'Beverages',
-      name: 'CTG Craft Beer®',
-      description: es
-        ? 'Explora los lotes de producción y consulta las condiciones para participar cuando se abra la financiación.'
-        : 'Explore production batches and review the conditions for participating when funding opens.',
-      href: '/inversion',
-      note: es
-        ? 'Cada lote tiene sus propias condiciones y riesgos. La rentabilidad no está garantizada.'
-        : 'Each batch has its own terms and risks. Returns are not guaranteed.',
-    },
-    {
-      icon: Building2,
-      sector: es ? 'Hospitalidad' : 'Hospitality',
-      name: 'CTG Suites',
-      description: es ? 'Conoce nuestra propuesta de alojamiento.' : 'Discover our accommodation offering.',
-    },
-    {
-      icon: Code2,
-      sector: es ? 'Tecnología' : 'Technology',
-      name: es ? 'Desarrollo y Software' : 'Development and Software',
-      description: es
-        ? 'Explora nuestros proyectos de software: World Makers, New Vets Care App, MyLearning y VÉRTICE.'
-        : 'Explore our software projects: World Makers, New Vets Care App, MyLearning and VÉRTICE.',
-      href: '#desarrollo-tecnologico',
-    },
-    {
-      icon: WalletCards,
-      sector: es ? 'Tu cuenta' : 'Your account',
-      name: es ? 'Wallet y actividad' : 'Wallet and activity',
-      description: es ? 'Consulta tu saldo y movimientos en CTG One Wallet.' : 'Review your balance and transactions in CTG One Wallet.',
-      href: '/wallet',
-    },
-  ];
 
   const quickLinks = es
     ? [
@@ -112,15 +63,15 @@ export const AccountValueSection: React.FC = () => {
                 id="account-value-title"
                 className="max-w-[720px] font-outfit text-4xl font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-5xl md:text-6xl"
               >
-                {es ? '¿Qué puedes hacer con tu cuenta?' : 'What can you do with your account?'}
+                {es ? 'Un ecosistema. Múltiples oportunidades.' : 'One ecosystem. More opportunities.'}
               </h2>
             </div>
 
             <div className="max-w-2xl lg:justify-self-end">
               <p className="text-base leading-relaxed text-white/68 sm:text-lg">
                 {es
-                  ? 'Explora oportunidades de inversión, descubre los productos y servicios de nuestras marcas y consulta tu actividad desde tu cuenta CTG One.'
-                  : 'Explore investment opportunities, discover products and services from our brands, and review your activity from your CTG One account.'}
+                  ? 'Explora nuestros negocios, soluciones digitales y oportunidades de participación desde CTG One.'
+                  : 'Explore our businesses, digital solutions and participation opportunities from CTG One.'}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 {isLoading ? (
@@ -150,42 +101,15 @@ export const AccountValueSection: React.FC = () => {
           </div>
         </FadeInSection>
 
-        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {businesses.map(({ icon: Icon, sector, name, description, href, external, note }, index) => (
-            <FadeInSection key={name} delay={0.04 * index}>
-              <article className="h-full rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 sm:p-6">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#d6ae56]/20 bg-[#d6ae56]/[0.05] text-[#f1c75b]">
-                    <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
-                  </span>
-                  <span className="text-xs font-semibold text-[#f1c75b]">{sector}</span>
-                </div>
-                <h3 className="mt-5 font-outfit text-xl font-semibold tracking-[-0.025em] text-white">
-                  {href ? (
-                    <Link
-                      href={href}
-                      target={external ? '_blank' : undefined}
-                      rel={external ? 'noopener noreferrer' : undefined}
-                      className="underline decoration-[#d6ae56]/60 underline-offset-4 hover:text-[#f1c75b]"
-                    >
-                      {name}
-                    </Link>
-                  ) : name}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/68">{description}</p>
-                {note && <p className="mt-3 text-xs leading-relaxed text-white/60">{note}</p>}
-              </article>
-            </FadeInSection>
-          ))}
-        </div>
+        <AccountVisualExplorer />
 
         <FadeInSection delay={0.16}>
           <nav
             aria-label={es ? 'Accesos rápidos de CTG One' : 'CTG One quick access'}
-            className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+            className="mt-6 flex flex-wrap gap-2"
           >
             {quickLinks.map(({ href, label, external }) => {
-              const classes = 'group inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.018] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/68 transition hover:-translate-y-0.5 hover:border-[#d6ae56]/28 hover:bg-white/[0.035] hover:text-white';
+              const classes = 'group inline-flex min-h-11 items-center justify-between gap-3 rounded-full border border-white/[0.08] bg-white/[0.018] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/68 transition hover:-translate-y-0.5 hover:border-[#d6ae56]/28 hover:bg-white/[0.035] hover:text-white';
               const content = (
                 <>
                   <span>{label}</span>

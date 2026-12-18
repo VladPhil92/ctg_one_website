@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [home, valueSection, registration, accountCta] = await Promise.all([
+const [home, valueSection, registration, accountCta, explorer] = await Promise.all([
   readFile(new URL('../src/app/page.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/sections/AccountValueSection.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/app/(auth)/registro/page.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/sections/AccountCtaSection.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../src/components/sections/AccountVisualExplorer.tsx', import.meta.url), 'utf8'),
 ]);
 
 assert.match(home, /AccountValueSection/);
@@ -15,21 +16,23 @@ assert.ok(
 );
 
 for (const required of [
-  '¿Qué puedes hacer con tu cuenta?',
+  'Un ecosistema. Múltiples oportunidades.',
   'PISÁO La casa del patacón',
   'https://pisaogastrobar.com',
   'CTG Craft Beer®',
   'CTG Suites',
   'Desarrollo y Software',
   '#desarrollo-tecnologico',
-  'cuando se abra la financiación',
+  'condiciones de participación en cada lote',
   'La rentabilidad no está garantizada.',
   'Wallet y actividad',
   'CTG Rewards',
 ]) {
-  assert.ok(valueSection.includes(required), `Missing account-value contract: ${required}`);
+  assert.ok((valueSection + explorer).includes(required), `Missing account-value contract: ${required}`);
 }
 
+assert.match(explorer, /role="tablist"[\s\S]*role="tab"/);
+assert.match(explorer, /ArrowRight[\s\S]*ArrowLeft/);
 assert.match(
   valueSection,
   /Foundation v1 en desarrollo[\s\S]*todavía no hay acumulación ni redención comercial activas/,

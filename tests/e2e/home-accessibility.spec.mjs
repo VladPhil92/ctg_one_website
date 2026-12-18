@@ -41,15 +41,23 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Una cuenta para invertir y acceder a más.');
     await expect(page.getByText('Crea tu cuenta CTG One para conocer oportunidades de inversión', { exact: false })).toBeVisible();
 
-    const accountValue = page.getByRole('region', { name: '¿Qué puedes hacer con tu cuenta?' });
-    await expect(accountValue.getByRole('link', { name: 'PISÁO La casa del patacón' })).toHaveAttribute('href', 'https://pisaogastrobar.com');
-    await expect(accountValue.getByRole('link', { name: 'CTG Craft Beer®' })).toHaveAttribute('href', '/inversion');
-    await expect(accountValue.getByRole('heading', { name: 'CTG Suites' })).toBeVisible();
-    await expect(accountValue.getByRole('link', { name: 'Desarrollo y Software' })).toHaveAttribute('href', '#desarrollo-tecnologico');
-    await accountValue.getByRole('link', { name: 'Desarrollo y Software' }).click();
-    await expect(page.locator('#desarrollo-tecnologico').getByRole('heading', { name: 'Desarrollo Tecnológico' })).toBeVisible();
+    const accountValue = page.getByRole('region', { name: 'Un ecosistema. Múltiples oportunidades.' });
+    const dining = accountValue.getByRole('tab', { name: /PISÁO La casa del patacón/ });
+    const beer = accountValue.getByRole('tab', { name: /CTG Craft Beer®/ });
+    const technology = accountValue.getByRole('tab', { name: /Desarrollo y Software/ });
+    await expect(dining).toHaveAttribute('aria-selected', 'true');
+    await expect(accountValue.getByRole('link', { name: 'Explorar PISÁO' })).toHaveAttribute('href', 'https://pisaogastrobar.com');
+    await dining.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(beer).toHaveAttribute('aria-selected', 'true');
+    await expect(accountValue.getByRole('link', { name: 'Ver oportunidades' })).toHaveAttribute('href', '/inversion');
     await expect(accountValue.getByText('La rentabilidad no está garantizada.', { exact: false })).toBeVisible();
-    await expect(accountValue.getByRole('link', { name: 'Wallet y actividad' })).toHaveAttribute('href', '/wallet');
+    await technology.click();
+    await expect(accountValue.getByRole('link', { name: 'New Vets Care App' })).toHaveAttribute('href', '/nvetcareapp');
+    await accountValue.getByRole('link', { name: 'Conocer los proyectos' }).click();
+    await expect(page.locator('#desarrollo-tecnologico').getByRole('heading', { name: 'Desarrollo Tecnológico' })).toBeVisible();
+    await accountValue.getByRole('tab', { name: /Wallet y actividad/ }).click();
+    await expect(accountValue.getByRole('link', { name: 'Explorar Wallet' }).first()).toHaveAttribute('href', '/wallet');
     await expect(page.locator('#home').getByRole('link', { name: 'Ver oportunidades de inversión' })).toHaveAttribute('href', '/inversion');
     await expect(page.getByText('Empieza por lo que necesitas', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Una cuenta que conecta experiencias distintas.' })).toBeVisible();
@@ -62,7 +70,7 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
       'Multi-service portal · One account',
       'One account to invest and discover more.',
       'Create your CTG One account to explore investment opportunities and access products and services from our brands.',
-      'What can you do with your account?',
+      'One ecosystem. More opportunities.',
       'Start with what you need',
       'One account connecting different experiences.',
       'Enter what you can use today.',
