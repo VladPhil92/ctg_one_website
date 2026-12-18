@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0163",
-  "expectedMigrationName": "account_deletion_requests",
-  "expectedMigrationCount": 162,
+  "expectedMigration": "0164",
+  "expectedMigrationName": "private_financing_controls",
+  "expectedMigrationCount": 163,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
