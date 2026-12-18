@@ -13,3 +13,4 @@ const migration = read('supabase/migrations/20261218193000_0167_kyc_reviewer_mfa
 assert.equal((migration.match(/as restrictive for select to authenticated/g) ?? []).length, 3);
 assert.equal((migration.match(/auth.jwt\(\)->>'aal'/g) ?? []).length, 3);
 console.log('KYC reviewer MFA boundary checks passed');
+
