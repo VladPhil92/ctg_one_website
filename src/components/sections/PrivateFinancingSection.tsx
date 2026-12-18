@@ -4,15 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, CalendarDays, Wallet } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { illustrativeMonthlyAmount, privateFinancing } from '@/lib/investment/private-financing';
+import { privateFinancing } from '@/lib/investment/private-financing';
 
 export function PrivateFinancingSection() {
   const { locale } = useLanguage();
   const es = locale === 'es';
-  const [amount, setAmount] = useState('1000000');
   const [term, setTerm] = useState<number>(12);
-  const monthly = amount.trim() === '' ? null : illustrativeMonthlyAmount(Number(amount));
-  const money = (value: number) => 'COP ' + value.toLocaleString(es ? 'es-CO' : 'en-US');
 
   return (
     <section id="financiamiento-privado" aria-labelledby="private-financing-title"
@@ -27,8 +24,8 @@ export function PrivateFinancingSection() {
           </h2>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
             {es
-              ? 'La propuesta contempla una tasa fija del 3 % mensual sobre el capital según las condiciones del contrato. El capital se devuelve durante los tres últimos meses del plazo.'
-              : 'The proposal contemplates a fixed 3% monthly rate on capital under the contract terms. Principal is repaid during the final three months of the term.'}
+              ? 'La propuesta se estructura mediante un contrato de mutuo con interés. La tasa se define según las condiciones de cada operación y el límite legal aplicable. Se propone devolver el capital durante los tres últimos meses del plazo.'
+              : 'The proposal uses an interest-bearing loan agreement. The rate depends on each operation and the applicable legal limit. Principal is proposed to be repaid during the final three months.'}
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
@@ -39,11 +36,11 @@ export function PrivateFinancingSection() {
             <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
               <CalendarDays size={20} className="text-[#e3b653]" aria-hidden="true" />
               <p className="mt-3 text-xs text-white/65">{es ? 'Plazos propuestos' : 'Proposed terms'}</p>
-              <p className="mt-1 font-semibold">12 · 24 · 36 · 48 · 60 {es ? 'meses' : 'months'}</p>
+              <p className="mt-1 font-semibold">12 · 24 · 36 {es ? 'meses' : 'months'}</p>
             </div>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-white/65">
-            {es ? 'Equivalencia de la tasa con capitalización mensual · 42,58 % E.A.' : 'Rate equivalent with monthly compounding · 42.58% E.A.'}
+            {es ? 'Tasa y disponibilidad sujetas a evaluación jurídica y contractual.' : 'Rate and availability are subject to legal and contractual review.'}
           </p>
           <p className="mt-5 text-sm leading-relaxed text-white/65">
             {es
@@ -52,17 +49,9 @@ export function PrivateFinancingSection() {
           </p>
         </div>
         <div className="rounded-2xl border border-[#e3b653]/25 bg-[#141a20] p-5 sm:p-7">
-          <h3 className="font-outfit text-2xl font-semibold">{es ? 'Simulador informativo' : 'Illustrative calculator'}</h3>
-          <label htmlFor="private-capital" className="mt-5 block text-sm font-medium">
-            {es ? 'Capital en COP' : 'Capital in COP'}
-          </label>
-          <input id="private-capital" type="number" inputMode="numeric" min={privateFinancing.minimumCOP}
-            max={privateFinancing.maximumCOP} step="1" value={amount}
-            onChange={event => setAmount(event.target.value)}
-            aria-describedby="private-capital-help" aria-invalid={monthly === null}
-            className="mt-2 min-h-12 w-full rounded-xl border border-white/20 bg-[#0b1015] px-4 text-white focus:border-[#e3b653] focus:outline-none" />
-          <p id="private-capital-help" className="mt-2 text-xs text-white/65">
-            {es ? 'Entre COP 100.000 y COP 100.000.000.' : 'Between COP 100,000 and COP 100,000,000.'}
+          <h3 className="font-outfit text-2xl font-semibold">{es ? 'Consulta de plazos' : 'Term information'}</h3>
+          <p className="mt-3 text-sm text-white/70">
+            {es ? 'Selecciona un plazo para consultar el calendario propuesto.' : 'Select a term to view the proposed schedule.'}
           </p>
           <fieldset className="mt-5">
             <legend className="text-sm font-medium">{es ? 'Plazo' : 'Term'}</legend>
@@ -78,14 +67,12 @@ export function PrivateFinancingSection() {
             </div>
           </fieldset>
           <div className="mt-6 border-t border-white/10 pt-4" aria-live="polite">
-            <p className="text-sm text-white/70">{es ? 'Ejemplo mensual inicial' : 'Initial monthly example'}</p>
-            <p className="mt-1 font-outfit text-3xl font-semibold text-[#e3b653]">
-              {monthly === null ? '—' : money(monthly)}
+            <p className="text-sm text-white/70">{es ? 'Devolución propuesta del capital' : 'Proposed principal repayment'}</p>
+            <p className="mt-1 font-outfit text-2xl font-semibold text-[#e3b653]">
+              {term - 2}, {term - 1} {es ? 'y' : 'and'} {term}
             </p>
             <p className="mt-2 text-xs leading-relaxed text-white/65">
-              {es
-                ? 'Ejemplo para ' + term + ' meses, sobre el capital inicial antes de amortizaciones. No incluye impuestos ni determina pagos futuros.'
-                : 'Example for ' + term + ' months, based on initial capital before repayments. Excludes taxes and does not determine future payments.'}
+              {es ? 'Meses de devolución. Las cuotas y fechas se definirán en el contrato. Esta información no habilita depósitos.' : 'Repayment months. Installments and dates will be defined in the agreement. This information does not accept deposits.'}
             </p>
           </div>
           <Link href="/contact" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#e3b653]/40 px-4 text-sm font-semibold text-[#e3b653] hover:bg-white/5">
