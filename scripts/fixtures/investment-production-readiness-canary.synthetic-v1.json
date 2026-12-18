@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0162",
-  "expectedMigrationName": "system_health_server_boundary",
-  "expectedMigrationCount": 161,
+  "expectedMigration": "0163",
+  "expectedMigrationName": "account_deletion_requests",
+  "expectedMigrationCount": 162,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
