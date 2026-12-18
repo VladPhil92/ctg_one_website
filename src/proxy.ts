@@ -99,6 +99,11 @@ function handleValderramaLearningCenterHost(request: NextRequest) {
 }
 
 export async function proxy(request: NextRequest) {
+  // Keep Render's health probe outside branded static routing.
+  if (request.nextUrl.pathname === '/api/health') {
+    return NextResponse.next();
+  }
+
   const vlcResponse = handleValderramaLearningCenterHost(request);
   if (vlcResponse) return vlcResponse;
 
