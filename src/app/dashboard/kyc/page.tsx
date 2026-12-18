@@ -72,6 +72,17 @@ export default function KycUploadPage() {
         throw new Error('No se pudo iniciar la presentación KYC.');
       }
 
+      // On a resumed intake, discard only the other document type. Storage
+      // deletion is restricted to the owner's still-uploading submission.
+      const alternate = kind === 'cedula' ? ['passport_bio'] : ['cedula_front', 'cedula_back'];
+      const { error: removeError } = await supabase.storage.from('kyc-documents')
+        .remove(alternate.map(type => `${userId}/${submissionId}/${type}`));
+      if (removeError) throw removeError;
+      const { error: clearError } = await supabase.rpc('clear_kyc_alternate_documents', {
+        p_submission_id: submissionId, p_kind: kind === 'cedula' ? 'CO_CC' : 'PASSPORT',
+      });
+      if (clearError) throw clearError;
+
       const uploads: Array<{ documentType: RequiredDocument; file: File }> = kind === 'cedula'
         ? [{ documentType: 'cedula_front', file: frontFile! }, { documentType: 'cedula_back', file: backFile! }]
         : [{ documentType: 'passport_bio', file: passportFile! }];
