@@ -11,16 +11,21 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   signOut: () => Promise<void>;
+  isSigningOut: boolean;
   refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const SIGNOUT_STORAGE_EVENT = 'ctg-one:signout';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
+  const signingOut = React.useRef(false);
 
   const fetchProfile = useCallback(async (uid: string) => {
     if (!isSupabaseConfigured) return null;
@@ -46,6 +51,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const supabase = createClient();
     let mounted = true;
+
+    const onOtherTabSignOut = (event: StorageEvent) => {
+      if (event.key !== SIGNOUT_STORAGE_EVENT || !event.newValue) return;
+      mounted = false;
+      clearIdentity();
+      window.location.replace('/iniciar-sesion?closed=1');
+    };
+    window.addEventListener('storage', onOtherTabSignOut);
 
     const bootstrapValidatedIdentity = async () => {
       // getUser() validates the access token with Supabase Auth. Do not use the
@@ -94,16 +107,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       mounted = false;
       subscription.unsubscribe();
+      window.removeEventListener('storage', onOtherTabSignOut);
     };
   }, [clearIdentity, fetchProfile]);
 
   const signOut = async () => {
-    if (isSupabaseConfigured) {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
+    if (signingOut.current) return;
+    signingOut.current = true;
+    setIsSigningOut(true);
+    setSignOutError(false);
+    try {
+      if (isSupabaseConfigured) {
+        const response = await fetch('/api/auth/signout', {
+          method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        });
+        if (!response.ok) throw new Error('SIGNOUT_FAILED');
+      }
+      clearIdentity();
+      // Notify other tabs without storing credentials or identity data.
+      try { window.localStorage.setItem(SIGNOUT_STORAGE_EVENT, String(Date.now()) + ':' + Math.random()); } catch {}
+      // A full navigation discards cached protected routes and in-memory auth.
+      window.location.replace('/iniciar-sesion?closed=1');
+    } catch {
+      signingOut.current = false;
+      setIsSigningOut(false);
+      setSignOutError(true);
     }
-    clearIdentity();
   };
 
   const refreshProfile = async () => {
@@ -120,10 +149,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !!userId,
         isLoading,
         signOut,
+        isSigningOut,
         refreshProfile,
       }}
     >
       {children}
+      {signOutError && <div role="alert" className="fixed bottom-4 right-4 z-[100] max-w-sm rounded-xl border border-amber-400/40 bg-slate-950 p-4 text-sm text-white">
+        No se pudo cerrar la sesión. Comprueba tu conexión y vuelve a intentarlo.
+        <button type="button" onClick={() => void signOut()} className="ml-2 underline">Reintentar</button>
+      </div>}
     </AuthContext.Provider>
   );
 }
