@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0165",
-  "expectedMigrationName": "unique_verified_identity",
-  "expectedMigrationCount": 164,
+  "expectedMigration": "0166",
+  "expectedMigrationName": "identity_recovery_risk_controls",
+  "expectedMigrationCount": 165,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
