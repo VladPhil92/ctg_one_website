@@ -25,6 +25,14 @@ insert into auth.users (
   '{}'::jsonb,'{}'::jsonb,now(),now()
 );
 
+-- Synthetic identity binding for this isolated, rolled-back smoke fixture.
+insert into private.verified_identity_people(fingerprint,user_id)
+values (repeat('1',64),'22000000-0000-0000-0000-000000000001');
+insert into private.verified_identity_documents
+  (fingerprint,user_id,submission_id,document_kind,issuing_country,verified_by)
+values (repeat('2',64),'22000000-0000-0000-0000-000000000001',
+  '22000000-0000-0000-0000-000000000004','CO_CC','CO','22000000-0000-0000-0000-000000000002');
+
 update public.profiles
 set kyc_status = 'verified'
 where id = '22000000-0000-0000-0000-000000000001';
