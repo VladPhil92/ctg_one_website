@@ -1,0 +1,51 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { ArrowLeft, Mail, ShieldCheck } from 'lucide-react';
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { commercialFiches, inquirySubject, isCommercialMode } from '@/lib/investment/commercial-fiches';
+import { CONTACT } from '@/data/content';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Detalle de inversión | CTG One', robots: { index: false, follow: false } };
+
+export default async function CommercialFichePage({ params }: { params: Promise<{ modalidad: string }> }) {
+  const { modalidad } = await params;
+  if (!isCommercialMode(modalidad)) notFound();
+  if (!isSupabaseConfigured) redirect(`/iniciar-sesion?next=/dashboard/invertir/${modalidad}`);
+  const client = await createClient();
+  const { data: { user }, error } = await client.auth.getUser();
+  if (error || !user) redirect(`/iniciar-sesion?next=/dashboard/invertir/${modalidad}`);
+  const fiche = commercialFiches[modalidad];
+  function inquiry(option?: string) {
+    const subject = inquirySubject(fiche.title, option);
+    const body = `Hola, quisiera conocer las condiciones y disponibilidad de ${option ?? fiche.title}.`;
+    return `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+  return (
+    <main className="min-h-screen bg-[#080a0c] px-4 py-8 text-white sm:px-8">
+      <div className="mx-auto max-w-3xl">
+        <Link href="/dashboard/invertir" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]"><ArrowLeft size={18} /> Todas las modalidades</Link>
+        <h1 className="mt-5 font-outfit text-3xl font-semibold sm:text-4xl">{fiche.title}</h1>
+        <p className="mt-3 text-base leading-7 text-white/70">{fiche.summary}</p>
+        <section className="mt-7 rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
+          <h2 className="font-outfit text-xl font-semibold">{modalidad === 'financiamiento' ? 'Plazos propuestos' : modalidad === 'franquicias' ? 'Marcas' : 'Sectores'}</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {fiche.options.map((option) => (
+              <div key={option} className="rounded-xl border border-white/10 p-4">
+                <h3 className="font-semibold">{option}</h3>
+                <a href={inquiry(option)} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><Mail size={16} /> Solicitar información<span className="sr-only"> sobre {option}</span></a>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
+          <h2 className="flex items-center gap-2 font-outfit text-xl font-semibold"><ShieldCheck size={20} className="text-[#e3b653]" /> Condiciones y riesgos</h2>
+          <p className="mt-3 text-sm leading-6 text-white/70">{fiche.details}</p>
+          {modalidad === 'financiamiento' && <p className="mt-3 text-sm leading-6 text-amber-200">Disponibilidad sujeta a revisión jurídica y contractual. Esta ficha no recibe depósitos ni garantiza rendimientos.</p>}
+          <a href={inquiry()} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#e3b653] px-5 text-sm font-bold text-[#171207]"><Mail size={17} /> {fiche.action}</a>
+          <p className="mt-2 text-xs text-white/55">Se abrirá tu aplicación de correo para enviar la consulta.</p>
+        </section>
+      </div>
+    </main>
+  );
+}
