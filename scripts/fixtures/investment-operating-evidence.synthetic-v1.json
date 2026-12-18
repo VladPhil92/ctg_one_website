@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0165",
-    "schemaMigrationName": "unique_verified_identity",
-    "schemaMigrationCount": 164,
+    "schemaMigration": "0166",
+    "schemaMigrationName": "identity_recovery_risk_controls",
+    "schemaMigrationCount": 165,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
