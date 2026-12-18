@@ -4,6 +4,7 @@ import { ArrowLeft, Mail, ShieldCheck } from 'lucide-react';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { commercialFiches, inquirySubject, isCommercialMode } from '@/lib/investment/commercial-fiches';
 import { CONTACT } from '@/data/content';
+import { privateFinancing } from '@/lib/investment/private-financing';
 import { ShareOfferingCatalog } from '@/components/dashboard/ShareOfferingCatalog';
 
 export const dynamic = 'force-dynamic';
@@ -33,10 +34,16 @@ export default async function CommercialFichePage({ params }: { params: Promise<
           <p className="mt-4 text-sm leading-6 text-white/60">Los porcentajes máximos corresponden a la oferta anunciada. La disponibilidad restante y las condiciones se confirman antes de contratar. La solicitud abre tu aplicación de correo y no realiza un cobro.</p>
         </> : <section className="mt-7 rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
           <h2 className="font-outfit text-xl font-semibold">{modalidad === 'financiamiento' ? 'Plazos propuestos' : modalidad === 'franquicias' ? 'Marcas' : 'Sectores'}</h2>
+          {modalidad === 'financiamiento' && <p className="mt-3 text-sm leading-6 text-white/70">
+            Capital propuesto de COP {privateFinancing.minimumCOP.toLocaleString('es-CO')} a COP {privateFinancing.maximumCOP.toLocaleString('es-CO')}. Mutuo con interés y devolución propuesta del capital durante los últimos tres meses.
+          </p>}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {fiche.options.map((option) => (
               <div key={option} className="rounded-xl border border-white/10 p-4">
                 <h3 className="font-semibold">{option}</h3>
+                {modalidad === 'financiamiento' && <p className="mt-1 text-sm text-white/65">
+                  Devolución propuesta en los meses {Number.parseInt(option) - 2}, {Number.parseInt(option) - 1} y {Number.parseInt(option)}.
+                </p>}
                 <a href={inquiry(option)} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><Mail size={16} /> Solicitar información<span className="sr-only"> sobre {option}</span></a>
               </div>
             ))}

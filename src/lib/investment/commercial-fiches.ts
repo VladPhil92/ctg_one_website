@@ -16,8 +16,8 @@ export const commercialFiches = {
   financiamiento: {
     title: 'Financiamiento privado',
     summary: 'Consulta los plazos propuestos y las condiciones que deben validarse antes de contratar.',
-    options: ['6 meses', '12 meses', '24 meses', '36 meses', '48 meses', '60 meses'],
-    details: 'La propuesta contempla una tasa del 3 % mensual y devolución del capital durante los tres últimos meses. La base de cálculo, las cuotas y las fechas deben quedar definidas en el contrato. La tasa implica riesgo de incumplimiento.',
+    options: ['12 meses', '24 meses', '36 meses'],
+    details: 'El contrato propuesto es un mutuo con interés. La tasa se define para cada operación según el límite legal aplicable. Se propone devolver el capital durante los tres últimos meses, con intereses sobre el saldo pendiente. Existe riesgo de incumplimiento.',
     action: 'Consultar condiciones',
   },
 } as const;

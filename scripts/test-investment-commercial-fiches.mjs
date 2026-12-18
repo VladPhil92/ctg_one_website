@@ -13,7 +13,7 @@ assert.equal(exports.isCommercialMode('franquicias'), true);
 assert.equal(exports.isCommercialMode('financiamiento'), true);
 assert.equal(exports.isCommercialMode('__proto__'), false);
 assert.equal(exports.isCommercialMode('lotes'), false);
-assert.equal(Array.from(exports.commercialFiches.financiamiento.options).join(','), '6 meses,12 meses,24 meses,36 meses,48 meses,60 meses');
+assert.equal(Array.from(exports.commercialFiches.financiamiento.options).join(','), '12 meses,24 meses,36 meses');
 assert.match(exports.inquirySubject('Franquicias', 'PISÁO'), /Franquicias.*PISÁO/);
 const [page, routes] = await Promise.all([
   read('src/app/dashboard/invertir/[modalidad]/page.tsx'),
