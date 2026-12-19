@@ -86,8 +86,10 @@ export async function updateSession(request: NextRequest) {
 
   if ((isDashboardRoute || isAdminRoute || isKnowledgeRoute || isInvestmentAppRoute || isInvestmentAdminRoute) && !user) {
     const url = request.nextUrl.clone();
+    const returnPath = pathname + request.nextUrl.search;
     url.pathname = '/iniciar-sesion';
-    url.searchParams.set('next', pathname);
+    url.search = '';
+    url.searchParams.set('next', returnPath);
     return NextResponse.redirect(url);
   }
 
@@ -102,7 +104,7 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = '/verificar-correo';
     url.search = '';
-    url.searchParams.set('next', pathname);
+    url.searchParams.set('next', pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
 
