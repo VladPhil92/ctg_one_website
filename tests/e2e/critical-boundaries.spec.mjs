@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const protectedCases = [
+  { path: '/dashboard/notificaciones', next: '/dashboard/notificaciones' },
   { path: '/dashboard/documentos', next: '/dashboard/documentos' },
   { path: '/dashboard/kyc', next: '/dashboard/kyc' },
   { path: '/dashboard/inversion', next: '/inversion/app' },
@@ -38,4 +39,10 @@ test('document endpoints reject anonymous requests', async ({ request }) => {
     expect([401, 503]).toContain(response.status());
     expect(response.headers()['cache-control']).toContain('no-store');
   }
+});
+
+test('notification inbox rejects unauthenticated requests', async ({ request }) => {
+  const response = await request.get('/api/dashboard/notifications');
+  expect([401, 503]).toContain(response.status());
+  expect(response.headers()['cache-control']).toContain('no-store');
 });
