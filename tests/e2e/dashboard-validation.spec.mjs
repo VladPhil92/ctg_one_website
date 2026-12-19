@@ -61,6 +61,12 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await expect(security.getByText('Nivel básico')).toBeVisible();
     await expect(page.getByText('No pudimos cargar todos los datos de tu cuenta.')).toHaveCount(0);
 
+    const skip = page.getByRole('link', { name: 'Saltar al contenido principal' });
+    await skip.focus();
+    await expect(skip).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#dashboard-main')).toBeFocused();
+
     const mobileNav = page.getByRole('navigation', { name: 'Navegación móvil' });
     await expect(mobileNav).toBeVisible();
     await page.getByRole('button', { name: 'Abrir menú' }).click();
