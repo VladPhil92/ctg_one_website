@@ -126,3 +126,5 @@ assert.equal(buildAccountActivationPlan({ ...base, investmentAllocationCount: 1 
 assert.equal(buildAccountActivationPlan({ ...base, education: { ...base.education, activeLearning: 1, topLearning: { title: 'Curso', progressPercent: 25, continuePath: '/dashboard/educacion' } } }).primary.key, 'education');
 assert.equal(buildAccountActivationPlan({ ...base, walletState: 'error' }).secondary.length, 0);
 console.log('Dashboard activation scenarios: PASS');
+
+await import('./test-account-activity.mjs');

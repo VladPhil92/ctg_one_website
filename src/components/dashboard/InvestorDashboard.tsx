@@ -7,7 +7,7 @@ import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, U
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
-import { InvestorHistory } from './InvestorHistory';
+import { AccountActivityHistory } from './AccountActivityHistory';
 import { DASHBOARD_HERO_IMAGE } from '@/data/dashboardHeroImage';
 import { useInvestmentSummary } from '@/hooks/useInvestmentSummary';
 import { useWallet } from '@/hooks/useWallet';
@@ -130,7 +130,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
               <Link href="/inversion/app" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
             </div>
           </section>
-          <InvestorHistory />
+          <AccountActivityHistory transactions={transactions} transactionState={transactionState} refreshTransactions={refreshTransactions} currency={currency} />
           <InvestmentRoutes />
           <div className="flex flex-wrap gap-5 text-sm text-white/65">
             <Link href="/dashboard/accelerate">Referidos</Link><Link href="/dashboard/educacion">Educación</Link><Link href="/products">Productos y servicios</Link>
