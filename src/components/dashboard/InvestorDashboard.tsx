@@ -4,7 +4,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, UserRound, WalletCards, AlertTriangle, RefreshCw } from 'lucide-react';
+import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, UserRound, WalletCards, AlertTriangle, RefreshCw, Settings2 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
@@ -23,6 +23,8 @@ import { DashboardAttentionPanel } from './DashboardAttentionPanel';
 import { buildDashboardAttention } from '@/lib/account/dashboard-attention';
 import { buildDashboardShortcuts } from '@/lib/account/dashboard-shortcuts';
 import { formatCents } from '@/lib/format';
+import { useDashboardPreferences } from '@/hooks/useDashboardPreferences';
+import { useLanguage } from '@/contexts/LanguageContext';
 import visual from './DashboardVisual.module.css';
 
 const InvestmentRoutes = dynamic(() => import('./InvestmentRoutes').then(module => module.InvestmentRoutes), {
@@ -49,6 +51,11 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const investment = snapshot?.investment.state === 'ready' ? snapshot.investment.data : null;
   const activity = snapshot?.activity.state === 'ready' ? snapshot.activity.data : [];
   const { summary: education, refresh: refreshEducation } = useEducationActivationSummary();
+  const preferences = useDashboardPreferences(userId);
+  const { setLocale } = useLanguage();
+  useEffect(() => {
+    if (preferences.configured && preferences.status === 'ready') setLocale(preferences.preferences.language);
+  }, [preferences.configured, preferences.status, preferences.preferences.language, setLocale]);
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuTrigger = useRef<HTMLButtonElement>(null);
@@ -105,6 +112,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <Icon size={19} aria-hidden="true" />{label}
         </Link>
       ))}
+      <Link href="/dashboard/preferencias" prefetch={false} onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/70"><Settings2 size={19} /> Preferencias</Link>
       <Link href="/dashboard/documentos" prefetch={false} onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/70">Mis documentos</Link>
       <Link href="/contact" onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/65"><CircleHelp size={19} /> Ayuda</Link>
       {adminAccess ? (<Link href="/admin" onClick={closeMenu} prefetch={false} className="flex min-h-11 items-center gap-3 px-3 text-sm text-[#e3b653]"><ShieldCheck size={19} /> {adminAccess === 'superadmin' ? 'Volver a Superadmin' : 'Volver a administración'}</Link>) : null}
@@ -129,7 +137,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <Link href="/dashboard/seguridad/mfa" className="flex min-h-11 items-center gap-2 text-sm text-white/75"><UserRound size={18} /> {firstName}</Link>
         </header>
         {menuOpen && <DashboardMobileMenu onClose={closeMenu} trigger={menuTrigger}>{links}</DashboardMobileMenu>}
-        <main id="dashboard-main" tabIndex={-1} className="mx-auto max-w-[1200px] space-y-8 px-4 py-7 sm:px-8 sm:py-10">
+        <main id="dashboard-main" tabIndex={-1} data-dashboard-density={preferences.preferences.density} className={`mx-auto max-w-[1200px] px-4 py-7 sm:px-8 sm:py-10 ${preferences.preferences.density === 'compact' ? 'space-y-4' : 'space-y-8'}`}>
           <section data-dash-hero className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#101315] px-5 py-8 sm:px-8 sm:py-10"
             style={{ backgroundImage: `linear-gradient(90deg,rgba(8,10,12,.96) 0%,rgba(8,10,12,.8) 38%,rgba(8,10,12,.27) 75%,rgba(8,10,12,.38) 100%),url('${DASHBOARD_HERO_IMAGE}')`, backgroundSize: 'cover', backgroundPosition: 'center 52%' }}>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[.16em] text-[#e3b653]">CTG One</p>
@@ -144,7 +152,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             <button type="button" onClick={() => void retry()} disabled={retrying} className="inline-flex items-center gap-2 font-semibold"><RefreshCw size={15} /> {retrying ? 'Reintentando…' : 'Reintentar'}</button>
           </div>}
           <section aria-label="Resumen financiero">
-            <DashboardFinancialSync asOf={snapshot?.asOf} loading={financialStatus === 'loading'} onRefresh={() => void refreshFinancial()} />
+            <DashboardFinancialSync preferences={preferences.preferences} asOf={snapshot?.asOf} loading={financialStatus === 'loading'} onRefresh={() => void refreshFinancial()} />
             <div className="grid gap-3 sm:grid-cols-2">
             <div data-dash-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Saldo disponible</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{balance}</p>
@@ -156,14 +164,14 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             </div>
             </div>
           </section>
-          <DashboardNotificationInbox key={userId ?? "anonymous"} userId={userId} />
+          <DashboardNotificationInbox preferences={preferences.preferences} key={userId ?? "anonymous"} userId={userId} />
           <DashboardAttentionPanel items={attention} loading={contextsLoading} onRefresh={() => void retry()} />
           <DashboardShortcuts shortcuts={shortcuts} />
           <DashboardFinancialActivity activity={snapshot?.activity} loading={financialStatus === 'loading'} retry={() => void retry()} />
           <DashboardSecurityOverview userId={userId} />
           <InvestmentRoutes />
           <div className="flex flex-wrap gap-5 text-sm text-white/65">
-            <Link href="/dashboard/documentos" prefetch={false}>Mis documentos</Link><Link href="/dashboard/accelerate">Referidos</Link><Link href="/dashboard/educacion">Educación</Link><Link href="/products">Productos y servicios</Link>
+            <Link href="/dashboard/preferencias" prefetch={false}>Preferencias</Link><Link href="/dashboard/documentos" prefetch={false}>Mis documentos</Link><Link href="/dashboard/accelerate">Referidos</Link><Link href="/dashboard/educacion">Educación</Link><Link href="/products">Productos y servicios</Link>
           </div>
         </main>
       </div>

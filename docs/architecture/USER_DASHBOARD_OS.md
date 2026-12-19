@@ -90,3 +90,9 @@ The authenticated document center lists investment payment proofs, reconciled pa
 ## D-01L — Consolidated portfolio
 
 The authenticated portfolio groups verified external participant funding allocations by business and lot. The current source covers CTG Craft Beer only. The read model excludes internal allocations and fails closed on invalid or incomplete data. Wallet balances, settlement credits and other offerings are not added to committed capital. Search and ordering operate on the returned lots. No financial writes are introduced.
+
+## D-01M — Account presentation preferences
+
+Authenticated users can save language, time zone, dashboard spacing and notification visibility in their own Supabase user metadata. The dashboard applies the selected time zone to financial read timestamps and notification dates, and filters the loaded inbox when requested. Language uses the existing site translation mechanism. Defaults remain available when preferences are absent or invalid.
+
+The cookie-authenticated endpoint validates the complete allowlisted payload and checks same-origin requests for writes. Preferences are presentation data only and must never grant permissions or affect financial, identity or notification read states. Failed saves leave the current draft available for retry.

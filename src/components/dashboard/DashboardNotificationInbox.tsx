@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { DEFAULT_DASHBOARD_PREFERENCES, formatDashboardDate, type DashboardPreferences } from '@/lib/account/dashboard-preferences';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, Check, RefreshCw } from 'lucide-react';
 import { isNotificationInbox, notificationCopy, type NotificationInbox } from '@/lib/account/notification-inbox';
 
-export function DashboardNotificationInbox({ userId }: { userId: string | null }) {
+export function DashboardNotificationInbox({ userId, preferences = DEFAULT_DASHBOARD_PREFERENCES }: { userId: string | null; preferences?: DashboardPreferences }) {
   const [data, setData] = useState<NotificationInbox | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -50,6 +51,7 @@ export function DashboardNotificationInbox({ userId }: { userId: string | null }
   }
 
   const inbox = data?.ownerId === userId ? data : null;
+  const visibleItems = inbox?.items.filter(item => preferences.inbox === 'all' || !item.readAt) ?? [];
   return <section aria-labelledby="notification-inbox-title" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="notification-inbox-title" className="flex items-center gap-2 font-outfit text-xl font-semibold">
@@ -62,12 +64,12 @@ export function DashboardNotificationInbox({ userId }: { userId: string | null }
     </div>
     {busy ? <p role="status" className="text-sm text-white/65">Consultando notificaciones…</p>
       : error ? <p role="alert" className="text-sm text-amber-200">No fue posible consultar las notificaciones. Reintenta.</p>
-      : inbox?.items.length ? <ul className="divide-y divide-white/10">
-        {inbox.items.map(item => <li key={item.id} className="flex flex-wrap items-center gap-3 py-3">
+      : visibleItems.length ? <ul className="divide-y divide-white/10">
+        {visibleItems.map(item => <li key={item.id} className="flex flex-wrap items-center gap-3 py-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">{notificationCopy[item.kind].title} <span className="text-xs font-normal text-white/55">· {item.readAt ? 'Leída' : 'Sin leer'}</span></p>
             <p className="mt-1 text-sm text-white/65">{notificationCopy[item.kind].detail}</p>
-            <p className="mt-1 text-xs text-white/55">{new Date(item.createdAt).toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}</p>
+            <p className="mt-1 text-xs text-white/55">{formatDashboardDate(item.createdAt, preferences) ?? 'Fecha no disponible'}</p>
           </div>
           <Link href="/dashboard/historial" prefetch={false} className="min-h-11 content-center text-sm text-[#e3b653]">Ver historial</Link>
           {!item.readAt && <button type="button" disabled={!!pending} onClick={() => void markRead(item.id)}
@@ -75,7 +77,7 @@ export function DashboardNotificationInbox({ userId }: { userId: string | null }
             <Check size={15} aria-hidden="true" /> {pending === item.id ? 'Guardando…' : 'Marcar leída'}
           </button>}
         </li>)}
-      </ul> : <p className="mt-2 text-sm text-white/65">Aún no tienes notificaciones disponibles.</p>}
+      </ul> : <p className="mt-2 text-sm text-white/65">{preferences.inbox === 'unread' ? 'No tienes notificaciones sin leer.' : 'Aún no tienes notificaciones disponibles.'}</p>}
     {writeError && <p role="alert" className="text-sm text-amber-200">No se pudo marcar como leída. Inténtalo de nuevo.</p>}
     {inbox?.items.length === 50 && <p className="mt-2 text-xs text-white/55">Se muestran las 50 notificaciones más recientes.</p>}
   </section>;
