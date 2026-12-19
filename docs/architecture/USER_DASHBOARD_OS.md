@@ -86,3 +86,7 @@ The inbox projects due, materialized IN_APP investment payment and payout intent
 ## D-01J — Account document center
 
 The authenticated document center lists investment payment proofs, reconciled payment records and activated contract references for the current participant. Proof access rechecks order ownership and the canonical storage path before issuing a 60-second signed URL. Responses are private and non-cacheable. Contract references do not imply a downloadable contract file. Search and type filters apply to loaded orders, with incremental pagination. No financial writes are introduced.
+
+## D-01L — Consolidated portfolio
+
+The authenticated portfolio groups verified external participant funding allocations by business and lot. The current source covers CTG Craft Beer only. The read model excludes internal allocations and fails closed on invalid or incomplete data. Wallet balances, settlement credits and other offerings are not added to committed capital. Search and ordering operate on the returned lots. No financial writes are introduced.
