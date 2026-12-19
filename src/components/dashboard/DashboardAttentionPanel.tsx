@@ -9,7 +9,7 @@ export function DashboardAttentionPanel({ items, loading, onRefresh }: {
   loading: boolean;
   onRefresh: () => void;
 }) {
-  return <section aria-labelledby="dashboard-attention-title" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
+  return <section data-dash-surface aria-labelledby="dashboard-attention-title" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="dashboard-attention-title" className="flex items-center gap-2 font-outfit text-xl font-semibold">
         <Bell size={20} className="text-[#e3b653]" aria-hidden="true" /> Avisos de tu cuenta
