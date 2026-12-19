@@ -107,9 +107,9 @@ export function AccountVisualExplorer() {
       <div className={styles.stage} id="account-experience-panel" role="tabpanel"
         aria-labelledby={`account-experience-tab-${item.id}`} tabIndex={0}>
         <div key={item.id} className={styles.scene}>
-          <div className={styles.visual} aria-hidden="true">
+          <div data-experience-visual={item.id} className={styles.visual} aria-hidden="true">
             {'image' in item ? (
-              <Image src={item.image} alt="" fill sizes="(max-width: 767px) 100vw, 75vw" className={item.id === 'beer' ? styles.productPhoto : styles.photo} />
+              <Image src={item.image} alt="" fill sizes="(max-width: 767px) 100vw, 60vw" className={item.id === 'beer' ? styles.productPhoto : styles.photo} />
             ) : (
               <div className={styles.walletArt}>
                 <div className={styles.walletCard}>
@@ -120,7 +120,6 @@ export function AccountVisualExplorer() {
               </div>
             )}
           </div>
-          <div className={styles.shade} aria-hidden="true" />
           <div className={styles.stageContent}>
             <div className={styles.eyebrow}><Icon size={16} aria-hidden="true" />{item.sector[lang]}</div>
             <h3 className={styles.title}>{title}</h3>
