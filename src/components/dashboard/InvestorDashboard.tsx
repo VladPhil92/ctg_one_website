@@ -7,11 +7,9 @@ import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, U
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
-import { AccountActivityHistory } from './AccountActivityHistory';
+import { DashboardFinancialActivity } from './DashboardFinancialActivity';
 import { DASHBOARD_HERO_IMAGE } from '@/data/dashboardHeroImage';
-import { useInvestmentSummary } from '@/hooks/useInvestmentSummary';
-import { useWallet } from '@/hooks/useWallet';
-import { useAccountTransactions } from '@/hooks/useAccountTransactions';
+import { useDashboardFinancial } from '@/hooks/useDashboardFinancial';
 import { useEducationActivationSummary } from '@/hooks/useEducationActivationSummary';
 import { buildAccountActivationPlan } from '@/lib/account/activation';
 import { AccountNextAction } from './AccountNextAction';
@@ -30,9 +28,13 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   adminEntry?: DashboardAdminEntry; adminUserId?: string | null;
 } = {}) {
   const { userId, profile, isAuthenticated, isLoading, signOut } = useAuth();
-  const { wallet, state: walletState, refresh: refreshWallet } = useWallet();
-  const { summary, state: investmentState, refresh: refreshInvestment } = useInvestmentSummary();
-  const { transactions, state: transactionState, refresh: refreshTransactions } = useAccountTransactions(5);
+  const { snapshot, status: financialStatus, refresh: refreshFinancial } = useDashboardFinancial();
+  const walletState = financialStatus === 'ready' ? snapshot!.wallet.state : financialStatus;
+  const investmentState = financialStatus === 'ready' ? snapshot!.investment.state : financialStatus;
+  const transactionState = financialStatus === 'ready' ? snapshot!.activity.state : financialStatus;
+  const wallet = snapshot?.wallet.state === 'ready' ? snapshot.wallet.data : null;
+  const investment = snapshot?.investment.state === 'ready' ? snapshot.investment.data : null;
+  const activity = snapshot?.activity.state === 'ready' ? snapshot.activity.data : [];
   const { summary: education, refresh: refreshEducation } = useEducationActivationSummary();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,9 +48,8 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   if (isLoading) return <div className="min-h-screen bg-[#080a0c] p-8 text-white">Cargando tu cuenta…</div>;
   if (!isAuthenticated) return null;
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] || 'Usuario';
-  const currency = wallet?.currency ?? 'COP';
-  const balance = walletState === 'error' ? 'No disponible' : walletState === 'loading' ? 'Cargando…' : wallet ? formatCents(wallet.balance_cents, currency) : 'Sin Wallet vinculada';
-  const invested = investmentState === 'error' ? 'No disponible' : investmentState === 'loading' ? 'Cargando…' : formatCents(summary.activeCapitalCents, 'COP');
+  const balance = walletState === 'error' ? 'No disponible' : walletState === 'loading' ? 'Cargando…' : wallet ? formatCents(wallet.availableCents, wallet.currency) : 'Sin Wallet vinculada';
+  const invested = investmentState === 'error' ? 'No disponible' : investmentState === 'loading' ? 'Cargando…' : investment ? formatCents(investment.committedCents, 'COP') : 'No disponible';
   const hasError = [walletState, investmentState, transactionState, education.state].includes('error');
   const contextsLoading = [walletState, investmentState, transactionState, education.state].includes('loading');
   const activation = buildAccountActivationPlan({
@@ -58,15 +59,15 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
     walletState,
     walletReady: Boolean(wallet),
     transactionState,
-    transactionCount: transactions.length,
+    transactionCount: activity.filter(item => item.category === 'wallet').length,
     investmentState,
-    investmentAllocationCount: summary.allocations.length,
+    investmentAllocationCount: investment?.allocationCount ?? 0,
     education,
   });
 
   async function retry() {
     setRetrying(true);
-    try { await Promise.allSettled([refreshWallet(), refreshInvestment(), refreshTransactions(), refreshEducation()]); }
+    try { await Promise.allSettled([refreshFinancial(), refreshEducation()]); }
     finally { setRetrying(false); }
   }
 
@@ -126,11 +127,11 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
               <Link href="/dashboard/depositos" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Agregar fondos</Link>
             </div>
             <div className="rounded-2xl border border-white/10 bg-[#101315] p-5">
-              <p className="text-sm text-white/65">Total invertido</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
+              <p className="text-sm text-white/65">Capital comprometido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
               <Link href="/inversion/app" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
             </div>
           </section>
-          <AccountActivityHistory transactions={transactions} transactionState={transactionState} refreshTransactions={refreshTransactions} currency={currency} />
+          <DashboardFinancialActivity activity={snapshot?.activity} loading={financialStatus === 'loading'} retry={() => void retry()} />
           <InvestmentRoutes />
           <div className="flex flex-wrap gap-5 text-sm text-white/65">
             <Link href="/dashboard/accelerate">Referidos</Link><Link href="/dashboard/educacion">Educación</Link><Link href="/products">Productos y servicios</Link>
