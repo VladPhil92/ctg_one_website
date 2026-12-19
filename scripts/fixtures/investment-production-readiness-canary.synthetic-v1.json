@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0171",
-  "expectedMigrationName": "dashboard_notification_inbox",
-  "expectedMigrationCount": 170,
+  "expectedMigration": "0172",
+  "expectedMigrationName": "wallet_topup_single_operator_mode",
+  "expectedMigrationCount": 171,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

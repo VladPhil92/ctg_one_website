@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0171",
-    "schemaMigrationName": "dashboard_notification_inbox",
-    "schemaMigrationCount": 170,
+    "schemaMigration": "0172",
+    "schemaMigrationName": "wallet_topup_single_operator_mode",
+    "schemaMigrationCount": 171,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
