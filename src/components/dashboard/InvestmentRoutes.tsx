@@ -26,6 +26,7 @@ export function InvestmentRoutes() {
           </Link>
         ))}
       </div>
+      <Link href="/dashboard/invertir/solicitudes" prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Mis solicitudes de inversión <ArrowRight size={16} aria-hidden="true" /></Link>
     </section>
   );
 }

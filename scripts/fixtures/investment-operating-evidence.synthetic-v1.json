@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0172",
-    "schemaMigrationName": "wallet_topup_single_operator_mode",
-    "schemaMigrationCount": 171,
+    "schemaMigration": "0173",
+    "schemaMigrationName": "investment_interest_requests",
+    "schemaMigrationCount": 172,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
