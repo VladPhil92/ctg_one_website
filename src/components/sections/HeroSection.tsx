@@ -134,7 +134,7 @@ export const HeroSection: React.FC = () => {
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 </div>
-                <details className={styles.stageMobileNav}>
+                <details open className={styles.stageMobileNav}>
                   <summary>{es ? 'Ver categorías en lista' : 'View categories as a list'}</summary>
                   <nav aria-label={es ? 'Categorías del ecosistema' : 'Ecosystem categories'}>
                     {HERO_ECOSYSTEM_PREVIEWS.map((unit) => (
