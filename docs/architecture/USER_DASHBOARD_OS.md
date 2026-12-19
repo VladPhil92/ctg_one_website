@@ -40,3 +40,7 @@ Web3 wallets are also separate from both contexts and remain roadmap-only until 
 - Investment values are read through existing participant-safe hooks/RPCs.
 - Account transactions are read from `transactions` for the authenticated user's own `user_id`.
 - No write path for balances, settlements, withdrawals or ledger entries is introduced by this dashboard redesign.
+
+## D-01B — Account activity timeline
+
+The dashboard previews recent wallet transactions and investment records in chronological order. The full history offers category filters and incremental loading. Approved deposits shared by both read models are deduplicated by transaction ID. Statuses remain visible and independent financial contexts are labeled. Read failures are shown with a retry action; no financial writes or balance aggregation are introduced.
