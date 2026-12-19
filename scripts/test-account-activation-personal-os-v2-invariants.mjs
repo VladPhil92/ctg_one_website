@@ -99,7 +99,7 @@ await import('./test-rewards-foundation-v1-invariants.mjs');
 
 const activeDashboard = await read('src/components/dashboard/InvestorDashboard.tsx');
 const nextAction = await read('src/components/dashboard/AccountNextAction.tsx');
-for (const source of ['useWallet', 'useInvestmentSummary', 'useAccountTransactions', 'useEducationActivationSummary', 'buildAccountActivationPlan']) {
+for (const source of ['useDashboardFinancial', 'useEducationActivationSummary', 'buildAccountActivationPlan']) {
   assert.ok(activeDashboard.includes(source), `Active dashboard must use ${source}`);
 }
 assert.match(activeDashboard, /<AccountNextAction plan=\{activation\}/);
@@ -128,3 +128,5 @@ assert.equal(buildAccountActivationPlan({ ...base, walletState: 'error' }).secon
 console.log('Dashboard activation scenarios: PASS');
 
 await import('./test-account-activity.mjs');
+
+await import('./test-dashboard-financial-snapshot.mjs');
