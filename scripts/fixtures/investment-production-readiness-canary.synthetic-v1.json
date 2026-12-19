@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0170",
-  "expectedMigrationName": "kyc_provider_bridge",
-  "expectedMigrationCount": 169,
+  "expectedMigration": "0171",
+  "expectedMigrationName": "dashboard_notification_inbox",
+  "expectedMigrationCount": 170,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
