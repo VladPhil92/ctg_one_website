@@ -73,7 +73,7 @@ export const ContactSection: React.FC = () => {
                 <div className="space-y-3 text-[13px] text-text-secondary md:text-sm">
                   {CONTACT.offices.map(office => (
                     <p key={office.city}>
-                      <strong className="block text-white">{office.city}</strong>
+                      <strong className="block text-white">{office.city}, {office.department}</strong>
                       {office.address}
                       {office.administrative && <span className="block text-text-muted">{es ? 'Oficina administrativa' : 'Administrative office'}</span>}
                     </p>
