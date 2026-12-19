@@ -63,3 +63,7 @@ The visual treatment uses responsive cards, gold actions, dimensional icons, and
 ## D-01E — Integrated dashboard validation
 
 The isolated Supabase authenticated browser suite checks the mobile account journey, anonymous access rejection, financial read failure and retry, rejection of security data belonging to another account, and navigation to security settings. These checks run in the required CI gate. Production user accounts and financial writes are outside this test.
+
+## D-01F — Production boundary monitoring
+
+The scheduled post-deploy canary checks the anonymous dashboard redirect and verifies that security and financial read endpoints reject unauthenticated requests with non-cacheable responses. Contract tests cover invalid redirects, data exposure and network failures. This canary performs no financial writes. Authenticated device accessibility and real account synchronization still require a separate supervised validation.
