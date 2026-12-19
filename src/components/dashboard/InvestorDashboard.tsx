@@ -18,6 +18,7 @@ import { buildAccountActivationPlan } from '@/lib/account/activation';
 import { AccountNextAction } from './AccountNextAction';
 import { DashboardShortcuts } from './DashboardShortcuts';
 import { DashboardMobileMenu } from './DashboardMobileMenu';
+import { DashboardNotificationInbox } from './DashboardNotificationInbox';
 import { DashboardAttentionPanel } from './DashboardAttentionPanel';
 import { buildDashboardAttention } from '@/lib/account/dashboard-attention';
 import { buildDashboardShortcuts } from '@/lib/account/dashboard-shortcuts';
@@ -155,6 +156,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             </div>
             </div>
           </section>
+          <DashboardNotificationInbox key={userId ?? "anonymous"} userId={userId} />
           <DashboardAttentionPanel items={attention} loading={contextsLoading} onRefresh={() => void retry()} />
           <DashboardShortcuts shortcuts={shortcuts} />
           <DashboardFinancialActivity activity={snapshot?.activity} loading={financialStatus === 'loading'} retry={() => void retry()} />
