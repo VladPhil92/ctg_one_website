@@ -91,7 +91,7 @@ export const HomeProductShowcases: React.FC = () => {
             whileHover={reduceMotion ? undefined : { y: -5 }}
             className="group relative overflow-hidden rounded-[30px] border border-[#E1E7EF] bg-[#F7F9FC] text-[#0A2A66] lg:col-span-12"
           >
-            <div className="grid min-h-[560px] lg:grid-cols-[0.88fr_1.12fr]">
+            <div className="grid lg:min-h-[560px] lg:grid-cols-[0.88fr_1.12fr]">
               <div className="relative z-10 flex flex-col justify-center p-7 sm:p-10 md:p-12 lg:p-14">
                 <Image
                   src="/images/vertice/vertice-wordmark.webp"
@@ -122,11 +122,9 @@ export const HomeProductShowcases: React.FC = () => {
                 </div>
               </div>
 
-              <div className="relative min-h-[300px] overflow-hidden bg-[#E7F2FD] lg:min-h-full">
+              <div className="relative aspect-[8/5] overflow-hidden bg-[#E7F2FD] lg:aspect-auto lg:min-h-full">
                 <motion.div
                   className="absolute inset-0"
-                  whileHover={reduceMotion ? undefined : { scale: 1.025 }}
-                  transition={{ duration: 0.6, ease: 'easeOut' }}
                 >
                   <Image
                     src="/images/vertice/cartagena-civic-panorama.svg"

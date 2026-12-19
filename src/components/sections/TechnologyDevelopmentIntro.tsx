@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowUpRight, Blocks, Code2, GraduationCap, Landmark, PawPrint } from 'lucide-react';
 import { Container } from '@/components/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -36,7 +37,11 @@ export const TechnologyDevelopmentIntro: React.FC = () => {
           {projects.map(({ name, href, icon: Icon, label, external }) => (
             <Link key={name} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}
               className="group flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4 transition hover:border-[#d6ae56]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f1c75b]">
-              <Icon size={20} className="mt-1 shrink-0 text-[#f1c75b]" aria-hidden="true" />
+              {name === 'VÉRTICE' ? (
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f6f8fb] p-1">
+                  <Image src="/images/vertice/vertice-symbol.webp" alt="" width={777} height={991} sizes="28px" className="h-full w-full object-contain" />
+                </span>
+              ) : <Icon size={20} className="mt-1 shrink-0 text-[#f1c75b]" aria-hidden="true" />}
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-white">{name}</span>
                 <span className="mt-1 block text-xs leading-5 text-white/60">{label}</span>
