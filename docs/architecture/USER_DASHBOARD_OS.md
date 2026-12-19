@@ -67,3 +67,7 @@ The isolated Supabase authenticated browser suite checks the mobile account jour
 ## D-01F — Production boundary monitoring
 
 The scheduled post-deploy canary checks the anonymous dashboard redirect and verifies that security and financial read endpoints reject unauthenticated requests with non-cacheable responses. Contract tests cover invalid redirects, data exposure and network failures. This canary performs no financial writes. Authenticated device accessibility and real account synchronization still require a separate supervised validation.
+
+## D-01G — Accessible mobile navigation
+
+The mobile account menu uses a native modal dialog with keyboard focus containment, Escape and backdrop dismissal, focus restoration and scroll locking. It closes when switching to desktop layout. Navigation and financial authorization remain unchanged.
