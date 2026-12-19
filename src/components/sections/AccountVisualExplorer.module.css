@@ -12,9 +12,9 @@
   outline-offset: 3px;
 }
 .scene { position: relative; min-height: 360px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; animation: enter .35s ease-out; }
-.visual { position: relative; grid-column: 2; grid-row: 1; min-width: 0; min-height: 320px; overflow: hidden; pointer-events: none; background: #101b26; }
-.photo, .productPhoto { object-fit: contain; object-position: center; }
-.productPhoto { background: #0c0c0d; }
+.visual { position: relative; grid-column: 2; grid-row: 1; min-width: 0; min-height: 320px; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at center, #25303a, #10151b 70%); }
+.photoFrame { position: absolute; inset: clamp(12px, 2vw, 32px); }
+.photo { object-fit: contain; object-position: center; }
 .stageContent { position: relative; grid-column: 1; grid-row: 1; align-self: center; min-width: 0; padding: clamp(24px, 3.6vw, 56px); }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #f1c75b; font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .title { margin-top: 14px; color: white; font-size: clamp(28px, 3.2vw, 48px); font-weight: 650; line-height: 1.04; letter-spacing: -.04em; }
@@ -46,6 +46,8 @@
 @media (max-width: 767px) {
   .scene { display: flex; flex-direction: column; min-height: 0; }
   .visual { width: 100%; min-height: 0; aspect-ratio: 8 / 5; }
+  .visual[data-framing=portrait] { aspect-ratio: 4 / 5; max-height: 460px; }
+  .photoFrame { inset: 8px; }
   .stageContent { width: 100%; align-self: stretch; padding: 20px; }
   .title { margin-top: 10px; }
   .description { font-size: 14px; }

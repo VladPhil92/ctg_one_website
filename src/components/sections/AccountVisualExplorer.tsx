@@ -12,7 +12,8 @@ const experiences = [
     id: 'pisao', icon: Utensils, name: 'PISÁO La casa del patacón',
     sector: ['Gastronomía', 'Dining'],
     description: ['Descubre una propuesta gastronómica cartagenera alrededor del patacón.', 'Discover a Cartagena dining experience centered on the patacón.'],
-    image: '/images/share-previews/pisao-mall-plaza-1200.webp',
+    image: '/images/offerings/pisao-concepto.webp',
+    thumbnail: '/images/share-previews/pisao-mall-plaza-640.webp', framing: 'portrait',
     href: 'https://pisaogastrobar.com', external: true,
     action: ['Explorar PISÁO', 'Explore PISÁO'],
   },
@@ -21,6 +22,7 @@ const experiences = [
     sector: ['Bebidas', 'Beverages'],
     description: ['Conoce las cervezas artesanales y consulta las condiciones de participación en cada lote.', 'Discover craft beers and review the participation terms for each batch.'],
     image: '/images/inversion/ctg-craft-beer-golden-pale-ale.webp',
+    framing: 'portrait',
     href: '/inversion', action: ['Ver oportunidades', 'View opportunities'],
     note: ['Cada lote tiene sus propias condiciones y riesgos. La rentabilidad no está garantizada.', 'Each batch has its own terms and risks. Returns are not guaranteed.'],
   },
@@ -28,7 +30,8 @@ const experiences = [
     id: 'suites', icon: Building2, name: 'CTG Suites',
     sector: ['Hospitalidad', 'Hospitality'],
     description: ['Explora nuestra propuesta de alojamiento y las experiencias de hospitalidad del ecosistema.', 'Explore our accommodation offering and hospitality experiences.'],
-    image: '/images/share-previews/ctg-suites-floridablanca-1200.webp',
+    image: '/images/offerings/suites-fachada.webp',
+    thumbnail: '/images/share-previews/ctg-suites-floridablanca-640.webp', framing: 'portrait',
     href: '/ecosystem', action: ['Explorar hospitalidad', 'Explore hospitality'],
   },
   {
@@ -36,7 +39,7 @@ const experiences = [
     nameEn: 'Development and Software',
     sector: ['Tecnología', 'Technology'],
     description: ['Explora nuestros proyectos digitales, desde videojuegos educativos hasta salud veterinaria y tecnología cívica.', 'Explore our digital projects, from educational games to veterinary care and civic technology.'],
-    image: '/images/offerings/worldmakers-gameplay-overview.png',
+    image: '/images/offerings/worldmakers-gameplay-overview.png', framing: 'landscape',
     href: '#desarrollo-tecnologico', action: ['Conocer los proyectos', 'Discover the projects'],
   },
   {
@@ -93,7 +96,7 @@ export function AccountVisualExplorer() {
               className={styles.tile}>
               <span className={styles.thumb} aria-hidden="true">
                 {'image' in experience
-                  ? <Image src={experience.image} alt="" fill sizes="80px" className={styles.thumbPhoto} />
+                  ? <Image src={'thumbnail' in experience ? experience.thumbnail : experience.image} alt="" fill sizes="80px" className={styles.thumbPhoto} />
                   : <TileIcon size={21} />}
               </span>
               <span className={styles.tileText}>
@@ -107,9 +110,11 @@ export function AccountVisualExplorer() {
       <div className={styles.stage} id="account-experience-panel" role="tabpanel"
         aria-labelledby={`account-experience-tab-${item.id}`} tabIndex={0}>
         <div key={item.id} className={styles.scene}>
-          <div data-experience-visual={item.id} className={styles.visual} aria-hidden="true">
+          <div data-experience-visual={item.id} className={styles.visual} data-framing={'framing' in item ? item.framing : undefined} aria-hidden="true">
             {'image' in item ? (
-              <Image src={item.image} alt="" fill sizes="(max-width: 767px) 100vw, 60vw" className={item.id === 'beer' ? styles.productPhoto : styles.photo} />
+              <div className={styles.photoFrame}>
+                <Image src={item.image} alt="" fill sizes="(max-width: 767px) 100vw, 60vw" className={styles.photo} />
+              </div>
             ) : (
               <div className={styles.walletArt}>
                 <div className={styles.walletCard}>

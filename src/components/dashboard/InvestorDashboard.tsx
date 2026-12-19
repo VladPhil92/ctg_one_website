@@ -8,6 +8,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
 import { DashboardFinancialActivity } from './DashboardFinancialActivity';
+import { DashboardFinancialSync } from './DashboardFinancialSync';
 import { DASHBOARD_HERO_IMAGE } from '@/data/dashboardHeroImage';
 import { useDashboardFinancial } from '@/hooks/useDashboardFinancial';
 import { useEducationActivationSummary } from '@/hooks/useEducationActivationSummary';
@@ -121,7 +122,9 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             <AlertTriangle size={18} /> No pudimos cargar todos los datos de tu cuenta.
             <button type="button" onClick={() => void retry()} disabled={retrying} className="inline-flex items-center gap-2 font-semibold"><RefreshCw size={15} /> {retrying ? 'Reintentando…' : 'Reintentar'}</button>
           </div>}
-          <section aria-label="Resumen financiero" className="grid gap-3 sm:grid-cols-2">
+          <section aria-label="Resumen financiero">
+            <DashboardFinancialSync asOf={snapshot?.asOf} loading={financialStatus === 'loading'} onRefresh={() => void refreshFinancial()} />
+            <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Saldo disponible</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{balance}</p>
               <Link href="/dashboard/depositos" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Agregar fondos</Link>
@@ -129,6 +132,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             <div className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Capital comprometido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
               <Link href="/inversion/app" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
+            </div>
             </div>
           </section>
           <DashboardFinancialActivity activity={snapshot?.activity} loading={financialStatus === 'loading'} retry={() => void retry()} />
