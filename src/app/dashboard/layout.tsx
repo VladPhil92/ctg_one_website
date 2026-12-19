@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
+import { DashboardPreferencesProvider } from '@/contexts/DashboardPreferencesContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { DASHBOARD_SERVICE_ROUTES } from '@/config/dashboard-services';
 import { EcosystemSwitcher } from '@/components/dashboard/EcosystemSwitcher';
@@ -50,9 +51,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }, [isAuthenticated, isLoading, pathname]);
 
   return (
-    <>
+    <DashboardPreferencesProvider>
       {isAuthenticated && pathname !== '/dashboard' && pathname !== '/dashboard/invertir' ? <EcosystemSwitcher /> : null}
       {children}
-    </>
+    </DashboardPreferencesProvider>
   );
 }
