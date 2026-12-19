@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ArrowRight,
   Box,
@@ -296,37 +297,16 @@ export const CtgoTokenSection: React.FC = () => {
                 10.3910° N<br />75.4794° W
               </div>
 
-              <div className="relative aspect-square w-[min(82vw,500px)]">
-                <div className="absolute inset-[2%] rounded-full border border-[#d4a259]/10 shadow-[0_0_120px_rgba(212,162,89,0.08)]" />
-                <div
-                  className="absolute inset-[6%] rounded-full p-[10px] shadow-[0_35px_90px_rgba(0,0,0,0.72)]"
-                  style={{
-                    background:
-                      'repeating-conic-gradient(from 0deg, rgba(230,183,94,0.75) 0deg 0.7deg, rgba(37,29,18,0.2) 0.7deg 5.5deg)',
-                  }}
-                >
-                  <div className="relative h-full w-full rounded-full border border-[#f1cd7b]/45 bg-gradient-to-br from-[#36312a] via-[#0d1012] to-[#050607] p-[5.5%]">
-                    <div className="absolute inset-[3%] rounded-full border border-[#d4a259]/35" />
-                    <div className="absolute inset-[8%] rounded-full border border-white/[0.055]" />
-                    <div
-                      className="absolute inset-[10%] rounded-full opacity-40"
-                      style={{
-                        backgroundImage:
-                          'radial-gradient(circle at 50% 36%, rgba(212,162,89,0.18), transparent 25%), repeating-radial-gradient(circle at center, rgba(255,255,255,0.035) 0 1px, transparent 1px 5px)',
-                      }}
-                    />
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-[9px] uppercase tracking-[0.46em] text-[#e2ba69]/62 sm:text-[11px]">CTG ONE</span>
-                      <span className="mt-4 font-outfit text-[5.4rem] font-semibold leading-none tracking-[-0.08em] text-transparent sm:text-[7rem] bg-gradient-to-b from-[#fff0bd] via-[#d4a259] to-[#8e5c1e] bg-clip-text drop-shadow-[0_7px_10px_rgba(0,0,0,0.7)]">
-                        CTG
-                      </span>
-                      <span className="mt-2 text-sm font-medium tracking-[0.35em] text-[#e7bd6a]/75 sm:text-base">CTGO</span>
-                      <span className="mt-8 rounded-full border border-[#d4a259]/18 px-4 py-2 text-[8px] uppercase tracking-[0.28em] text-[#d4a259]/55 sm:text-[9px]">
-                        Polygon ecosystem
-                      </span>
-                    </div>
-                  </div>
-                </div>
+              <div className="relative aspect-square w-full max-w-[650px]">
+                <Image
+                  src="/images/token/ctgo-master-token.svg"
+                  alt="Moneda CTG One con la mariamulata y la inscripción Polygon Ecosystem"
+                  fill
+                  priority
+                  unoptimized
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-contain"
+                />
               </div>
             </div>
           </FadeInSection>
