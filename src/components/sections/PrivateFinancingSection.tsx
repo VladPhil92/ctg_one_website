@@ -1,15 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { ArrowUpRight, CalendarDays, Wallet } from 'lucide-react';
+import { CalendarDays, Wallet } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { PrivateFinancingSimulator } from '@/components/investment/PrivateFinancingSimulator';
 import { effectiveAnnualRate, privateFinancing } from '@/lib/investment/private-financing';
 
 export function PrivateFinancingSection() {
   const { locale } = useLanguage();
   const es = locale === 'es';
-  const [term, setTerm] = useState<number>(12);
 
   return (
     <section id="financiamiento-privado" aria-labelledby="private-financing-title"
@@ -56,38 +54,11 @@ export function PrivateFinancingSection() {
               ? 'El capital permanece comprometido durante el plazo. Existe riesgo de incumplimiento. La tasa, las fechas y las cuotas de devolución deben constar en el contrato.'
               : 'Capital is committed for the term. There is a risk of default. The rate, dates and principal repayments must be specified in the contract.'}
           </p>
-        </div>
-        <div className="rounded-2xl border border-[#e3b653]/25 bg-[#141a20] p-5 sm:p-7">
-          <h3 className="font-outfit text-2xl font-semibold">{es ? 'Consulta de plazos' : 'Term information'}</h3>
-          <p className="mt-3 text-sm text-white/70">
-            {es ? 'Selecciona un plazo para consultar el calendario propuesto.' : 'Select a term to view the proposed schedule.'}
+          <p className="mt-5 text-sm leading-relaxed text-white/65">
+            {es ? 'El capital permanece comprometido durante el plazo. Existe riesgo de incumplimiento.' : 'Capital is committed for the term. There is a risk of default.'}
           </p>
-          <fieldset className="mt-5">
-            <legend className="text-sm font-medium">{es ? 'Plazo' : 'Term'}</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {privateFinancing.terms.map(months => (
-                <button key={months} type="button" aria-pressed={term === months} onClick={() => setTerm(months)}
-                  className={'min-h-11 rounded-xl border px-3 text-sm font-semibold ' + (term === months
-                    ? 'border-[#e3b653] bg-[#e3b653] text-[#171207]'
-                    : 'border-white/20 text-white hover:border-[#e3b653]')}>
-                  {months} {es ? 'meses' : 'months'}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="mt-6 border-t border-white/10 pt-4" aria-live="polite">
-            <p className="text-sm text-white/70">{es ? 'Devolución propuesta del capital' : 'Proposed principal repayment'}</p>
-            <p className="mt-1 font-outfit text-2xl font-semibold text-[#e3b653]">
-              {term - 2}, {term - 1} {es ? 'y' : 'and'} {term}
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-white/65">
-              {es ? 'Meses de devolución. Las cuotas y fechas se definirán en el contrato. Esta información no habilita depósitos.' : 'Repayment months. Installments and dates will be defined in the agreement. This information does not accept deposits.'}
-            </p>
-          </div>
-          <Link href="/contact" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#e3b653]/40 px-4 text-sm font-semibold text-[#e3b653] hover:bg-white/5">
-            {es ? 'Consultar condiciones' : 'Ask about terms'} <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
         </div>
+        <PrivateFinancingSimulator />
       </div>
     </section>
   );
