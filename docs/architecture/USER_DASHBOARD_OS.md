@@ -98,3 +98,7 @@ Authenticated users can save their dashboard language, spacing and notification 
 ## D-01N — Responsive dashboard density
 
 Compact density reduces section spacing, card padding and heading sizes on the dashboard. Comfortable density retains the standard presentation. Interactive controls retain their existing touch targets. The authenticated browser test verifies the applied density and financial card padding after saving. No financial data or authorization rules change.
+
+## D-01O — Notification center
+
+The dashboard previews up to three notifications and links to a dedicated authenticated center. The center filters the latest 50 materialized in-app notifications by read status and event type. Read receipts continue to use the existing recipient-scoped endpoint. Filters apply to the loaded window; older records are not included. No financial writes are introduced.
