@@ -71,3 +71,7 @@ The scheduled post-deploy canary checks the anonymous dashboard redirect and ver
 ## D-01G — Accessible mobile navigation
 
 The mobile account menu uses a native modal dialog with keyboard focus containment, Escape and backdrop dismissal, focus restoration and scroll locking. It closes when switching to desktop layout. Navigation and financial authorization remain unchanged.
+
+## D-01H — Dashboard performance and accessibility
+
+Investment opportunity cards are split into a separate client chunk with an accessible navigation fallback. Dashboard navigation disables speculative route prefetch to reduce background requests on mobile. A keyboard skip link moves focus to the main content. The authenticated browser suite checks the skip link alongside mobile dialog focus handling. Performance gains require measurement on real devices.
