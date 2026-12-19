@@ -102,3 +102,9 @@ Compact density reduces section spacing, card padding and heading sizes on the d
 ## D-01O — Notification center
 
 The dashboard previews up to three notifications and links to a dedicated authenticated center. The center filters the latest 50 materialized in-app notifications by read status and event type. Read receipts continue to use the existing recipient-scoped endpoint. Filters apply to the loaded window; older records are not included. No financial writes are introduced.
+
+## D-01P — Top-up claim tracking
+
+`/dashboard/depositos` lists the authenticated user's latest COP top-up claims with their state (`submitted`, `verified`, `reconciled`, `rejected`) and the rejection reason when applicable. A read-only, non-cacheable endpoint (`GET /api/dashboard/topups`) reads `wallet_topup_claims` under the caller's session and RLS and never selects proof paths, hashes or reviewer identities.
+
+Claims in `submitted` or `verified` are shown as **En verificación**. That amount is informational: it is never added to the spendable Saldo CTG, which changes only when reconciliation posts to the canonical ledger. Malformed, foreign or unsafe rows make the endpoint fail closed.
