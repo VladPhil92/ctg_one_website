@@ -63,3 +63,7 @@ The visual treatment uses responsive cards, gold actions, dimensional icons, and
 ## D-01E — Integrated dashboard validation
 
 The isolated Supabase authenticated browser suite checks the mobile account journey, anonymous access rejection, financial read failure and retry, rejection of security data belonging to another account, and navigation to security settings. These checks run in the required CI gate. Production user accounts and financial writes are outside this test.
+
+## D-01F — Accessible mobile navigation
+
+The mobile account menu uses a native modal dialog with keyboard focus containment, Escape and backdrop dismissal, focus restoration and scroll locking. It closes when switching to desktop layout. Navigation and financial authorization remain unchanged.

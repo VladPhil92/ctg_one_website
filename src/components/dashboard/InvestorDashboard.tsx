@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, UserRound, WalletCards, X, AlertTriangle, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, UserRound, WalletCards, AlertTriangle, RefreshCw } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
@@ -16,6 +16,7 @@ import { useEducationActivationSummary } from '@/hooks/useEducationActivationSum
 import { buildAccountActivationPlan } from '@/lib/account/activation';
 import { AccountNextAction } from './AccountNextAction';
 import { DashboardShortcuts } from './DashboardShortcuts';
+import { DashboardMobileMenu } from './DashboardMobileMenu';
 import { DashboardAttentionPanel } from './DashboardAttentionPanel';
 import { buildDashboardAttention } from '@/lib/account/dashboard-attention';
 import { buildDashboardShortcuts } from '@/lib/account/dashboard-shortcuts';
@@ -45,6 +46,8 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const { summary: education, refresh: refreshEducation } = useEducationActivationSummary();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
   const [retrying, setRetrying] = useState(false);
   const adminAccess = adminEntry && adminUserId === userId ? adminEntry : null;
 
@@ -97,8 +100,8 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <Icon size={19} aria-hidden="true" />{label}
         </Link>
       ))}
-      <Link href="/contact" className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/65"><CircleHelp size={19} /> Ayuda</Link>
-      {adminAccess ? (<Link href="/admin" prefetch={false} className="flex min-h-11 items-center gap-3 px-3 text-sm text-[#e3b653]"><ShieldCheck size={19} /> {adminAccess === 'superadmin' ? 'Volver a Superadmin' : 'Volver a administración'}</Link>) : null}
+      <Link href="/contact" onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/65"><CircleHelp size={19} /> Ayuda</Link>
+      {adminAccess ? (<Link href="/admin" onClick={closeMenu} prefetch={false} className="flex min-h-11 items-center gap-3 px-3 text-sm text-[#e3b653]"><ShieldCheck size={19} /> {adminAccess === 'superadmin' ? 'Volver a Superadmin' : 'Volver a administración'}</Link>) : null}
       <button type="button" onClick={() => void signOut()} className="min-h-11 px-3 text-left text-sm text-white/65">Cerrar sesión</button>
     </>
   );
@@ -112,18 +115,13 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
       <div className="pb-20 lg:ml-[230px] lg:pb-0">
         <header className="flex min-h-16 items-center justify-between border-b border-white/10 px-4 sm:px-8">
           <div className="flex items-center gap-3 lg:hidden">
-            <button type="button" onClick={() => setMenuOpen(true)} aria-label="Abrir menú" className="grid h-11 w-11 place-items-center"><Menu size={21} /></button>
+            <button ref={menuTrigger} type="button" aria-expanded={menuOpen} aria-haspopup="dialog" onClick={() => setMenuOpen(true)} aria-label="Abrir menú" className="grid h-11 w-11 place-items-center"><Menu size={21} /></button>
             <BrandLogo compact />
           </div>
           <span className="hidden text-sm text-white/55 lg:block">Mi espacio</span>
           <Link href="/dashboard/seguridad/mfa" className="flex min-h-11 items-center gap-2 text-sm text-white/75"><UserRound size={18} /> {firstName}</Link>
         </header>
-        {menuOpen && <div className="fixed inset-0 z-[80] bg-black/70 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú principal">
-          <div className="h-full w-[85%] max-w-sm overflow-y-auto bg-[#101315] p-4">
-            <div className="flex items-center justify-between"><BrandLogo compact /><button type="button" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú" className="grid h-11 w-11 place-items-center"><X /></button></div>
-            <nav className="mt-5 flex flex-col gap-1">{links}</nav>
-          </div>
-        </div>}
+        {menuOpen && <DashboardMobileMenu onClose={closeMenu} trigger={menuTrigger}>{links}</DashboardMobileMenu>}
         <main className="mx-auto max-w-[1200px] space-y-8 px-4 py-7 sm:px-8 sm:py-10">
           <section data-dash-hero className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#101315] px-5 py-8 sm:px-8 sm:py-10"
             style={{ backgroundImage: `linear-gradient(90deg,rgba(8,10,12,.96) 0%,rgba(8,10,12,.8) 38%,rgba(8,10,12,.27) 75%,rgba(8,10,12,.38) 100%),url('${DASHBOARD_HERO_IMAGE}')`, backgroundSize: 'cover', backgroundPosition: 'center 52%' }}>
