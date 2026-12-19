@@ -12,6 +12,6 @@ assert.match(showcase, /vertice-wordmark\.webp/);
 assert.match(showcase, /cartagena-civic-panorama\.svg/);
 const intro = read('src/components/sections/TechnologyDevelopmentIntro.tsx').toString();
 assert.match(intro, /vertice-symbol\.webp/);
-const manifest = JSON.parse(read(root + 'brand-manifest.json'));
-assert.equal(manifest.sourceCommit, '8c552f9adf55251fed71796b2de74f7feb1dcc59');
+const manifest = JSON.parse(read(root + 'asset-manifest.json'));
+assert.equal(manifest.revision, '8c552f9adf55251fed71796b2de74f7feb1dcc59');
 console.log('VÉRTICE home brand assets verified');
