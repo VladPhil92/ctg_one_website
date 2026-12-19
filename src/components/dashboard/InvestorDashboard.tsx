@@ -15,6 +15,8 @@ import { useDashboardFinancial } from '@/hooks/useDashboardFinancial';
 import { useEducationActivationSummary } from '@/hooks/useEducationActivationSummary';
 import { buildAccountActivationPlan } from '@/lib/account/activation';
 import { AccountNextAction } from './AccountNextAction';
+import { DashboardShortcuts } from './DashboardShortcuts';
+import { buildDashboardShortcuts } from '@/lib/account/dashboard-shortcuts';
 import { formatCents } from '@/lib/format';
 import { InvestmentRoutes } from './InvestmentRoutes';
 
@@ -65,6 +67,11 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
     investmentState,
     investmentAllocationCount: investment?.allocationCount ?? 0,
     education,
+  });
+
+  const shortcuts = buildDashboardShortcuts({
+    kyc: profile?.kyc_status ?? null, walletState, hasWallet: Boolean(wallet),
+    investmentState, allocationCount: investment?.allocationCount ?? 0, education,
   });
 
   async function retry() {
@@ -136,6 +143,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             </div>
             </div>
           </section>
+          <DashboardShortcuts shortcuts={shortcuts} />
           <DashboardFinancialActivity activity={snapshot?.activity} loading={financialStatus === 'loading'} retry={() => void retry()} />
           <DashboardSecurityOverview userId={userId} />
           <InvestmentRoutes />
