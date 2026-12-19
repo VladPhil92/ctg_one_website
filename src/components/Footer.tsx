@@ -73,7 +73,17 @@ export const Footer: React.FC = () => {
             <div className="mb-4 flex items-center gap-2.5"><CircuitBoard size={15} className="text-[#f1c75b]" strokeWidth={1.4} aria-hidden="true" /><span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-text-dim sm:text-xs">{sectionLabel}</span></div>
             <p className="max-w-lg text-sm leading-relaxed text-text-muted sm:text-base">{t(FOOTER.tagline)}</p>
           </div>
-          <div className="flex min-h-11 items-center gap-3 text-text-dim"><MapPin size={15} className="text-[#d6ae56]" strokeWidth={1.4} aria-hidden="true" /><span className="text-xs uppercase tracking-[0.1em] sm:text-sm">{CONTACT.offices.map(office => office.city).join(' · ')}</span></div>
+          <section aria-label={locale === 'es' ? 'Sedes en Colombia' : 'Colombian offices'} className="text-text-dim">
+            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em]">{locale === 'es' ? 'Sedes en Colombia' : 'Offices in Colombia'}</h3>
+            <ul className="flex flex-col gap-3 sm:flex-row sm:gap-6">
+              {CONTACT.offices.map(office => (
+                <li key={office.city} className="flex items-center gap-2.5">
+                  <MapPin size={15} className="shrink-0 text-[#d6ae56]" strokeWidth={1.4} aria-hidden="true" />
+                  <span className="text-xs leading-relaxed sm:text-sm">{office.city}, {office.department}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
 
         <div className="grid grid-cols-2 gap-8 py-10 sm:gap-12 sm:py-12 md:grid-cols-4 md:py-14">
@@ -105,7 +115,7 @@ export const Footer: React.FC = () => {
 
         <div className="flex flex-col gap-4 border-t border-white/[0.07] pt-6 sm:pt-7 md:flex-row md:items-center md:justify-between">
           <p className="text-xs uppercase tracking-[0.08em] text-text-dim">© {currentYear} CTG One Technology</p>
-          <span className="text-xs uppercase tracking-[0.12em] text-text-dim">{CONTACT.offices.map(office => office.city).join(' · ')} · Colombia</span>
+          <span className="text-xs uppercase tracking-[0.12em] text-text-dim">Colombia</span>
           <Link href="/contact" className="group inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-text-dim hover:text-[#f1c75b]">{t('Contact')}<ArrowUpRight size={12} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></Link>
         </div>
       </Container>
