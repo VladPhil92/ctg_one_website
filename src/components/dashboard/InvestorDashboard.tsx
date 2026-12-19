@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
 import { DashboardFinancialActivity } from './DashboardFinancialActivity';
 import { DashboardFinancialSync } from './DashboardFinancialSync';
+import { DashboardSecurityOverview } from './DashboardSecurityOverview';
 import { DASHBOARD_HERO_IMAGE } from '@/data/dashboardHeroImage';
 import { useDashboardFinancial } from '@/hooks/useDashboardFinancial';
 import { useEducationActivationSummary } from '@/hooks/useEducationActivationSummary';
@@ -144,6 +145,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           </section>
           <DashboardShortcuts shortcuts={shortcuts} />
           <DashboardFinancialActivity activity={snapshot?.activity} loading={financialStatus === 'loading'} retry={() => void retry()} />
+          <DashboardSecurityOverview userId={userId} />
           <InvestmentRoutes />
           <div className="flex flex-wrap gap-5 text-sm text-white/65">
             <Link href="/dashboard/accelerate">Referidos</Link><Link href="/dashboard/educacion">Educación</Link><Link href="/products">Productos y servicios</Link>

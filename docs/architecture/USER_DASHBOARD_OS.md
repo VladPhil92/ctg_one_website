@@ -50,3 +50,7 @@ The dashboard previews recent wallet transactions and investment records in chro
 The financial summary displays the time of the last successful snapshot request in Colombia time and supports an explicit refresh. This time describes the read, not the posting time of every transaction. Failed or loading reads remain distinct from zero balances.
 
 The public account explorer uses original portrait assets for PISÁO and CTG Suites. Images retain their full aspect ratio inside a responsive safe area; portrait frames adapt on phones. Decorative previews remain separate from the full-size images.
+
+## D-01D — Account security overview
+
+The authenticated dashboard displays identity verification, TOTP enrollment and the current session assurance level separately. A cookie-authenticated, non-cacheable read endpoint returns only status labels and the owner ID. Unknown states remain unknown and can be retried. Security management stays in the existing identity and MFA flows; this overview cannot enroll factors or authorize financial operations.

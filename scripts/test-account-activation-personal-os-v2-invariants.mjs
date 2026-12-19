@@ -131,4 +131,5 @@ await import('./test-account-activity.mjs');
 
 await import('./test-dashboard-financial-snapshot.mjs');
 
+await import('./test-dashboard-security-summary.mjs');
 await import('./test-dashboard-shortcuts.mjs');
