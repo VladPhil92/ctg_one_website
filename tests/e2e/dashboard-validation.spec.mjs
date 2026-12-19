@@ -19,7 +19,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     expect(userId).toBeTruthy();
 
     // The browser starts without a session. Protected reads must reject it.
-    for (const endpoint of ['/api/dashboard/security', '/api/dashboard/financial']) {
+    for (const endpoint of ['/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
       const response = await request.get(endpoint);
       expect(response.status()).toBe(401);
       expect(response.headers()['cache-control']).toContain('no-store');

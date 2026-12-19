@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const protectedCases = [
+  { path: '/dashboard/documentos', next: '/dashboard/documentos' },
   { path: '/dashboard/kyc', next: '/dashboard/kyc' },
   { path: '/dashboard/inversion', next: '/inversion/app' },
 ];
@@ -29,4 +30,12 @@ test.describe('CTG One critical authenticated boundaries', () => {
     await expect(page.getByText('Revisión de KYC')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /aprobar/i })).toHaveCount(0);
   });
+});
+
+test('document endpoints reject anonymous requests', async ({ request }) => {
+  for (const path of ['/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect([401, 503]).toContain(response.status());
+    expect(response.headers()['cache-control']).toContain('no-store');
+  }
 });
