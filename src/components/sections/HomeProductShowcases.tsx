@@ -89,22 +89,22 @@ export const HomeProductShowcases: React.FC = () => {
           <motion.article
             {...reveal}
             whileHover={reduceMotion ? undefined : { y: -5 }}
-            className="group relative overflow-hidden rounded-[30px] border border-[#d6ae56]/20 bg-[#08111f] lg:col-span-12"
+            className="relative overflow-hidden rounded-[24px] border border-[#cbd5e1] bg-[#f6f8fb] text-[#09284b] lg:col-span-12"
           >
-            <div className="grid min-h-[560px] lg:grid-cols-[0.88fr_1.12fr]">
+            <div className="grid lg:grid-cols-[0.88fr_1.12fr]">
               <div className="relative z-10 flex flex-col justify-center p-7 sm:p-10 md:p-12 lg:p-14">
                 <Image
-                  src="/images/vertice/logo.svg"
-                  alt="VÉRTICE Sistema Operativo Cívico"
-                  width={240}
-                  height={96}
-                  unoptimized
-                  className="mb-7 h-auto w-[210px] sm:w-[240px]"
+                  src="/images/vertice/vertice-wordmark.webp"
+                  alt="VÉRTICE"
+                  width={1066}
+                  height={238}
+                  sizes="(max-width: 640px) 190px, 250px"
+                  className="mb-6 h-auto w-[190px] object-contain sm:w-[250px]"
                 />
-                <h3 className="max-w-xl font-outfit text-4xl font-semibold leading-[1.01] tracking-[-0.045em] text-white sm:text-5xl">
+                <h3 className="max-w-xl font-outfit text-4xl font-semibold leading-[1.01] tracking-[-0.045em] text-[#09284b] sm:text-5xl">
                   {es ? 'La ciudad también puede tener un sistema operativo.' : 'A city can have an operating system too.'}
                 </h3>
-                <p className="mt-5 max-w-xl text-sm leading-7 text-white/58 sm:text-base">
+                <p className="mt-5 max-w-xl text-sm leading-7 text-[#334e68] sm:text-base">
                   {es
                     ? 'VÉRTICE convierte reportes, propuestas, deliberación y seguimiento ciudadano en evidencia pública y trazable.'
                     : 'VÉRTICE turns reports, proposals, deliberation and civic follow-up into public, traceable evidence.'}
@@ -116,20 +116,17 @@ export const HomeProductShowcases: React.FC = () => {
                 </div>
               </div>
 
-              <div className="relative min-h-[360px] overflow-hidden lg:min-h-full">
-                <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#08111f] via-[#08111f]/25 to-transparent lg:block" aria-hidden="true" />
+              <div className="relative aspect-[8/5] overflow-hidden bg-[#e5edf5] lg:aspect-auto lg:min-h-[360px]">
                 <motion.div
                   className="absolute inset-0"
-                  whileHover={reduceMotion ? undefined : { scale: 1.025 }}
-                  transition={{ duration: 0.6, ease: 'easeOut' }}
                 >
                   <Image
-                    src="/images/vertice/cartagena-civic-panorama.svg"
+                    src="/images/vertice/cartagena-civic-panorama-official.svg"
                     alt={es ? 'Visual oficial de VÉRTICE sobre participación ciudadana en Cartagena' : 'Official VÉRTICE civic participation visual for Cartagena'}
                     fill
                     unoptimized
                     sizes="(min-width: 1024px) 56vw, 100vw"
-                    className="object-cover object-center"
+                    className="object-contain object-center"
                   />
                 </motion.div>
               </div>
