@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import styles from './CtgoTokenSection.module.css';
 import {
   ArrowRight,
   Box,
@@ -312,249 +313,132 @@ export const CtgoTokenSection: React.FC = () => {
           </FadeInSection>
         </div>
 
-        <FadeInSection delay={0.08}>
-          <div className="rounded-2xl border border-white/[0.075] bg-gradient-to-r from-white/[0.028] via-white/[0.015] to-white/[0.028] p-4 shadow-[0_18px_70px_rgba(0,0,0,0.28)] sm:p-5">
-            <div className="grid gap-4 md:grid-cols-[1.2fr_repeat(5,minmax(0,1fr))] md:gap-0">
-              <div className="flex flex-col justify-center border-white/[0.065] px-2 py-2 md:border-r md:px-4">
-                <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#d4a259]">{copy.glance}</span>
-                <span className="mt-1 text-[11px] text-white/42">{copy.glanceNote}</span>
-              </div>
-              {copy.facts.map(({ label, value, detail, icon: Icon }) => (
-                <div key={label} className="flex items-center gap-3 border-white/[0.055] px-2 py-2 md:border-r md:px-4 last:md:border-r-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d4a259]/20 bg-[#d4a259]/[0.035] text-[#dfaa4d]">
-                    <Icon size={15} strokeWidth={1.5} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[9px] text-white/38">{label}</p>
-                    <p className="truncate text-xs font-medium text-white/88 sm:text-[13px]">{value}</p>
-                    <p className="mt-0.5 text-[8px] text-white/25">{detail}</p>
-                  </div>
-                </div>
-              ))}
+
+        <section className={styles.overview} aria-label={copy.glance}>
+          <div className={styles.sectionHeading}>
+            <div>
+              <p className={styles.eyebrow}>{copy.glance}</p>
+              <p className={styles.subtle}>{copy.glanceNote}</p>
             </div>
           </div>
-        </FadeInSection>
-
-        <div id="utility" className="mt-6 grid gap-5 lg:grid-cols-3">
-          <FadeInSection direction="left">
-            <article className="group relative h-full min-h-[520px] overflow-hidden rounded-2xl border border-white/[0.075] bg-[#070b0f]/82 p-6 sm:p-7">
-              <div className="absolute inset-0 bg-gradient-to-b from-[#8247e5]/[0.02] to-transparent" aria-hidden="true" />
-              <div className="relative z-10">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#d4a259]">{copy.networkEyebrow}</p>
-                <h3 className="mt-3 max-w-[260px] font-outfit text-2xl font-medium leading-tight tracking-[-0.025em] text-white">{copy.networkTitle}</h3>
-                <p className="mt-4 max-w-[310px] text-xs leading-6 text-white/45">{copy.networkText}</p>
-              </div>
-
-              <div className="absolute inset-x-4 bottom-5 h-[245px] overflow-hidden rounded-xl border border-[#8247e5]/10 bg-[#06070c]">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_52%,rgba(130,71,229,0.22),transparent_32%)]" />
-                <div className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-2xl border border-[#9a63f4]/45 bg-gradient-to-br from-[#8247e5]/30 to-[#26123f]/35 shadow-[0_0_50px_rgba(130,71,229,0.16)]">
-                  <div className="flex h-full w-full -rotate-45 items-center justify-center text-[#a778ff]">
-                    <Network size={42} strokeWidth={1.25} />
-                  </div>
+          <div className={styles.facts}>
+            {copy.facts.map(({ label, value, detail, icon: Icon }, index) => (
+              <article key={label} className={styles.fact}>
+                <div className={styles.factTop}>
+                  <span className={styles.icon}><Icon size={20} strokeWidth={1.6} aria-hidden="true" /></span>
+                  <span className={styles.index} aria-hidden="true">0{index + 1}</span>
                 </div>
-                {[18, 36, 64, 82].map((left, index) => (
-                  <span
-                    key={left}
-                    className="absolute h-8 w-8 rotate-45 border border-[#8247e5]/20 bg-[#8247e5]/[0.045]"
-                    style={{ left: `${left}%`, top: `${index % 2 === 0 ? 25 : 70}%` }}
-                  />
-                ))}
-                <div className="absolute inset-x-[14%] bottom-5 h-px bg-gradient-to-r from-transparent via-[#8247e5]/60 to-transparent" />
-              </div>
-            </article>
-          </FadeInSection>
-
-          <FadeInSection delay={0.05}>
-            <article className="relative h-full min-h-[520px] overflow-hidden rounded-2xl border border-white/[0.075] bg-[#070b0f]/82 p-6 sm:p-7">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#d4a259]">{copy.utilityEyebrow}</p>
-              <h3 className="mt-3 max-w-[300px] font-outfit text-2xl font-medium leading-tight tracking-[-0.025em] text-white">{copy.utilityTitle}</h3>
-              <p className="mt-4 text-xs leading-6 text-white/45">{copy.utilityText}</p>
-
-              <div className="relative mt-8 h-[245px]">
-                <div className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#d4a259]/55 bg-[#16120b] shadow-[0_0_45px_rgba(212,162,89,0.15)]">
-                  <span className="font-outfit text-2xl text-[#e5b65e]">CTG</span>
-                </div>
-                {copy.utilityNodes.map((node, index) => {
-                  const positions = [
-                    'left-0 top-[44%]',
-                    'left-1/2 top-0 -translate-x-1/2',
-                    'right-0 top-[44%]',
-                    'bottom-0 left-1/2 -translate-x-1/2',
-                  ];
-                  return (
-                    <div
-                      key={node}
-                      className={`absolute ${positions[index]} max-w-[125px] rounded-lg border border-[#d4a259]/22 bg-black/35 px-3 py-2 text-center text-[10px] leading-4 text-white/72`}
-                    >
-                      {node}
-                    </div>
-                  );
-                })}
-                <div className="absolute left-[15%] right-[15%] top-1/2 h-px bg-gradient-to-r from-[#72c27e]/40 via-[#d4a259]/40 to-[#d4a259]/40" />
-                <div className="absolute bottom-[18%] left-1/2 top-[17%] w-px bg-gradient-to-b from-[#72c27e]/40 via-[#d4a259]/45 to-[#d4a259]/40" />
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[8px] uppercase tracking-[0.13em] text-white/32">
-                <span className="flex items-center gap-1.5"><i className="h-1.5 w-1.5 rounded-full bg-[#72c27e]" />{copy.live}</span>
-                <span className="flex items-center gap-1.5"><i className="h-1.5 w-1.5 rounded-full bg-[#d4a259]" />{copy.roadmapLegend}</span>
-                <span className="flex items-center gap-1.5"><i className="h-1.5 w-1.5 rounded-full bg-white/25" />{copy.future}</span>
-              </div>
-            </article>
-          </FadeInSection>
-
-          <FadeInSection direction="right" delay={0.1}>
-            <article className="relative h-full min-h-[520px] overflow-hidden rounded-2xl border border-white/[0.075] bg-[#070b0f]/82 p-6 sm:p-7">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#d4a259]">{copy.valueEyebrow}</p>
-              <h3 className="mt-3 max-w-[310px] font-outfit text-2xl font-medium leading-tight tracking-[-0.025em] text-white">{copy.valueTitle}</h3>
-              <p className="mt-4 text-xs leading-6 text-white/45">{copy.valueText}</p>
-
-              <div className="mt-7 rounded-xl border border-white/[0.06] bg-black/25 p-4">
-                <p className="text-[9px] text-white/36">{copy.walletOwns}</p>
-                <p className="mt-1 font-outfit text-2xl text-[#e7b75c]">10,000 CTG</p>
-              </div>
-
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-[#72c27e]/25 bg-[#72c27e]/[0.035] p-4">
-                  <div className="mb-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#72c27e]/12 text-[#7dcc87]">
-                    <Check size={14} />
-                  </div>
-                  <p className="text-[9px] font-semibold text-[#7dcc87]">{copy.tokenBalance}</p>
-                  <p className="mt-1 text-[9px] text-white/34">{copy.onChain}</p>
-                </div>
-                <div className="rounded-xl border border-[#d4a259]/25 bg-[#d4a259]/[0.025] p-4">
-                  <div className="mb-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#d4a259]/10 text-[#e2ad4e]">
-                    <span className="text-xs font-semibold">?</span>
-                  </div>
-                  <p className="text-[9px] font-semibold text-[#d4a259]">{copy.fiatValue}</p>
-                  <p className="mt-1 text-[9px] text-white/34">{copy.external}</p>
-                </div>
-              </div>
-
-              <ul className="mt-5 space-y-2">
-                {copy.factors.map((factor) => (
-                  <li key={factor} className="flex items-center gap-2 text-[10px] text-white/36">
-                    <span className="h-px w-3 bg-[#d4a259]/35" />
-                    {factor}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          </FadeInSection>
-        </div>
-
-        <section id="consolidation" className="mt-12 sm:mt-16">
-          <FadeInSection>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.17em] text-[#d4a259]">{copy.roadmapEyebrow}</p>
-            <p className="mt-2 max-w-2xl text-xs leading-6 text-white/40">{copy.roadmapIntro}</p>
-          </FadeInSection>
-
-          <div className="mt-6 grid gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_0.9fr]">
-            {copy.phases.map((phase, index) => (
-              <FadeInSection key={phase.label} delay={index * 0.04}>
-                <article
-                  className={`relative h-full min-h-[225px] rounded-2xl border p-5 ${
-                    phase.done
-                      ? 'border-[#d4a259]/40 bg-[#d4a259]/[0.045]'
-                      : phase.inProgress
-                        ? 'border-[#d4a259]/18 bg-[#d4a259]/[0.018]'
-                        : 'border-white/[0.07] bg-white/[0.012]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className={`font-outfit text-2xl ${phase.done ? 'text-[#e0ad51]' : 'text-white/36'}`}>0{index + 1}</span>
-                    <span className={`flex h-9 w-9 items-center justify-center rounded-full border ${phase.done ? 'border-[#d4a259]/35 text-[#e2b35b]' : 'border-white/10 text-white/28'}`}>
-                      {phase.done ? <Check size={15} /> : <CircleDashed size={15} />}
-                    </span>
-                  </div>
-                  <h4 className="mt-6 text-sm font-medium leading-5 text-white/88">{phase.label}</h4>
-                  <p className={`mt-2 text-[10px] font-medium ${phase.done ? 'text-[#70c17c]' : phase.inProgress ? 'text-[#d4a259]' : 'text-white/38'}`}>{phase.status}</p>
-                  <p className="mt-4 text-[10px] leading-5 text-white/34">{phase.description}</p>
-                </article>
-              </FadeInSection>
+                <p className={styles.label}>{label}</p>
+                <p className={styles.factValue}>{value}</p>
+                <p className={styles.detail}>{detail}</p>
+              </article>
             ))}
-
-            <FadeInSection delay={0.18}>
-              <aside className="relative h-full min-h-[225px] overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.012] p-5">
-                <div className="absolute -bottom-10 -right-10 h-36 w-36 rounded-full border border-[#d4a259]/10" aria-hidden="true" />
-                <ShieldCheck size={27} className="text-[#d4a259]/38" strokeWidth={1.25} />
-                <h4 className="mt-8 font-outfit text-lg font-medium text-white/88">{copy.trustTitle}</h4>
-                <p className="mt-3 text-[10px] leading-5 text-white/38">{copy.trustText}</p>
-              </aside>
-            </FadeInSection>
           </div>
         </section>
 
-        <div id="transparency" className="mt-6 grid gap-5 lg:grid-cols-3">
-          <FadeInSection direction="left">
-            <article className="relative min-h-[300px] overflow-hidden rounded-2xl border border-white/[0.075] bg-[#070b0f]/82 p-6 sm:p-7">
-              <div className="absolute bottom-[-60px] right-[-45px] h-52 w-52 rounded-full border border-[#d4a259]/10" aria-hidden="true" />
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#d4a259]/22 bg-[#d4a259]/[0.035] text-[#e2ae50]">
-                <ShieldCheck size={22} strokeWidth={1.35} />
+        <section id="utility" className={styles.section} aria-label={es ? 'Red y utilidad' : 'Network and utility'}>
+          <div className={styles.featureGrid}>
+            <article className={styles.feature}>
+              <div className={styles.featureArt} aria-hidden="true">
+                <div className={styles.orbit}><Network size={38} strokeWidth={1.3} /></div>
+                <span className={styles.satelliteOne} /><span className={styles.satelliteTwo} />
+                <span className={styles.artLabel}>POLYGON · POS</span>
               </div>
-              <p className="mt-8 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#d4a259]">{copy.transparencyEyebrow}</p>
-              <h3 className="mt-3 max-w-[320px] font-outfit text-2xl font-medium leading-tight text-white">{copy.transparencyTitle}</h3>
-              <p className="mt-4 max-w-sm text-xs leading-6 text-white/42">{copy.transparencyText}</p>
-              <a href="#consolidation" className="mt-7 inline-flex items-center gap-2 text-[10px] font-medium text-[#e1ad50] hover:text-[#f2c76f]">
-                {copy.approach} <ArrowRight size={13} />
-              </a>
+              <div className={styles.featureBody}>
+                <p className={styles.eyebrow}>{copy.networkEyebrow}</p>
+                <h3 className={styles.title}>{copy.networkTitle}</h3>
+                <p className={styles.body}>{copy.networkText}</p>
+                <a className={styles.action} href="https://polygonscan.com/address/0xe4200d6beD0DB8E720Cbb840c572182676515132" target="_blank" rel="noreferrer">
+                  {es ? 'Consultar contrato en PolygonScan' : 'View contract on PolygonScan'} <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </div>
             </article>
-          </FadeInSection>
-
-          <FadeInSection delay={0.05}>
-            <article id="infrastructure" className="relative min-h-[300px] overflow-hidden rounded-2xl border border-white/[0.075] bg-[#070b0f]/82 p-6 sm:p-7">
-              <div className="absolute right-5 top-5 grid grid-cols-3 gap-2 opacity-45" aria-hidden="true">
-                {[0, 1, 2, 3, 4, 5].map((item) => (
-                  <span key={item} className="h-7 w-7 rotate-45 border border-[#d4a259]/25 bg-[#d4a259]/[0.035]" />
-                ))}
+            <article className={styles.feature}>
+              <div className={styles.featureBody}>
+                <p className={styles.eyebrow}>{copy.utilityEyebrow}</p>
+                <h3 className={styles.title}>{copy.utilityTitle}</h3>
+                <p className={styles.body}>{copy.utilityText}</p>
+                <div className={styles.utilityNodes}>
+                  {copy.utilityNodes.map((node, index) => {
+                    const Icon = [Wallet, Coins, Network, Box][index];
+                    return <div className={styles.node} key={node}><Icon size={19} strokeWidth={1.5} aria-hidden="true" /><span>{node}</span></div>;
+                  })}
+                </div>
+                <div className={styles.legend}>
+                  <span><i className={styles.legendLive} />{copy.live}</span>
+                  <span><i className={styles.legendRoadmap} />{copy.roadmapLegend}</span>
+                  <span><i />{copy.future}</span>
+                </div>
               </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#d4a259]/22 bg-[#d4a259]/[0.035] text-[#e2ae50]">
-                <Database size={22} strokeWidth={1.35} />
-              </div>
-              <p className="mt-8 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#d4a259]">{copy.infrastructureEyebrow}</p>
-              <h3 className="mt-3 max-w-[320px] font-outfit text-2xl font-medium leading-tight text-white">{copy.infrastructureTitle}</h3>
-              <p className="mt-4 max-w-sm text-xs leading-6 text-white/42">{copy.infrastructureText}</p>
-              <a href="#utility" className="mt-7 inline-flex items-center gap-2 text-[10px] font-medium text-[#e1ad50] hover:text-[#f2c76f]">
-                {copy.pipeline} <ArrowRight size={13} />
-              </a>
             </article>
-          </FadeInSection>
-
-          <FadeInSection direction="right" delay={0.1}>
-            <article className="relative min-h-[300px] overflow-hidden rounded-2xl border border-white/[0.075] bg-[#070b0f]/82 p-6 sm:p-7">
-              <div className="absolute right-6 top-6 flex gap-2 opacity-45" aria-hidden="true">
-                <span className="h-16 w-12 rotate-[-7deg] rounded-md border border-[#d4a259]/25 bg-[#d4a259]/[0.025]" />
-                <span className="h-16 w-12 rotate-[7deg] rounded-md border border-[#d4a259]/25 bg-[#d4a259]/[0.025]" />
+            <article className={styles.feature}>
+              <div className={styles.featureBody}>
+                <p className={styles.eyebrow}>{copy.valueEyebrow}</p>
+                <h3 className={styles.title}>{copy.valueTitle}</h3>
+                <p className={styles.body}>{copy.valueText}</p>
+                <div className={styles.balance}>
+                  <span className={styles.label}>{copy.walletOwns}</span>
+                  <strong>10,000 CTG</strong>
+                </div>
+                <div className={styles.compare}>
+                  <div><Check size={17} aria-hidden="true" /><strong>{copy.tokenBalance}</strong><span>{copy.onChain}</span></div>
+                  <div><CircleDashed size={17} aria-hidden="true" /><strong>{copy.fiatValue}</strong><span>{copy.external}</span></div>
+                </div>
+                <ul className={styles.chips}>
+                  {copy.factors.map(factor => <li key={factor}>{factor}</li>)}
+                </ul>
               </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#d4a259]/22 bg-[#d4a259]/[0.035] text-[#e2ae50]">
-                <FileText size={22} strokeWidth={1.35} />
-              </div>
-              <p className="mt-8 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#d4a259]">{copy.resourcesEyebrow}</p>
-              <h3 className="mt-3 max-w-[320px] font-outfit text-2xl font-medium leading-tight text-white">{copy.resourcesTitle}</h3>
-              <p className="mt-4 max-w-sm text-xs leading-6 text-white/42">{copy.resourcesText}</p>
-              <a href="#consolidation" className="mt-7 inline-flex items-center gap-2 text-[10px] font-medium text-[#e1ad50] hover:text-[#f2c76f]">
-                {copy.resources} <ArrowRight size={13} />
-              </a>
             </article>
-          </FadeInSection>
-        </div>
-
-        <FadeInSection delay={0.12}>
-          <div className="relative mt-6 overflow-hidden rounded-2xl border border-[#d4a259]/28 bg-gradient-to-r from-[#0a0906] via-[#11100d] to-[#080705] px-6 py-7 sm:px-8 lg:flex lg:items-center lg:justify-between lg:gap-8">
-            <div className="pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" style={{ backgroundImage: 'radial-gradient(circle at 12% 50%, rgba(212,162,89,0.15), transparent 22%), radial-gradient(circle at 88% 50%, rgba(212,162,89,0.08), transparent 22%)' }} />
-            <div className="relative z-10 max-w-2xl">
-              <h3 className="font-outfit text-2xl font-medium tracking-[-0.025em] text-white sm:text-3xl">{copy.ctaTitle}</h3>
-              <p className="mt-2 text-xs leading-6 text-white/43">{copy.ctaText}</p>
-            </div>
-            <Link
-              href="/ecosystem"
-              className="relative z-10 mt-6 inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-lg bg-gradient-to-r from-[#e6b75e] to-[#c99035] px-6 text-xs font-semibold text-[#080604] transition-transform duration-300 hover:-translate-y-0.5 lg:mt-0"
-            >
-              {copy.ctaButton}
-              <ArrowRight size={15} />
-            </Link>
           </div>
-        </FadeInSection>
+        </section>
+
+        <section id="consolidation" className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <div><p className={styles.eyebrow}>{copy.roadmapEyebrow}</p><h2 className={styles.title}>{es ? 'Ruta de consolidación' : 'Consolidation roadmap'}</h2>
+            <p className={styles.subtle}>{copy.roadmapIntro}</p></div>
+          </div>
+          <div className={styles.timeline}>
+            {copy.phases.map((phase, index) => (
+              <article key={phase.label} className={[styles.phase, phase.done ? styles.done : phase.inProgress ? styles.current : ''].join(' ')}>
+                <div className={styles.factTop}>
+                  <span className={styles.phaseNumber}>0{index + 1}</span>
+                  {phase.done ? <Check size={18} aria-hidden="true" /> : <CircleDashed size={18} aria-hidden="true" />}
+                </div>
+                <h3>{phase.label}</h3>
+                <span className={styles.status}>{phase.status}</span>
+                <p className={styles.body}>{phase.description}</p>
+              </article>
+            ))}
+          </div>
+          <aside className={styles.trust}><ShieldCheck size={24} aria-hidden="true" /><div><strong>{copy.trustTitle}</strong><p>{copy.trustText}</p></div></aside>
+        </section>
+
+        <section id="transparency" className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <div><p className={styles.eyebrow}>{es ? 'RECURSOS CTGO' : 'CTGO RESOURCES'}</p>
+              <h2 className={styles.title}>{es ? 'Transparencia y documentación' : 'Transparency and documentation'}</h2></div>
+          </div>
+          <div className={styles.resourceGrid}>
+            {[
+              { icon: ShieldCheck, eyebrow: copy.transparencyEyebrow, title: copy.transparencyTitle, body: copy.transparencyText, link: copy.approach, href: '#consolidation' },
+              { icon: Database, eyebrow: copy.infrastructureEyebrow, title: copy.infrastructureTitle, body: copy.infrastructureText, link: copy.pipeline, href: '#utility' },
+              { icon: FileText, eyebrow: copy.resourcesEyebrow, title: copy.resourcesTitle, body: copy.resourcesText, link: copy.resources, href: '#consolidation' },
+            ].map(({ icon: Icon, eyebrow, title, body, link, href }) => (
+              <article className={styles.resource} key={eyebrow}>
+                <span className={styles.icon}><Icon size={22} strokeWidth={1.5} aria-hidden="true" /></span>
+                <p className={styles.eyebrow}>{eyebrow}</p>
+                <h3>{title}</h3><p className={styles.body}>{body}</p>
+                <a className={styles.action} href={href}>{link}<ArrowRight size={16} aria-hidden="true" /></a>
+              </article>
+            ))}
+          </div>
+        </section>
+        <div className={styles.cta}>
+          <div><h3 className={styles.title}>{copy.ctaTitle}</h3><p className={styles.body}>{copy.ctaText}</p></div>
+          <Link href="/ecosystem" className={styles.ctaButton}>{copy.ctaButton}<ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
       </Container>
     </section>
   );
 };
+
