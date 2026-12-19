@@ -75,3 +75,7 @@ The mobile account menu uses a native modal dialog with keyboard focus containme
 ## D-01H — Dashboard performance and accessibility
 
 Investment opportunity cards are split into a separate client chunk with an accessible navigation fallback. Dashboard navigation disables speculative route prefetch to reduce background requests on mobile. A keyboard skip link moves focus to the main content. The authenticated browser suite checks the skip link alongside mobile dialog focus handling. Performance gains require measurement on real devices.
+
+## D-01I — Activity history search
+
+The full history supports accent-insensitive text search and status filtering alongside its existing category filters. Filters apply to loaded records and can be reset together. Loading more records remains available when there are no matches. No financial writes or new data access are introduced.

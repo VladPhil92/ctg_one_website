@@ -4,7 +4,7 @@ import ts from 'typescript';
 
 const source = await readFile(new URL('../src/lib/account/activity.ts', import.meta.url), 'utf8');
 const js = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
-const { buildAccountActivity, filterAccountActivity } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
+const { buildAccountActivity, filterAccountActivity, searchAccountActivity } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 const items = buildAccountActivity({
   walletCurrency: 'COP',
   transactions: [
@@ -24,4 +24,9 @@ assert.equal(filterAccountActivity(items, 'wallet').length, 2);
 assert.equal(filterAccountActivity(items, 'investment').length, 2);
 assert.equal(filterAccountActivity(items, 'all').length, 4);
 assert.deepEqual(buildAccountActivity({ transactions: [], payments: [], investments: [], walletCurrency: 'COP' }), []);
-console.log('Account activity timeline: PASS');
+assert.equal(searchAccountActivity(items, 'participacion', 'recorded').length, 1);
+assert.equal(searchAccountActivity(items, 'COP', 'pending').length, 1);
+assert.equal(searchAccountActivity(items, 'recarga', 'pending').length, 0);
+assert.equal(searchAccountActivity(items, '  ', 'all').length, items.length);
+assert.equal(searchAccountActivity(filterAccountActivity(items, 'wallet'), '', 'recorded').length, 0);
+console.log('Account activity timeline and search: PASS');
