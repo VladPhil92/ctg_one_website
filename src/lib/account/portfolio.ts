@@ -43,3 +43,7 @@ export function isPortfolioSnapshot(value: unknown, owner: string): value is Por
       b.lots.every(l => l && typeof l.id === 'string' && typeof l.code === 'string' &&
         typeof l.style === 'string' && amount(l.capitalCents) && amount(l.allocations)));
 }
+
+export function normalizePortfolioSearch(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
