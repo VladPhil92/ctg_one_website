@@ -67,6 +67,14 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('#dashboard-main')).toBeFocused();
 
+    const inbox = await page.request.get('/api/dashboard/notifications');
+    expect(inbox.status()).toBe(200);
+    const inboxData = await inbox.json();
+    expect(inboxData.ownerId).toBe(userId);
+    expect(Array.isArray(inboxData.items)).toBeTruthy();
+    await page.goto('/dashboard/notificaciones');
+    await expect(page.getByRole('heading', { name: 'Notificaciones' })).toBeVisible();
+    await page.goto('/dashboard');
     const mobileNav = page.getByRole('navigation', { name: 'Navegación móvil' });
     await expect(mobileNav).toBeVisible();
     await page.getByRole('button', { name: 'Abrir menú' }).click();
