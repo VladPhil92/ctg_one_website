@@ -534,7 +534,7 @@
     justify-content: space-between;
     gap: 5px;
     color: #e0e6ee;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.35;
   }
   .stageMobileNav a svg { flex-shrink: 0; color: #d6ae56; }
