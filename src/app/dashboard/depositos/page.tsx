@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
 import { WalletAccountContext } from '@/components/dashboard/WalletAccountContext';
 import { DirectCryptoTopupCard } from '@/components/dashboard/DirectCryptoTopupCard';
+import { TopupClaimsStatus } from '@/components/dashboard/TopupClaimsStatus';
 import { useAuth } from '@/contexts/AuthContext';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import {
@@ -33,6 +34,7 @@ export default function DepositosPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [claimsRefresh, setClaimsRefresh] = useState(0);
 
   useEffect(() => {
     if (!isAuthLoading && !isAuthenticated) router.replace('/iniciar-sesion?next=/dashboard/depositos');
@@ -66,7 +68,7 @@ export default function DepositosPage() {
       });
       const payload = await response.json().catch(() => null) as { error?: string } | null;
       if (!response.ok) throw new Error(payload?.error ?? 'No se pudo registrar la solicitud de recarga');
-      setSubmitted(true); setProofFile(null);
+      setSubmitted(true); setProofFile(null); setClaimsRefresh(n => n + 1);
     } catch (err) { setError(err instanceof Error ? err.message : 'No se pudo enviar tu solicitud de recarga'); }
     finally { setIsSubmitting(false); }
   };
@@ -89,6 +91,8 @@ export default function DepositosPage() {
       {profile && !kycVerified && (
         <div className="accountNotice warning"><ShieldCheck size={17} /><div><strong>Verificación de identidad requerida</strong><p>Debes completar KYC antes de registrar una recarga.</p><Button href="/dashboard/kyc" variant="outline" size="sm" className="mt-3">Abrir Identity Layer</Button></div></div>
       )}
+
+      <TopupClaimsStatus userId={userId} refreshKey={claimsRefresh} />
 
       <DirectCryptoTopupCard kycVerified={kycVerified} />
 
