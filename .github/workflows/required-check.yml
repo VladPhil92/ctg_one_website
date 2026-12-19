@@ -41,6 +41,9 @@ jobs:
       - name: Test dashboard preferences
         run: node scripts/test-dashboard-preferences.mjs
 
+      - name: Test notification filters
+        run: node scripts/test-notification-filters.mjs
+
       - name: Typecheck
         run: npx tsc --noEmit
 
