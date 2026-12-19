@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
+const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+const source = await read('src/lib/account/notification-inbox.ts');
+const js = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+const { isNotificationInbox } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
+const inbox = { ownerId: 'owner', unread: 1, items: [{ id: 'a'.repeat(36), kind: 'investment.payment.reconciled', createdAt: '2026-12-19T00:00:00Z', readAt: null }] };
+assert.equal(isNotificationInbox(inbox, 'owner'), true);
+assert.equal(isNotificationInbox(inbox, 'other'), false);
+assert.equal(isNotificationInbox({ ...inbox, unread: -1 }, 'owner'), false);
+assert.equal(isNotificationInbox({ ...inbox, items: [{ ...inbox.items[0], kind: '__proto__' }] }, 'owner'), false);
+console.log('Dashboard notification inbox: PASS');

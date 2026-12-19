@@ -108,6 +108,12 @@ jobs:
       - name: Apply all migrations to fresh local Postgres
         run: supabase db start
 
+      - name: Dashboard notification inbox PostgreSQL contract
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -v ON_ERROR_STOP=1 \
+            -f scripts/dashboard-notification-inbox-smoke.sql
+
       - name: Golden Path PostgreSQL contract
         run: |
           psql --version
