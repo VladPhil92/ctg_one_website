@@ -16,9 +16,12 @@ import { useEducationActivationSummary } from '@/hooks/useEducationActivationSum
 import { buildAccountActivationPlan } from '@/lib/account/activation';
 import { AccountNextAction } from './AccountNextAction';
 import { DashboardShortcuts } from './DashboardShortcuts';
+import { DashboardAttentionPanel } from './DashboardAttentionPanel';
+import { buildDashboardAttention } from '@/lib/account/dashboard-attention';
 import { buildDashboardShortcuts } from '@/lib/account/dashboard-shortcuts';
 import { formatCents } from '@/lib/format';
 import { InvestmentRoutes } from './InvestmentRoutes';
+import visual from './DashboardVisual.module.css';
 
 const navigation = [
   { href: '/dashboard', label: 'Inicio', icon: Home },
@@ -69,6 +72,11 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
     education,
   });
 
+  const attention = buildDashboardAttention({
+    kyc: profile?.kyc_status ?? null, education,
+    financialState: [walletState, investmentState, transactionState].includes('error') ? 'error' : financialStatus,
+  });
+
   const shortcuts = buildDashboardShortcuts({
     kyc: profile?.kyc_status ?? null, walletState, hasWallet: Boolean(wallet),
     investmentState, allocationCount: investment?.allocationCount ?? 0, education,
@@ -83,7 +91,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const links = (
     <>
       {navigation.map(({ href, label, icon: Icon }) => (
-        <Link key={href} href={href} onClick={() => setMenuOpen(false)}
+        <Link data-dash-nav key={href} href={href} onClick={() => setMenuOpen(false)}
           aria-current={href === '/dashboard' ? 'page' : undefined}
           className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium ${href === '/dashboard' ? 'bg-[#e3b653]/10 text-[#f0c668]' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}>
           <Icon size={19} aria-hidden="true" />{label}
@@ -96,7 +104,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   );
 
   return (
-    <div className="min-h-screen bg-[#080a0c] text-white">
+    <div className={`${visual.shell} min-h-screen text-white`}>
       <aside className="fixed inset-y-0 left-0 hidden w-[230px] flex-col border-r border-white/10 p-4 lg:flex">
         <div className="px-2 py-3"><BrandLogo priority /></div>
         <nav aria-label="Navegación principal" className="mt-7 flex flex-col gap-1">{links}</nav>
@@ -117,7 +125,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           </div>
         </div>}
         <main className="mx-auto max-w-[1200px] space-y-8 px-4 py-7 sm:px-8 sm:py-10">
-          <section className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#101315] px-5 py-8 sm:px-8 sm:py-10"
+          <section data-dash-hero className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#101315] px-5 py-8 sm:px-8 sm:py-10"
             style={{ backgroundImage: `linear-gradient(90deg,rgba(8,10,12,.96) 0%,rgba(8,10,12,.8) 38%,rgba(8,10,12,.27) 75%,rgba(8,10,12,.38) 100%),url('${DASHBOARD_HERO_IMAGE}')`, backgroundSize: 'cover', backgroundPosition: 'center 52%' }}>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[.16em] text-[#e3b653]">CTG One</p>
             <h1 className="font-outfit text-4xl font-semibold tracking-tight sm:text-5xl">Hola, {firstName}<span className="text-[#e3b653]">.</span></h1>
@@ -133,16 +141,17 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <section aria-label="Resumen financiero">
             <DashboardFinancialSync asOf={snapshot?.asOf} loading={financialStatus === 'loading'} onRefresh={() => void refreshFinancial()} />
             <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-[#101315] p-5">
+            <div data-dash-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Saldo disponible</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{balance}</p>
-              <Link href="/dashboard/depositos" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Agregar fondos</Link>
+              <Link data-dash-primary href="/dashboard/depositos" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Agregar fondos</Link>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-[#101315] p-5">
+            <div data-dash-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Capital comprometido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
               <Link href="/inversion/app" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
             </div>
             </div>
           </section>
+          <DashboardAttentionPanel items={attention} loading={contextsLoading} onRefresh={() => void retry()} />
           <DashboardShortcuts shortcuts={shortcuts} />
           <DashboardFinancialActivity activity={snapshot?.activity} loading={financialStatus === 'loading'} retry={() => void retry()} />
           <DashboardSecurityOverview userId={userId} />

@@ -15,9 +15,9 @@ export function InvestmentRoutes() {
       <p className="mt-1 text-sm text-white/65">Elige una modalidad para conocer sus condiciones.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {investmentRoutes.map(({ id, title, description, action, icon: Icon }) => (
-          <Link key={id} href={id === 'lotes' ? '/inversion/lotes' : `/dashboard/invertir/${id}`}
+          <Link data-dash-card data-dash-interactive key={id} href={id === 'lotes' ? '/inversion/lotes' : `/dashboard/invertir/${id}`}
             className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-[#101315] p-5 transition hover:border-[#e3b653]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e3b653]">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e3b653]/10 text-[#e3b653]"><Icon size={22} aria-hidden="true" /></span>
+            <span data-dash-icon className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e3b653]/10 text-[#e3b653]"><Icon size={22} aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
               <h3 className="font-outfit text-lg font-semibold">{title}</h3>
               <p className="mt-1 text-sm leading-6 text-white/65">{description}</p>

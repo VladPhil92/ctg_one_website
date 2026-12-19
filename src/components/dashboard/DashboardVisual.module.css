@@ -1,0 +1,63 @@
+.shell {
+  --gold: #e3b653;
+  --edge: rgba(227, 182, 83, .25);
+  background: radial-gradient(ellipse at 85% 0%, rgba(53, 75, 87, .17), transparent 36%), #080a0c;
+}
+.shell [data-dash-card] {
+  background: linear-gradient(145deg, #182126 0%, #111619 48%, #101315 100%);
+  border-color: rgba(180, 201, 211, .14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 8px 24px rgba(0,0,0,.13);
+}
+.shell [data-dash-interactive] {
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+.shell [data-dash-icon] {
+  background: linear-gradient(145deg, rgba(227,182,83,.20), rgba(227,182,83,.045));
+  border: 1px solid rgba(227,182,83,.20);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 9px rgba(0,0,0,.15);
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.shell [data-dash-primary] {
+  background: linear-gradient(120deg, #f4d486, #e3b653 65%, #d5a445);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42), 0 4px 14px rgba(212,162,65,.16);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.shell [data-dash-interactive]:focus-visible,
+.shell [data-dash-primary]:focus-visible {
+  outline: 2px solid #f4d486;
+  outline-offset: 4px;
+}
+.shell [data-dash-hero] {
+  box-shadow: inset 0 1px 0 rgba(255,222,151,.20), 0 12px 36px rgba(0,0,0,.24);
+}
+.shell [data-dash-progress] {
+  background: linear-gradient(90deg, #ac8135, #e3b653, #f4d486);
+  transition: width .5s ease;
+}
+.shell [data-dash-nav] {
+  transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .shell [data-dash-interactive]:hover {
+    transform: translateY(-3px);
+    border-color: var(--edge);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 26px rgba(0,0,0,.24), 0 0 20px rgba(227,182,83,.05);
+  }
+  .shell [data-dash-interactive]:hover [data-dash-icon] { transform: scale(1.06); }
+  .shell [data-dash-primary]:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(227,182,83,.25); }
+  .shell [data-dash-nav]:hover { transform: translateX(3px); }
+}
+.shell [data-dash-primary]:active { transform: scale(.98); }
+@media (max-width: 639px) {
+  .shell [data-dash-hero] { background-position: 62% center !important; }
+  .shell [data-dash-primary] { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell *, .shell *::before, .shell *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .shell [data-dash-interactive]:hover, .shell [data-dash-primary]:hover,
+  .shell [data-dash-nav]:hover, .shell [data-dash-interactive]:hover [data-dash-icon] { transform: none; }
+}
