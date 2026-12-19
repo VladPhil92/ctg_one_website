@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, UserRound, WalletCards, AlertTriangle, RefreshCw } from 'lucide-react';
@@ -21,8 +22,11 @@ import { DashboardAttentionPanel } from './DashboardAttentionPanel';
 import { buildDashboardAttention } from '@/lib/account/dashboard-attention';
 import { buildDashboardShortcuts } from '@/lib/account/dashboard-shortcuts';
 import { formatCents } from '@/lib/format';
-import { InvestmentRoutes } from './InvestmentRoutes';
 import visual from './DashboardVisual.module.css';
+
+const InvestmentRoutes = dynamic(() => import('./InvestmentRoutes').then(module => module.InvestmentRoutes), {
+  loading: () => <section aria-label="Oportunidades de inversión"><Link href="/dashboard/invertir" prefetch={false}>Explorar oportunidades de inversión</Link></section>,
+});
 
 const navigation = [
   { href: '/dashboard', label: 'Inicio', icon: Home },
@@ -94,7 +98,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const links = (
     <>
       {navigation.map(({ href, label, icon: Icon }) => (
-        <Link data-dash-nav key={href} href={href} onClick={() => setMenuOpen(false)}
+        <Link data-dash-nav key={href} href={href} prefetch={false} onClick={() => setMenuOpen(false)}
           aria-current={href === '/dashboard' ? 'page' : undefined}
           className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium ${href === '/dashboard' ? 'bg-[#e3b653]/10 text-[#f0c668]' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}>
           <Icon size={19} aria-hidden="true" />{label}
@@ -108,6 +112,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
 
   return (
     <div className={`${visual.shell} min-h-screen text-white`}>
+      <a href="#dashboard-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#e3b653] focus:px-4 focus:py-3 focus:font-semibold focus:text-[#171207]">Saltar al contenido principal</a>
       <aside className="fixed inset-y-0 left-0 hidden w-[230px] flex-col border-r border-white/10 p-4 lg:flex">
         <div className="px-2 py-3"><BrandLogo priority /></div>
         <nav aria-label="Navegación principal" className="mt-7 flex flex-col gap-1">{links}</nav>
@@ -122,7 +127,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <Link href="/dashboard/seguridad/mfa" className="flex min-h-11 items-center gap-2 text-sm text-white/75"><UserRound size={18} /> {firstName}</Link>
         </header>
         {menuOpen && <DashboardMobileMenu onClose={closeMenu} trigger={menuTrigger}>{links}</DashboardMobileMenu>}
-        <main className="mx-auto max-w-[1200px] space-y-8 px-4 py-7 sm:px-8 sm:py-10">
+        <main id="dashboard-main" tabIndex={-1} className="mx-auto max-w-[1200px] space-y-8 px-4 py-7 sm:px-8 sm:py-10">
           <section data-dash-hero className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#101315] px-5 py-8 sm:px-8 sm:py-10"
             style={{ backgroundImage: `linear-gradient(90deg,rgba(8,10,12,.96) 0%,rgba(8,10,12,.8) 38%,rgba(8,10,12,.27) 75%,rgba(8,10,12,.38) 100%),url('${DASHBOARD_HERO_IMAGE}')`, backgroundSize: 'cover', backgroundPosition: 'center 52%' }}>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[.16em] text-[#e3b653]">CTG One</p>
@@ -160,7 +165,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
         </main>
       </div>
       <nav aria-label="Navegación móvil" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/10 bg-[#101315] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {navigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${href === '/dashboard' ? 'text-[#e3b653]' : 'text-white/65'}`}>
+        {navigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} prefetch={false} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${href === '/dashboard' ? 'text-[#e3b653]' : 'text-white/65'}`}>
           <Icon size={20} aria-hidden="true" />{label === 'Mi portafolio' ? 'Portafolio' : label === 'Mi dinero' ? 'Dinero' : label === 'Mi cuenta' ? 'Cuenta' : label}
         </Link>)}
       </nav>
