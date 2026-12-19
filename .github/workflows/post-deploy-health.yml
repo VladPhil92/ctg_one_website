@@ -86,6 +86,12 @@ jobs:
           EXPECTED_DEPLOYMENT_SHA: ${{ steps.target.outputs.sha }}
         run: node scripts/verify-deployment-health.mjs
 
+      - name: Test Dashboard canary contracts
+        run: node --test scripts/test-dashboard-production-boundaries.mjs
+
+      - name: Verify Dashboard anonymous security boundaries
+        run: node scripts/verify-dashboard-production-boundaries.mjs
+
       - name: Verify public surface reliability
         run: node scripts/verify-public-surface-reliability.mjs
 
