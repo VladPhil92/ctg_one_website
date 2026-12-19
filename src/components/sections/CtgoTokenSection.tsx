@@ -299,7 +299,7 @@ export const CtgoTokenSection: React.FC = () => {
 
               <div className="relative aspect-square w-full max-w-[650px]">
                 <Image
-                  src="/images/token/ctgo-master-token.svg"
+                  src="/images/token/ctgo-original-hd.webp"
                   alt="Moneda CTG One con la mariamulata y la inscripción Polygon Ecosystem"
                   fill
                   priority
