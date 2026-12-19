@@ -19,7 +19,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     expect(userId).toBeTruthy();
 
     // The browser starts without a session. Protected reads must reject it.
-    for (const endpoint of ['/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
+    for (const endpoint of ['/api/dashboard/preferences', '/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
       const response = await request.get(endpoint);
       expect(response.status()).toBe(401);
       expect(response.headers()['cache-control']).toContain('no-store');
@@ -84,5 +84,16 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
     await mobileNav.getByRole('link', { name: 'Cuenta' }).click();
     await expect(page).toHaveURL(/\/dashboard\/seguridad\/mfa/);
+    await page.goto('/dashboard/preferencias');
+    await page.getByLabel('Idioma').selectOption('es');
+    await page.getByLabel('Espaciado').selectOption('compact');
+    await page.getByLabel('Mostrar vista previa de notificaciones').uncheck();
+    await page.getByRole('button', { name: 'Guardar preferencias' }).click();
+    await expect(page.getByText('Preferencias guardadas.')).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Espaciado')).toHaveValue('compact');
+    await expect(page.getByLabel('Mostrar vista previa de notificaciones')).not.toBeChecked();
+    await page.getByRole('link', { name: 'Volver al panel' }).click();
+    await expect(page.getByText('Notificaciones', { exact: true }).first()).toBeVisible();
   });
 });
