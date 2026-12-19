@@ -160,7 +160,7 @@ export const HeroSection: React.FC = () => {
                     <div className="min-w-0">
                       <span className="mb-1 block break-words font-outfit text-xl font-semibold sm:text-2xl leading-none text-[#f1c75b] sm:text-3xl">{t(metric.value)}</span>
                       <span className="block text-[11px] font-semibold uppercase tracking-[.1em] text-text-muted sm:text-xs">{t(metric.label)}</span>
-                      {'caption' in metric && <span className="mt-1 block break-words text-[10px] leading-tight text-text-muted sm:text-xs">{metric.caption}</span>}
+                      {'caption' in metric && <span className="mt-1 block whitespace-pre-line break-words text-[10px] leading-tight text-text-muted sm:text-xs">{metric.caption}</span>}
                     </div>
                   </div>
                 );
