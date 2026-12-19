@@ -22,6 +22,24 @@ import { useLanguage } from '@/contexts/LanguageContext';
 
 const GOLD = '#d4a259';
 
+type ArtworkName = 'network' | 'utility' | 'valuation' | 'security' | 'infrastructure' | 'documents';
+
+function CardArtwork({ name }: { name: ArtworkName }) {
+  return (
+    <div className={styles.artwork} aria-hidden="true">
+      <Image
+        src={'/images/token/cards/' + name + '.webp'}
+        alt=""
+        fill
+        unoptimized
+        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+        className={styles.artImage}
+      />
+      <span className={styles.artScan} />
+    </div>
+  );
+}
+
 export const CtgoTokenSection: React.FC = () => {
   const { locale } = useLanguage();
   const es = locale === 'es';
@@ -339,11 +357,7 @@ export const CtgoTokenSection: React.FC = () => {
         <section id="utility" className={styles.section} aria-label={es ? 'Red y utilidad' : 'Network and utility'}>
           <div className={styles.featureGrid}>
             <article className={styles.feature}>
-              <div className={styles.featureArt} aria-hidden="true">
-                <div className={styles.orbit}><Network size={38} strokeWidth={1.3} /></div>
-                <span className={styles.satelliteOne} /><span className={styles.satelliteTwo} />
-                <span className={styles.artLabel}>POLYGON · POS</span>
-              </div>
+              <CardArtwork name="network" />
               <div className={styles.featureBody}>
                 <p className={styles.eyebrow}>{copy.networkEyebrow}</p>
                 <h3 className={styles.title}>{copy.networkTitle}</h3>
@@ -354,6 +368,7 @@ export const CtgoTokenSection: React.FC = () => {
               </div>
             </article>
             <article className={styles.feature}>
+              <CardArtwork name="utility" />
               <div className={styles.featureBody}>
                 <p className={styles.eyebrow}>{copy.utilityEyebrow}</p>
                 <h3 className={styles.title}>{copy.utilityTitle}</h3>
@@ -372,6 +387,7 @@ export const CtgoTokenSection: React.FC = () => {
               </div>
             </article>
             <article className={styles.feature}>
+              <CardArtwork name="valuation" />
               <div className={styles.featureBody}>
                 <p className={styles.eyebrow}>{copy.valueEyebrow}</p>
                 <h3 className={styles.title}>{copy.valueTitle}</h3>
@@ -420,15 +436,18 @@ export const CtgoTokenSection: React.FC = () => {
           </div>
           <div className={styles.resourceGrid}>
             {[
-              { icon: ShieldCheck, eyebrow: copy.transparencyEyebrow, title: copy.transparencyTitle, body: copy.transparencyText, link: copy.approach, href: '#consolidation' },
-              { icon: Database, eyebrow: copy.infrastructureEyebrow, title: copy.infrastructureTitle, body: copy.infrastructureText, link: copy.pipeline, href: '#utility' },
-              { icon: FileText, eyebrow: copy.resourcesEyebrow, title: copy.resourcesTitle, body: copy.resourcesText, link: copy.resources, href: '#consolidation' },
-            ].map(({ icon: Icon, eyebrow, title, body, link, href }) => (
+              { art: 'security' as const, icon: ShieldCheck, eyebrow: copy.transparencyEyebrow, title: copy.transparencyTitle, body: copy.transparencyText, link: copy.approach, href: '#consolidation' },
+              { art: 'infrastructure' as const, icon: Database, eyebrow: copy.infrastructureEyebrow, title: copy.infrastructureTitle, body: copy.infrastructureText, link: copy.pipeline, href: '#utility' },
+              { art: 'documents' as const, icon: FileText, eyebrow: copy.resourcesEyebrow, title: copy.resourcesTitle, body: copy.resourcesText, link: copy.resources, href: '#consolidation' },
+            ].map(({ art, icon: Icon, eyebrow, title, body, link, href }) => (
               <article className={styles.resource} key={eyebrow}>
+                <CardArtwork name={art} />
+                <div className={styles.resourceBody}>
                 <span className={styles.icon}><Icon size={22} strokeWidth={1.5} aria-hidden="true" /></span>
                 <p className={styles.eyebrow}>{eyebrow}</p>
                 <h3>{title}</h3><p className={styles.body}>{body}</p>
                 <a className={styles.action} href={href}>{link}<ArrowRight size={16} aria-hidden="true" /></a>
+                </div>
               </article>
             ))}
           </div>
@@ -441,4 +460,5 @@ export const CtgoTokenSection: React.FC = () => {
     </section>
   );
 };
+
 
