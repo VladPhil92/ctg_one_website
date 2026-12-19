@@ -80,7 +80,7 @@ Investment opportunity cards are split into a separate client chunk with an acce
 
 The full history supports accent-insensitive text search and status filtering alongside its existing category filters. Filters apply to loaded records and can be reset together. Loading more records remains available when there are no matches. No financial writes or new data access are introduced.
 
-## D-01J — In-app notification inbox
+## D-01K — In-app notification inbox
 
 The inbox projects due, materialized IN_APP investment payment and payout intents for the authenticated recipient. It displays the latest 50 items and a total unread count. Read receipts are idempotent and private to the recipient. The projection does not acknowledge external delivery or expose event variables. Other domains require their own verified event materialization before they appear.
 ## D-01J — Account document center

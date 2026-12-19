@@ -28,10 +28,9 @@ begin
   if (inbox->>'unread')::int <> 1 or jsonb_array_length(inbox->'items') <> 1 then
     raise exception 'notification missing';
   end if;
-  if not public.dashboard_notification_mark_read(delivery)
-     or not public.dashboard_notification_mark_read(delivery)
-     or (public.dashboard_notification_inbox()->>'unread')::int <> 0 then
-    raise exception 'read receipt not idempotent';
-  end if;
+  if not public.dashboard_notification_mark_read(delivery) then raise exception 'first receipt failed'; end if;
+  if not public.dashboard_notification_mark_read(delivery) then raise exception 'repeat receipt failed'; end if;
+  inbox := public.dashboard_notification_inbox();
+  if (inbox->>'unread')::int <> 0 then raise exception 'read receipt not idempotent'; end if;
 end $$;
 rollback;
