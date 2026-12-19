@@ -320,3 +320,32 @@ test('ecosystem blends into the hero at desktop and phone widths', async ({ page
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
   }
 });
+
+
+test('experience photographs remain fully framed across viewport sizes', async ({ page }) => {
+  await preferSpanish(page);
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const tabs = page.getByRole('tablist', { name: 'Explorar experiencias CTG One' });
+    for (const [id, name] of [
+      ['pisao', 'PISÁO La casa del patacón'],
+      ['beer', 'CTG Craft Beer®'],
+      ['suites', 'CTG Suites'],
+      ['technology', 'Desarrollo y Software'],
+    ]) {
+      await tabs.getByRole('tab', { name }).click();
+      const visual = page.locator('[data-experience-visual="' + id + '"]');
+      await expect(visual).toBeVisible();
+      const image = visual.locator('img');
+      await image.scrollIntoViewIfNeeded();
+      await expect(image).toHaveCSS('object-fit', 'contain');
+      await expect(image).toHaveCSS('object-position', '50% 50%');
+      await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+      const [box, imageBox] = await Promise.all([visual.boundingBox(), image.boundingBox()]);
+      expect(imageBox.x).toBeGreaterThanOrEqual(box.x - 1);
+      expect(imageBox.x + imageBox.width).toBeLessThanOrEqual(box.x + box.width + 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
+    }
+  }
+});
