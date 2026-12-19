@@ -79,8 +79,8 @@ const ServiceCard = ({ service, label, es }: { service: DashboardService; label:
     <article className="group flex h-full min-h-[220px] flex-col rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-6 transition duration-300 hover:-translate-y-1 hover:border-[#d6ae56]/25 hover:bg-white/[0.03]">
       <div className="flex items-start justify-between gap-4">
         {isVertice ? (
-          <span className="flex h-10 min-w-[96px] items-center justify-center rounded-full border border-[#d6ae56]/20 bg-[#07101d] px-2.5">
-            <Image src="/images/vertice/logo.svg" alt="VÉRTICE" width={82} height={33} unoptimized className="h-auto w-[82px]" />
+          <span className="flex h-10 min-w-[110px] items-center justify-center rounded-lg bg-[#F7F9FC] px-2.5">
+            <Image src="/images/vertice/vertice-wordmark.webp" alt="VÉRTICE" width={1066} height={238} unoptimized className="h-auto w-[90px]" />
           </span>
         ) : (
           <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d6ae56]/20 bg-[#d6ae56]/[0.05] text-[#f1c75b]">

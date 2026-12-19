@@ -1,0 +1,24 @@
+{
+  "source": "VladPhil92/Vertice-OS",
+  "revision": "8c552f9adf55251fed71796b2de74f7feb1dcc59",
+  "assets": [
+    {
+      "file": "vertice-wordmark.webp",
+      "sourcePath": "apps/web/public/brand/vertice-wordmark.webp",
+      "purpose": "Official wordmark for the homepage and directory",
+      "variant": "wordmark"
+    },
+    {
+      "file": "cartagena-civic-panorama.svg",
+      "sourcePath": "apps/web/public/brand/cartagena-civic-panorama.svg",
+      "purpose": "Territorial illustration for the homepage feature",
+      "variant": "territorial panorama"
+    },
+    {
+      "file": "vertice-symbol.webp",
+      "sourcePath": "apps/web/public/brand/vertice-symbol.webp",
+      "purpose": "Official project icon in technology navigation",
+      "variant": "symbol"
+    }
+  ]
+}
