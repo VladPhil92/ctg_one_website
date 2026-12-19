@@ -61,11 +61,24 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await expect(security.getByText('Nivel básico')).toBeVisible();
     await expect(page.getByText('No pudimos cargar todos los datos de tu cuenta.')).toHaveCount(0);
 
+    const skip = page.getByRole('link', { name: 'Saltar al contenido principal' });
+    await skip.focus();
+    await expect(skip).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#dashboard-main')).toBeFocused();
+
     const mobileNav = page.getByRole('navigation', { name: 'Navegación móvil' });
     await expect(mobileNav).toBeVisible();
     await page.getByRole('button', { name: 'Abrir menú' }).click();
     const menu = page.getByRole('dialog', { name: 'Menú principal' });
     await expect(menu).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Cerrar menú' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.closest('dialog') !== null)).toBeTruthy();
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeFocused();
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
     await menu.getByRole('button', { name: 'Cerrar menú' }).click();
     await expect(menu).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
