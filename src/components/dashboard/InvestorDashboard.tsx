@@ -32,7 +32,7 @@ const InvestmentRoutes = dynamic(() => import('./InvestmentRoutes').then(module 
 const navigation = [
   { href: '/dashboard', label: 'Inicio', icon: Home },
   { href: '/dashboard/invertir', label: 'Invertir', icon: Landmark },
-  { href: '/inversion/app', label: 'Mi portafolio', icon: BarChart3 },
+  { href: '/dashboard/portafolio', label: 'Mi portafolio', icon: BarChart3 },
   { href: '/dashboard/wallet', label: 'Mi dinero', icon: WalletCards },
   { href: '/dashboard/seguridad/mfa', label: 'Mi cuenta', icon: UserRound },
 ];
@@ -152,7 +152,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             </div>
             <div data-dash-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Capital comprometido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
-              <Link href="/inversion/app" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
+              <Link href="/dashboard/portafolio" prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
             </div>
             </div>
           </section>
