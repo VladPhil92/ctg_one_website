@@ -34,7 +34,7 @@ const navigation = [
 export default function InvestorDashboard({ adminEntry = null, adminUserId = null }: {
   adminEntry?: DashboardAdminEntry; adminUserId?: string | null;
 } = {}) {
-  const { userId, profile, isAuthenticated, isLoading, signOut } = useAuth();
+  const { userId, profile, isAuthenticated, isLoading, signOut, refreshProfile } = useAuth();
   const { snapshot, status: financialStatus, refresh: refreshFinancial } = useDashboardFinancial();
   const walletState = financialStatus === 'ready' ? snapshot!.wallet.state : financialStatus;
   const investmentState = financialStatus === 'ready' ? snapshot!.investment.state : financialStatus;
@@ -84,7 +84,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
 
   async function retry() {
     setRetrying(true);
-    try { await Promise.allSettled([refreshFinancial(), refreshEducation()]); }
+    try { await Promise.allSettled([refreshFinancial(), refreshEducation(), refreshProfile()]); }
     finally { setRetrying(false); }
   }
 
