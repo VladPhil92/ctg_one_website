@@ -106,5 +106,11 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await page.getByRole('link', { name: 'Volver al panel' }).click();
     await expect(shell).toHaveAttribute('data-density', 'comfortable');
     await expect(card).toHaveCSS('padding-top', '20px');
+    await page.goto('/dashboard/notificaciones');
+    await expect(page.getByRole('heading', { name: /Notificaciones/ })).toBeVisible();
+    await page.getByLabel('Estado').selectOption('unread');
+    await page.getByLabel('Tipo').selectOption('investment.payment.reconciled');
+    await expect(page.getByLabel('Estado')).toHaveValue('unread');
+    await expect(page.getByLabel('Tipo')).toHaveValue('investment.payment.reconciled');
   });
 });
