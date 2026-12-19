@@ -15,6 +15,8 @@ test.describe('Dashboard D-01E authenticated validation', () => {
       data: { email, password, email_confirm: true, user_metadata: { full_name: 'Dashboard E2E' } },
     });
     expect(created.ok(), await created.text()).toBeTruthy();
+    const { id: userId } = await created.json();
+    expect(userId).toBeTruthy();
 
     // The browser starts without a session. Protected reads must reject it.
     for (const endpoint of ['/api/dashboard/security', '/api/dashboard/financial']) {
@@ -28,7 +30,12 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     let foreignSecurity = true;
     await page.route('**/api/dashboard/financial', async route => {
       if (failFinancial) return route.fulfill({ status: 503, json: { error: 'UNAVAILABLE' } });
-      return route.continue();
+      return route.fulfill({ status: 200, json: {
+        version: 'dashboard-financial-v1', ownerId: userId, asOf: new Date().toISOString(),
+        wallet: { state: 'ready', data: null },
+        investment: { state: 'ready', data: { committedCents: 0, allocationCount: 0 } },
+        activity: { state: 'ready', data: [] },
+      } });
     });
     await page.route('**/api/dashboard/security', async route => {
       if (foreignSecurity) return route.fulfill({
