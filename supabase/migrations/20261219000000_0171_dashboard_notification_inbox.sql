@@ -29,12 +29,12 @@ create policy dashboard_notification_inbox_own_mark
 -- A participant can acknowledge a notification once. The server sets the
 -- timestamp and subsequent updates cannot erase or backdate the acknowledgement.
 create function public.stamp_dashboard_notification_read()
-returns trigger language plpgsql set search_path = '' as $
+returns trigger language plpgsql set search_path = '' as $$
 begin
   new.read_at := coalesce(old.read_at, now());
   return new;
 end;
-$;
+$$;
 revoke all on function public.stamp_dashboard_notification_read() from public, anon, authenticated;
 create trigger dashboard_notification_read_stamp
   before update of read_at on public.dashboard_notification_inbox
