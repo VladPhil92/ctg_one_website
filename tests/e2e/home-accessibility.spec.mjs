@@ -349,3 +349,21 @@ test('experience photographs remain fully framed across viewport sizes', async (
     }
   }
 });
+
+test('portrait experience photos use original assets and retain a safe frame', async ({ page }) => {
+  await preferSpanish(page);
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    for (const [id, name] of [['pisao', 'PISÁO La casa del patacón'], ['suites', 'CTG Suites']]) {
+      await page.getByRole('tab', { name }).click();
+      const visual = page.locator(`[data-experience-visual="${id}"]`);
+      const image = visual.locator('img');
+      await expect(visual).toHaveAttribute('data-framing', 'portrait');
+      await expect(image).toHaveCSS('object-fit', 'contain');
+      const [outer, inner] = await Promise.all([visual.boundingBox(), image.boundingBox()]);
+      expect(inner.y).toBeGreaterThan(outer.y);
+      expect(inner.y + inner.height).toBeLessThan(outer.y + outer.height);
+    }
+  }
+});

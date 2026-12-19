@@ -44,3 +44,9 @@ Web3 wallets are also separate from both contexts and remain roadmap-only until 
 ## D-01B — Account activity timeline
 
 The dashboard previews recent wallet transactions and investment records in chronological order. The full history offers category filters and incremental loading. Approved deposits shared by both read models are deduplicated by transaction ID. Statuses remain visible and independent financial contexts are labeled. Read failures are shown with a retry action; no financial writes or balance aggregation are introduced.
+
+## D-01C — Financial read visibility and image framing
+
+The financial summary displays the time of the last successful snapshot request in Colombia time and supports an explicit refresh. This time describes the read, not the posting time of every transaction. Failed or loading reads remain distinct from zero balances.
+
+The public account explorer uses original portrait assets for PISÁO and CTG Suites. Images retain their full aspect ratio inside a responsive safe area; portrait frames adapt on phones. Decorative previews remain separate from the full-size images.
