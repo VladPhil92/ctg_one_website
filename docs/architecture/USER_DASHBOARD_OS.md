@@ -55,6 +55,11 @@ The public account explorer uses original portrait assets for PISÁO and CTG Sui
 
 The authenticated dashboard displays identity verification, TOTP enrollment and the current session assurance level separately. A cookie-authenticated, non-cacheable read endpoint returns only status labels and the owner ID. Unknown states remain unknown and can be retried. Security management stays in the existing identity and MFA flows; this overview cannot enroll factors or authorize financial operations.
 
+## D-01E — Account attention panel
+
+The dashboard derives actionable notices from the current identity status, pending education orders and failed financial or education reads. The panel refreshes existing read models and links to existing service routes. It does not claim durable delivery, unread counts or notification acknowledgement. No financial or identity writes are introduced.
+
+The visual treatment uses responsive cards, gold actions, dimensional icons, and short hover and focus transitions. Motion is reduced when requested by the operating system. Interactive effects do not change the underlying financial data or navigation.
 ## D-01E — Integrated dashboard validation
 
 The isolated Supabase authenticated browser suite checks the mobile account journey, anonymous access rejection, financial read failure and retry, rejection of security data belonging to another account, and navigation to security settings. These checks run in the required CI gate. Production user accounts and financial writes are outside this test.
