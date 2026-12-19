@@ -79,3 +79,7 @@ Investment opportunity cards are split into a separate client chunk with an acce
 ## D-01I — Activity history search
 
 The full history supports accent-insensitive text search and status filtering alongside its existing category filters. Filters apply to loaded records and can be reset together. Loading more records remains available when there are no matches. No financial writes or new data access are introduced.
+
+## D-01J — Account document center
+
+The authenticated document center lists investment payment proofs, reconciled payment records and activated contract references for the current participant. Proof access rechecks order ownership and the canonical storage path before issuing a 60-second signed URL. Responses are private and non-cacheable. Contract references do not imply a downloadable contract file. Search and type filters apply to loaded orders, with incremental pagination. No financial writes are introduced.
