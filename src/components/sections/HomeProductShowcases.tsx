@@ -89,35 +89,40 @@ export const HomeProductShowcases: React.FC = () => {
           <motion.article
             {...reveal}
             whileHover={reduceMotion ? undefined : { y: -5 }}
-            className="group relative overflow-hidden rounded-[30px] border border-[#d6ae56]/20 bg-[#08111f] lg:col-span-12"
+            className="group relative overflow-hidden rounded-[30px] border border-[#E1E7EF] bg-[#F7F9FC] text-[#0A2A66] lg:col-span-12"
           >
             <div className="grid min-h-[560px] lg:grid-cols-[0.88fr_1.12fr]">
               <div className="relative z-10 flex flex-col justify-center p-7 sm:p-10 md:p-12 lg:p-14">
                 <Image
-                  src="/images/vertice/logo.svg"
-                  alt="VÉRTICE Sistema Operativo Cívico"
-                  width={240}
-                  height={96}
+                  src="/images/vertice/vertice-wordmark.webp"
+                  alt="VÉRTICE"
+                  width={1066}
+                  height={238}
                   unoptimized
-                  className="mb-7 h-auto w-[210px] sm:w-[240px]"
+                  className="mb-7 h-auto w-[210px] max-w-full sm:w-[240px]"
                 />
-                <h3 className="max-w-xl font-outfit text-4xl font-semibold leading-[1.01] tracking-[-0.045em] text-white sm:text-5xl">
+                <h3 className="max-w-xl font-outfit text-4xl font-semibold leading-[1.01] tracking-[-0.045em] text-[#0A2A66] sm:text-5xl">
                   {es ? 'La ciudad también puede tener un sistema operativo.' : 'A city can have an operating system too.'}
                 </h3>
-                <p className="mt-5 max-w-xl text-sm leading-7 text-white/58 sm:text-base">
+                <p className="mt-5 max-w-xl text-sm leading-7 text-[#4B5870] sm:text-base">
                   {es
                     ? 'VÉRTICE convierte reportes, propuestas, deliberación y seguimiento ciudadano en evidencia pública y trazable.'
                     : 'VÉRTICE turns reports, proposals, deliberation and civic follow-up into public, traceable evidence.'}
                 </p>
                 <div className="mt-8">
-                  <LinkButton href="https://vertice.ctgone.com" external>
+                  <a
+                    href="https://vertice.ctgone.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0A2A66] px-5 text-xs font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#163F86] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A2A66]"
+                  >
                     {es ? 'Explorar VÉRTICE' : 'Explore VÉRTICE'}
-                  </LinkButton>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
                 </div>
               </div>
 
-              <div className="relative min-h-[360px] overflow-hidden lg:min-h-full">
-                <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#08111f] via-[#08111f]/25 to-transparent lg:block" aria-hidden="true" />
+              <div className="relative min-h-[300px] overflow-hidden bg-[#E7F2FD] lg:min-h-full">
                 <motion.div
                   className="absolute inset-0"
                   whileHover={reduceMotion ? undefined : { scale: 1.025 }}
@@ -129,7 +134,7 @@ export const HomeProductShowcases: React.FC = () => {
                     fill
                     unoptimized
                     sizes="(min-width: 1024px) 56vw, 100vw"
-                    className="object-cover object-center"
+                    className="object-contain object-center"
                   />
                 </motion.div>
               </div>
