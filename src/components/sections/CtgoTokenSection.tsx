@@ -348,7 +348,7 @@ export const CtgoTokenSection: React.FC = () => {
                 <p className={styles.eyebrow}>{copy.networkEyebrow}</p>
                 <h3 className={styles.title}>{copy.networkTitle}</h3>
                 <p className={styles.body}>{copy.networkText}</p>
-                <a className={styles.action} href="https://polygonscan.com/address/0xe4200d6beD0DB8E720Cbb840c572182676515132" target="_blank" rel="noreferrer">
+                <a className={styles.action} href="https://polygonscan.com/address/0xe4200d6beD0DB8E720Cbb840c572182676515132" target="_blank" rel="noreferrer" aria-label={es ? "Consultar contrato en PolygonScan (abre en otra pestaña)" : "View contract on PolygonScan (opens in a new tab)"}>
                   {es ? 'Consultar contrato en PolygonScan' : 'View contract on PolygonScan'} <ArrowRight size={16} aria-hidden="true" />
                 </a>
               </div>
