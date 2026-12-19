@@ -35,6 +35,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Test document center contracts
+        run: node scripts/test-dashboard-document-center.mjs
+
       - name: Typecheck
         run: npx tsc --noEmit
 
