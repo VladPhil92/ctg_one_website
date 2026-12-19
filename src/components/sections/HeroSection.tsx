@@ -63,7 +63,7 @@ export const HeroSection: React.FC = () => {
       </div>
 
       <Container size="large" className="relative z-10">
-        <div className="grid grid-cols-1 items-center gap-7 sm:gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 xl:grid-cols-[0.84fr_1.16fr] xl:gap-12 2xl:gap-16">
+        <div className="grid grid-cols-1 items-center gap-7 sm:gap-10 lg:grid-cols-[1fr_1fr] lg:gap-8 xl:grid-cols-[1fr_1fr] xl:gap-12 2xl:gap-16">
           <div className="order-1 max-w-2xl">
             <FadeInSection delay={0.02}>
               <div className={`${styles.eyebrow} mb-4 max-w-full sm:mb-6`}>
@@ -76,7 +76,7 @@ export const HeroSection: React.FC = () => {
             </FadeInSection>
 
             <FadeInSection delay={0.08}>
-              <h1 className="mb-4 max-w-[780px] text-balance font-outfit text-[clamp(2rem,9vw,2.75rem)] font-semibold leading-[1.02] sm:mb-7 sm:text-[clamp(3rem,5.4vw,5.7rem)] sm:leading-[.96] tracking-[-0.05em]">
+              <h1 className="mb-4 max-w-[780px] text-balance font-outfit text-[clamp(2rem,9vw,2.75rem)] font-semibold leading-[1.02] sm:mb-7 sm:text-[clamp(3rem,4.8vw,5.3rem)] sm:leading-[.96] tracking-[-0.05em]">
                 <span className="text-white">{es ? 'Una cuenta para' : 'One account to'}</span>{' '}
                 <br />
                 <span className="bg-gradient-to-r from-[#f1c75b] via-[#d6ae56] to-[#b88932] bg-clip-text text-transparent">
@@ -110,7 +110,7 @@ export const HeroSection: React.FC = () => {
 
           <div className="order-2 flex min-w-0 justify-center lg:justify-end">
             <FadeInSection delay={0.1} direction="right" className="flex w-full justify-center lg:justify-end">
-              <div className={`${styles.heroStage} w-full max-w-[720px]`}>
+              <div data-ecosystem-stage className={styles.heroStage}>
                 <div className={styles.heroStageHeader}>
                   <span className={styles.stageLabel}><Compass size={15} aria-hidden="true" />{es ? 'Arquitectura del ecosistema' : 'Ecosystem architecture'}</span>
                   <span className={styles.stageCore}>CTG ONE CORE</span>
@@ -134,7 +134,7 @@ export const HeroSection: React.FC = () => {
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 </div>
-                <details className={styles.stageMobileNav}>
+                <details open className={styles.stageMobileNav}>
                   <summary>{es ? 'Ver categorías en lista' : 'View categories as a list'}</summary>
                   <nav aria-label={es ? 'Categorías del ecosistema' : 'Ecosystem categories'}>
                     {HERO_ECOSYSTEM_PREVIEWS.map((unit) => (

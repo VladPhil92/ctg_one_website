@@ -291,9 +291,32 @@ test('ecosystem stage previews focused nodes and offers a mobile category list',
   await expect(hero.getByText('Explora el proceso de alojamiento y hospitalidad.')).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Abrir proceso', exact: true })).toHaveAttribute('href', '/ecosystem/process/hospitality');
   await page.setViewportSize({ width: 390, height: 844 });
-  await hero.getByText('Ver categorías en lista').click();
   const categories = hero.getByRole('navigation', { name: 'Categorías del ecosistema' });
   await expect(categories.getByRole('link')).toHaveCount(8);
+  await expect(categories.getByRole('link', { name: 'Hospitalidad' })).toBeVisible();
+  await hero.getByText('Ver categorías en lista').click();
+  await expect(categories).toBeHidden();
+  await hero.getByText('Ver categorías en lista').click();
   await expect(categories.getByRole('link', { name: 'Hospitalidad' })).toHaveAttribute('href', '/ecosystem/process/hospitality');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('ecosystem blends into the hero at desktop and phone widths', async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const stage = page.locator('[data-ecosystem-stage]');
+    await expect(stage).toBeVisible();
+    const surface = await stage.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        background: style.backgroundColor,
+        image: style.backgroundImage,
+        border: style.borderTopWidth,
+        shadow: style.boxShadow,
+      };
+    });
+    expect(surface).toEqual({ background: 'rgba(0, 0, 0, 0)', image: 'none', border: '0px', shadow: 'none' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
+  }
 });
