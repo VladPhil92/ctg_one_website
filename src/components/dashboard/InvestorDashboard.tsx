@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, UserRound, WalletCards, AlertTriangle, RefreshCw, Settings2 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useDashboardPreferences } from '@/contexts/DashboardPreferencesContext';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
@@ -41,6 +42,7 @@ const navigation = [
 export default function InvestorDashboard({ adminEntry = null, adminUserId = null }: {
   adminEntry?: DashboardAdminEntry; adminUserId?: string | null;
 } = {}) {
+  const { locale } = useLanguage();
   const { preferences } = useDashboardPreferences();
   const { userId, profile, isAuthenticated, isLoading, signOut, refreshProfile } = useAuth();
   const { snapshot, status: financialStatus, refresh: refreshFinancial } = useDashboardFinancial();
@@ -136,7 +138,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <section data-dash-hero className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#101315] px-5 py-8 sm:px-8 sm:py-10"
             style={{ backgroundImage: `linear-gradient(90deg,rgba(8,10,12,.96) 0%,rgba(8,10,12,.8) 38%,rgba(8,10,12,.27) 75%,rgba(8,10,12,.38) 100%),url('${DASHBOARD_HERO_IMAGE}')`, backgroundSize: 'cover', backgroundPosition: 'center 52%' }}>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[.16em] text-[#e3b653]">CTG One</p>
-            <h1 className="font-outfit text-4xl font-semibold tracking-tight sm:text-5xl">Hola, {firstName}<span className="text-[#e3b653]">.</span></h1>
+            <h1 className="font-outfit text-4xl font-semibold tracking-tight sm:text-5xl"><span data-no-translate>{locale === 'es' ? 'Hola' : 'Hello'}, {firstName}</span><span className="text-[#e3b653]">.</span></h1>
             <p className="mt-3 max-w-md text-sm leading-6 text-white/80 sm:text-base">Tu dinero y tus oportunidades de inversión.</p>
           </section>
           {contextsLoading
