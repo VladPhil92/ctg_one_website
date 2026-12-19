@@ -104,6 +104,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <Icon size={19} aria-hidden="true" />{label}
         </Link>
       ))}
+      <Link href="/dashboard/notificaciones" prefetch={false} onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/70">Notificaciones</Link>
       <Link href="/dashboard/documentos" prefetch={false} onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/70">Mis documentos</Link>
       <Link href="/contact" onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/65"><CircleHelp size={19} /> Ayuda</Link>
       {adminAccess ? (<Link href="/admin" onClick={closeMenu} prefetch={false} className="flex min-h-11 items-center gap-3 px-3 text-sm text-[#e3b653]"><ShieldCheck size={19} /> {adminAccess === 'superadmin' ? 'Volver a Superadmin' : 'Volver a administración'}</Link>) : null}
