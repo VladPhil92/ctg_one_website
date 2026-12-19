@@ -23,7 +23,7 @@ const [
   read('src/lib/analytics/funnel.ts'),
 ]);
 
-assert.match(page, /PersonalOSDashboardV2/, 'Canonical /dashboard must render Personal OS v2.');
+assert.match(page, /<InvestorDashboard/, 'Canonical /dashboard must render the integrated investor dashboard.');
 assert.doesNotMatch(page, /ReferenceDashboard/, 'Canonical /dashboard must not fall back to the legacy directory dashboard.');
 assert.match(page, /TU ECOSISTEMA CTG ONE/, 'Account dashboard must retain the CTG One ecosystem identity contract.');
 
@@ -96,3 +96,33 @@ console.log('Account Activation & Personal OS v2 invariants: PASS');
 // Rewards Foundation v1 extends the account platform contract and therefore
 // runs inside the standard account activation invariant suite used by npm test.
 await import('./test-rewards-foundation-v1-invariants.mjs');
+
+const activeDashboard = await read('src/components/dashboard/InvestorDashboard.tsx');
+const nextAction = await read('src/components/dashboard/AccountNextAction.tsx');
+for (const source of ['useWallet', 'useInvestmentSummary', 'useAccountTransactions', 'useEducationActivationSummary', 'buildAccountActivationPlan']) {
+  assert.ok(activeDashboard.includes(source), `Active dashboard must use ${source}`);
+}
+assert.match(activeDashboard, /<AccountNextAction plan=\{activation\}/);
+assert.match(activeDashboard, /contextsLoading/);
+assert.match(activeDashboard, /Promise\.allSettled/);
+assert.match(nextAction, /action\.key === 'sync'/);
+assert.match(nextAction, /role="progressbar"/);
+assert.match(activeDashboard, /adminEntry && adminUserId === userId/);
+console.log('Integrated dashboard D-01A invariants: PASS');
+
+const ts = (await import('typescript')).default;
+const js = ts.transpile(activation, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+const { buildAccountActivationPlan } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
+const base = {
+  hasProfile: true, hasCompleteProfile: true, kycStatus: 'verified',
+  walletState: 'ready', walletReady: true, transactionState: 'ready', transactionCount: 0,
+  investmentState: 'ready', investmentAllocationCount: 0,
+  education: { state: 'ready', activeEntitlements: 0, activeLearning: 0, pendingOrders: 0, topLearning: null },
+};
+assert.equal(buildAccountActivationPlan({ ...base, kycStatus: 'rejected' }).primary.key, 'identity');
+assert.equal(buildAccountActivationPlan({ ...base, walletState: 'error' }).primary.key, 'sync');
+assert.equal(buildAccountActivationPlan({ ...base, walletReady: false }).primary.key, 'wallet');
+assert.equal(buildAccountActivationPlan({ ...base, investmentAllocationCount: 1 }).primary.key, 'investment');
+assert.equal(buildAccountActivationPlan({ ...base, education: { ...base.education, activeLearning: 1, topLearning: { title: 'Curso', progressPercent: 25, continuePath: '/dashboard/educacion' } } }).primary.key, 'education');
+assert.equal(buildAccountActivationPlan({ ...base, walletState: 'error' }).secondary.length, 0);
+console.log('Dashboard activation scenarios: PASS');
