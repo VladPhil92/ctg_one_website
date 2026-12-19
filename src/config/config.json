@@ -8,12 +8,14 @@
       {
         "city": "Cartagena",
         "address": "Bocagrande, Cra. 2 #7 - 88, Of. 17A",
-        "administrative": true
+        "administrative": true,
+        "department": "Bolívar"
       },
       {
         "city": "Floridablanca",
         "address": "Cra. 21 #35 - 109",
-        "administrative": false
+        "administrative": false,
+        "department": "Santander"
       }
     ]
   },
