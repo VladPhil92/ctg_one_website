@@ -19,6 +19,7 @@ const routeRoles: Array<{ prefix:string; roles:InvestmentRole[] }> = [
   { prefix:'/admin/worldmakers', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/roles', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/finance/crypto-address-pool', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/finance/topup-single-operator', roles:['SUPER_ADMIN'] },
   ...IDENTITY_REVIEW_ROUTE_PREFIXES.map(prefix => ({ prefix, roles:[...IDENTITY_REVIEW_ROLES] as InvestmentRole[] })),
   { prefix:'/admin/operations/settlement', roles:['SUPER_ADMIN','FINANCE_ADMIN'] },
   { prefix:'/admin/operations/labels', roles:['SUPER_ADMIN','PRODUCTION_MANAGER','INVENTORY_MANAGER'] },

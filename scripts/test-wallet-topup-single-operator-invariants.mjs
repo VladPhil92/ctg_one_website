@@ -28,4 +28,21 @@ if (/grant execute on function public\.reconcile_wallet_topup_claim[^;]*authenti
 if (/default true/.test(sql.replace('singleton boolean primary key default true', ''))) {
   throw new Error('0172 single-operator mode must default to disabled');
 }
+
+// Admin surface (route + page + guards).
+const route = fs.readFileSync('src/app/api/admin/wallet/topup-single-operator/route.ts', 'utf8');
+const page = fs.readFileSync('src/app/admin/finance/topup-single-operator/page.tsx', 'utf8');
+const middleware = fs.readFileSync('src/lib/supabase/middleware.ts', 'utf8');
+const nav = fs.readFileSync('src/components/admin/AdminNav.tsx', 'utf8');
+const must = (src, fragment, label) => { if (!src.includes(fragment)) throw new Error(`single-operator admin surface missing: ${label}`); };
+must(route, "investment_role !== 'SUPER_ADMIN'", 'SUPER_ADMIN guard');
+must(route, "set_wallet_topup_single_operator_mode_server", 'server RPC');
+must(route, 'p_actor_user_id: context.userId', 'actor from session, not body');
+must(route, 'reason.length < REASON_MIN', 'server-side reason minimum');
+must(route, 'createAdminClient', 'service-role only on server');
+must(page, 'REASON_MIN = 10', 'client reason minimum');
+must(page, '/api/admin/wallet/topup-single-operator', 'page uses API route');
+if (/service_role|SUPABASE_SERVICE_ROLE_KEY|rpc\(/.test(page)) throw new Error('single-operator page must not touch Supabase directly');
+must(middleware, "prefix:'/admin/finance/topup-single-operator', roles:['SUPER_ADMIN']", 'middleware guard');
+must(nav, "'/admin/finance/topup-single-operator'", 'nav entry');
 console.log('Wallet top-up single-operator mode invariants passed.');
