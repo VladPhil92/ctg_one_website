@@ -1,0 +1,68 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Dashboard D-01E authenticated validation', () => {
+  test.skip(process.env.E2E_AUTHENTICATED !== '1', 'Requires isolated local Supabase.');
+
+  test('mobile account journey recovers from read failures without exposing foreign data', async ({ page, request }) => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
+    expect(url).toBeTruthy();
+    expect(key).toBeTruthy();
+    const email = `e2e-dashboard-${Date.now()}-${Math.random().toString(16).slice(2)}@example.com`;
+    const password = 'E2E-Safe-Password!123';
+    const created = await request.post(`${url}/auth/v1/admin/users`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      data: { email, password, email_confirm: true, user_metadata: { full_name: 'Dashboard E2E' } },
+    });
+    expect(created.ok(), await created.text()).toBeTruthy();
+
+    // The browser starts without a session. Protected reads must reject it.
+    for (const endpoint of ['/api/dashboard/security', '/api/dashboard/financial']) {
+      const response = await request.get(endpoint);
+      expect(response.status()).toBe(401);
+      expect(response.headers()['cache-control']).toContain('no-store');
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    let failFinancial = true;
+    let foreignSecurity = true;
+    await page.route('**/api/dashboard/financial', async route => {
+      if (failFinancial) return route.fulfill({ status: 503, json: { error: 'UNAVAILABLE' } });
+      return route.continue();
+    });
+    await page.route('**/api/dashboard/security', async route => {
+      if (foreignSecurity) return route.fulfill({
+        status: 200, json: { ownerId: 'another-user', identity: 'verified', mfa: 'enabled', session: 'aal2' },
+      });
+      return route.continue();
+    });
+    await page.goto('/iniciar-sesion?next=/dashboard');
+    await page.getByLabel('Correo electrónico').fill(email);
+    await page.getByLabel('Contraseña').fill(password);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible();
+    await expect(page.getByText('No pudimos cargar todos los datos de tu cuenta.')).toBeVisible();
+    const security = page.getByRole('region', { name: 'Seguridad de tu cuenta' });
+    await expect(security.getByRole('alert')).toBeVisible();
+    await expect(security.getByText('Segundo factor verificado')).toHaveCount(0);
+
+    failFinancial = false;
+    foreignSecurity = false;
+    await security.getByRole('button', { name: 'Reintentar' }).click();
+    await page.getByRole('alert').filter({ hasText: 'No pudimos cargar todos los datos de tu cuenta.' }).getByRole('button', { name: 'Reintentar' }).click();
+    await expect(security.getByText('Nivel básico')).toBeVisible();
+    await expect(page.getByText('No pudimos cargar todos los datos de tu cuenta.')).toHaveCount(0);
+
+    const mobileNav = page.getByRole('navigation', { name: 'Navegación móvil' });
+    await expect(mobileNav).toBeVisible();
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
+    const menu = page.getByRole('dialog', { name: 'Menú principal' });
+    await expect(menu).toBeVisible();
+    await menu.getByRole('button', { name: 'Cerrar menú' }).click();
+    await expect(menu).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+    await mobileNav.getByRole('link', { name: 'Cuenta' }).click();
+    await expect(page).toHaveURL(/\/dashboard\/seguridad\/mfa/);
+  });
+});
