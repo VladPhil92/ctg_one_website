@@ -3,6 +3,23 @@ import type { Locale } from './translations';
 type Pair = { en: string; es: string };
 
 const PAIRS: Pair[] = [
+  { en: 'Account preferences', es: 'Preferencias de cuenta' },
+  { en: 'Customize the presentation of your CTG One space.', es: 'Personaliza la presentación de tu espacio CTG One.' },
+  { en: 'Language', es: 'Idioma' },
+  { en: 'Time zone', es: 'Zona horaria' },
+  { en: 'Dashboard spacing', es: 'Espaciado del panel' },
+  { en: 'Comfortable', es: 'Cómodo' },
+  { en: 'Compact', es: 'Compacto' },
+  { en: 'Notification view', es: 'Vista de notificaciones' },
+  { en: 'All', es: 'Todas' },
+  { en: 'Unread only', es: 'Solo sin leer' },
+  { en: 'Save preferences', es: 'Guardar preferencias' },
+  { en: 'Preferences saved.', es: 'Preferencias guardadas.' },
+  { en: 'Could not save preferences. Please try again.', es: 'No se pudieron guardar las preferencias. Inténtalo de nuevo.' },
+  { en: 'Could not load preferences.', es: 'No se pudieron consultar las preferencias.' },
+  { en: 'Loading preferences…', es: 'Cargando preferencias…' },
+  { en: 'Preferences', es: 'Preferencias' },
+  { en: 'You have no unread notifications.', es: 'No tienes notificaciones sin leer.' },
   { en: 'Review available batches, their styles, quantities and conditions.', es: 'Revisa los lotes disponibles, sus estilos, cantidades y condiciones.' },
   { en: 'Choose how much to participate and confirm your contribution securely.', es: 'Elige cuánto participar y confirma tu aporte de forma segura.' },
   { en: 'Follow the batch from brewing through packaging.', es: 'Observa el avance del lote desde la elaboración hasta el envasado.' },
