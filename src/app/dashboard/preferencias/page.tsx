@@ -43,6 +43,7 @@ export default function PreferencesPage() {
           <select value={draft.density} onChange={e => { setMessage(null); setDraft({ ...draft, density: e.target.value as DashboardPreferences['density'] }); }} className="mt-2 block min-h-11 w-full rounded-xl border border-white/15 bg-[#191c20] px-3">
             <option value="comfortable">{t('Cómodo', 'Comfortable')}</option><option value="compact">{t('Compacto', 'Compact')}</option>
           </select>
+          <span className="mt-2 block text-xs font-normal text-white/60">{t("Compacto reduce los márgenes, el relleno de las tarjetas y los encabezados del panel.", "Compact reduces spacing, card padding and dashboard heading sizes.")}</span>
         </label>
         <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={draft.notificationPreview} onChange={e => { setMessage(null); setDraft({ ...draft, notificationPreview: e.target.checked }); }} className="h-5 w-5 accent-[#e3b653]" />{t('Mostrar vista previa de notificaciones', 'Show notification preview')}</label>
         <button disabled={saving} className="min-h-11 rounded-xl bg-[#e3b653] px-5 font-semibold text-[#171207] disabled:opacity-60">{saving ? t('Guardando…', 'Saving…') : t('Guardar preferencias', 'Save preferences')}</button>

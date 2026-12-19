@@ -94,3 +94,7 @@ The authenticated portfolio groups verified external participant funding allocat
 ## D-01M — Account presentation preferences
 
 Authenticated users can save their dashboard language, spacing and notification preview preference. Preferences are validated and stored in the authenticated user's Supabase Auth metadata. They have no role in identity verification, permissions or financial authorization. The notification inbox remains accessible when its preview is collapsed. The device-language option follows the browser language when saved. No financial data is modified.
+
+## D-01N — Responsive dashboard density
+
+Compact density reduces section spacing, card padding and heading sizes on the dashboard. Comfortable density retains the standard presentation. Interactive controls retain their existing touch targets. The authenticated browser test verifies the applied density and financial card padding after saving. No financial data or authorization rules change.

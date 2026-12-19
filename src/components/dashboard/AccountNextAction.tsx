@@ -12,7 +12,7 @@ export function AccountNextAction({ plan, onRetry, retrying, dataIncomplete }: {
 }) {
   const action = plan.primary;
   return (
-    <section data-dash-card aria-labelledby="account-next-action" className="rounded-2xl border border-[#e3b653]/25 bg-[#101315] p-5 sm:p-6">
+    <section data-dash-card data-dash-surface aria-labelledby="account-next-action" className="rounded-2xl border border-[#e3b653]/25 bg-[#101315] p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#e3b653]">Tu siguiente mejor acción</p>

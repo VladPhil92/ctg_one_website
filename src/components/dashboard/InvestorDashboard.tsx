@@ -118,7 +118,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   );
 
   return (
-    <div className={`${visual.shell} min-h-screen text-white`}>
+    <div data-density={preferences.density} className={`${visual.shell} min-h-screen text-white`}>
       <a href="#dashboard-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#e3b653] focus:px-4 focus:py-3 focus:font-semibold focus:text-[#171207]">Saltar al contenido principal</a>
       <aside className="fixed inset-y-0 left-0 hidden w-[230px] flex-col border-r border-white/10 p-4 lg:flex">
         <div className="px-2 py-3"><BrandLogo priority /></div>
@@ -134,7 +134,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <Link href="/dashboard/seguridad/mfa" className="flex min-h-11 items-center gap-2 text-sm text-white/75"><UserRound size={18} /> {firstName}</Link>
         </header>
         {menuOpen && <DashboardMobileMenu onClose={closeMenu} trigger={menuTrigger}>{links}</DashboardMobileMenu>}
-        <main id="dashboard-main" tabIndex={-1} className={`mx-auto max-w-[1200px] px-4 py-7 sm:px-8 sm:py-10 ${preferences.density === "compact" ? "space-y-4" : "space-y-8"}`}>
+        <main data-dash-main id="dashboard-main" tabIndex={-1} className={`mx-auto max-w-[1200px] px-4 py-7 sm:px-8 sm:py-10 ${preferences.density === "compact" ? "space-y-4" : "space-y-8"}`}>
           <section data-dash-hero className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-[#101315] px-5 py-8 sm:px-8 sm:py-10"
             style={{ backgroundImage: `linear-gradient(90deg,rgba(8,10,12,.96) 0%,rgba(8,10,12,.8) 38%,rgba(8,10,12,.27) 75%,rgba(8,10,12,.38) 100%),url('${DASHBOARD_HERO_IMAGE}')`, backgroundSize: 'cover', backgroundPosition: 'center 52%' }}>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[.16em] text-[#e3b653]">CTG One</p>
@@ -151,11 +151,11 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <section aria-label="Resumen financiero">
             <DashboardFinancialSync asOf={snapshot?.asOf} loading={financialStatus === 'loading'} onRefresh={() => void refreshFinancial()} />
             <div className="grid gap-3 sm:grid-cols-2">
-            <div data-dash-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
+            <div data-dash-card data-dash-surface data-dash-financial-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Saldo disponible</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{balance}</p>
               <Link data-dash-primary href="/dashboard/depositos" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Agregar fondos</Link>
             </div>
-            <div data-dash-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
+            <div data-dash-card data-dash-surface data-dash-financial-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Capital comprometido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
               <Link href="/dashboard/portafolio" prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
             </div>

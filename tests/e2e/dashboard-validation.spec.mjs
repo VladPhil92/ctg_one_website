@@ -95,5 +95,16 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await expect(page.getByLabel('Mostrar vista previa de notificaciones')).not.toBeChecked();
     await page.getByRole('link', { name: 'Volver al panel' }).click();
     await expect(page.getByText('Notificaciones', { exact: true }).first()).toBeVisible();
+    const shell = page.locator('[data-density]');
+    await expect(shell).toHaveAttribute('data-density', 'compact');
+    const card = page.locator('[data-dash-financial-card]').first();
+    await expect(card).toHaveCSS('padding-top', '14px');
+    await page.goto('/dashboard/preferencias');
+    await page.getByLabel('Espaciado').selectOption('comfortable');
+    await page.getByRole('button', { name: 'Guardar preferencias' }).click();
+    await expect(page.getByText('Preferencias guardadas.')).toBeVisible();
+    await page.getByRole('link', { name: 'Volver al panel' }).click();
+    await expect(shell).toHaveAttribute('data-density', 'comfortable');
+    await expect(card).toHaveCSS('padding-top', '20px');
   });
 });

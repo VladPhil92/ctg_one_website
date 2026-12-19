@@ -15,7 +15,7 @@ export function DashboardFinancialActivity({ activity, loading, retry }: {
       <h2 id="financial-activity-title" className="font-outfit text-2xl font-semibold">Actividad reciente</h2>
       <Link href="/dashboard/historial" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver historial <ArrowRight size={16} /></Link>
     </div>
-    <div className="rounded-2xl border border-white/10 bg-[#101315] p-4 sm:p-5">
+    <div data-dash-surface className="rounded-2xl border border-white/10 bg-[#101315] p-4 sm:p-5">
       {loading ? <p role="status" className="text-sm text-white/65">Cargando actividad…</p>
         : !activity || activity.state === 'error' ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-amber-200">
           No fue posible confirmar la actividad.

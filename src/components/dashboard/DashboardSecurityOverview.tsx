@@ -32,7 +32,7 @@ export function DashboardSecurityOverview({ userId }: { userId: string | null })
 
   const current = state.owner === userId ? state : null;
   const data = current?.data;
-  return <section aria-labelledby="dashboard-security-title" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
+  return <section data-dash-surface aria-labelledby="dashboard-security-title" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h2 id="dashboard-security-title" className="flex items-center gap-2 font-outfit text-xl font-semibold">
         <ShieldCheck size={20} className="text-[#e3b653]" aria-hidden="true" /> Seguridad de tu cuenta
