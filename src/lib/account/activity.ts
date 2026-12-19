@@ -58,3 +58,12 @@ export function buildAccountActivity(input: {
 export function filterAccountActivity(items: ActivityItem[], filter: ActivityFilter): ActivityItem[] {
   return filter === 'all' ? items : items.filter(item => item.category === filter);
 }
+
+export type ActivityStatusFilter = 'all' | ActivityItem['status'];
+
+export function searchAccountActivity(items: ActivityItem[], query: string, status: ActivityStatusFilter): ActivityItem[] {
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-CO').trim();
+  const term = normalize(query);
+  return items.filter(item => (status === 'all' || item.status === status) &&
+    (!term || normalize([item.title, item.detail, item.currency].join(' ')).includes(term)));
+}

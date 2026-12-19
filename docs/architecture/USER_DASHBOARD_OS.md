@@ -71,3 +71,7 @@ The scheduled post-deploy canary checks the anonymous dashboard redirect and ver
 ## D-01G — Accessible mobile navigation
 
 The mobile account menu uses a native modal dialog with keyboard focus containment, Escape and backdrop dismissal, focus restoration and scroll locking. It closes when switching to desktop layout. Navigation and financial authorization remain unchanged.
+
+## D-01H — Activity history search
+
+The full history supports accent-insensitive text search and status filtering alongside its existing category filters. Filters apply to loaded records and can be reset together. Loading more records remains available when there are no matches. No financial writes or new data access are introduced.
