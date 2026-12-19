@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight, BarChart3, RefreshCw, Search } from 'lucide-react';
-import { isPortfolioSnapshot, type PortfolioSnapshot } from '@/lib/account/portfolio';
+import { isPortfolioSnapshot, normalizePortfolioSearch, type PortfolioSnapshot } from '@/lib/account/portfolio';
 import { formatCents } from '@/lib/format';
 
 export function DashboardPortfolio({ ownerId }: { ownerId: string }) {
@@ -27,8 +27,7 @@ export function DashboardPortfolio({ ownerId }: { ownerId: string }) {
     return () => controller.abort();
   }, [ownerId, attempt]);
 
-  const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const term = normalize(query);
+  const term = normalizePortfolioSearch(query);
   return <section aria-labelledby="portfolio-title">
     <div className="rounded-2xl border border-[#e3b653]/20 bg-gradient-to-br from-[#182126] to-[#101315] p-5 sm:p-8">
       <p className="text-xs font-semibold uppercase tracking-widest text-[#e3b653]">Inversiones</p>
@@ -59,7 +58,7 @@ export function DashboardPortfolio({ ownerId }: { ownerId: string }) {
           </label>
         </div>
         {snapshot.businesses.map(business => {
-          const lots = business.lots.filter(lot => !term || normalize(business.name + ' ' + lot.code + ' ' + lot.style).includes(term))
+          const lots = business.lots.filter(lot => !term || normalizePortfolioSearch(business.name + ' ' + lot.code + ' ' + lot.style).includes(term))
             .sort((a, b) => sort === 'capital' ? b.capitalCents - a.capitalCents : a.code.localeCompare(b.code));
           return <article key={business.key} className="rounded-2xl border border-white/10 bg-[#101315] p-5">
             <h2 className="font-outfit text-xl font-semibold">{business.name}</h2>
