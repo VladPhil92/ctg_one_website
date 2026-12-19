@@ -83,3 +83,7 @@ The full history supports accent-insensitive text search and status filtering al
 ## D-01J — Account document center
 
 The authenticated document center lists investment payment proofs, reconciled payment records and activated contract references for the current participant. Proof access rechecks order ownership and the canonical storage path before issuing a 60-second signed URL. Responses are private and non-cacheable. Contract references do not imply a downloadable contract file. Search and type filters apply to loaded orders, with incremental pagination. No financial writes are introduced.
+
+## D-01K — Persistent investment notifications
+
+The account inbox records selected investment order status transitions with one notification per order and status. Existing orders contribute their current eligible status only. Owners can mark individual notifications or all notifications as read. Row-level security restricts access and a database trigger records the first read time. This phase covers in-app order notices only and does not send email, SMS or external notifications. Capturing an inbox row occurs in the same transaction as the order status change.
