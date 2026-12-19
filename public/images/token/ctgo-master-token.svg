@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title">
+<title id="title">Moneda CTG One · Polygon Ecosystem</title>
+<defs>
+  <radialGradient id="bg"><stop stop-color="#262018"/><stop offset=".68" stop-color="#0b0b0a"/><stop offset="1" stop-color="#050606"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#795528"/><stop offset=".18" stop-color="#f9dfa0"/><stop offset=".34" stop-color="#ad8041"/><stop offset=".52" stop-color="#f3d18b"/><stop offset=".75" stop-color="#765124"/><stop offset="1" stop-color="#d4aa63"/></linearGradient>
+  <linearGradient id="letters" x2="0" y2="1"><stop stop-color="#ffdfa0"/><stop offset=".48" stop-color="#c99c56"/><stop offset="1" stop-color="#795220"/></linearGradient>
+  <radialGradient id="face" cx=".35" cy=".26" r=".82"><stop stop-color="#39342d"/><stop offset=".48" stop-color="#201e1a"/><stop offset="1" stop-color="#0c0d0c"/></radialGradient>
+  <radialGradient id="glow"><stop stop-color="#bc8841" stop-opacity=".46"/><stop offset="1" stop-color="#916025" stop-opacity="0"/></radialGradient>
+  <pattern id="lines" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 1H7" stroke="#cbb98f" stroke-opacity=".08"/></pattern>
+  <clipPath id="inner"><circle cx="400" cy="382" r="235"/></clipPath>
+  <path id="top" d="M126 382a274 274 0 0 1 548 0"/>
+  <path id="bottom" d="M104 382a296 296 0 0 0 592 0"/>
+  <path id="side" d="M674 318a282 282 0 0 1 0 128"/>
+</defs>
+<rect width="800" height="800" fill="#050606"/>
+<ellipse cx="400" cy="711" rx="300" ry="34" fill="url(#glow)"/>
+<circle cx="400" cy="382" r="326" fill="#0b0906" stroke="#4e361c" stroke-width="3"/>
+<circle cx="400" cy="382" r="321" fill="url(#gold)"/>
+<circle cx="400" cy="382" r="313" fill="#2b2115" stroke="#e1bb78" stroke-width="2"/>
+<circle cx="400" cy="382" r="307" fill="none" stroke="url(#gold)" stroke-width="7" stroke-dasharray="1.4 3.6"/>
+<circle cx="400" cy="382" r="300" fill="url(#face)" stroke="url(#gold)" stroke-width="3"/>
+<circle cx="400" cy="382" r="293" fill="none" stroke="#9a7845" stroke-opacity=".5"/>
+<circle cx="400" cy="382" r="250" fill="#100f0d" stroke="url(#gold)" stroke-width="4"/>
+<circle cx="400" cy="382" r="244" fill="url(#face)" stroke="#6e5838" stroke-width="2"/>
+<circle cx="400" cy="382" r="236" fill="url(#lines)"/>
+<g clip-path="url(#inner)" fill="none" stroke="#a68a5e" stroke-opacity=".24" stroke-width="1.5">
+<path d="M150 310H215l65 -65h67 M650 310H585l-65 -65h-48"/>
+<path d="M150 319H215l65 -65h67 M650 319H585l-65 -65h-48"/>
+<path d="M150 328H215l65 -65h67 M650 328H585l-65 -65h-48"/>
+<path d="M150 337H215l65 -65h67 M650 337H585l-65 -65h-48"/>
+<path d="M150 346H215l65 -65h67 M650 346H585l-65 -65h-48"/>
+<path d="M150 355H215l65 -65h67 M650 355H585l-65 -65h-48"/>
+<path d="M150 364H215l65 -65h67 M650 364H585l-65 -65h-48"/>
+<path d="M150 373H215l65 -65h67 M650 373H585l-65 -65h-48"/>
+<path d="M150 382H215l65 -65h67 M650 382H585l-65 -65h-48"/>
+<path d="M150 391H215l65 -65h67 M650 391H585l-65 -65h-48"/>
+<path d="M150 400H215l65 -65h67 M650 400H585l-65 -65h-48"/>
+<path d="M150 409H215l65 -65h67 M650 409H585l-65 -65h-48"/>
+<path d="M320 630v-40l-36 -36v-32 M480 630v-40l36 -36v-32"/>
+<path d="M330 630v-40l-36 -36v-32 M470 630v-40l36 -36v-32"/>
+<path d="M340 630v-40l-36 -36v-32 M460 630v-40l36 -36v-32"/>
+<path d="M350 630v-40l-36 -36v-32 M450 630v-40l36 -36v-32"/>
+<path d="M360 630v-40l-36 -36v-32 M440 630v-40l36 -36v-32"/>
+<path d="M370 630v-40l-36 -36v-32 M430 630v-40l36 -36v-32"/>
+<path d="M380 630v-40l-36 -36v-32 M420 630v-40l36 -36v-32"/>
+<path d="M390 630v-40l-36 -36v-32 M410 630v-40l36 -36v-32"/>
+<path d="M400 630v-40l-36 -36v-32 M400 630v-40l36 -36v-32"/>
+</g>
+<g fill="url(#gold)" font-family="Arial, sans-serif" font-weight="600" font-size="27" letter-spacing="9">
+ <text><textPath href="#top" startOffset="50%" text-anchor="middle">CTG ONE</textPath></text>
+ <text font-size="22" letter-spacing="5"><textPath href="#bottom" startOffset="50%" text-anchor="middle">POLYGON ECOSYSTEM</textPath></text>
+ <text font-size="22" letter-spacing="4"><textPath href="#side" startOffset="50%" text-anchor="middle">CTG</textPath></text>
+</g>
+<g fill="url(#gold)"><circle cx="135" cy="382" r="5"/><circle cx="551" cy="153" r="5"/></g>
+<!-- Mariamulata emblem -->
+<g transform="translate(280 163) scale(.69)" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M20 34C78 39 159 54 202 88c39 32 48 75 39 120-13-29-38-45-70-44-32 1-66 31-119 45 45-23 82-51 114-55-6-39-58-82-146-120Z"/>
+ <path d="M22 35c47 8 91 23 120 50 23 20 38 45 42 67 M78 49c32 11 58 28 78 48 M159 76c29 23 43 49 44 77"/>
+ <path d="M170 164c-32 4-51 23-51 48 0 28 24 48 54 48 29 0 53-21 53-47 0-25-21-43-47-43-24 0-43 17-43 39 0 19 16 34 37 34 18 0 32-13 32-30 0-15-12-26-28-26-13 0-24 10-24 22 0 11 9 20 21 20 10 0 17-7 17-16"/>
+ <circle cx="134" cy="78" r="8" fill="url(#gold)" stroke="none"/>
+</g>
+<text x="400" y="475" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="151" font-weight="700" letter-spacing="1" fill="#090807" stroke="#090807" stroke-width="5">CTG</text>
+<text x="400" y="469" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="151" font-weight="700" letter-spacing="1" fill="url(#letters)" stroke="#d9b477" stroke-width=".7">CTG</text>
+</svg>
