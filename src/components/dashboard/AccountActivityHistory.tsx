@@ -20,7 +20,7 @@ const filters: { value: ActivityFilter; label: string }[] = [
   { value: 'investment', label: 'Inversiones' },
 ];
 
-export function AccountActivityHistory({ transactions, transactionState, refreshTransactions, currency, full = false, limit = 3, onLoadMore }: {
+export function AccountActivityHistory({ transactions, transactionState, refreshTransactions, currency, full = false, limit = 5, onLoadMore }: {
   transactions: Transaction[];
   transactionState: AccountReadState;
   refreshTransactions: () => unknown;
