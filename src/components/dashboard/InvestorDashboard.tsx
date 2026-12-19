@@ -11,6 +11,10 @@ import { InvestorHistory } from './InvestorHistory';
 import { DASHBOARD_HERO_IMAGE } from '@/data/dashboardHeroImage';
 import { useInvestmentSummary } from '@/hooks/useInvestmentSummary';
 import { useWallet } from '@/hooks/useWallet';
+import { useAccountTransactions } from '@/hooks/useAccountTransactions';
+import { useEducationActivationSummary } from '@/hooks/useEducationActivationSummary';
+import { buildAccountActivationPlan } from '@/lib/account/activation';
+import { AccountNextAction } from './AccountNextAction';
 import { formatCents } from '@/lib/format';
 import { InvestmentRoutes } from './InvestmentRoutes';
 
@@ -28,6 +32,8 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const { userId, profile, isAuthenticated, isLoading, signOut } = useAuth();
   const { wallet, state: walletState, refresh: refreshWallet } = useWallet();
   const { summary, state: investmentState, refresh: refreshInvestment } = useInvestmentSummary();
+  const { transactions, state: transactionState, refresh: refreshTransactions } = useAccountTransactions(5);
+  const { summary: education, refresh: refreshEducation } = useEducationActivationSummary();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [retrying, setRetrying] = useState(false);
@@ -41,13 +47,26 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   if (!isAuthenticated) return null;
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] || 'Usuario';
   const currency = wallet?.currency ?? 'COP';
-  const balance = walletState === 'error' ? 'No disponible' : walletState === 'loading' ? 'Cargando…' : formatCents(wallet?.balance_cents ?? 0, currency);
-  const invested = investmentState === 'error' ? 'No disponible' : investmentState === 'loading' ? 'Cargando…' : formatCents(summary.activeCapitalCents, currency);
-  const hasError = [walletState, investmentState].includes('error');
+  const balance = walletState === 'error' ? 'No disponible' : walletState === 'loading' ? 'Cargando…' : wallet ? formatCents(wallet.balance_cents, currency) : 'Sin Wallet vinculada';
+  const invested = investmentState === 'error' ? 'No disponible' : investmentState === 'loading' ? 'Cargando…' : formatCents(summary.activeCapitalCents, 'COP');
+  const hasError = [walletState, investmentState, transactionState, education.state].includes('error');
+  const contextsLoading = [walletState, investmentState, transactionState, education.state].includes('loading');
+  const activation = buildAccountActivationPlan({
+    hasProfile: Boolean(profile),
+    hasCompleteProfile: Boolean(profile?.full_name?.trim() && profile?.email),
+    kycStatus: profile?.kyc_status ?? 'not_submitted',
+    walletState,
+    walletReady: Boolean(wallet),
+    transactionState,
+    transactionCount: transactions.length,
+    investmentState,
+    investmentAllocationCount: summary.allocations.length,
+    education,
+  });
 
   async function retry() {
     setRetrying(true);
-    try { await Promise.all([refreshWallet(), refreshInvestment()]); }
+    try { await Promise.allSettled([refreshWallet(), refreshInvestment(), refreshTransactions(), refreshEducation()]); }
     finally { setRetrying(false); }
   }
 
@@ -94,10 +113,9 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             <h1 className="font-outfit text-4xl font-semibold tracking-tight sm:text-5xl">Hola, {firstName}<span className="text-[#e3b653]">.</span></h1>
             <p className="mt-3 max-w-md text-sm leading-6 text-white/80 sm:text-base">Tu dinero y tus oportunidades de inversión.</p>
           </section>
-          {!profile || profile.kyc_status !== 'verified' ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e3b653]/25 bg-[#e3b653]/5 p-4">
-            <p className="text-sm text-white/80">Verifica tu identidad para habilitar las funciones que lo requieren.</p>
-            <Link href="/dashboard/kyc" className="text-sm font-semibold text-[#e3b653]">Verificar identidad →</Link>
-          </div> : null}
+          {contextsLoading
+            ? <p role="status" className="text-sm text-white/65">Sincronizando el estado de tu cuenta…</p>
+            : <AccountNextAction plan={activation} dataIncomplete={hasError} onRetry={() => void retry()} retrying={retrying} />}
           {hasError && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/30 p-4 text-sm text-amber-200">
             <AlertTriangle size={18} /> No pudimos cargar todos los datos de tu cuenta.
             <button type="button" onClick={() => void retry()} disabled={retrying} className="inline-flex items-center gap-2 font-semibold"><RefreshCw size={15} /> {retrying ? 'Reintentando…' : 'Reintentar'}</button>
