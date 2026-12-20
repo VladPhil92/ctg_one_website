@@ -128,3 +128,86 @@ export function filterFinancialHistory(items: DashboardFinancialActivity[], cate
   return items.filter(item => (category === 'all' || item.category === category) &&
     (direction === 'all' || item.direction === direction) && (!term || normalize(item.title + ' ' + item.currency).includes(term)));
 }
+
+export const financialReportPeriods = [
+  { value: 'all', label: 'Todos los consultados' },
+  { value: '7', label: 'Últimos 7 días' },
+  { value: '30', label: 'Últimos 30 días' },
+  { value: '90', label: 'Últimos 90 días' },
+] as const;
+export type FinancialReportPeriod = typeof financialReportPeriods[number]['value'];
+export const financialReportKinds = {
+  walletCredit: 'Abonos de Wallet',
+  walletDebit: 'Cargos de Wallet',
+  investmentCredit: 'Liquidaciones de inversión',
+  investmentNeutral: 'Participaciones registradas',
+} as const;
+type ReportKind = keyof typeof financialReportKinds;
+export type FinancialReportGroup = { kind: ReportKind; currency: string; amountCents: bigint; count: number };
+
+const bogotaDateFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+export function bogotaReportDate(value: string): string {
+  const parts = bogotaDateFormatter.formatToParts(new Date(value));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(entry => entry.type === type)?.value ?? '';
+  return part('year') + '-' + part('month') + '-' + part('day');
+}
+
+/** Calendar days in Colombia, inclusive of the server snapshot's date; not a rolling 24-hour window. */
+export function filterFinancialReportPeriod(items: DashboardFinancialActivity[], period: FinancialReportPeriod, asOf: string) {
+  if (period === 'all') return items;
+  const end = bogotaReportDate(asOf);
+  const start = new Date(end + 'T00:00:00Z');
+  start.setUTCDate(start.getUTCDate() - (Number(period) - 1));
+  const lowerBound = start.toISOString().slice(0, 10);
+  return items.filter(item => {
+    const date = bogotaReportDate(item.date);
+    return date >= lowerBound && date <= end;
+  });
+}
+
+function reportKind(item: DashboardFinancialActivity): ReportKind {
+  if (item.category === 'wallet') return item.direction === 'credit' ? 'walletCredit' : 'walletDebit';
+  return item.direction === 'credit' ? 'investmentCredit' : 'investmentNeutral';
+}
+
+/** Exact integer subtotals by domain, direction and currency, never a combined net balance. */
+export function summarizeFinancialReport(items: DashboardFinancialActivity[]): FinancialReportGroup[] {
+  const groups = new Map<string, FinancialReportGroup>();
+  for (const item of items) {
+    const kind = reportKind(item);
+    const key = kind + ':' + item.currency;
+    const group = groups.get(key) ?? { kind, currency: item.currency, amountCents: BigInt(0), count: 0 };
+    group.amountCents += BigInt(item.amountCents);
+    group.count += 1;
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) => Object.keys(financialReportKinds).indexOf(a.kind) - Object.keys(financialReportKinds).indexOf(b.kind) || a.currency.localeCompare(b.currency));
+}
+
+/** The canonical history stores hundredths. Never round subtotal cents through floating point. */
+export function formatFinancialReportCents(cents: bigint, grouped = true): string {
+  const digits = cents.toString().padStart(3, '0');
+  const whole = digits.slice(0, -2);
+  return (grouped ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : whole) + ',' + digits.slice(-2);
+}
+
+function csvText(value: string): string {
+  // Quoting alone does not stop spreadsheet formula evaluation.
+  const safe = /^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(value) || /^[\t\r\n]/.test(value) ? "'" + value : value;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+
+/** Export only the filtered, validated read model. No owner, claim or internal identifiers. */
+export function serializeFinancialReportCsv(items: DashboardFinancialActivity[], asOf: string, hasMore: boolean, period: FinancialReportPeriod): string {
+  const headers = ['Fecha Colombia', 'Fecha UTC', 'Categoría', 'Tipo', 'Concepto', 'Moneda', 'Importe', 'Importe centavos', 'Fecha consulta UTC', 'Periodo', 'Ventana de consulta'];
+  const scope = hasMore ? 'Vista limitada: 100 registros recientes; existen anteriores' : 'Registros confirmados consultados (máximo 100)';
+  const rows = items.map(item => [
+    bogotaReportDate(item.date), new Date(item.date).toISOString(), item.category === 'wallet' ? 'Wallet' : 'Inversiones',
+    financialReportKinds[reportKind(item)], item.title, item.currency, formatFinancialReportCents(BigInt(item.amountCents), false),
+    String(item.amountCents), new Date(asOf).toISOString(), financialReportPeriods.find(entry => entry.value === period)!.label, scope,
+  ]);
+  return '\uFEFF' + [headers, ...rows].map(row => row.map(csvText).join(';')).join('\r\n') + '\r\n';
+}

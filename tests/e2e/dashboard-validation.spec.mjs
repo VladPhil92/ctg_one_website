@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 test.describe('Dashboard D-01E authenticated validation', () => {
   test.skip(process.env.E2E_AUTHENTICATED !== '1', 'Requires isolated local Supabase.');
@@ -213,12 +214,28 @@ test.describe('Dashboard D-01E authenticated validation', () => {
       items: [
         { id: 'wallet-a', category: 'wallet', title: 'Movimiento de Wallet de prueba', amountCents: 500000, currency: 'COP', direction: 'debit', date },
         { id: 'credit-a', category: 'investment', title: 'Liquidación de inversión de prueba', amountCents: 120000, currency: 'COP', direction: 'credit', date },
-        { id: 'allocation-a', category: 'investment', title: 'Participación en lote de prueba', amountCents: 420000, currency: 'COP', direction: 'neutral', date },
+        { id: 'allocation-a', category: 'investment', title: 'Participación en lote de prueba', amountCents: 420000, currency: 'COP', direction: 'neutral', date: '2026-11-01T15:00:00Z' },
       ],
     } }));
     await page.goto('/dashboard/historial');
     const financialHistory = page.getByRole('region', { name: 'Historial financiero' });
     await expect(financialHistory.getByText('3 de 3 registros consultados.')).toBeVisible();
+    const report = financialHistory.getByRole('region', { name: 'Informe financiero' });
+    await expect(report.getByRole('listitem').filter({ hasText: 'Cargos de Wallet' })).toContainText('5.000,00');
+    await expect(report.getByRole('listitem').filter({ hasText: 'Participaciones registradas' })).toContainText('4.200,00');
+    await financialHistory.getByLabel('Periodo').selectOption('7');
+    await expect(financialHistory.getByText('Participación en lote de prueba')).toHaveCount(0);
+    await expect(report.getByRole('listitem').filter({ hasText: 'Participaciones registradas' })).toHaveCount(0);
+    const downloadPromise = page.waitForEvent('download');
+    await report.getByRole('button', { name: 'Exportar CSV' }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('CTG-One-movimientos-2026-12-19.csv');
+    const exported = await readFile(await download.path(), 'utf8');
+    expect(exported).toContain('Movimiento de Wallet de prueba');
+    expect(exported).toContain('Liquidación de inversión de prueba');
+    expect(exported).not.toContain('Participación en lote de prueba');
+    expect(exported).not.toContain(userId);
+    await financialHistory.getByRole('button', { name: 'Limpiar filtros' }).click();
     await financialHistory.getByRole('button', { name: 'Inversiones' }).click();
     await expect(financialHistory.getByText('Movimiento de Wallet de prueba')).toHaveCount(0);
     await financialHistory.getByLabel('Tipo de movimiento').selectOption('neutral');
@@ -231,6 +248,8 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     foreignHistory = true;
     await financialHistory.getByRole('button', { name: 'Actualizar' }).click();
     await expect(financialHistory.getByRole('alert')).toBeVisible();
+    await expect(report.getByRole('button', { name: 'Exportar CSV' })).toBeDisabled();
+    await expect(report.getByRole('listitem')).toHaveCount(0);
     await expect(financialHistory.getByText('Movimiento de Wallet de prueba')).toHaveCount(0);
     foreignHistory = false;
     await financialHistory.getByRole('button', { name: 'Actualizar' }).click();
