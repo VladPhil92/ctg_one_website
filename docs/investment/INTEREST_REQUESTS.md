@@ -21,3 +21,7 @@ Registro auditable de expresiones de interés en las modalidades del dashboard d
 - Usuario: fichas en `/dashboard/invertir/[modalidad]` y `/dashboard/invertir/solicitudes`.
 - Superadmin: `/admin/inversion/solicitudes` (solo `SUPER_ADMIN`; un único operador, sin segundo aprobador).
 - Invariantes: `scripts/test-investment-interest-requests-invariants.mjs`.
+
+## Email notices (migration 0174)
+
+A visible admin status change enqueues one row in `investment_interest_email_outbox` (unique per event). `scripts/send-interest-emails.mjs` is an on-demand, service-role worker that leases rows and sends a generic notice through Resend; it carries no notes or amounts. It exits without claiming anything unless `RESEND_API_KEY` and `INTEREST_EMAIL_FROM` are set. Retries back off 5 minutes; after 5 attempts a row becomes `FAILED`. No scheduler is wired yet: run the worker manually or add a cron after the first verified send.

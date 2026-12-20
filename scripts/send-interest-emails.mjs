@@ -1,0 +1,52 @@
+// On-demand worker: sends the generic "your request changed" email for visible
+// admin status changes. Service-role only. Fails closed without a provider key.
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const resendKey = process.env.RESEND_API_KEY;
+const from = process.env.INTEREST_EMAIL_FROM;
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://ctgone.com').replace(/\/$/, '');
+
+if (!supabaseUrl || !serviceRoleKey) {
+  console.error('Interest email worker requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
+  process.exit(1);
+}
+if (!resendKey || !from) {
+  console.error('Interest email worker requires RESEND_API_KEY and INTEREST_EMAIL_FROM; nothing was claimed or sent.');
+  process.exit(1);
+}
+
+const limit = Number.parseInt(process.env.INTEREST_EMAIL_BATCH_SIZE ?? '25', 10);
+if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('INTEREST_EMAIL_BATCH_SIZE must be 1-100.');
+
+const client = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
+const { data: claims, error } = await client.rpc('claim_investment_interest_emails', { p_limit: limit, p_lease_seconds: 120 });
+if (error) throw error;
+
+let sent = 0;
+let failed = 0;
+for (const c of claims ?? []) {
+  try {
+    const { data: u, error: ue } = await client.auth.admin.getUserById(c.recipient_user_id);
+    const to = u?.user?.email;
+    if (ue || !to) throw new Error('recipient email unavailable');
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `interest-email-${c.id}` },
+      body: JSON.stringify({
+        from, to: [to],
+        subject: 'Hay novedades en tu solicitud de inversión | CTG One',
+        text: `Hola,\n\nTu solicitud de inversión tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/invertir\n\nCTG One`,
+      }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(`provider HTTP ${res.status}`);
+    await client.rpc('complete_investment_interest_email', { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: body?.id ?? null });
+    sent += 1;
+  } catch (e) {
+    failed += 1;
+    await client.rpc('fail_investment_interest_email', { p_id: c.id, p_lease_token: c.lease_token, p_error: String(e?.message ?? e).slice(0, 500), p_retry_after_seconds: 300 });
+  }
+}
+console.log(JSON.stringify({ event: 'interest_email_run', claimed: (claims ?? []).length, sent, failed }));
