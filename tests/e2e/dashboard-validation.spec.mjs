@@ -184,7 +184,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await expect(page.getByText('123 pts', { exact: true }).first()).toBeVisible();
     foreignRewards = true;
     await page.getByRole('button', { name: 'Actualizar Rewards' }).click();
-    await expect(page.getByRole('alert')).toContainText('No pudimos verificar tu cuenta Rewards');
+    await expect(page.getByRole('alert').filter({ hasText: 'No pudimos verificar tu cuenta Rewards' })).toBeVisible();
     await expect(page.getByText('123 pts', { exact: true })).toHaveCount(0);
     foreignRewards = false;
     await page.getByRole('button', { name: 'Actualizar Rewards' }).click();
@@ -201,7 +201,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await expect(page.getByText(/98[.\s]765/)).toBeVisible();
     foreignWallet = true;
     await page.getByRole('button', { name: 'Sincronizar' }).click();
-    await expect(page.getByRole('alert')).toContainText('No fue posible sincronizar tu billetera');
+    await expect(page.getByRole('alert').filter({ hasText: 'No fue posible sincronizar tu billetera' })).toBeVisible();
     await expect(page.getByText(/98[.\s]765/)).toHaveCount(0);
     foreignWallet = false;
     await page.getByRole('button', { name: 'Sincronizar' }).click();
