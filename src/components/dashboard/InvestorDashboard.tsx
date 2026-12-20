@@ -21,6 +21,7 @@ import { AccountNextAction } from './AccountNextAction';
 import { DashboardShortcuts } from './DashboardShortcuts';
 import { DashboardMobileMenu } from './DashboardMobileMenu';
 import { DashboardNotificationInbox } from './DashboardNotificationInbox';
+import { DashboardInterestPreview } from './DashboardInterestPreview';
 import { DashboardAttentionPanel } from './DashboardAttentionPanel';
 import { buildDashboardAttention } from '@/lib/account/dashboard-attention';
 import { buildDashboardShortcuts } from '@/lib/account/dashboard-shortcuts';
@@ -161,7 +162,10 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             </div>
             </div>
           </section>
-          {preferences.notificationPreview ? <DashboardNotificationInbox key={userId ?? "anonymous"} userId={userId} /> : <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer text-[#e3b653]">Notificaciones</summary><DashboardNotificationInbox key={userId ?? "anonymous"} userId={userId} /></details>}
+          <div className="grid items-start gap-3 xl:grid-cols-2">
+            {preferences.notificationPreview ? <DashboardNotificationInbox key={userId ?? "anonymous"} userId={userId} /> : <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer text-[#e3b653]">Notificaciones</summary><DashboardNotificationInbox key={userId ?? "anonymous"} userId={userId} /></details>}
+            {userId && <DashboardInterestPreview key={`interest-${userId}`} userId={userId} />}
+          </div>
           <DashboardAttentionPanel items={attention} loading={contextsLoading} onRefresh={() => void retry()} />
           <DashboardShortcuts shortcuts={shortcuts} />
           <DashboardFinancialActivity activity={snapshot?.activity} loading={financialStatus === 'loading'} retry={() => void retry()} />

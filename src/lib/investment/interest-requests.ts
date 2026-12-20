@@ -84,3 +84,44 @@ export type InterestRequestView = {
   quotedAmountCop: number | null; termMonths: number | null; message: string | null;
   status: InterestStatus; userNote: string | null; createdAt: string; updatedAt: string; events: InterestEvent[];
 };
+
+// Minimal read model for the dashboard: no amounts, messages or private notes.
+export type InterestPreviewItem = Pick<InterestRequestView, 'id' | 'offeringLabel' | 'status' | 'updatedAt'>;
+export type InterestPreview = {
+  ownerId: string; consulted: number; open: number; closed: number; recent: InterestPreviewItem[];
+};
+const validPreviewItem = (value: unknown): value is InterestPreviewItem => {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.id === 'string' && item.id.length > 0 &&
+    typeof item.offeringLabel === 'string' && item.offeringLabel.trim().length > 0 &&
+    isInterestStatus(item.status) && typeof item.updatedAt === 'string' && Number.isFinite(Date.parse(item.updatedAt));
+};
+
+export function buildInterestPreview(ownerId: string, rows: unknown): InterestPreview | null {
+  if (!ownerId || !Array.isArray(rows) || rows.length > 50) return null;
+  const items: InterestPreviewItem[] = [];
+  const ids = new Set<string>();
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || row.user_id !== ownerId) return null;
+    const item = { id: row.id, offeringLabel: row.offering_label, status: row.status, updatedAt: row.updated_at };
+    if (!validPreviewItem(item) || ids.has(item.id)) return null;
+    ids.add(item.id);
+    items.push(item);
+  }
+  const open = items.filter(item => isOpenInterestStatus(item.status)).length;
+  items.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt) || a.id.localeCompare(b.id));
+  return { ownerId, consulted: items.length, open, closed: items.length - open, recent: items.slice(0, 3) };
+}
+
+export function isInterestPreview(value: unknown, ownerId: string): value is InterestPreview {
+  if (!ownerId || !value || typeof value !== 'object') return false;
+  const data = value as InterestPreview;
+  return data.ownerId === ownerId && Number.isInteger(data.consulted) && data.consulted >= 0 && data.consulted <= 50 &&
+    Number.isInteger(data.open) && data.open >= 0 && Number.isInteger(data.closed) && data.closed >= 0 &&
+    data.open + data.closed === data.consulted && Array.isArray(data.recent) &&
+    data.recent.length === Math.min(data.consulted, 3) && data.recent.every(validPreviewItem) &&
+    new Set(data.recent.map(item => item.id)).size === data.recent.length &&
+    data.recent.filter(item => isOpenInterestStatus(item.status)).length <= data.open &&
+    data.recent.filter(item => !isOpenInterestStatus(item.status)).length <= data.closed;
+}

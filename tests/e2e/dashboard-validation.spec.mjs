@@ -4,6 +4,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
   test.skip(process.env.E2E_AUTHENTICATED !== '1', 'Requires isolated local Supabase.');
 
   test('mobile account journey recovers from read failures without exposing foreign data', async ({ page, request }) => {
+    test.setTimeout(60_000);
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
     expect(url).toBeTruthy();
@@ -43,6 +44,15 @@ test.describe('Dashboard D-01E authenticated validation', () => {
       });
       return route.continue();
     });
+    let previewMode = 'ready';
+    await page.route('**/api/dashboard/investment-interests?view=summary', route => {
+      const ownerId = previewMode === 'foreign' ? 'another-user' : userId;
+      if (previewMode === 'empty') return route.fulfill({ status: 200, json: { ownerId, consulted: 0, open: 0, closed: 0, recent: [] } });
+      return route.fulfill({ status: 200, json: { ownerId, consulted: 2, open: 1, closed: 1, recent: [
+        { id: 'preview-a', offeringLabel: 'Solicitud PISÁO de prueba', status: 'IN_REVIEW', updatedAt: '2026-12-19T15:00:00Z' },
+        { id: 'preview-b', offeringLabel: 'Solicitud CTG de prueba', status: 'WITHDRAWN', updatedAt: '2026-12-18T15:00:00Z' },
+      ] } });
+    });
     await page.goto('/iniciar-sesion?next=/dashboard');
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Contraseña').fill(password);
@@ -53,6 +63,23 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     const security = page.getByRole('region', { name: 'Seguridad de tu cuenta' });
     await expect(security.getByRole('alert')).toBeVisible();
     await expect(security.getByText('Segundo factor verificado')).toHaveCount(0);
+
+    const preview = page.getByRole('region', { name: 'Seguimiento de inversión' });
+    await expect(preview.getByText('Solicitud PISÁO de prueba')).toBeVisible();
+    await expect(preview.getByText('En revisión')).toBeVisible();
+    await expect(preview.getByRole('link', { name: 'Ver mis solicitudes' })).toHaveAttribute('href', '/dashboard/invertir/solicitudes');
+    previewMode = 'foreign';
+    await preview.getByRole('button', { name: 'Actualizar' }).click();
+    await expect(preview.getByRole('alert')).toBeVisible();
+    await expect(preview.getByText('Solicitud PISÁO de prueba')).toHaveCount(0);
+    previewMode = 'empty';
+    await preview.getByRole('button', { name: 'Actualizar' }).click();
+    await expect(preview.getByText('Aún no has registrado solicitudes de inversión.')).toBeVisible();
+    await expect(preview.getByRole('link', { name: 'Explorar oportunidades' })).toBeVisible();
+    previewMode = 'ready';
+    await preview.getByRole('button', { name: 'Actualizar' }).click();
+    await expect(preview.getByText('Solicitud PISÁO de prueba')).toBeVisible();
+
 
     failFinancial = false;
     foreignSecurity = false;
