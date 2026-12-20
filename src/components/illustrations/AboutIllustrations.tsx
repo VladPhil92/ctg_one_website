@@ -172,3 +172,44 @@ export const OperatingLoop: React.FC<{ className?: string }> = ({ className }) =
     })}
   </svg>
 );
+
+/** Schematic (not cartographic) link between the administrative HQ and the second office. */
+export const OfficesLink: React.FC<{ className?: string; count: number }> = ({ className, count }) => (
+  <svg viewBox="0 0 600 260" className={className} aria-hidden="true" fill="none">
+    <defs>
+      <linearGradient id="of-arc" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor={GOLD} stopOpacity="0.9" />
+        <stop offset="1" stopColor={GOLD} stopOpacity="0.35" />
+      </linearGradient>
+    </defs>
+    {Array.from({ length: 9 }).map((_, r) =>
+      Array.from({ length: 21 }).map((__, c) => (
+        <circle key={`${r}-${c}`} cx={20 + c * 28} cy={20 + r * 27} r="1.4" fill="rgba(255,255,255,0.12)" />
+      )),
+    )}
+    <path d="M110 170 C 220 30, 400 30, 500 90" stroke="url(#of-arc)" strokeWidth="1.6" strokeDasharray="5 7" />
+    {[[110, 170], [500, 90]].slice(0, Math.max(2, count)).map(([x, y], i) => (
+      <g key={i}>
+        <circle cx={x} cy={y} r="30" fill="rgba(212,162,89,0.08)" className="about-pulse" style={{ animationDelay: `${i * 0.8}s` }} />
+        <circle cx={x} cy={y} r="14" fill="#0a0a0a" stroke={GOLD} strokeWidth="1.4" />
+        <circle cx={x} cy={y} r="5" fill={GOLD} />
+      </g>
+    ))}
+  </svg>
+);
+
+/** Layered architecture diagram used beside the maturity cards. */
+export const ArchitectureStack: React.FC<{ className?: string }> = ({ className }) => (
+  <svg viewBox="0 0 320 220" className={className} aria-hidden="true" fill="none">
+    {[0, 1, 2].map((i) => {
+      const y = 150 - i * 52;
+      return (
+        <g key={i} className="about-float" style={{ animationDelay: `${i * 0.6}s` }}>
+          <path d={`M160 ${y - 40} L280 ${y} L160 ${y + 40} L40 ${y} Z`} fill="rgba(212,162,89,0.07)" stroke={i === 2 ? GOLD : GOLD_SOFT} />
+          <path d={`M40 ${y} L160 ${y + 40} L160 ${y + 52} L40 ${y + 12} Z M280 ${y} L160 ${y + 40} L160 ${y + 52} L280 ${y + 12} Z`} fill="rgba(212,162,89,0.05)" stroke="rgba(212,162,89,0.2)" />
+          <circle cx="160" cy={y} r="3.5" fill={GOLD} />
+        </g>
+      );
+    })}
+  </svg>
+);

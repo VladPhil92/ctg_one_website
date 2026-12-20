@@ -5,7 +5,8 @@ import { Container } from '@/components/ui';
 import { FadeInSection } from '@/components/ui/FadeInSection';
 import { Badge } from '@/components/ui/Badge';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { OPERATING_BUSINESS_UNIT_COUNT } from '@/data/content';
+import { OPERATING_BUSINESS_UNIT_COUNT, OPERATING_BUSINESS_UNITS } from '@/data/content';
+import config from '@/config/config.json';
 import { getCapabilityProof, type ProofStatus } from '@/data/technology-proof';
 import {
   Activity,
@@ -17,15 +18,20 @@ import {
   Database,
   GitBranch,
   Layers3,
+  Building2,
+  MapPin,
   Network,
   ShieldCheck,
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { CapabilityArt, HeroPlatformIllustration, OperatingLoop } from '@/components/illustrations/AboutIllustrations';
+import { ArchitectureStack, CapabilityArt, HeroPlatformIllustration, OfficesLink, OperatingLoop } from '@/components/illustrations/AboutIllustrations';
 
 type Maturity = ProofStatus;
+
+const offices = config.contact.offices;
+const HQ = offices.find((office) => office.administrative) ?? offices[0];
 
 type Capability = {
   icon: LucideIcon;
@@ -67,7 +73,7 @@ export const AboutSection: React.FC = () => {
           [String(OPERATING_BUSINESS_UNIT_COUNT), 'Negocios operativos'],
           ['2024', 'Fundación'],
           ['1', 'Tecnología compartida'],
-          ['Cartagena', 'Base operativa'],
+          [String(offices.length), offices.length === 1 ? 'Sede' : 'Sedes'],
         ],
         capabilitiesBadge: 'Capacidades verificables',
         capabilitiesTitle: 'De la necesidad operativa al',
@@ -87,6 +93,17 @@ export const AboutSection: React.FC = () => {
         principle:
           'Nuestra credibilidad tecnológica depende de una regla simple: lo que mostramos como activo debe poder demostrarse en código, infraestructura o producto funcionando.',
         explore: 'Explorar tecnología',
+        ecoBadge: 'Ecosistema',
+        ecoTitle: 'Las empresas donde',
+        ecoHighlight: 'la tecnología se prueba primero.',
+        ecoText: 'Cada unidad es un entorno operativo real. La lista se alimenta del registro canónico de unidades del sitio, de modo que se mantiene al día con el resto de ctgone.com.',
+        officesBadge: 'Sedes',
+        officesTitle: 'Presencia en',
+        officesHighlight: 'dos ciudades de Colombia.',
+        officesText: 'Sede administrativa en Cartagena y una segunda sede en Floridablanca, Santander. Datos tomados de la configuración oficial de contacto del sitio.',
+        hqLabel: 'Sede administrativa',
+        officeLabel: 'Sede',
+        shown: 'Unidades operativas',
       }
     : {
         badge: 'About · CTG One Technology',
@@ -101,7 +118,7 @@ export const AboutSection: React.FC = () => {
           [String(OPERATING_BUSINESS_UNIT_COUNT), 'Operating businesses'],
           ['2024', 'Founded'],
           ['1', 'Shared technology'],
-          ['Cartagena', 'Operating base'],
+          [String(offices.length), offices.length === 1 ? 'Office' : 'Offices'],
         ],
         capabilitiesBadge: 'Verifiable capabilities',
         capabilitiesTitle: 'From operating need to',
@@ -121,6 +138,17 @@ export const AboutSection: React.FC = () => {
         principle:
           'Our technology credibility depends on a simple rule: anything presented as live must be demonstrable in code, infrastructure, or a working product.',
         explore: 'Explore technology',
+        ecoBadge: 'Ecosystem',
+        ecoTitle: 'The businesses where',
+        ecoHighlight: 'technology is tested first.',
+        ecoText: 'Each unit is a real operating environment. The list is fed by the site\'s canonical unit registry, so it stays in sync with the rest of ctgone.com.',
+        officesBadge: 'Offices',
+        officesTitle: 'Presence in',
+        officesHighlight: 'two Colombian cities.',
+        officesText: 'Administrative headquarters in Cartagena and a second office in Floridablanca, Santander. Data comes from the site\'s official contact configuration.',
+        hqLabel: 'Administrative headquarters',
+        officeLabel: 'Office',
+        shown: 'Operating units',
       };
 
   const capabilities: Capability[] = es
@@ -245,7 +273,7 @@ export const AboutSection: React.FC = () => {
 
       <div className="relative pt-10 sm:pt-16 md:pt-20 pb-20 sm:pb-28 md:pb-32">
         <Container>
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-20 items-center min-h-[560px]">
+          <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-12 items-center">
             <FadeInSection direction="left">
               <div>
                 <Badge variant="accent" className="mb-7">{copy.badge}</Badge>
@@ -253,19 +281,17 @@ export const AboutSection: React.FC = () => {
                   <span className="w-8 h-px bg-accent/60" />
                   <span className="text-[11px] sm:text-xs uppercase tracking-[0.18em] text-text-dim">{copy.eyebrow}</span>
                 </div>
-                <h1 className="font-outfit font-semibold text-4xl sm:text-5xl md:text-6xl xl:text-[4.7rem] leading-[1.02] tracking-[-0.04em] max-w-4xl">
+                <h1 className="font-outfit font-semibold text-4xl sm:text-5xl md:text-6xl xl:text-[4.2rem] leading-[1.03] tracking-[-0.04em] max-w-3xl mb-8">
                   <span className="text-white">{copy.title}</span>{' '}
                   <span className="text-accent">{copy.titleHighlight}</span>
                 </h1>
+                <p className="text-sm sm:text-base text-text-secondary leading-relaxed mb-5 max-w-2xl">{copy.intro}</p>
+                <p className="text-xs sm:text-sm text-text-muted leading-relaxed max-w-2xl">{copy.secondary}</p>
               </div>
             </FadeInSection>
 
             <FadeInSection direction="right" delay={0.12}>
-              <div className="lg:pb-3">
-                <p className="text-sm sm:text-base text-text-secondary leading-relaxed mb-5">{copy.intro}</p>
-                <p className="text-xs sm:text-sm text-text-muted leading-relaxed">{copy.secondary}</p>
-                <HeroPlatformIllustration className="hidden lg:block w-full max-w-[380px] mt-6 ml-auto" />
-              </div>
+              <HeroPlatformIllustration className="w-full max-w-[520px] mx-auto drop-shadow-[0_0_60px_rgba(212,162,89,0.18)]" />
             </FadeInSection>
           </div>
 
@@ -301,9 +327,9 @@ export const AboutSection: React.FC = () => {
               const Icon = capability.icon;
               return (
                 <FadeInSection key={capability.title} delay={0.04 + index * 0.05}>
-                  <div className="group relative h-full min-h-[420px] p-7 sm:p-8 border-b border-r border-white/[0.045] hover:bg-accent/[0.025] transition-colors duration-500 overflow-hidden">
+                  <div className="group relative h-full min-h-[460px] p-7 sm:p-8 border-b border-r border-white/[0.045] hover:bg-accent/[0.025] transition-colors duration-500 overflow-hidden">
                     <div className="absolute top-0 right-0 w-28 h-28 rounded-full translate-x-1/2 -translate-y-1/2 border border-accent/[0.08] group-hover:scale-125 transition-transform duration-700" />
-                    <div className="relative mb-6 h-28 rounded-xl border border-white/[0.05] bg-gradient-to-br from-accent/[0.07] via-transparent to-black/30 overflow-hidden transition-transform duration-500 group-hover:-translate-y-0.5">
+                    <div className="relative mb-6 h-40 rounded-xl border border-white/[0.05] bg-gradient-to-br from-accent/[0.07] via-transparent to-black/30 overflow-hidden transition-transform duration-500 group-hover:-translate-y-0.5">
                       <div className="absolute inset-0 opacity-[0.35]" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
                       <CapabilityArt kind={capability.art} className="relative h-full w-full p-2" />
                     </div>
@@ -368,7 +394,68 @@ export const AboutSection: React.FC = () => {
         </Container>
       </div>
 
+      <div className="relative py-20 sm:py-28 md:py-32 border-t border-white/[0.035]">
+        <Container>
+          <FadeInSection>
+            <div className="max-w-3xl mb-12">
+              <Badge variant="accent" className="mb-6">{copy.ecoBadge}</Badge>
+              <h2 className="font-outfit font-semibold text-3xl sm:text-4xl md:text-5xl tracking-[-0.035em] leading-[1.05] mb-6">
+                <span className="text-white">{copy.ecoTitle}</span>{' '}
+                <span className="text-accent">{copy.ecoHighlight}</span>
+              </h2>
+              <p className="text-sm sm:text-base text-text-muted leading-relaxed max-w-2xl">{copy.ecoText}</p>
+            </div>
+          </FadeInSection>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {OPERATING_BUSINESS_UNITS.map((unit, index) => (
+              <FadeInSection key={unit.id} delay={0.03 + index * 0.03}>
+                <div className="group relative h-full flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.012] p-5 overflow-hidden hover:border-accent/25 transition-colors duration-500">
+                  <span className="absolute -right-8 -top-8 w-24 h-24 rounded-full blur-2xl opacity-20 group-hover:opacity-40 transition-opacity" style={{ background: unit.color }} aria-hidden="true" />
+                  <span className="relative w-12 h-12 shrink-0 rounded-2xl border flex items-center justify-center" style={{ borderColor: `${unit.color}55`, background: `${unit.color}14`, color: unit.color }}>
+                    <Building2 size={20} strokeWidth={1.4} />
+                  </span>
+                  <span className="relative text-sm sm:text-base font-outfit text-white leading-snug">{unit.name}</span>
+                </div>
+              </FadeInSection>
+            ))}
+          </div>
+        </Container>
+      </div>
+
       <div className="relative py-20 sm:py-28 md:py-32 bg-bg-secondary border-t border-white/[0.035]">
+        <Container>
+          <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-16 items-center">
+            <FadeInSection direction="left">
+              <div>
+                <Badge variant="accent" className="mb-6">{copy.officesBadge}</Badge>
+                <h2 className="font-outfit font-semibold text-3xl sm:text-4xl md:text-5xl tracking-[-0.035em] leading-[1.05] mb-6">
+                  <span className="text-white">{copy.officesTitle}</span>{' '}
+                  <span className="text-accent">{copy.officesHighlight}</span>
+                </h2>
+                <p className="text-sm sm:text-base text-text-muted leading-relaxed mb-8">{copy.officesText}</p>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {offices.map((office) => (
+                    <div key={office.city} className="rounded-2xl border border-white/[0.06] bg-black/20 p-5">
+                      <div className="flex items-center gap-2 mb-3 text-accent">
+                        <MapPin size={16} strokeWidth={1.5} />
+                        <span className="text-[11px] uppercase tracking-[0.14em]">{office === HQ ? copy.hqLabel : copy.officeLabel}</span>
+                      </div>
+                      <div className="font-outfit text-xl text-white">{office.city}</div>
+                      <div className="text-xs text-text-dim mt-1">{office.department}</div>
+                      <div className="text-xs text-text-muted mt-3 leading-relaxed">{office.address}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </FadeInSection>
+            <FadeInSection direction="right" delay={0.12}>
+              <OfficesLink count={offices.length} className="w-full rounded-3xl border border-white/[0.05] bg-gradient-to-br from-accent/[0.05] to-transparent" />
+            </FadeInSection>
+          </div>
+        </Container>
+      </div>
+
+      <div className="relative py-20 sm:py-28 md:py-32 border-t border-white/[0.035]">
         <Container>
           <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-20 items-start">
             <FadeInSection direction="left">
@@ -376,6 +463,7 @@ export const AboutSection: React.FC = () => {
                 <Badge variant="accent" className="mb-6">{copy.stackBadge}</Badge>
                 <h2 className="font-outfit font-semibold text-3xl sm:text-4xl md:text-[2.8rem] tracking-[-0.035em] leading-[1.07] text-white mb-6">{copy.stackTitle}</h2>
                 <p className="text-sm sm:text-base text-text-muted leading-relaxed mb-8">{copy.stackText}</p>
+                <ArchitectureStack className="w-full max-w-[300px] mb-6 opacity-90" />
                 <Link href="/services" className="inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-[0.12em] text-accent hover:text-white transition-colors">
                   {copy.explore}
                   <ArrowUpRight size={14} />
@@ -386,7 +474,7 @@ export const AboutSection: React.FC = () => {
             <div className="grid sm:grid-cols-2 gap-px rounded-xl overflow-hidden border border-white/[0.045] bg-white/[0.04]">
               {architecture.map(({ icon: Icon, label, status }, index) => (
                 <FadeInSection key={label} delay={0.05 + index * 0.05}>
-                  <div className="group bg-bg-secondary p-6 sm:p-7 min-h-[150px] hover:bg-accent/[0.025] transition-colors duration-500">
+                  <div className="group bg-bg-primary p-6 sm:p-7 min-h-[150px] hover:bg-accent/[0.025] transition-colors duration-500">
                     <div className="flex items-start justify-between gap-3 mb-5">
                       <span className="w-10 h-10 rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.14] to-transparent flex items-center justify-center shadow-[0_0_22px_rgba(212,162,89,0.1)] group-hover:scale-105 transition-transform duration-500">
                         <Icon size={20} className="text-accent" strokeWidth={1.4} />
