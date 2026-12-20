@@ -1,31 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useOwnerScopedRead } from '@/hooks/useOwnerScopedRead';
+import { PortfolioTracking } from './PortfolioTracking';
 import { ArrowRight, BarChart3, RefreshCw, Search } from 'lucide-react';
-import { isPortfolioSnapshot, normalizePortfolioSearch, type PortfolioSnapshot } from '@/lib/account/portfolio';
+import { parsePortfolioSnapshot, normalizePortfolioSearch } from '@/lib/account/portfolio';
 import { formatCents } from '@/lib/format';
 
 export function DashboardPortfolio({ ownerId }: { ownerId: string }) {
-  const [snapshot, setSnapshot] = useState<PortfolioSnapshot | null>(null);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const { userId, isLoading } = useAuth();
+  const owner = !isLoading && userId === ownerId ? ownerId : null;
+  const { state, refresh } = useOwnerScopedRead(owner, '/api/dashboard/portfolio', parsePortfolioSnapshot);
+  const snapshot = state.data;
+  const error = state.status === 'error';
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'capital' | 'code'>('capital');
-  useEffect(() => {
-    const controller = new AbortController();
-    setSnapshot(null);
-    setError(false);
-    void (async () => {
-      try {
-        const response = await fetch('/api/dashboard/portfolio', { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
-        const data: unknown = await response.json();
-        if (!response.ok || !isPortfolioSnapshot(data, ownerId)) throw new Error('Invalid portfolio');
-        if (!controller.signal.aborted) setSnapshot(data);
-      } catch { if (!controller.signal.aborted) setError(true); }
-    })();
-    return () => controller.abort();
-  }, [ownerId, attempt]);
 
   const term = normalizePortfolioSearch(query);
   return <section aria-labelledby="portfolio-title">
@@ -36,9 +27,10 @@ export function DashboardPortfolio({ ownerId }: { ownerId: string }) {
     </div>
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
       <p className="text-xs text-white/60">{snapshot ? 'Consulta: ' + new Date(snapshot.asOf).toLocaleString('es-CO', { timeZone: 'America/Bogota' }) : 'Estado del portafolio'}</p>
-      <button type="button" onClick={() => setAttempt(n => n + 1)} disabled={!snapshot && !error}
+      <button type="button" onClick={refresh} disabled={!snapshot && !error}
         className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653] disabled:opacity-50"><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>
     </div>
+    {snapshot && <PortfolioTracking snapshot={snapshot} />}
     {error ? <p role="alert" className="rounded-xl border border-amber-400/30 p-4 text-sm text-amber-200">No fue posible confirmar el portafolio. Usa Actualizar para reintentar.</p>
       : !snapshot ? <p role="status" className="text-sm text-white/65">Consultando participaciones…</p>
       : snapshot.businesses.length === 0 ? <div className="rounded-2xl border border-white/10 bg-[#101315] p-5">
@@ -76,6 +68,6 @@ export function DashboardPortfolio({ ownerId }: { ownerId: string }) {
           </article>;
         })}
       </>}
-    <p className="mt-4 text-xs leading-5 text-white/55">El capital corresponde a asignaciones registradas. Los saldos de Wallet y los resultados de liquidación se consultan por separado. Otros negocios aparecerán cuando dispongan de una fuente de asignaciones integrada.</p>
+    <p className="mt-4 text-xs leading-5 text-white/55">El capital corresponde a asignaciones registradas. Los saldos de Wallet y los registros de liquidación se mantienen separados. Otros negocios aparecerán cuando dispongan de una fuente de asignaciones integrada.</p>
   </section>;
 }

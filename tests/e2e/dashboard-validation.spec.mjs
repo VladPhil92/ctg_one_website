@@ -21,7 +21,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     expect(userId).toBeTruthy();
 
     // The browser starts without a session. Protected reads must reject it.
-    for (const endpoint of ['/api/rewards/account', '/api/wallet/overview', '/api/dashboard/topups?view=summary', '/api/dashboard/preferences', '/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/activity', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
+    for (const endpoint of ['/api/rewards/account', '/api/wallet/overview', '/api/dashboard/topups?view=summary', '/api/dashboard/preferences', '/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/activity', '/api/dashboard/portfolio', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
       const response = await request.get(endpoint);
       expect(response.status()).toBe(401);
       expect(response.headers()['cache-control']).toContain('no-store');
@@ -208,6 +208,47 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     }
     expect(realHistory.status()).toBe(200);
     expect((await realHistory.json()).ownerId).toBe(userId);
+    const realPortfolio = await page.request.get('/api/dashboard/portfolio');
+    expect(realPortfolio.status()).toBe(200);
+    const portfolioData = await realPortfolio.json();
+    expect(portfolioData.ownerId).toBe(userId);
+    expect(portfolioData.tracking.state).toBe('ready');
+
+    let portfolioMode = 'ready';
+    await page.route('**/api/dashboard/portfolio', route => route.fulfill({ status: 200, json: {
+      ownerId: portfolioMode === 'foreign' ? 'another-user' : userId, asOf: date,
+      businesses: [{ key: 'ctg-craft-beer', name: 'CTG Craft Beer', capitalCents: 500000, allocations: 2, lots: [
+        { id: 'lot-1', code: 'L-1', style: 'Porter', capitalCents: 300000, allocations: 1 },
+        { id: 'lot-2', code: 'L-2', style: 'Red', capitalCents: 200000, allocations: 1 },
+      ] }],
+      tracking: portfolioMode === 'error' ? { state: 'error' } : { state: 'ready', groups: [
+        { lotId: 'lot-1', capitalCents: 300000, settlementCents: 125000, settlementCount: 1, months: [{ month: '2026-12', capitalCents: 300000, settlementCents: 125000 }] },
+        { lotId: 'lot-2', capitalCents: 200000, settlementCents: 0, settlementCount: 0, months: [] },
+        { lotId: null, capitalCents: 0, settlementCents: 50000, settlementCount: 1, months: [{ month: '2026-12', capitalCents: 0, settlementCents: 50000 }] },
+      ] },
+    } }));
+    await page.goto('/dashboard/portafolio');
+    const tracking = page.getByRole('region', { name: 'Seguimiento de inversiones' });
+    await expect(tracking.getByText('5.000,00 COP', { exact: true })).toBeVisible();
+    await expect(tracking.getByText('1.750,00 COP', { exact: true }).first()).toBeVisible();
+    await tracking.getByLabel('Inversión').selectOption('lot-1');
+    await expect(tracking.getByText('3.000,00 COP', { exact: true }).first()).toBeVisible();
+    await expect(tracking.getByText('1.250,00 COP', { exact: true }).first()).toBeVisible();
+    await tracking.getByLabel('Inversión').selectOption('unlinked');
+    await expect(tracking.getByText('500,00 COP', { exact: true }).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+    portfolioMode = 'foreign';
+    await page.getByRole('button', { name: 'Actualizar', exact: true }).click();
+    await expect(page.getByText('No fue posible confirmar el portafolio.', { exact: false })).toBeVisible();
+    await expect(tracking).toHaveCount(0);
+    portfolioMode = 'error';
+    await page.getByRole('button', { name: 'Actualizar', exact: true }).click();
+    await expect(tracking.getByRole('alert')).toBeVisible();
+    await expect(page.getByText('L-1', { exact: true })).toBeVisible();
+    portfolioMode = 'ready';
+    await page.getByRole('button', { name: 'Actualizar', exact: true }).click();
+    await expect(tracking.getByText('5.000,00 COP', { exact: true })).toBeVisible();
+
     let foreignHistory = false;
     await page.route('**/api/dashboard/activity', route => route.fulfill({ status: 200, json: {
       ownerId: foreignHistory ? 'another-user' : userId, asOf: date, hasMore: false,
