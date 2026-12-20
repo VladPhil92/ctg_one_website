@@ -65,7 +65,7 @@ export const ContactSection: React.FC = () => {
               <div className="flex flex-col items-center text-center">
                 <Phone size={20} className="text-accent mb-4" strokeWidth={1.5} />
                 <h3 className="text-[11px] uppercase tracking-[0.15em] text-text-dim mb-3 font-medium">{copy.phoneLabel}</h3>
-                <a href={`tel:${CONTACT.phone}`} className="text-[13px] md:text-sm text-text-secondary hover:text-white transition-colors duration-500">{CONTACT.phone}</a>
+                <a href={`tel:${CONTACT.phone.replace(/[^+\d]/g, "")}`} className="text-[13px] md:text-sm text-text-secondary hover:text-white transition-colors duration-500">{CONTACT.phone}</a>
               </div>
               <div className="flex flex-col items-center text-center">
                 <MapPin size={20} className="text-accent mb-4" strokeWidth={1.5} />

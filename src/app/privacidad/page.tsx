@@ -102,7 +102,7 @@ export default function PrivacidadPage() {
                   <ul>{CONTACT.offices.map(office => <li key={office.city}>{office.city} · {office.address}</li>)}</ul>
                 </li>
                 <li><strong className="text-text-secondary">Correo electrónico:</strong> direccion@ctgone.com</li>
-                <li><strong className="text-text-secondary">Teléfono:</strong> +57 (5) 6661 7000</li>
+                <li><strong className="text-text-secondary">Teléfono:</strong> +57 318 642 8218</li>
                 <li><strong className="text-text-secondary">Sitio web:</strong> www.ctgone.com</li>
               </ul>
             </div>
@@ -330,7 +330,7 @@ export default function PrivacidadPage() {
                 <li><strong className="text-text-secondary">Correo electrónico:</strong>{' '}
                   <a href="mailto:direccion@ctgone.com" style={{ color: 'var(--accent)' }}>direccion@ctgone.com</a>
                 </li>
-                <li><strong className="text-text-secondary">Teléfono:</strong> +57 (5) 6661 7000</li>
+                <li><strong className="text-text-secondary">Teléfono:</strong> +57 318 642 8218</li>
                 <li><strong className="text-text-secondary">Oficinas de contacto:</strong>
                   <ul>{CONTACT.offices.map(office => <li key={office.city}>{office.city} · {office.address}</li>)}</ul>
                 </li>
