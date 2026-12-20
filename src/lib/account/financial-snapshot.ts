@@ -56,3 +56,75 @@ export function isDashboardFinancialSnapshot(value: unknown): value is Dashboard
       (item.direction === 'credit' || item.direction === 'debit' || item.direction === 'neutral') &&
       cents(item.amountCents) && currency(item.currency) && date(item.date));
 }
+
+export const FINANCIAL_HISTORY_LIMIT = 100;
+export type FinancialHistory = { ownerId: string; asOf: string; items: DashboardFinancialActivity[]; hasMore: boolean };
+export type FinancialHistoryRows = {
+  ledger: Array<{ id: string; user_id: string; status: string; currency: string; amount_cents: unknown; direction: string; occurred_at: string }>;
+  credits: Array<{ id: string; participant_user_id: string; entry_type: string; amount_cents: unknown; created_at: string }>;
+  allocations: Array<{ id: string; participant_user_id: string; is_ctg_internal: boolean; capital_committed_cents: unknown; created_at: string; lot: unknown }>;
+};
+
+function validFinancialHistoryItem(item: DashboardFinancialActivity): boolean {
+  if (!item || typeof item.id !== 'string' || !item.id || typeof item.title !== 'string' || !item.title ||
+      typeof item.amountCents !== 'number' || safeNonnegativeCents(item.amountCents) === null ||
+      typeof item.currency !== 'string' || !/^[A-Z]{3}$/.test(item.currency) ||
+      typeof item.date !== 'string' || !Number.isFinite(Date.parse(item.date))) return false;
+  return (item.category === 'wallet' && item.id.startsWith('wallet-') && (item.direction === 'credit' || item.direction === 'debit')) ||
+    (item.category === 'investment' && item.currency === 'COP' &&
+      ((item.id.startsWith('credit-') && item.direction === 'credit' && item.amountCents > 0) ||
+       (item.id.startsWith('allocation-') && item.direction === 'neutral')));
+}
+
+/** Read-only bounded union of canonical domains; does not sum them or infer a balance. */
+export function buildFinancialHistory(rows: FinancialHistoryRows, ownerId: string, asOf: string): FinancialHistory | null {
+  if (!ownerId || !Number.isFinite(Date.parse(asOf)) ||
+      [rows.ledger, rows.credits, rows.allocations].some(list => !Array.isArray(list) || list.length > FINANCIAL_HISTORY_LIMIT + 1)) return null;
+  const items: DashboardFinancialActivity[] = [];
+  const seen = new Set<string>();
+  const add = (id: string, item: Omit<DashboardFinancialActivity, 'id'>, prefix: string) => {
+    if (typeof id !== 'string' || !id) return false;
+    const candidate = { ...item, id: prefix + id };
+    if (seen.has(candidate.id) || !validFinancialHistoryItem(candidate)) return false;
+    seen.add(candidate.id);
+    items.push(candidate);
+    return true;
+  };
+  for (const row of rows.ledger) {
+    const amountCents = safeNonnegativeCents(row.amount_cents);
+    if (row.user_id !== ownerId || row.status !== 'posted' || amountCents === null ||
+        (row.direction !== 'credit' && row.direction !== 'debit') ||
+        !add(row.id, { category: 'wallet', title: 'Movimiento de Wallet', amountCents, direction: row.direction, currency: row.currency, date: row.occurred_at }, 'wallet-')) return null;
+  }
+  for (const row of rows.credits) {
+    const amountCents = safeNonnegativeCents(row.amount_cents);
+    if (row.participant_user_id !== ownerId || row.entry_type !== 'SETTLEMENT_CREDIT' || amountCents === null ||
+        !add(row.id, { category: 'investment', title: 'Liquidación de inversión', amountCents, direction: 'credit', currency: 'COP', date: row.created_at }, 'credit-')) return null;
+  }
+  for (const row of rows.allocations) {
+    const amountCents = safeNonnegativeCents(row.capital_committed_cents);
+    const lot = row.lot as { beer_style?: unknown } | null;
+    if (row.participant_user_id !== ownerId || row.is_ctg_internal !== false || amountCents === null ||
+        !add(row.id, { category: 'investment', title: typeof lot?.beer_style === 'string' && lot.beer_style ? 'CTG Craft Beer · ' + lot.beer_style : 'Participación en lote',
+          amountCents, direction: 'neutral', currency: 'COP', date: row.created_at }, 'allocation-')) return null;
+  }
+  return { ownerId, asOf, items: mergeFinancialActivity(items, FINANCIAL_HISTORY_LIMIT), hasMore: items.length > FINANCIAL_HISTORY_LIMIT };
+}
+
+export function parseFinancialHistory(value: unknown, ownerId: string): FinancialHistory | null {
+  if (!value || typeof value !== 'object') return null;
+  const history = value as FinancialHistory;
+  if (history.ownerId !== ownerId || typeof history.asOf !== 'string' || !Number.isFinite(Date.parse(history.asOf)) ||
+      typeof history.hasMore !== 'boolean' || !Array.isArray(history.items) || history.items.length > FINANCIAL_HISTORY_LIMIT ||
+      (history.hasMore && history.items.length !== FINANCIAL_HISTORY_LIMIT) || !history.items.every(validFinancialHistoryItem) ||
+      new Set(history.items.map(item => item.id)).size !== history.items.length) return null;
+  const items = mergeFinancialActivity(history.items, FINANCIAL_HISTORY_LIMIT);
+  return { ownerId, asOf: history.asOf, hasMore: history.hasMore, items };
+}
+
+export function filterFinancialHistory(items: DashboardFinancialActivity[], category: 'all' | 'wallet' | 'investment', direction: 'all' | DashboardFinancialActivity['direction'], query: string) {
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-CO').trim();
+  const term = normalize(query);
+  return items.filter(item => (category === 'all' || item.category === category) &&
+    (direction === 'all' || item.direction === direction) && (!term || normalize(item.title + ' ' + item.currency).includes(term)));
+}
