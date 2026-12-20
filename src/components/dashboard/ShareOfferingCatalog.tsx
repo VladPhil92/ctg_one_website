@@ -5,6 +5,7 @@ import { Mail, Calculator, Building2 } from 'lucide-react';
 import { shareOfferings, parseShareTenths, sharePriceCOP, formatSharePercent } from '@/lib/investment/share-offerings';
 import { OfferingGallery } from './OfferingGallery';
 import { inquirySubject } from '@/lib/investment/commercial-fiches';
+import { InterestRequestForm } from './InterestRequestForm';
 
 type Offering = (typeof shareOfferings)[number];
 const cop = (amount: number) => `COP ${amount.toLocaleString('es-CO')}`;
@@ -45,7 +46,9 @@ function ShareCard({ offer, email }: { offer: Offering; email: string }) {
       </p>
       <div className="mt-4"><p className="text-xs text-white/60">Importe calculado</p>
         <p className="mt-1 font-outfit text-2xl font-semibold" aria-live="polite">{amount === null ? '—' : cop(amount)}</p></div>
-      {tenths !== null && <a href={href} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]"><Mail size={16} /> Solicitar adquisición</a>}
+      <InterestRequestForm modality="acciones" label="Registrar solicitud" disabled={tenths === null}
+        selection={{ offering: offer.id, percentage }} />
+      {tenths !== null && <a href={href} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><Mail size={16} aria-hidden="true" /> O consultar por correo</a>}
     </div>
   </article>;
 }

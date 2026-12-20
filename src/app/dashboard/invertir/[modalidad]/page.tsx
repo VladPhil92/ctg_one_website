@@ -7,6 +7,8 @@ import { CONTACT } from '@/data/content';
 import { parseFinancingSelection } from '@/lib/investment/private-financing';
 import { PrivateFinancingSimulator } from '@/components/investment/PrivateFinancingSimulator';
 import { ShareOfferingCatalog } from '@/components/dashboard/ShareOfferingCatalog';
+import { InterestRequestForm } from '@/components/dashboard/InterestRequestForm';
+import { FinancingInterestRequest } from '@/components/dashboard/FinancingInterestRequest';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Detalle de inversión | CTG One', robots: { index: false, follow: false } };
@@ -29,20 +31,24 @@ export default async function CommercialFichePage({ params, searchParams }: { pa
   return (
     <main className="min-h-screen bg-[#080a0c] px-4 py-8 text-white sm:px-8">
       <div className="mx-auto max-w-3xl">
-        <Link href="/dashboard/invertir" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]"><ArrowLeft size={18} /> Todas las modalidades</Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/dashboard/invertir" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]"><ArrowLeft size={18} /> Todas las modalidades</Link>
+          <Link href="/dashboard/invertir/solicitudes" prefetch={false} className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]">Mis solicitudes</Link>
+        </div>
         <h1 className="mt-5 font-outfit text-3xl font-semibold sm:text-4xl">{fiche.title}</h1>
         <p className="mt-3 text-base leading-7 text-white/70">{fiche.summary}</p>
         {modalidad === 'financiamiento' && <div className="mt-7"><PrivateFinancingSimulator inPanel initialAmount={initial?.amount} initialTerm={initial?.term} /></div>}
         {modalidad === 'acciones' ? <>
           <ShareOfferingCatalog email={CONTACT.email} />
-          <p className="mt-4 text-sm leading-6 text-white/60">Los porcentajes máximos corresponden a la oferta anunciada. La disponibilidad restante y las condiciones se confirman antes de contratar. La solicitud abre tu aplicación de correo y no realiza un cobro.</p>
+          <p className="mt-4 text-sm leading-6 text-white/60">Los porcentajes máximos corresponden a la oferta anunciada. La disponibilidad restante y las condiciones se confirman antes de contratar. Registrar una solicitud no realiza un cobro ni una reserva; puedes seguirla en Mis solicitudes.</p>
         </> : modalidad !== 'financiamiento' && <section className="mt-7 rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
           <h2 className="font-outfit text-xl font-semibold">{modalidad === 'franquicias' ? 'Marcas' : 'Sectores'}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {fiche.options.map((option) => (
               <div key={option} className="rounded-xl border border-white/10 p-4">
                 <h3 className="font-semibold">{option}</h3>
-                <a href={inquiry(option)} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><Mail size={16} /> Solicitar información<span className="sr-only"> sobre {option}</span></a>
+                <InterestRequestForm modality="franquicias" label="Registrar solicitud" selection={{ offering: option }} />
+                <a href={inquiry(option)} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><Mail size={16} /> O consultar por correo<span className="sr-only"> sobre {option}</span></a>
               </div>
             ))}
           </div>

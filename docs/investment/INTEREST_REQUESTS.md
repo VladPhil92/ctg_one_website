@@ -1,0 +1,23 @@
+# Solicitudes de inversión (embudo de interés)
+
+Estado: **implementado en la rama, migración 0173 pendiente de aplicar tras fusión.** Este documento no es fuente de estado en runtime; ver `docs/architecture/SYSTEM_STATE.md`.
+
+## Qué es
+
+Registro auditable de expresiones de interés en las modalidades del dashboard de usuario: acciones de negocios, franquicias y financiamiento privado. Sustituye al `mailto:` como vía principal (el correo queda como alternativa).
+
+**No es** una orden, reserva, contrato, depósito ni asiento contable. No toca wallet, ledger ni inventario, y no promueve ninguna capacidad a `LIVE`.
+
+## Contrato
+
+- Tablas `investment_interest_requests` y `investment_interest_request_events` (historial append-only). RLS activo y sin privilegios para `anon`/`authenticated`; acceso solo por `service_role` desde rutas del servidor.
+- El importe de acciones se recalcula en servidor desde `share-offerings.ts` (enteros, décimas de porcentaje); el financiamiento valida rango y plazo con `private-financing.ts`. El navegador nunca fija precios.
+- RPC solo servidor: `submit_…` (idempotente por `(user_id, idempotency_key)`, una solicitud abierta por oferta, máximo 5 abiertas y 10 por 24 h), `withdraw_…` (solo el dueño) y `transition_…` (SUPER_ADMIN, nota obligatoria, `admin_audit_log`).
+- Estados: `SUBMITTED → IN_REVIEW ⇄ CONTACTED → CLOSED_FORMALIZED | CLOSED_DECLINED`; `WITHDRAWN` solo lo solicita el usuario. Los estados terminales son finales. La máquina vive en SQL y se refleja en `src/lib/investment/interest-requests.ts`.
+- La nota interna nunca se expone al usuario; la nota visible se elige por transición.
+
+## Superficies
+
+- Usuario: fichas en `/dashboard/invertir/[modalidad]` y `/dashboard/invertir/solicitudes`.
+- Superadmin: `/admin/inversion/solicitudes` (solo `SUPER_ADMIN`; un único operador, sin segundo aprobador).
+- Invariantes: `scripts/test-investment-interest-requests-invariants.mjs`.
