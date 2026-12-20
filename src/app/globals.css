@@ -332,3 +332,22 @@ main[tabindex='-1']:focus {
     filter: none !important;
   }
 }
+
+/* About page illustrations */
+@keyframes about-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes about-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes about-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.about-float { animation: about-float 6s ease-in-out infinite; }
+.about-spin-slow { animation: about-spin 90s linear infinite; }
+.about-pulse { animation: about-pulse 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .about-float, .about-spin-slow, .about-pulse { animation: none; }
+}

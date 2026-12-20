@@ -23,11 +23,13 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
+import { CapabilityArt, HeroPlatformIllustration, OperatingLoop } from '@/components/illustrations/AboutIllustrations';
 
 type Maturity = ProofStatus;
 
 type Capability = {
   icon: LucideIcon;
+  art: 'code' | 'ai' | 'workflow' | 'data' | 'network' | 'cloud';
   title: string;
   description: string;
   technologies: string[];
@@ -125,6 +127,7 @@ export const AboutSection: React.FC = () => {
     ? [
         {
           icon: Code2,
+          art: 'code',
           title: 'Ingeniería de software',
           description: 'Aplicaciones Next.js y React, TypeScript, dashboards, autenticación, Route Handlers, lógica server-side y productos digitales desplegados en producción.',
           technologies: ['Next.js', 'TypeScript', 'React', 'Server-side'],
@@ -132,6 +135,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: BrainCircuit,
+          art: 'ai',
           title: 'IA aplicada',
           description: 'La visión incluye agentes, RAG, asistencia contextual y automatización basada en modelos. Estas capacidades todavía no constituyen una capa productiva verificable del repositorio.',
           technologies: ['AI Agents', 'RAG', 'LLM Workflows'],
@@ -139,6 +143,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: Workflow,
+          art: 'workflow',
           title: 'Automatización de procesos',
           description: 'Existen flujos server-side, validaciones, triggers de base de datos y lógica de estados; falta consolidarlos en una capa transversal de orquestación y automatización.',
           technologies: ['Workflows', 'DB Triggers', 'Validation'],
@@ -146,6 +151,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: Database,
+          art: 'data',
           title: 'Datos y plataformas transaccionales',
           description: 'PostgreSQL, Supabase Auth, Row Level Security, almacenamiento, ledgers, trazabilidad y estructuras transaccionales soportan funciones reales de la plataforma.',
           technologies: ['PostgreSQL', 'Supabase', 'RLS', 'Ledger'],
@@ -153,6 +159,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: Network,
+          art: 'network',
           title: 'Integraciones e infraestructura compartida',
           description: 'La aplicación ya comparte autenticación, datos, almacenamiento y componentes; pagos e integraciones externas amplias permanecen condicionados a configuración y despliegue real.',
           technologies: ['Identity', 'Storage', 'APIs', 'Integrations'],
@@ -160,6 +167,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: Cloud,
+          art: 'cloud',
           title: 'Cloud, seguridad y despliegue',
           description: 'GitHub, GitHub Actions, Render, variables de entorno, autorización server-side y controles de acceso forman parte de la operación productiva actual.',
           technologies: ['GitHub', 'Render', 'CI/CD', 'Security'],
@@ -169,6 +177,7 @@ export const AboutSection: React.FC = () => {
     : [
         {
           icon: Code2,
+          art: 'code',
           title: 'Software engineering',
           description: 'Next.js and React applications, TypeScript, dashboards, authentication, Route Handlers, server-side logic, and digital products deployed to production.',
           technologies: ['Next.js', 'TypeScript', 'React', 'Server-side'],
@@ -176,6 +185,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: BrainCircuit,
+          art: 'ai',
           title: 'Applied AI',
           description: 'The vision includes agents, RAG, contextual assistance, and model-driven automation. These capabilities do not yet constitute a verifiable production layer in the repository.',
           technologies: ['AI Agents', 'RAG', 'LLM Workflows'],
@@ -183,6 +193,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: Workflow,
+          art: 'workflow',
           title: 'Process automation',
           description: 'Server-side flows, validation, database triggers, and state logic exist today; a reusable cross-ecosystem orchestration layer has not yet been consolidated.',
           technologies: ['Workflows', 'DB Triggers', 'Validation'],
@@ -190,6 +201,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: Database,
+          art: 'data',
           title: 'Data and transactional platforms',
           description: 'PostgreSQL, Supabase Auth, Row Level Security, storage, ledgers, traceability, and transactional structures support real platform functions.',
           technologies: ['PostgreSQL', 'Supabase', 'RLS', 'Ledger'],
@@ -197,6 +209,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: Network,
+          art: 'network',
           title: 'Integrations and shared infrastructure',
           description: 'The application already shares authentication, data, storage, and components; payments and broader external integrations remain dependent on real production configuration.',
           technologies: ['Identity', 'Storage', 'APIs', 'Integrations'],
@@ -204,6 +217,7 @@ export const AboutSection: React.FC = () => {
         },
         {
           icon: Cloud,
+          art: 'cloud',
           title: 'Cloud, security, and deployment',
           description: 'GitHub, GitHub Actions, Render, environment configuration, server-side authorization, and access controls are part of the current production operation.',
           technologies: ['GitHub', 'Render', 'CI/CD', 'Security'],
@@ -231,7 +245,7 @@ export const AboutSection: React.FC = () => {
 
       <div className="relative pt-10 sm:pt-16 md:pt-20 pb-20 sm:pb-28 md:pb-32">
         <Container>
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-20 items-end min-h-[560px]">
+          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-20 items-center min-h-[560px]">
             <FadeInSection direction="left">
               <div>
                 <Badge variant="accent" className="mb-7">{copy.badge}</Badge>
@@ -250,6 +264,7 @@ export const AboutSection: React.FC = () => {
               <div className="lg:pb-3">
                 <p className="text-sm sm:text-base text-text-secondary leading-relaxed mb-5">{copy.intro}</p>
                 <p className="text-xs sm:text-sm text-text-muted leading-relaxed">{copy.secondary}</p>
+                <HeroPlatformIllustration className="hidden lg:block w-full max-w-[380px] mt-6 ml-auto" />
               </div>
             </FadeInSection>
           </div>
@@ -286,11 +301,15 @@ export const AboutSection: React.FC = () => {
               const Icon = capability.icon;
               return (
                 <FadeInSection key={capability.title} delay={0.04 + index * 0.05}>
-                  <div className="group relative h-full min-h-[320px] p-7 sm:p-8 border-b border-r border-white/[0.045] hover:bg-accent/[0.025] transition-colors duration-500 overflow-hidden">
+                  <div className="group relative h-full min-h-[420px] p-7 sm:p-8 border-b border-r border-white/[0.045] hover:bg-accent/[0.025] transition-colors duration-500 overflow-hidden">
                     <div className="absolute top-0 right-0 w-28 h-28 rounded-full translate-x-1/2 -translate-y-1/2 border border-accent/[0.08] group-hover:scale-125 transition-transform duration-700" />
-                    <div className="flex items-start justify-between gap-3 mb-8">
-                      <span className="w-12 h-12 rounded-full border border-accent/25 bg-accent/[0.035] flex items-center justify-center text-accent">
-                        <Icon size={20} strokeWidth={1.35} />
+                    <div className="relative mb-6 h-28 rounded-xl border border-white/[0.05] bg-gradient-to-br from-accent/[0.07] via-transparent to-black/30 overflow-hidden transition-transform duration-500 group-hover:-translate-y-0.5">
+                      <div className="absolute inset-0 opacity-[0.35]" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
+                      <CapabilityArt kind={capability.art} className="relative h-full w-full p-2" />
+                    </div>
+                    <div className="flex items-start justify-between gap-3 mb-5">
+                      <span className="w-12 h-12 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/[0.14] to-accent/[0.02] flex items-center justify-center text-accent shadow-[0_0_28px_rgba(212,162,89,0.12)]">
+                        <Icon size={22} strokeWidth={1.4} />
                       </span>
                       <span className={`text-[11px] uppercase tracking-[0.12em] px-2.5 py-1.5 rounded-full border ${statusClass[capability.status]}`}>{capability.status}</span>
                     </div>
@@ -324,10 +343,9 @@ export const AboutSection: React.FC = () => {
             </FadeInSection>
 
             <FadeInSection direction="right" delay={0.12}>
-              <div className="relative rounded-full aspect-square max-w-[500px] mx-auto border border-accent/15 flex items-center justify-center">
-                <div className="absolute inset-[10%] rounded-full border border-white/[0.045] border-dashed" />
-                <div className="absolute inset-[24%] rounded-full border border-accent/10" />
-                <div className="w-28 h-28 rounded-full border border-accent/30 bg-black/60 flex flex-col items-center justify-center shadow-[0_0_90px_rgba(212,162,89,0.08)]">
+              <div className="relative aspect-square max-w-[500px] mx-auto flex items-center justify-center">
+                <OperatingLoop className="absolute inset-0 h-full w-full" />
+                <div className="relative w-28 h-28 rounded-full border border-accent/30 bg-black/60 flex flex-col items-center justify-center shadow-[0_0_90px_rgba(212,162,89,0.12)]">
                   <Layers3 className="text-accent mb-2" size={24} strokeWidth={1.3} />
                   <span className="text-[11px] uppercase tracking-[0.12em] text-text-dim text-center px-3">CTG One Core</span>
                 </div>
@@ -337,7 +355,8 @@ export const AboutSection: React.FC = () => {
                   const y = 50 + 42 * Math.sin(angle);
                   return (
                     <div key={step} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: `${y}%` }}>
-                      <div className="min-w-[78px] sm:min-w-[92px] text-center px-3 py-2 rounded-full border border-white/[0.065] bg-bg-primary/95 backdrop-blur-sm">
+                      <div className="min-w-[78px] sm:min-w-[92px] text-center px-3 py-2 rounded-full border border-accent/20 bg-bg-primary/95 backdrop-blur-sm shadow-[0_0_24px_rgba(212,162,89,0.08)]">
+                        <span className="block text-[9px] text-accent/70 tracking-[0.2em]">0{index + 1}</span>
                         <span className="text-[11px] uppercase tracking-[0.1em] text-text-muted">{step}</span>
                       </div>
                     </div>
@@ -369,7 +388,9 @@ export const AboutSection: React.FC = () => {
                 <FadeInSection key={label} delay={0.05 + index * 0.05}>
                   <div className="group bg-bg-secondary p-6 sm:p-7 min-h-[150px] hover:bg-accent/[0.025] transition-colors duration-500">
                     <div className="flex items-start justify-between gap-3 mb-5">
-                      <Icon size={18} className="text-accent" strokeWidth={1.35} />
+                      <span className="w-10 h-10 rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.14] to-transparent flex items-center justify-center shadow-[0_0_22px_rgba(212,162,89,0.1)] group-hover:scale-105 transition-transform duration-500">
+                        <Icon size={20} className="text-accent" strokeWidth={1.4} />
+                      </span>
                       <span className={`text-[11px] uppercase tracking-[0.1em] px-2 py-1 rounded-full border ${statusClass[status]}`}>{status}</span>
                     </div>
                     <span className="text-xs sm:text-sm text-white font-outfit">{label}</span>
