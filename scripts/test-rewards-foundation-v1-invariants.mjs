@@ -50,9 +50,38 @@ assert.match(api, /earningActive:\s*false/, 'API must not claim active earning.'
 assert.match(api, /redemptionActive:\s*false/, 'API must not claim active redemption.');
 assert.match(api, /tokenConversionActive:\s*false/, 'API must not claim CTGO conversion.');
 
-assert.match(hook, /state:\s*'error'/, 'Rewards client read failures must remain distinguishable from zero balance.');
-assert.match(hook, /credentials:\s*'same-origin'/, 'Rewards read must stay on the authenticated same-origin boundary.');
+const ownerRead = await read('src/hooks/useOwnerScopedRead.ts');
+assert.match(ownerRead, /status:\s*'error'/, 'Rewards client read failures must remain distinguishable from zero balance.');
+assert.match(ownerRead, /credentials:\s*'same-origin'/, 'Rewards read must stay on the authenticated same-origin boundary.');
 assert.doesNotMatch(hook, /\.from\(/, 'Rewards dashboard hook must not query Rewards tables directly from the browser.');
+
+// Pure parsers reject foreign and malformed data before rendering either account.
+const ts = (await import('typescript')).default;
+const loadPure = async path => import('data:text/javascript;base64,' + Buffer.from(
+  ts.transpile(await read(path), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 })
+).toString('base64'));
+const { parseRewardsSummary } = await loadPure('src/lib/account/rewards-read.ts');
+const { parseWalletOverview, WALLET_OVERVIEW_VERSION, WALLET_V2_BALANCE_AUTHORITY } = await loadPure('src/lib/wallet/domain.ts');
+const at = '2026-12-20T12:00:00Z';
+const rewards = { ok: true, userId: 'owner', program: { commercialStatus: 'inactive', earningActive: false, redemptionActive: false, transfersActive: false, referralsActive: false, tokenConversionActive: false, monetaryValue: false }, account: {
+  user_id: 'owner', status: 'foundation', points_balance: 15, lifetime_earned: 15, lifetime_reversed: 0, updated_at: at,
+}, ledger: [] };
+assert.equal(parseRewardsSummary(rewards, 'owner').account.pointsBalance, 15);
+assert.equal(parseRewardsSummary(rewards, 'foreign'), null);
+assert.equal(parseRewardsSummary({ ...rewards, account: { ...rewards.account, user_id: 'foreign' } }, 'owner'), null);
+assert.equal(parseRewardsSummary({ ...rewards, account: { ...rewards.account, points_balance: null } }, 'owner'), null);
+assert.equal(parseRewardsSummary({ ...rewards, ledger: [{ id: 'bad' }] }, 'owner'), null);
+assert.equal(parseRewardsSummary({ ...rewards, program: { commercialStatus: 'active' } }, 'owner'), null);
+const wallet = { version: WALLET_OVERVIEW_VERSION, user: { id: 'owner' }, balance: { currency: 'COP', availableBalanceCents: 12345, authority: WALLET_V2_BALANCE_AUTHORITY }, identity: null, activity: [], externalAccounts: [], capabilities: { moneyMovement: false, investmentPositions: false } };
+assert.equal(parseWalletOverview(wallet, 'owner').balance.availableBalanceCents, 12345);
+assert.equal(parseWalletOverview(wallet, 'foreign'), null);
+assert.equal(parseWalletOverview({ ...wallet, balance: { ...wallet.balance, availableBalanceCents: NaN } }, 'owner'), null);
+assert.equal(parseWalletOverview({ ...wallet, capabilities: { ...wallet.capabilities, moneyMovement: true } }, 'owner'), null);
+assert.equal(parseWalletOverview({ ...wallet, activity: [null] }, 'owner'), null);
+assert.equal(parseWalletOverview({ ...wallet, blockchain: { positions: [null] } }, 'owner'), null);
+assert.match(ownerRead, /result\?\.owner === owner && result\.generation === generation/);
+assert.match(ownerRead, /request\.signal\.aborted/);
+assert.match(hook, /useOwnerScopedRead/);
 
 assert.match(dashboard, /CTG Rewards · Foundation v1/, 'Authenticated Rewards surface must identify Foundation v1.');
 assert.match(dashboard, /no es dinero, cashback ni un criptoactivo/i, 'Dashboard must explain that Rewards points are non-monetary.');
@@ -63,7 +92,7 @@ assert.doesNotMatch(dashboard, /canjear ahora|redimir ahora|ganar puntos ahora/i
 assert.match(publicSection, /Foundation v1/, 'Public Rewards surface must expose current maturity.');
 assert.match(publicSection, /todavía no/i, 'Public Rewards copy must retain inactive commercial truth.');
 assert.match(services, /id: 'rewards'[\s\S]*href: '\/dashboard\/rewards'/, 'Rewards service must route signed-in users to the authenticated surface.');
-assert.match(services, /id: 'rewards'[\s\S]*status: 'DEVELOPMENT'/, 'Rewards must remain DEVELOPMENT, not LIVE.');
+assert.match(services, /id: 'rewards'[^\n]*status: rewardsStatus/, 'Rewards must use canonical maturity, not a separate manual label.');
 assert.match(services, /id: 'rewards'[\s\S]*publicHref: '\/rewards'/, 'Rewards must retain a public maturity surface.');
 assert.ok(funnel.includes("'rewards'"), 'Rewards must be an approved funnel service key.');
 

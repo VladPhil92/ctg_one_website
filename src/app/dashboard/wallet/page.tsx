@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Activity,
@@ -20,31 +20,12 @@ import { Container } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCents } from '@/lib/format';
 import {
-  WALLET_OVERVIEW_VERSION,
   type WalletOverviewActivityItem,
-  type WalletOverviewV2,
 } from '@/lib/wallet/domain';
 import Link from 'next/link';
 
-type WalletLoadState =
-  | { status: 'idle' | 'loading'; data: null; error: null }
-  | { status: 'ready'; data: WalletOverviewV2; error: null }
-  | { status: 'error'; data: null; error: string };
-
-const initialState: WalletLoadState = { status: 'idle', data: null, error: null };
-
-function isWalletOverview(value: unknown): value is WalletOverviewV2 {
-  if (!value || typeof value !== 'object') return false;
-  const candidate = value as Partial<WalletOverviewV2>;
-  return (
-    candidate.version === WALLET_OVERVIEW_VERSION &&
-    !!candidate.user &&
-    !!candidate.balance &&
-    Array.isArray(candidate.activity) &&
-    Array.isArray(candidate.externalAccounts) &&
-    !!candidate.capabilities
-  );
-}
+import { useWalletOverview } from '@/hooks/useWalletOverview';
+import { DashboardServiceMaturity } from '@/components/dashboard/DashboardServiceMaturity';
 
 function activityLabel(item: WalletOverviewActivityItem) {
   if (item.source === 'wallet_intent') return item.kind.replaceAll('_', ' ');
@@ -60,53 +41,13 @@ function activityAmount(item: WalletOverviewActivityItem) {
 export default function WalletDashboardPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
-  const [state, setState] = useState<WalletLoadState>(initialState);
+  const { state, refresh } = useWalletOverview();
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       router.replace('/iniciar-sesion?next=/dashboard/wallet');
     }
   }, [authLoading, isAuthenticated, router]);
-
-  const loadOverview = async () => {
-    setState({ status: 'loading', data: null, error: null });
-    try {
-      const response = await fetch('/api/wallet/overview', {
-        method: 'GET',
-        credentials: 'same-origin',
-        cache: 'no-store',
-        headers: { Accept: 'application/json' },
-      });
-
-      if (response.status === 401) {
-        router.replace('/iniciar-sesion?next=/dashboard/wallet');
-        return;
-      }
-
-      if (!response.ok) {
-        setState({ status: 'error', data: null, error: 'No fue posible sincronizar la billetera.' });
-        return;
-      }
-
-      const payload: unknown = await response.json();
-      if (!isWalletOverview(payload)) {
-        setState({ status: 'error', data: null, error: 'La respuesta de la billetera no cumple el contrato canónico.' });
-        return;
-      }
-
-      setState({ status: 'ready', data: payload, error: null });
-    } catch {
-      setState({ status: 'error', data: null, error: 'No fue posible conectar con CTG One Wallet.' });
-    }
-  };
-
-  useEffect(() => {
-    if (!authLoading && isAuthenticated && state.status === 'idle') {
-      void loadOverview();
-    }
-    // loadOverview intentionally remains event-local; auth/state changes are the trigger.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, isAuthenticated, state.status]);
 
   const overview = state.status === 'ready' ? state.data : null;
   const primaryEvm = useMemo(
@@ -146,7 +87,7 @@ export default function WalletDashboardPage() {
               >
                 <ArrowLeft size={14} /> Volver al Personal OS
               </button>
-              <p className="text-[10px] tracking-[.24em] text-accent/70 font-semibold">CTG ONE / CANONICAL WALLET</p>
+              <div className="flex flex-wrap items-center gap-2"><p className="text-[10px] tracking-[.24em] text-accent/70 font-semibold">CTG ONE / CANONICAL WALLET</p><DashboardServiceMaturity service="wallet" /></div>
               <h1 className="font-semibold tracking-[-.04em] text-4xl sm:text-5xl mt-2">Una billetera. Varias autoridades.</h1>
               <p className="text-sm text-white/45 max-w-3xl mt-3 leading-6">
                 COP se lee del ledger CTG One; los activos Polygon se leen de la cadena. Esta vista no mezcla ni reescribe esas fuentes de verdad.
@@ -154,7 +95,7 @@ export default function WalletDashboardPage() {
             </div>
             <button
               type="button"
-              onClick={() => void loadOverview()}
+              onClick={refresh}
               disabled={state.status === 'loading'}
               className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-white/10 bg-white/[.035] text-xs text-white/70 hover:border-accent/40 hover:text-white disabled:opacity-50"
             >
@@ -163,8 +104,8 @@ export default function WalletDashboardPage() {
           </div>
 
           {state.status === 'error' && (
-            <div className="rounded-2xl border border-red-400/20 bg-red-400/[.06] p-5 mb-6">
-              <p className="text-sm text-red-200">{state.error}</p>
+            <div role="alert" className="rounded-2xl border border-red-400/20 bg-red-400/[.06] p-5 mb-6">
+              <p className="text-sm text-red-200">No fue posible sincronizar tu billetera. Intenta nuevamente.</p>
             </div>
           )}
 
@@ -178,7 +119,7 @@ export default function WalletDashboardPage() {
               <p className="text-3xl font-semibold tracking-[-.035em] mt-2">
                 {overview ? formatCents(overview.balance.availableBalanceCents, overview.balance.currency) : '—'}
               </p>
-              <p className="text-[10px] text-white/30 mt-3">Autoridad: {overview?.balance.authority ?? 'sincronizando'}</p>
+              <p className="text-[10px] text-white/30 mt-3">Autoridad: {overview?.balance.authority ?? 'sin confirmar'}</p>
             </article>
 
             <article className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
@@ -188,7 +129,7 @@ export default function WalletDashboardPage() {
               </div>
               <p className="text-[10px] tracking-[.16em] text-white/35 uppercase mt-7">Activos on-chain</p>
               <p className="text-3xl font-semibold tracking-[-.035em] mt-2">{overview ? polygonPositions.length : '—'}</p>
-              <p className="text-[10px] text-white/30 mt-3">Estado: {overview?.blockchain?.status ?? 'sin enlace verificado'}</p>
+              <p className="text-[10px] text-white/30 mt-3">Estado: {overview ? overview.blockchain?.status ?? 'sin enlace verificado' : 'sin confirmar'}</p>
             </article>
 
             <article className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
@@ -197,8 +138,8 @@ export default function WalletDashboardPage() {
                 <span className="text-[9px] tracking-[.18em] text-white/25">IDENTITY LINK</span>
               </div>
               <p className="text-[10px] tracking-[.16em] text-white/35 uppercase mt-7">Wallet EVM primaria</p>
-              <p className="font-mono text-sm mt-3 break-all text-white/75">{primaryEvm?.address ?? 'Aún no vinculada'}</p>
-              <p className="text-[10px] text-white/30 mt-3">Privy: {overview?.identity?.status ?? 'sin vínculo canónico'}</p>
+              <p className="font-mono text-sm mt-3 break-all text-white/75">{overview ? primaryEvm?.address ?? 'Aún no vinculada' : 'Estado sin confirmar'}</p>
+              <p className="text-[10px] text-white/30 mt-3">Privy: {overview ? overview.identity?.status ?? 'sin vínculo canónico' : 'sin confirmar'}</p>
             </article>
           </section>
 

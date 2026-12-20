@@ -2,7 +2,7 @@ import type { KycStatus } from '@/types/domain';
 import type { ActivationReadState, EducationActivationSummary } from '@/lib/account/activation';
 
 export type DashboardShortcut = {
-  key: 'identity' | 'wallet' | 'investment' | 'education';
+  key: 'identity' | 'wallet' | 'investment' | 'education' | 'rewards';
   title: string;
   detail: string;
   href: string;
@@ -61,5 +61,10 @@ export function buildDashboardShortcuts(input: {
     educationCard.href = safeLearningPath(learning.continuePath);
     educationCard.action = educationCard.href === '/dashboard/educacion' ? 'Abrir biblioteca' : 'Continuar aprendiendo';
   }
-  return [identity, wallet, investment, educationCard].sort((a, b) => a.priority - b.priority);
+  const rewards: DashboardShortcut = {
+    key: 'rewards', title: 'CTG Rewards', href: '/dashboard/rewards', action: 'Consultar Rewards',
+    detail: 'Historial de puntos no monetarios. Acumulación y canjes aún no activos.',
+    priority: 10,
+  };
+  return [identity, wallet, investment, educationCard, rewards].sort((a, b) => a.priority - b.priority);
 }
