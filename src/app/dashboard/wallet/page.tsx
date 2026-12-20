@@ -34,7 +34,9 @@ function activityLabel(item: WalletOverviewActivityItem) {
 }
 
 function activityAmount(item: WalletOverviewActivityItem) {
-  if (item.amountCents === null) return '—';
+  // Polygon asset amounts are base units, not fiat cents.
+  if (item.amountCents === null || (item.source === 'wallet_intent' && item.rail === 'polygon')
+    || !/^[A-Z]{3}$/.test(item.currency)) return '—';
   return formatCents(item.amountCents, item.currency || 'COP');
 }
 
@@ -188,7 +190,7 @@ export default function WalletDashboardPage() {
                       <div>
                         <p className="text-sm capitalize">{activityLabel(item)}</p>
                         <p className="text-[10px] text-white/30 mt-1">
-                          {item.source} · {item.rail ?? 'internal'} · {item.status} · {new Date(item.occurredAt).toLocaleString('es-CO')}
+                          {item.source} · {item.rail ?? 'internal'} · {item.currency} · {item.status} · {new Date(item.occurredAt).toLocaleString('es-CO')}
                         </p>
                       </div>
                       <p className="font-mono text-xs text-accent self-center">{activityAmount(item)}</p>

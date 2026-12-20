@@ -1,5 +1,6 @@
 import {
   WALLET_OVERVIEW_VERSION,
+  WALLET_ASSET_SYMBOL_RE,
   WALLET_V2_BALANCE_AUTHORITY,
   WALLET_V2_JOURNAL_POSTING_ENABLED,
   normalizeWalletAddress,
@@ -25,7 +26,6 @@ const ACCOUNT_STATUSES = new Set<WalletExternalAccountStatus>(['pending', 'verif
 const LEDGER_DIRECTIONS = new Set<Exclude<WalletOverviewActivityDirection, null>>(['credit', 'debit']);
 const MAX_ACTIVITY_ITEMS = 20;
 const BASE_UNITS_RE = /^[1-9][0-9]*$/;
-const ASSET_SYMBOL_RE = /^[A-Z0-9]{2,12}$/;
 
 export class WalletReadModelError extends Error {
   constructor(
@@ -150,7 +150,7 @@ function requireCurrency(value: string, label: string): string {
 }
 
 function requireAssetSymbol(value: string, label: string): string {
-  if (!ASSET_SYMBOL_RE.test(value)) {
+  if (!WALLET_ASSET_SYMBOL_RE.test(value)) {
     throw new WalletReadModelError('INVALID_WALLET_READ_MODEL', `${label} is invalid.`);
   }
   return value;

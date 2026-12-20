@@ -1,6 +1,7 @@
 export const CANONICAL_WALLET_IDENTITY = 'supabase-profile' as const;
 export const WALLET_V2_BALANCE_AUTHORITY = 'ctg_ledger_v2' as const;
 export const WALLET_V2_JOURNAL_POSTING_ENABLED = true as const;
+export const WALLET_ASSET_SYMBOL_RE = /^[A-Z0-9]{2,12}$/;
 export const WALLET_OVERVIEW_VERSION = 'ctg-wallet-overview-v2' as const;
 
 export type WalletIdentityProvider = 'privy';
@@ -327,9 +328,10 @@ export function parseWalletOverview(value: unknown, owner: string): WalletOvervi
     || !x.capabilities || x.capabilities.moneyMovement !== false || x.capabilities.investmentPositions !== false
     || (x.identity !== null && (!x.identity || !['pending', 'verified', 'revoked'].includes(x.identity.status)))
     || !Array.isArray(x.activity) || !Array.isArray(x.externalAccounts)
-    || !x.activity.every(item => item && typeof item.id === 'string' && typeof item.source === 'string'
-      && typeof item.kind === 'string' && typeof item.status === 'string' && /^[A-Z]{3}$/.test(item.currency)
-      && typeof item.currency === 'string' && (item.rail === null || typeof item.rail === 'string')
+    || !x.activity.every(item => item && typeof item.id === 'string' && ['wallet_intent', 'legacy_transaction', 'ledger_entry'].includes(item.source)
+      && typeof item.kind === 'string' && typeof item.status === 'string'
+      && typeof item.currency === 'string'
+      && (item.source === 'wallet_intent' ? WALLET_ASSET_SYMBOL_RE : /^[A-Z]{3}$/).test(item.currency) && (item.rail === null || typeof item.rail === 'string')
       && (item.amountCents === null || Number.isSafeInteger(item.amountCents))
       && typeof item.occurredAt === 'string' && Number.isFinite(Date.parse(item.occurredAt)))
     || !x.externalAccounts.every(account => account && typeof account.address === 'string'

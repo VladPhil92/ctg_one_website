@@ -78,6 +78,13 @@ assert.equal(parseWalletOverview(wallet, 'foreign'), null);
 assert.equal(parseWalletOverview({ ...wallet, balance: { ...wallet.balance, availableBalanceCents: NaN } }, 'owner'), null);
 assert.equal(parseWalletOverview({ ...wallet, capabilities: { ...wallet.capabilities, moneyMovement: true } }, 'owner'), null);
 assert.equal(parseWalletOverview({ ...wallet, activity: [null] }, 'owner'), null);
+const cryptoIntent = { id: 'intent', source: 'wallet_intent', kind: 'crypto_send', rail: 'polygon', status: 'pending', currency: 'USDC', amountCents: null, occurredAt: at };
+for (const symbol of ['USDC', 'USDT', 'POL', 'CTG']) {
+  assert.equal(parseWalletOverview({ ...wallet, activity: [{ ...cryptoIntent, currency: symbol }] }, 'owner').activity[0].currency, symbol);
+}
+assert.equal(parseWalletOverview({ ...wallet, activity: [{ ...cryptoIntent, currency: 'bad symbol' }] }, 'owner'), null);
+assert.equal(parseWalletOverview({ ...wallet, activity: [{ ...cryptoIntent, source: 'ledger_entry' }] }, 'owner'), null);
+
 assert.equal(parseWalletOverview({ ...wallet, blockchain: { positions: [null] } }, 'owner'), null);
 assert.match(ownerRead, /result\?\.owner === owner && result\.generation === generation/);
 assert.match(ownerRead, /request\.signal\.aborted/);

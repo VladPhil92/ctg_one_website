@@ -194,11 +194,16 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await page.route('**/api/wallet/overview', route => route.fulfill({ status: 200, json: {
       version: 'ctg-wallet-overview-v2', asOf: date, user: { id: foreignWallet ? 'foreign-user' : userId, kycStatus: 'not_submitted' },
       balance: { accountId: 'wallet-test', currency: 'COP', availableBalanceCents: 9876500, authority: 'ctg_ledger_v2', journalPostingEnabled: true, updatedAt: date },
-      identity: null, activity: [], externalAccounts: [],
+      identity: null, activity: [
+        { id: 'crypto-usdc', source: 'wallet_intent', kind: 'crypto_send', rail: 'polygon', status: 'pending', currency: 'USDC', amountCents: null, occurredAt: date },
+        { id: 'crypto-usdt', source: 'wallet_intent', kind: 'crypto_send', rail: 'polygon', status: 'pending', currency: 'USDT', amountCents: null, occurredAt: date },
+      ], externalAccounts: [],
       capabilities: { copBalanceRead: true, walletIdentityRead: true, activityRead: true, journalPosting: true, moneyMovement: false, blockchainBalances: false, investmentPositions: false },
     } }));
     await page.goto('/dashboard/wallet');
     await expect(page.getByText(/98[.\s]765/)).toBeVisible();
+    await expect(page.getByText(/USDC/)).toBeVisible();
+    await expect(page.getByText(/USDT/)).toBeVisible();
     foreignWallet = true;
     await page.getByRole('button', { name: 'Sincronizar' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'No fue posible sincronizar tu billetera' })).toBeVisible();
