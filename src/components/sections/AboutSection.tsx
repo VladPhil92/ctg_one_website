@@ -98,6 +98,7 @@ export const AboutSection: React.FC = () => {
         ecoHighlight: 'la tecnología se prueba primero.',
         ecoText: 'Cada unidad es un entorno operativo real. La lista se alimenta del registro canónico de unidades del sitio, de modo que se mantiene al día con el resto de ctgone.com.',
         officesBadge: 'Sedes',
+        officesMapLabel: 'Mapa de Colombia con las sedes',
         officesTitle: 'Presencia en',
         officesHighlight: 'dos ciudades de Colombia.',
         officesText: 'Sede administrativa en Cartagena y una segunda sede en Floridablanca, Santander. Datos tomados de la configuración oficial de contacto del sitio.',
@@ -143,6 +144,7 @@ export const AboutSection: React.FC = () => {
         ecoHighlight: 'technology is tested first.',
         ecoText: 'Each unit is a real operating environment. The list is fed by the site\'s canonical unit registry, so it stays in sync with the rest of ctgone.com.',
         officesBadge: 'Offices',
+        officesMapLabel: 'Map of Colombia showing the offices',
         officesTitle: 'Presence in',
         officesHighlight: 'two Colombian cities.',
         officesText: 'Administrative headquarters in Cartagena and a second office in Floridablanca, Santander. Data comes from the site\'s official contact configuration.',
@@ -449,7 +451,7 @@ export const AboutSection: React.FC = () => {
               </div>
             </FadeInSection>
             <FadeInSection direction="right" delay={0.12}>
-              <OfficesLink count={offices.length} className="w-full rounded-3xl border border-white/[0.05] bg-gradient-to-br from-accent/[0.05] to-transparent" />
+              <OfficesLink count={offices.length} cities={[offices[0].city, offices[1].city]} ariaLabel={`${copy.officesMapLabel}: ${offices.map((o) => `${o.city}, ${o.department}`).join('; ')}`} className="w-full max-h-[640px] rounded-3xl border border-white/[0.05] bg-gradient-to-br from-accent/[0.05] to-transparent" />
             </FadeInSection>
           </div>
         </Container>

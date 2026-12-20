@@ -1,8 +1,11 @@
 import React from 'react';
+import { COLOMBIA_MAP_VIEWBOX, COLOMBIA_OFFICE_POINTS, COLOMBIA_OUTLINE_PATH } from '@/data/colombia-map';
 
 const GOLD = '#D4A259';
 const GOLD_SOFT = 'rgba(212,162,89,0.55)';
 const LINE = 'rgba(255,255,255,0.14)';
+
+const MAP_DOTS: Array<[number, number]> = Array.from({ length: 14 * 11 }, (_, n) => [(-60 + (n % 14) * 52), Math.floor(n / 14) * 68 - 10]);
 
 /** Hero: isometric stack of platform layers connected to operating-business nodes. */
 export const HeroPlatformIllustration: React.FC<{ className?: string }> = ({ className }) => (
@@ -173,30 +176,75 @@ export const OperatingLoop: React.FC<{ className?: string }> = ({ className }) =
   </svg>
 );
 
-/** Schematic (not cartographic) link between the administrative HQ and the second office. */
-export const OfficesLink: React.FC<{ className?: string; count: number }> = ({ className, count }) => (
-  <svg viewBox="0 0 600 260" className={className} aria-hidden="true" fill="none">
-    <defs>
-      <linearGradient id="of-arc" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor={GOLD} stopOpacity="0.9" />
-        <stop offset="1" stopColor={GOLD} stopOpacity="0.35" />
-      </linearGradient>
-    </defs>
-    {Array.from({ length: 9 }).map((_, r) =>
-      Array.from({ length: 21 }).map((__, c) => (
-        <circle key={`${r}-${c}`} cx={20 + c * 28} cy={20 + r * 27} r="1.4" fill="rgba(255,255,255,0.12)" />
-      )),
-    )}
-    <path d="M110 170 C 220 30, 400 30, 500 90" stroke="url(#of-arc)" strokeWidth="1.6" strokeDasharray="5 7" />
-    {[[110, 170], [500, 90]].slice(0, Math.max(2, count)).map(([x, y], i) => (
-      <g key={i}>
-        <circle cx={x} cy={y} r="30" fill="rgba(212,162,89,0.08)" className="about-pulse" style={{ animationDelay: `${i * 0.8}s` }} />
-        <circle cx={x} cy={y} r="14" fill="#0a0a0a" stroke={GOLD} strokeWidth="1.4" />
-        <circle cx={x} cy={y} r="5" fill={GOLD} />
-      </g>
-    ))}
-  </svg>
-);
+/**
+ * Cartographic map of Colombia (real Natural Earth outline, Mercator) with the two offices
+ * placed at their real coordinates: Cartagena (administrative HQ) and Floridablanca.
+ */
+export const OfficesLink: React.FC<{
+  className?: string;
+  count: number;
+  ariaLabel: string;
+  cities: [string, string];
+}> = ({ className, count, ariaLabel, cities }) => {
+  const { width, height } = COLOMBIA_MAP_VIEWBOX;
+  const a = COLOMBIA_OFFICE_POINTS.cartagena;
+  const b = COLOMBIA_OFFICE_POINTS.floridablanca;
+  const pad = 70;
+  const mx = (a.x + b.x) / 2 + 60;
+  const my = Math.min(a.y, b.y) - 20;
+  const arc = `M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
+  const points = [a, b].slice(0, Math.max(2, count));
+  return (
+    <svg
+      viewBox={`${-pad} ${-20} ${width + pad * 2 + 120} ${height + 40}`}
+      className={className}
+      role="img"
+      aria-label={ariaLabel}
+      fill="none"
+    >
+      <defs>
+        <linearGradient id="of-arc" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={GOLD} stopOpacity="0.95" />
+          <stop offset="1" stopColor={GOLD} stopOpacity="0.5" />
+        </linearGradient>
+        <radialGradient id="of-land" cx="40%" cy="30%" r="80%">
+          <stop offset="0" stopColor={GOLD} stopOpacity="0.2" />
+          <stop offset="1" stopColor={GOLD} stopOpacity="0.04" />
+        </radialGradient>
+        <filter id="of-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+      </defs>
+      <path d={COLOMBIA_OUTLINE_PATH} stroke={GOLD} strokeOpacity="0.5" strokeWidth="6" filter="url(#of-glow)" />
+      <path d={COLOMBIA_OUTLINE_PATH} fill="url(#of-land)" stroke={GOLD} strokeOpacity="0.85" strokeWidth="1.2" strokeLinejoin="round" />
+      {MAP_DOTS.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="1.5" fill={GOLD} fillOpacity="0.4" />
+      ))}
+      <path d={arc} stroke="url(#of-arc)" strokeWidth="1.8" strokeDasharray="6 8" className="about-map-arc" />
+      {points.map((p, i) => {
+        const left = i === 0;
+        return (
+          <g key={i}>
+            <circle cx={p.x} cy={p.y} r="26" fill="rgba(212,162,89,0.12)" className="about-pulse" style={{ animationDelay: `${i * 0.8}s` }} />
+            <circle cx={p.x} cy={p.y} r="12" fill="#0a0a0a" stroke={GOLD} strokeWidth="1.5" />
+            <circle cx={p.x} cy={p.y} r="4.5" fill={GOLD} />
+            <text
+              x={left ? p.x - 22 : p.x + 22}
+              y={p.y + 5}
+              textAnchor={left ? 'end' : 'start'}
+              fill="#f5e6c8"
+              fontSize="17"
+              fontFamily="inherit"
+              letterSpacing="0.5"
+            >
+              {cities[i]}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
 
 /** Layered architecture diagram used beside the maturity cards. */
 export const ArchitectureStack: React.FC<{ className?: string }> = ({ className }) => (
