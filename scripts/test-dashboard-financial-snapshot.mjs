@@ -10,7 +10,7 @@ const [source, route, hook, dashboard] = await Promise.all([
   read('src/components/dashboard/InvestorDashboard.tsx'),
 ]);
 const js = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
-const { safeNonnegativeCents, sumCommittedCapital, mergeFinancialActivity, isDashboardFinancialSnapshot, buildFinancialHistory, parseFinancialHistory, filterFinancialHistory } =
+const { safeNonnegativeCents, sumCommittedCapital, mergeFinancialActivity, isDashboardFinancialSnapshot, buildFinancialHistory, parseFinancialHistory, filterFinancialHistory, bogotaReportDate, filterFinancialReportPeriod, summarizeFinancialReport, formatFinancialReportCents, serializeFinancialReportCsv } =
   await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 assert.equal(safeNonnegativeCents('123'), 123);
 for (const bad of [-1, 1.1, '', '1e5', null, Number.MAX_SAFE_INTEGER + 1]) assert.equal(safeNonnegativeCents(bad), null);
@@ -83,3 +83,40 @@ assert.match(activityRoute, /\.eq\('participant_user_id', userId\)\.eq\('is_ctg_
 assert.doesNotMatch(activityRoute, /createAdminClient|SERVICE_ROLE_KEY|\.from\('transactions'\)/);
 assert.match(activityRoute, /private, no-store/);
 console.log('Canonical financial history: PASS');
+
+const reportDate = '2026-12-20T03:00:00Z'; // still Dec 19 in Colombia
+assert.equal(bogotaReportDate(reportDate), '2026-12-19');
+const reportRows = [
+  { ...history.items[0], id: 'wallet-start', date: '2026-12-13T05:00:00Z', amountCents: 111 },
+  { ...history.items[0], id: 'wallet-outside', date: '2026-12-13T04:59:59Z' },
+  { ...history.items[1], id: 'credit-today', date: '2026-12-20T03:00:00Z', amountCents: 222 },
+  { ...history.items[2], id: 'allocation-future', date: '2026-12-20T05:01:00Z' },
+];
+assert.deepEqual(filterFinancialReportPeriod(reportRows, '7', reportDate).map(x => x.id), ['wallet-start', 'credit-today']);
+assert.equal(filterFinancialReportPeriod(reportRows, 'all', reportDate).length, 4);
+assert.equal(filterFinancialReportPeriod(reportRows, '30', reportDate).length, 3);
+const reportGroups = summarizeFinancialReport([
+  ...history.items, { ...history.items[0], id: 'wallet-usd', currency: 'USD', amountCents: 1 },
+  { ...history.items[0], id: 'wallet-big', amountCents: Number.MAX_SAFE_INTEGER },
+]);
+assert.equal(reportGroups.length, 4);
+assert.equal(reportGroups.find(x => x.kind === 'walletDebit' && x.currency === 'COP').amountCents, BigInt(Number.MAX_SAFE_INTEGER) + BigInt(15000));
+assert.equal(reportGroups.find(x => x.kind === 'investmentNeutral').amountCents, BigInt(420000));
+assert.equal(formatFinancialReportCents(BigInt('9007199254755991')), '90.071.992.547.559,91');
+assert.equal(formatFinancialReportCents(BigInt(1)), '0,01');
+assert.equal(formatFinancialReportCents(BigInt(123456), false), '1234,56');
+const hostile = { ...history.items[0], title: '  =HYPERLINK("example";"click")', amountCents: 12345 };
+const csv = serializeFinancialReportCsv([hostile], reportDate, true, '7');
+assert.ok(csv.startsWith('﻿"Fecha Colombia";'));
+assert.ok(csv.includes("'  =HYPERLINK"));
+assert.ok(csv.includes('""example""'));
+assert.ok(csv.includes('"123,45";"12345"'));
+assert.ok(csv.includes('Vista limitada: 100 registros recientes'));
+assert.ok(csv.includes('Últimos 7 días'));
+assert.ok(!csv.includes(hostile.id));
+assert.ok(!csv.includes(owner));
+assert.ok(csv.endsWith('\r\n'));
+for (const title of ['+1', '-1', '@SUM(1)', '\tfoo', '＝SUM(1)']) {
+  assert.ok(serializeFinancialReportCsv([{ ...hostile, title }], reportDate, false, 'all').includes('"' + "'" + title));
+}
+console.log('Financial report periods, exact subtotals, CSV: PASS');
