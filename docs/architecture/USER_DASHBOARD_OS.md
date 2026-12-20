@@ -120,3 +120,8 @@ The dashboard places the notification inbox and investment request overview toge
 ## D-01S — Wallet and Rewards service readiness
 
 The contextual account shortcuts include Rewards and show Wallet and Rewards maturity from the canonical technology proof registry: Wallet remains PARTIAL and Rewards IN DEVELOPMENT. The corresponding account pages show the same maturity classification. Rewards access is read-only: points are not money and accrual, redemption, referrals and conversion remain inactive. Wallet retains separate COP ledger and Polygon reads. Both read paths share an abortable, owner- and request-generation-scoped browser boundary; missing, failed, malformed or foreign responses do not display financial or points values. The wallet card on the deposit page uses the same boundary. No permission, migration, balance, points, or commercial rule is changed.
+
+
+## D-01T — Pending top-up overview
+
+The dashboard balance card separately displays an informational COP subtotal and count of the latest 20 pending top-up claims (submitted or verified). A sentinel row detects truncation and is validated but not aggregated. The authenticated read-only summary endpoint selects only owner, identifier, state and cents, returns aggregate values without claim identifiers, and rejects foreign, duplicate, malformed and overflowing rows. The owner-scoped browser boundary provides independent loading, error, empty and refresh states, and links to deposit history. Pending claims are never included in spendable balance; no ledger, permissions, or database schema changes.

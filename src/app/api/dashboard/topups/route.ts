@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
-import { buildTopupClaims, type TopupClaimRow } from '@/lib/account/topup-claims';
+import { buildTopupClaims, buildTopupPendingSummary, PENDING_SUMMARY_LIMIT, type TopupClaimRow } from '@/lib/account/topup-claims';
 
 export const dynamic = 'force-dynamic';
 const json = (body: unknown, status = 200) => NextResponse.json(body, {
@@ -15,6 +15,16 @@ export async function GET(request: Request) {
     const auth = await createAuthenticatedRequestContext(request);
     if (!auth) return json({ error: 'UNAUTHENTICATED' }, 401);
     const { supabase, user } = auth;
+    if (new URL(request.url).searchParams.get('view') === 'summary') {
+      const result = await supabase.from('wallet_topup_claims')
+        .select('id,user_id,state,amount_cents')
+        .eq('user_id', user.id).in('state', ['submitted', 'verified'])
+        .order('created_at', { ascending: false }).order('id', { ascending: false })
+        .limit(PENDING_SUMMARY_LIMIT + 1);
+      if (result.error || !Array.isArray(result.data)) return json({ error: 'UNAVAILABLE' }, 503);
+      const summary = buildTopupPendingSummary(result.data, user.id);
+      return summary ? json(summary) : json({ error: 'UNAVAILABLE' }, 503);
+    }
     const result = await supabase.from('wallet_topup_claims')
       .select('id,user_id,rail,amount_cents,external_reference,state,rejection_reason,created_at,verified_at,reconciled_at,rejected_at')
       .eq('user_id', user.id)
