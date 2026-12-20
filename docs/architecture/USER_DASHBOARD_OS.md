@@ -108,3 +108,7 @@ The dashboard previews up to three notifications and links to a dedicated authen
 `/dashboard/depositos` lists the authenticated user's latest COP top-up claims with their state (`submitted`, `verified`, `reconciled`, `rejected`) and the rejection reason when applicable. A read-only, non-cacheable endpoint (`GET /api/dashboard/topups`) reads `wallet_topup_claims` under the caller's session and RLS and never selects proof paths, hashes or reviewer identities.
 
 Claims in `submitted` or `verified` are shown as **En verificación**. That amount is informational: it is never added to the spendable Saldo CTG, which changes only when reconciliation posts to the canonical ledger. Malformed, foreign or unsafe rows make the endpoint fail closed.
+
+## D-01Q — Investment request tracking
+
+The authenticated request center summarizes open and closed requests in the latest 50 returned records, with accent-insensitive search by offering, modality or status and open/closed filtering. Each item shows its last update and user-visible event notes. Refresh and withdrawal expose explicit loading and outcome states; failed reads clear the list rather than presenting it as current. The view is keyed to the authenticated account and uses the existing owner-scoped endpoint. Requests remain non-binding and are never added to wallet balances or invested capital. No migration or new financial operation is introduced.
