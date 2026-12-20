@@ -25,6 +25,19 @@ async function requireSuperAdmin(): Promise<{ userId: string; admin: ReturnType<
   return { userId: user.id, admin: createAdminClient() };
 }
 
+const PAGE = 1000;
+const MAX_PAGES = 50;
+async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[] | null> {
+  const all: T[] = [];
+  for (let i = 0; i < MAX_PAGES; i++) {
+    const { data, error } = await page(i * PAGE, i * PAGE + PAGE - 1);
+    if (error || !data) return null;
+    all.push(...data);
+    if (data.length < PAGE) return all;
+  }
+  return all;
+}
+
 export async function GET(request: NextRequest) {
   const context = await requireSuperAdmin();
   if (context instanceof NextResponse) return context;
@@ -43,15 +56,19 @@ export async function GET(request: NextRequest) {
     const { data: profiles } = await context.admin.from('profiles').select('id, email, full_name').in('id', userIds);
     for (const p of profiles ?? []) people.set(p.id, { name: p.full_name, email: p.email });
   }
-  const [{ data: counts }, { data: firsts }] = await Promise.all([
-    context.admin.from('investment_interest_requests').select('id, modality, status, created_at').limit(5000),
-    context.admin.from('investment_interest_request_events').select('request_id, created_at').eq('actor_kind', 'ADMIN').order('created_at', { ascending: true }).limit(20000),
+  // PostgREST caps each response (max_rows = 1000), so page through everything before aggregating.
+  const [counts, firsts] = await Promise.all([
+    fetchAll<{ id: string; modality: string; status: string; created_at: string }>((from, to) =>
+      context.admin.from('investment_interest_requests').select('id, modality, status, created_at').order('created_at', { ascending: true }).order('id').range(from, to)),
+    fetchAll<{ request_id: string; created_at: string }>((from, to) =>
+      context.admin.from('investment_interest_request_events').select('request_id, created_at').eq('actor_kind', 'ADMIN').order('created_at', { ascending: true }).order('id').range(from, to)),
   ]);
+  if (!counts || !firsts) return json({ error: 'READ_FAILED' }, 503);
   const summary: Record<string, number> = {};
-  for (const c of counts ?? []) summary[c.status] = (summary[c.status] ?? 0) + 1;
+  for (const c of counts) summary[c.status] = (summary[c.status] ?? 0) + 1;
   const firstResponse = new Map<string, string>();
-  for (const e of firsts ?? []) if (!firstResponse.has(e.request_id)) firstResponse.set(e.request_id, e.created_at);
-  const metrics = summarizeInterestFunnel((counts ?? []).map(c => ({
+  for (const e of firsts) if (!firstResponse.has(e.request_id)) firstResponse.set(e.request_id, e.created_at);
+  const metrics = summarizeInterestFunnel(counts.map(c => ({
     modality: c.modality, status: c.status, createdAt: c.created_at, firstResponseAt: firstResponse.get(c.id) ?? null,
   })));
   return json({

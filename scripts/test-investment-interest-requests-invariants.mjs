@@ -114,4 +114,6 @@ const adminRoute = read('src/app/api/admin/investment/interests/route.ts');
 need(adminRoute, "investmentProfile?.investment_role !== 'SUPER_ADMIN'", 'admin route');
 need(adminRoute, "p_actor_user_id: context.userId", 'admin route');
 need(read('src/lib/supabase/middleware.ts'), "prefix:'/admin/inversion/solicitudes', roles:['SUPER_ADMIN']", 'middleware');
+need(read('src/components/dashboard/InterestRequestsList.tsx'), 'window.localStorage.setItem(`${INTEREST_SEEN_STORAGE_KEY}:${ownerId}`', 'list');
+need(adminRoute, 'fetchAll<', 'admin route');
 console.log('investment interest requests invariants passed');
