@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Container } from '@/components/ui';
 import { FadeInSection } from '@/components/ui/FadeInSection';
 import { Badge } from '@/components/ui/Badge';
@@ -58,6 +58,7 @@ const statusClass: Record<Maturity, string> = {
 export const AboutSection: React.FC = () => {
   const { locale } = useLanguage();
   const es = locale === 'es';
+  const [activeLayer, setActiveLayer] = useState<number | null>(null);
 
   const copy = es
     ? {
@@ -88,6 +89,9 @@ export const AboutSection: React.FC = () => {
         modelSteps: ['Observar', 'Modelar', 'Construir', 'Integrar', 'Desplegar', 'Medir'],
         stackBadge: 'Arquitectura compartida',
         stackTitle: 'Una base común, con estados de madurez visibles.',
+        legendLive: 'implementación comprobable en el proyecto actual.',
+        legendPartial: 'existe, pero aún no está consolidada como plataforma compartida.',
+        layerNote: 'Capa',
         stackText:
           'Identidad, datos, lógica de negocio y despliegue ya forman parte de la arquitectura productiva. Automatización e integraciones existen de forma parcial. La observabilidad avanzada permanece como una prioridad de profesionalización y no se presenta como una capacidad completa.',
         principle:
@@ -134,6 +138,9 @@ export const AboutSection: React.FC = () => {
         modelSteps: ['Observe', 'Model', 'Build', 'Integrate', 'Deploy', 'Measure'],
         stackBadge: 'Shared architecture',
         stackTitle: 'A common foundation with visible maturity states.',
+        legendLive: 'implementation can be verified in the current project.',
+        legendPartial: 'exists, but is not yet consolidated as a shared platform.',
+        layerNote: 'Layer',
         stackText:
           'Identity, data, business logic, and deployment are already part of the production architecture. Automation and integrations exist partially. Advanced observability remains a professionalization priority and is not presented as a complete capability.',
         principle:
@@ -465,7 +472,18 @@ export const AboutSection: React.FC = () => {
                 <Badge variant="accent" className="mb-6">{copy.stackBadge}</Badge>
                 <h2 className="font-outfit font-semibold text-3xl sm:text-4xl md:text-[2.8rem] tracking-[-0.035em] leading-[1.07] text-white mb-6">{copy.stackTitle}</h2>
                 <p className="text-sm sm:text-base text-text-muted leading-relaxed mb-8">{copy.stackText}</p>
-                <ArchitectureStack className="w-full max-w-[300px] mb-6 opacity-90" />
+                <ArchitectureStack
+                  className="w-full max-w-[340px] mb-4"
+                  layers={architecture}
+                  activeIndex={activeLayer}
+                  onActivate={setActiveLayer}
+                  baseLabel={es ? 'Base común' : 'Common base'}
+                  title={es ? 'Capas de la arquitectura compartida, numeradas desde la base' : 'Shared architecture layers, numbered from the base'}
+                />
+                <ul className="mb-6 space-y-2 text-xs text-text-muted" aria-label={es ? 'Leyenda de madurez' : 'Maturity legend'}>
+                  <li className="flex items-start gap-2"><span className="mt-0.5 h-3 w-5 shrink-0 skew-x-[-30deg] border border-accent bg-accent/25" aria-hidden="true" /><span><strong className="text-accent font-medium">LIVE</strong> · {copy.legendLive}</span></li>
+                  <li className="flex items-start gap-2"><span className="mt-0.5 h-3 w-5 shrink-0 skew-x-[-30deg] border border-dashed border-white/40 bg-white/[0.04]" aria-hidden="true" /><span><strong className="text-text-secondary font-medium">PARTIAL</strong> · {copy.legendPartial}</span></li>
+                </ul>
                 <Link href="/services" className="inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-[0.12em] text-accent hover:text-white transition-colors">
                   {copy.explore}
                   <ArrowUpRight size={14} />
@@ -473,21 +491,30 @@ export const AboutSection: React.FC = () => {
               </div>
             </FadeInSection>
 
-            <div className="grid sm:grid-cols-2 gap-px rounded-xl overflow-hidden border border-white/[0.045] bg-white/[0.04]">
-              {architecture.map(({ icon: Icon, label, status }, index) => (
-                <FadeInSection key={label} delay={0.05 + index * 0.05}>
-                  <div className="group bg-bg-primary p-6 sm:p-7 min-h-[150px] hover:bg-accent/[0.025] transition-colors duration-500">
-                    <div className="flex items-start justify-between gap-3 mb-5">
-                      <span className="w-10 h-10 rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.14] to-transparent flex items-center justify-center shadow-[0_0_22px_rgba(212,162,89,0.1)] group-hover:scale-105 transition-transform duration-500">
-                        <Icon size={20} className="text-accent" strokeWidth={1.4} />
-                      </span>
-                      <span className={`text-[11px] uppercase tracking-[0.1em] px-2 py-1 rounded-full border ${statusClass[status]}`}>{status}</span>
-                    </div>
-                    <span className="text-xs sm:text-sm text-white font-outfit">{label}</span>
-                  </div>
-                </FadeInSection>
-              ))}
-            </div>
+            <ol className="flex flex-col-reverse gap-px rounded-xl overflow-hidden border border-white/[0.045] bg-white/[0.04]">
+              {architecture.map(({ icon: Icon, label, status }, index) => {
+                const live = status === 'LIVE';
+                const active = activeLayer === index;
+                return (
+                  <li key={label}>
+                    <FadeInSection delay={0.05 + (architecture.length - 1 - index) * 0.05}>
+                      <div
+                        onMouseEnter={() => setActiveLayer(index)}
+                        onMouseLeave={() => setActiveLayer(null)}
+                        className={`group flex items-center gap-4 p-4 sm:p-5 min-h-[84px] border-l-2 transition-colors duration-500 ${live ? 'border-accent' : 'border-white/20 border-dashed'} ${active ? 'bg-accent/[0.06]' : 'bg-bg-primary hover:bg-accent/[0.025]'}`}
+                      >
+                        <span className={`w-8 h-8 shrink-0 rounded-full border flex items-center justify-center text-xs font-outfit ${live ? 'border-accent/60 text-accent bg-accent/10' : 'border-white/25 text-text-secondary'}`} aria-label={`${copy.layerNote} ${index + 1}`}>{index + 1}</span>
+                        <span className="w-10 h-10 shrink-0 rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.14] to-transparent flex items-center justify-center shadow-[0_0_22px_rgba(212,162,89,0.1)]">
+                          <Icon size={20} className="text-accent" strokeWidth={1.4} />
+                        </span>
+                        <span className="flex-1 text-sm text-white font-outfit">{label}</span>
+                        <span className={`text-[11px] uppercase tracking-[0.1em] px-2 py-1 rounded-full border ${statusClass[status]}`}>{status}</span>
+                      </div>
+                    </FadeInSection>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
 
           <FadeInSection delay={0.22}>

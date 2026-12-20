@@ -247,17 +247,66 @@ export const OfficesLink: React.FC<{
 };
 
 /** Layered architecture diagram used beside the maturity cards. */
-export const ArchitectureStack: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 320 220" className={className} aria-hidden="true" fill="none">
-    {[0, 1, 2].map((i) => {
-      const y = 150 - i * 52;
-      return (
-        <g key={i} className="about-float" style={{ animationDelay: `${i * 0.6}s` }}>
-          <path d={`M160 ${y - 40} L280 ${y} L160 ${y + 40} L40 ${y} Z`} fill="rgba(212,162,89,0.07)" stroke={i === 2 ? GOLD : GOLD_SOFT} />
-          <path d={`M40 ${y} L160 ${y + 40} L160 ${y + 52} L40 ${y + 12} Z M280 ${y} L160 ${y + 40} L160 ${y + 52} L280 ${y + 12} Z`} fill="rgba(212,162,89,0.05)" stroke="rgba(212,162,89,0.2)" />
-          <circle cx="160" cy={y} r="3.5" fill={GOLD} />
-        </g>
-      );
-    })}
-  </svg>
-);
+export type ArchitectureLayer = { label: string; status: string };
+
+/**
+ * Shared-architecture diagram: one isometric slab per layer, base at the bottom.
+ * LIVE slabs are solid gold; any other status is dashed and dimmer. Slab numbers
+ * match the cards beside it, and `activeIndex` links hover/focus both ways.
+ */
+export const ArchitectureStack: React.FC<{
+  className?: string;
+  layers: ArchitectureLayer[];
+  activeIndex?: number | null;
+  onActivate?: (index: number | null) => void;
+  baseLabel: string;
+  title: string;
+}> = ({ className, layers, activeIndex = null, onActivate, baseLabel, title }) => {
+  const step = 46;
+  const baseY = 40 + (layers.length - 1) * step;
+  const height = baseY + 78;
+  return (
+    <svg viewBox={`0 0 320 ${height}`} className={className} role="img" aria-label={title} fill="none">
+      <line x1="160" y1="14" x2="160" y2={baseY} stroke="rgba(212,162,89,0.25)" strokeDasharray="2 5" />
+      {layers.map((layer, i) => {
+        const y = baseY - i * step;
+        const live = layer.status === 'LIVE';
+        const active = activeIndex === i;
+        const stroke = live ? GOLD : 'rgba(255,255,255,0.38)';
+        const sideStroke = live ? 'rgba(212,162,89,0.4)' : 'rgba(255,255,255,0.16)';
+        return (
+          <g
+            key={layer.label}
+            className="about-float"
+            style={{ animationDelay: `${i * 0.35}s`, opacity: activeIndex === null || active ? 1 : 0.55, transition: 'opacity 0.3s' }}
+            onMouseEnter={() => onActivate?.(i)}
+            onMouseLeave={() => onActivate?.(null)}
+          >
+            <path
+              d={`M160 ${y - 26} L260 ${y} L160 ${y + 26} L60 ${y} Z`}
+              fill={live ? `rgba(212,162,89,${active ? 0.34 : 0.22})` : `rgba(255,255,255,${active ? 0.09 : 0.03})`}
+              stroke={stroke}
+              strokeWidth={active ? 1.8 : 1.1}
+              strokeDasharray={live ? undefined : '5 4'}
+            />
+            <path
+              d={`M60 ${y} L160 ${y + 26} L160 ${y + 36} L60 ${y + 10} Z M260 ${y} L160 ${y + 26} L160 ${y + 36} L260 ${y + 10} Z`}
+              fill={live ? 'rgba(212,162,89,0.14)' : 'rgba(255,255,255,0.025)'}
+              stroke={sideStroke}
+            />
+            <text x="160" y={y + 4} textAnchor="middle" fontSize="13" fontWeight="600" fill={live ? '#F5E2BC' : 'rgba(255,255,255,0.75)'}>
+              {i + 1}
+            </text>
+            <text x="274" y={y + 4} fontSize="9" letterSpacing="1.2" fill={live ? GOLD : 'rgba(255,255,255,0.5)'}>
+              {layer.status}
+            </text>
+          </g>
+        );
+      })}
+      <path d={`M24 ${baseY + 62} H296`} stroke="rgba(212,162,89,0.35)" />
+      <text x="160" y={baseY + 76} textAnchor="middle" fontSize="9" letterSpacing="2" fill="rgba(212,162,89,0.8)">
+        {baseLabel.toUpperCase()}
+      </text>
+    </svg>
+  );
+};
