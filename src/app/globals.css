@@ -348,6 +348,10 @@ main[tabindex='-1']:focus {
 .about-float { animation: about-float 6s ease-in-out infinite; }
 .about-spin-slow { animation: about-spin 90s linear infinite; }
 .about-pulse { animation: about-pulse 3s ease-in-out infinite; }
+@keyframes about-map-arc {
+  to { stroke-dashoffset: -28; }
+}
+.about-map-arc { animation: about-map-arc 2.4s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .about-float, .about-spin-slow, .about-pulse { animation: none; }
+  .about-float, .about-spin-slow, .about-pulse, .about-map-arc { animation: none; }
 }
