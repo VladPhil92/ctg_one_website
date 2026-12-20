@@ -133,10 +133,10 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await preferSpanish(page);
 
     await page.goto('/about');
-    await expect(page.getByText('Construimos desde dentro de los negocios', { exact: false })).toBeVisible();
+    await expect(page.getByText('Desarrollamos empresas, marcas y tecnología.', { exact: false })).toBeVisible();
     await expect(page.getByText(/agencia/i)).toHaveCount(0);
     await expect(page.getByText(/agency/i)).toHaveCount(0);
-    await expect(page.getByText('Negocios operativos', { exact: true })).toBeVisible();
+    await expect(page.getByText('Productos en desarrollo', { exact: true })).toBeVisible();
 
     await page.goto('/rewards');
     await expect(page.getByText('CTG Rewards · Foundation v1 · En desarrollo', { exact: true })).toBeVisible();
