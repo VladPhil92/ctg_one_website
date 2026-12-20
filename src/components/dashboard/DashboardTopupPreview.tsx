@@ -15,7 +15,7 @@ export function DashboardTopupPreview({ userId }: { userId: string }) {
         <button type="button" onClick={refresh} disabled={state.status === 'loading'} className="inline-flex min-h-11 items-center gap-1.5 text-xs text-[#e3b653] disabled:opacity-50"><RefreshCw size={14} aria-hidden="true" /> Actualizar</button>
       </div>
       {state.status === 'loading' ? <p role="status" className="text-sm text-white/60">Consultando recargas…</p>
-        : state.status === 'error' ? <p role="alert" className="text-sm text-amber-200">No pudimos consultar las recargas pendientes.</p>
+        : state.data === null ? <p role="alert" className="text-sm text-amber-200">No pudimos consultar las recargas pendientes.</p>
         : state.data.pendingCount === 0 ? <p className="text-sm text-white/65">No tienes recargas pendientes.</p>
         : <div aria-live="polite">
             <p className="break-words font-outfit text-xl font-semibold text-[#e3b653]">{formatCents(state.data.pendingCents, 'COP')}</p>
