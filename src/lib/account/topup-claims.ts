@@ -71,3 +71,34 @@ export function topupStateCopy(state: TopupClaimState): { label: string; detail:
     case 'rejected': return { label: 'Rechazada', detail: 'No se acreditó. Revisa el motivo y envía una nueva solicitud si corresponde.' };
   }
 }
+
+
+export type TopupPendingSummary = { ownerId: string; pendingCents: number; pendingCount: number; hasMore: boolean };
+export const PENDING_SUMMARY_LIMIT = 20;
+type PendingRow = Pick<TopupClaimRow, 'id' | 'user_id' | 'state' | 'amount_cents'>;
+
+/** Validate the complete bounded read, including the extra row used as a truncation sentinel. */
+export function buildTopupPendingSummary(rows: PendingRow[], userId: string): TopupPendingSummary | null {
+  if (rows.length > PENDING_SUMMARY_LIMIT + 1) return null;
+  const seen = new Set<string>();
+  let pendingCents = 0;
+  for (const [index, row] of rows.entries()) {
+    const cents = positiveCents(row.amount_cents);
+    if (row.user_id !== userId || typeof row.id !== 'string' || !row.id || seen.has(row.id) ||
+        (row.state !== 'submitted' && row.state !== 'verified') || cents === null) return null;
+    seen.add(row.id);
+    if (index < PENDING_SUMMARY_LIMIT) pendingCents += cents;
+    if (!Number.isSafeInteger(pendingCents)) return null;
+  }
+  return { ownerId: userId, pendingCents, pendingCount: Math.min(rows.length, PENDING_SUMMARY_LIMIT), hasMore: rows.length > PENDING_SUMMARY_LIMIT };
+}
+
+export function parseTopupPendingSummary(value: unknown, userId: string): TopupPendingSummary | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as TopupPendingSummary;
+  if (v.ownerId !== userId || !Number.isSafeInteger(v.pendingCents) || !Number.isSafeInteger(v.pendingCount) ||
+      v.pendingCount < 0 || v.pendingCount > PENDING_SUMMARY_LIMIT || v.pendingCents < v.pendingCount ||
+      (v.pendingCount === 0) !== (v.pendingCents === 0) || typeof v.hasMore !== 'boolean' ||
+      (v.hasMore && v.pendingCount !== PENDING_SUMMARY_LIMIT)) return null;
+  return { ownerId: v.ownerId, pendingCents: v.pendingCents, pendingCount: v.pendingCount, hasMore: v.hasMore };
+}

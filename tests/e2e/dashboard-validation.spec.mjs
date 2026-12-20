@@ -20,7 +20,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     expect(userId).toBeTruthy();
 
     // The browser starts without a session. Protected reads must reject it.
-    for (const endpoint of ['/api/rewards/account', '/api/wallet/overview', '/api/dashboard/preferences', '/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
+    for (const endpoint of ['/api/rewards/account', '/api/wallet/overview', '/api/dashboard/topups?view=summary', '/api/dashboard/preferences', '/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
       const response = await request.get(endpoint);
       expect(response.status()).toBe(401);
       expect(response.headers()['cache-control']).toContain('no-store');
@@ -53,6 +53,12 @@ test.describe('Dashboard D-01E authenticated validation', () => {
         { id: 'preview-b', offeringLabel: 'Solicitud CTG de prueba', status: 'WITHDRAWN', updatedAt: '2026-12-18T15:00:00Z' },
       ] } });
     });
+    let topupMode = 'ready';
+    await page.route('**/api/dashboard/topups?view=summary', route => route.fulfill({ status: 200, json: {
+      ownerId: topupMode === 'foreign' ? 'another-user' : userId,
+      pendingCents: topupMode === 'empty' ? 0 : 12000000,
+      pendingCount: topupMode === 'empty' ? 0 : 2, hasMore: false,
+    } }));
     await page.goto('/iniciar-sesion?next=/dashboard');
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Contraseña').fill(password);
@@ -64,6 +70,18 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await expect(security.getByRole('alert')).toBeVisible();
     await expect(security.getByText('Segundo factor verificado')).toHaveCount(0);
 
+    const topups = page.getByRole('region', { name: 'Recargas en verificación' });
+    await expect(topups.getByText(/120[.,]000/)).toBeVisible();
+    await expect(topups.getByText(/2 solicitudes pendientes/)).toBeVisible();
+    await expect(topups.getByText(/No forman parte del saldo disponible/)).toBeVisible();
+    await expect(topups.getByRole('link', { name: 'Ver mis recargas' })).toHaveAttribute('href', '/dashboard/depositos');
+    topupMode = 'foreign';
+    await topups.getByRole('button', { name: 'Actualizar' }).click();
+    await expect(topups.getByRole('alert')).toBeVisible();
+    await expect(topups.getByText(/120[.,]000/)).toHaveCount(0);
+    topupMode = 'empty';
+    await topups.getByRole('button', { name: 'Actualizar' }).click();
+    await expect(topups.getByText('No tienes recargas pendientes.')).toBeVisible();
     const preview = page.getByRole('region', { name: 'Seguimiento de inversión' });
     await expect(preview.getByText('Solicitud PISÁO de prueba')).toBeVisible();
     await expect(preview.getByText('En revisión')).toBeVisible();

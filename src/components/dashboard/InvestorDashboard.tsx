@@ -21,6 +21,7 @@ import { AccountNextAction } from './AccountNextAction';
 import { DashboardShortcuts } from './DashboardShortcuts';
 import { DashboardMobileMenu } from './DashboardMobileMenu';
 import { DashboardNotificationInbox } from './DashboardNotificationInbox';
+import { DashboardTopupPreview } from './DashboardTopupPreview';
 import { DashboardInterestPreview } from './DashboardInterestPreview';
 import { DashboardAttentionPanel } from './DashboardAttentionPanel';
 import { buildDashboardAttention } from '@/lib/account/dashboard-attention';
@@ -155,6 +156,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             <div data-dash-card data-dash-surface data-dash-financial-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Saldo disponible</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{balance}</p>
               <Link data-dash-primary href="/dashboard/depositos" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Agregar fondos</Link>
+              {userId && <DashboardTopupPreview key={userId} userId={userId} />}
             </div>
             <div data-dash-card data-dash-surface data-dash-financial-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
               <p className="text-sm text-white/65">Capital comprometido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
