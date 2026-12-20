@@ -35,7 +35,7 @@ const load = async (p) => {
     .replace(/from '\.\/([a-z-]+)'/g, (_, m) => `from '${m === 'commercial-fiches' ? 'data:text/javascript;base64,' + Buffer.from(ts.transpile(read('src/lib/investment/commercial-fiches.ts'), { module: ts.ModuleKind.ESNext })).toString('base64') : m === 'share-offerings' ? 'data:text/javascript;base64,' + Buffer.from(ts.transpile(read('src/lib/investment/share-offerings.ts'), { module: ts.ModuleKind.ESNext })).toString('base64') : 'data:text/javascript;base64,' + Buffer.from(ts.transpile(read('src/lib/investment/private-financing.ts'), { module: ts.ModuleKind.ESNext })).toString('base64')}'`);
   return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 };
-const { buildInterestRequest, allowedInterestTransitions, adminInterestTransitions, isOpenInterestStatus } = await load('src/lib/investment/interest-requests.ts');
+const { buildInterestRequest, allowedInterestTransitions, adminInterestTransitions, isOpenInterestStatus, buildInterestPreview, isInterestPreview } = await load('src/lib/investment/interest-requests.ts');
 const key = 'idem-12345678';
 
 const shares = buildInterestRequest({ modality: 'acciones', offering: 'pisao-bocagrande', percentage: '2,5', idempotencyKey: key, amount: 1 });
@@ -61,10 +61,38 @@ assert.ok(!adminInterestTransitions('SUBMITTED').includes('WITHDRAWN'), 'admins 
 assert.equal(isOpenInterestStatus('CONTACTED'), true);
 assert.equal(isOpenInterestStatus('WITHDRAWN'), false);
 
+// --- Dashboard preview: ownership, bounded counts, minimal projection and ordering ---
+const owner = 'owner-one';
+const rows = [
+  { id: 'a', user_id: owner, offering_label: 'PISÁO', status: 'SUBMITTED', updated_at: '2026-12-19T15:00:00Z', message: 'private', quoted_amount_cop: 100 },
+  { id: 'b', user_id: owner, offering_label: 'CTG Craft Beer', status: 'CONTACTED', updated_at: '2026-12-20T15:00:00Z' },
+  { id: 'c', user_id: owner, offering_label: 'Franquicia', status: 'WITHDRAWN', updated_at: '2026-12-18T15:00:00Z' },
+  { id: 'd', user_id: owner, offering_label: 'Financiamiento', status: 'CLOSED_DECLINED', updated_at: '2026-12-17T15:00:00Z' },
+];
+const preview = buildInterestPreview(owner, rows);
+assert.deepEqual([preview.consulted, preview.open, preview.closed], [4, 2, 2]);
+assert.deepEqual(preview.recent.map(item => item.id), ['b', 'a', 'c']);
+assert.deepEqual(Object.keys(preview.recent[1]).sort(), ['id', 'offeringLabel', 'status', 'updatedAt']);
+assert.equal(isInterestPreview(preview, owner), true);
+assert.equal(isInterestPreview(preview, 'other-owner'), false);
+assert.equal(isInterestPreview({ ...preview, open: 0, closed: 4 }, owner), false);
+assert.equal(isInterestPreview({ ...preview, recent: [preview.recent[0], preview.recent[0], preview.recent[2]] }, owner), false);
+assert.equal(isInterestPreview({ ...preview, recent: [{ ...preview.recent[0], status: 'UNKNOWN' }, ...preview.recent.slice(1)] }, owner), false);
+assert.equal(buildInterestPreview(owner, [...rows, { ...rows[0], id: 'e', user_id: 'other-owner' }]), null);
+assert.equal(buildInterestPreview(owner, [{ ...rows[0], updated_at: 'bad date' }]), null);
+assert.equal(buildInterestPreview(owner, [rows[0], rows[0]]), null);
+assert.equal(buildInterestPreview(owner, Array(51).fill(rows[0])), null);
+assert.deepEqual(buildInterestPreview(owner, []), { ownerId: owner, consulted: 0, open: 0, closed: 0, recent: [] });
+
 // --- Route boundaries ---
 const userRoute = read('src/app/api/dashboard/investment-interests/route.ts');
 need(userRoute, "if (!sameOrigin(request))", 'user route');
 need(userRoute, ".eq('user_id', auth.user.id)", 'user route');
+const summaryBranch = userRoute.split("searchParams.get('view') === 'summary'")[1]?.split('const { data: rows, error }')[0];
+assert.ok(summaryBranch, 'summary branch is available');
+need(summaryBranch, ".select('id, user_id, offering_label, status, updated_at')", 'summary projection');
+need(summaryBranch, ".eq('user_id', auth.user.id)", 'summary ownership');
+assert.ok(!/quoted_amount_cop|user_note|investment_interest_request_events|\.rpc\(/.test(summaryBranch), 'summary must exclude amounts, notes, history and mutations');
 need(userRoute, "p_user_id: auth.user.id", 'user route');
 assert.ok(!userRoute.includes('internal_note'), 'user route must never read the internal note');
 const adminRoute = read('src/app/api/admin/investment/interests/route.ts');
