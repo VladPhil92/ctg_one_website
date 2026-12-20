@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'About CTG One | Technology Company in Cartagena',
-  description: 'CTG One Technology creates the technology behind our own businesses — software, digital products, and infrastructure built and used in real operations.',
+  title: 'About CTG One | Technology Holding in Cartagena',
+  description: 'CTG One is the technology holding behind the CTG business ecosystem: companies, brands and products in development.',
   alternates: { canonical: 'https://ctgone.com/about' },
   openGraph: {
-    title: 'About CTG One | Technology Company in Cartagena',
-    description: 'We create the technology behind our own businesses.',
+    title: 'About CTG One | Technology Holding in Cartagena',
+    description: 'The technology holding behind the CTG business ecosystem.',
     url: 'https://ctgone.com/about',
     type: 'website',
   },

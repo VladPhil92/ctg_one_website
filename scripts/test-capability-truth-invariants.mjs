@@ -91,15 +91,13 @@ assert.ok(hero.includes('getPublicProofStatus'), 'Hero must render public maturi
 assert.ok(!hero.includes("en: 'Proprietary software · Live'"), 'Hero must not hard-code maturity labels independently of Technology Status.');
 assert.ok(!hero.includes("en: 'Applied AI · In development'"), 'Hero AI maturity must not be hard-coded independently of Technology Status.');
 
-assert.ok(about.includes("getCapabilityProof('observability-baseline').status"), 'About observability maturity must come from the canonical proof registry.');
-assert.ok(about.includes("getCapabilityProof('ai-layer').status"), 'About AI maturity must come from the canonical proof registry.');
-assert.ok(about.includes("getCapabilityProof('data-security').status"), 'About data/security maturity must come from the canonical proof registry.');
-assert.ok(about.includes("getCapabilityProof('delivery-platform').status"), 'About delivery maturity must come from the canonical proof registry.');
-assert.doesNotMatch(
-  about,
-  /label: es \? 'Observabilidad' : 'Observability', status: 'ROADMAP'/,
-  'About must not independently downgrade the implemented observability baseline to ROADMAP.',
-);
+// About describes the holding and its products in development; it must not carry
+// maturity claims of its own, and no product may be presented as launched.
+assert.ok(about.includes('DEVELOPMENT_PRODUCTS'), 'About product grid must derive from the About holding data registry.');
+assert.doesNotMatch(about, /\bLIVE\b/, 'About must not promote anything to LIVE.');
+const aboutData = await read('src/data/about-holding.ts');
+assert.equal((aboutData.match(/id: '/g) ?? []).length > 0, true, 'About holding data must exist.');
+assert.doesNotMatch(aboutData, /\b(launched|lanzado)\b/i, 'About holding data must not describe products as launched.');
 
 for (const capabilityId of ['identity-auth', 'data-security', 'delivery-platform', 'observability-baseline', 'ai-layer']) {
   assert.ok(
@@ -210,7 +208,6 @@ assert.match(
   /value:\s*String\(OPERATING_BUSINESS_UNIT_COUNT\),\s*label:\s*'Operating Businesses'/,
   'Hero operating-business metric must use the derived canonical count.',
 );
-assert.ok(about.includes('OPERATING_BUSINESS_UNIT_COUNT'), 'About operating-business metric must use the canonical derived count.');
 assert.ok(homeOverview.includes('OPERATING_BUSINESS_UNIT_COUNT'), 'Home overview ecosystem copy must use the canonical derived count.');
 assert.match(
   ecosystemSection,
