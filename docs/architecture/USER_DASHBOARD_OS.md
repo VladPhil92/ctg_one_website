@@ -112,3 +112,7 @@ Claims in `submitted` or `verified` are shown as **En verificación**. That amou
 ## D-01Q — Investment request tracking
 
 The authenticated request center summarizes open and closed requests in the latest 50 returned records, with accent-insensitive search by offering, modality or status and open/closed filtering. Each item shows its last update and user-visible event notes. Refresh and withdrawal expose explicit loading and outcome states; failed reads clear the list rather than presenting it as current. The view is keyed to the authenticated account and uses the existing owner-scoped endpoint. Requests remain non-binding and are never added to wallet balances or invested capital. No migration or new financial operation is introduced.
+
+## D-01R — Investment request overview
+
+The dashboard places the notification inbox and investment request overview together, preserving the notification preview preference and the existing distinct unread counter. The request overview displays open and closed counts and up to three recently updated requests among the latest 50 by creation date. The cookie-authenticated `GET /api/dashboard/investment-interests?view=summary` projects only owner-scoped identifiers, offering labels, statuses and update timestamps; it does not query event history, amounts or notes. Invalid or foreign rows and inconsistent responses fail closed, with an independent retry action. This is a read-only summary, not a notification delivery or read-receipt system; it does not change financial balances, contracts or database schema.

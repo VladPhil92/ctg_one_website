@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { createAdminClient, createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
-import { buildInterestRequest, isInterestStatus, type InterestRequestView } from '@/lib/investment/interest-requests';
+import { buildInterestRequest, buildInterestPreview, isInterestStatus, type InterestRequestView } from '@/lib/investment/interest-requests';
 
 export const dynamic = 'force-dynamic';
 const MAX_BODY_BYTES = 4 * 1024;
@@ -29,6 +29,13 @@ export async function GET(request: Request) {
     const auth = await authenticate(request);
     if (auth instanceof NextResponse) return auth;
     const admin = createAdminClient();
+    if (new URL(request.url).searchParams.get('view') === 'summary') {
+      const { data, error } = await admin.from('investment_interest_requests')
+        .select('id, user_id, offering_label, status, updated_at')
+        .eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(50);
+      const preview = error ? null : buildInterestPreview(auth.user.id, data);
+      return preview ? json(preview) : json({ error: 'UNAVAILABLE' }, 503);
+    }
     const { data: rows, error } = await admin.from('investment_interest_requests')
       .select('id, modality, offering_label, share_tenths, quoted_amount_cop, term_months, message, status, user_note, created_at, updated_at')
       .eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(50);
