@@ -186,7 +186,26 @@ test.describe('Dashboard D-01E authenticated validation', () => {
 
     // Canonical history: exercise the real protected route, then filter and reject a foreign fixture.
     const realHistory = await page.request.get('/api/dashboard/activity');
-    expect(realHistory.status(), await realHistory.text()).toBe(200);
+    if (!realHistory.ok()) {
+      // Capture only database error codes/messages from the isolated test account, never its JWT.
+      const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      const signedIn = await request.post(`${url}/auth/v1/token?grant_type=password`, {
+        headers: { apikey: anonKey }, data: { email, password },
+      });
+      expect(signedIn.ok()).toBeTruthy();
+      const { access_token: token } = await signedIn.json();
+      const diagnostics = await Promise.all([
+        "wallet_ledger_activity_v2?select=id,user_id,status,currency,amount_cents,direction,occurred_at&status=eq.posted&user_id=eq." + userId,
+        "investment_ledger_entries?select=id,participant_user_id,entry_type,amount_cents,created_at&entry_type=eq.SETTLEMENT_CREDIT&participant_user_id=eq." + userId,
+        "investment_funding_allocations?select=id,participant_user_id,is_ctg_internal,capital_committed_cents,created_at,lot:investment_production_lots(beer_style)&is_ctg_internal=eq.false&participant_user_id=eq." + userId,
+      ].map(async query => {
+        const response = await request.get(`${url}/rest/v1/${query}`, { headers: { apikey: anonKey, Authorization: `Bearer ${token}` } });
+        const data = await response.json();
+        return { source: query.split('?')[0], status: response.status(), code: data.code, message: data.message };
+      }));
+      expect(realHistory.status(), JSON.stringify(diagnostics)).toBe(200);
+    }
+    expect(realHistory.status()).toBe(200);
     expect((await realHistory.json()).ownerId).toBe(userId);
     let foreignHistory = false;
     await page.route('**/api/dashboard/activity', route => route.fulfill({ status: 200, json: {
