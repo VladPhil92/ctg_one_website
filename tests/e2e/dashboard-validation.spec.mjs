@@ -112,5 +112,31 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await page.getByLabel('Tipo').selectOption('investment.payment.reconciled');
     await expect(page.getByLabel('Estado')).toHaveValue('unread');
     await expect(page.getByLabel('Tipo')).toHaveValue('investment.payment.reconciled');
+
+    const date = '2026-12-19T15:00:00Z';
+    const requestBase = { shareTenths: null, quotedAmountCop: null, termMonths: null, message: null, userNote: null, createdAt: date, updatedAt: date, events: [] };
+    let foreignInterests = false;
+    await page.route('**/api/dashboard/investment-interests', route => route.fulfill({ status: 200, json: {
+      ownerId: foreignInterests ? 'another-user' : userId,
+      requests: [
+        { ...requestBase, id: 'one', modality: 'acciones', offeringLabel: 'PISÁO', status: 'IN_REVIEW' },
+        { ...requestBase, id: 'two', modality: 'franquicias', offeringLabel: 'CTG Craft Beer', status: 'WITHDRAWN' },
+      ],
+    } }));
+    await page.goto('/dashboard/invertir/solicitudes');
+    const interests = page.getByRole('region', { name: 'Mis solicitudes de inversión' });
+    await expect(interests.getByText('2 de 2 solicitudes')).toBeVisible();
+    await interests.getByLabel('Buscar solicitud').fill('pisao');
+    await expect(interests.getByRole('heading', { name: 'PISÁO' })).toBeVisible();
+    await expect(interests.getByRole('heading', { name: 'CTG Craft Beer' })).toHaveCount(0);
+    await interests.getByLabel('Estado').selectOption('closed');
+    await expect(interests.getByText('No hay solicitudes que coincidan con los filtros.')).toBeVisible();
+    await interests.getByRole('button', { name: 'Limpiar filtros' }).click();
+    await expect(interests.getByText('2 de 2 solicitudes')).toBeVisible();
+    foreignInterests = true;
+    await interests.getByRole('button', { name: 'Actualizar', exact: true }).click();
+    await expect(interests.getByRole('alert')).toBeVisible();
+    await expect(interests.getByRole('heading', { name: 'PISÁO' })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   });
 });

@@ -15,7 +15,7 @@ export default async function InterestRequestsPage() {
   return <main className="min-h-screen bg-[#080a0c] px-4 py-8 text-white sm:px-8">
     <div className="mx-auto max-w-3xl">
       <Link href="/dashboard/invertir" prefetch={false} className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]"><ArrowLeft size={18} aria-hidden="true" /> Todas las modalidades</Link>
-      <InterestRequestsList ownerId={user.id} />
+      <InterestRequestsList key={user.id} ownerId={user.id} />
     </div>
   </main>;
 }
