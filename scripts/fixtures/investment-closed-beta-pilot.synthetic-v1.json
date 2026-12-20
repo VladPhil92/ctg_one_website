@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0173",
-    "schemaMigrationName": "investment_interest_requests",
-    "schemaMigrationCount": 172,
+    "schemaMigration": "0174",
+    "schemaMigrationName": "investment_interest_email_outbox",
+    "schemaMigrationCount": 173,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
