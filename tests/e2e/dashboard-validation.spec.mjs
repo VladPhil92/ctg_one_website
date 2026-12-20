@@ -20,7 +20,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     expect(userId).toBeTruthy();
 
     // The browser starts without a session. Protected reads must reject it.
-    for (const endpoint of ['/api/rewards/account', '/api/wallet/overview', '/api/dashboard/topups?view=summary', '/api/dashboard/preferences', '/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
+    for (const endpoint of ['/api/rewards/account', '/api/wallet/overview', '/api/dashboard/topups?view=summary', '/api/dashboard/preferences', '/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/activity', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
       const response = await request.get(endpoint);
       expect(response.status()).toBe(401);
       expect(response.headers()['cache-control']).toContain('no-store');
@@ -182,6 +182,40 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await interests.getByRole('button', { name: 'Actualizar', exact: true }).click();
     await expect(interests.getByRole('alert')).toBeVisible();
     await expect(interests.getByRole('heading', { name: 'PISÁO' })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+
+    // Canonical history: exercise the real protected route, then filter and reject a foreign fixture.
+    const realHistory = await page.request.get('/api/dashboard/activity');
+    expect(realHistory.status(), await realHistory.text()).toBe(200);
+    expect((await realHistory.json()).ownerId).toBe(userId);
+    let foreignHistory = false;
+    await page.route('**/api/dashboard/activity', route => route.fulfill({ status: 200, json: {
+      ownerId: foreignHistory ? 'another-user' : userId, asOf: date, hasMore: false,
+      items: [
+        { id: 'wallet-a', category: 'wallet', title: 'Movimiento de Wallet de prueba', amountCents: 500000, currency: 'COP', direction: 'debit', date },
+        { id: 'credit-a', category: 'investment', title: 'Liquidación de inversión de prueba', amountCents: 120000, currency: 'COP', direction: 'credit', date },
+        { id: 'allocation-a', category: 'investment', title: 'Participación en lote de prueba', amountCents: 420000, currency: 'COP', direction: 'neutral', date },
+      ],
+    } }));
+    await page.goto('/dashboard/historial');
+    const financialHistory = page.getByRole('region', { name: 'Historial financiero' });
+    await expect(financialHistory.getByText('3 de 3 registros consultados.')).toBeVisible();
+    await financialHistory.getByRole('button', { name: 'Inversiones' }).click();
+    await expect(financialHistory.getByText('Movimiento de Wallet de prueba')).toHaveCount(0);
+    await financialHistory.getByLabel('Tipo de movimiento').selectOption('neutral');
+    await expect(financialHistory.getByText('Participación en lote de prueba')).toBeVisible();
+    await expect(financialHistory.getByText('Liquidación de inversión de prueba')).toHaveCount(0);
+    await financialHistory.getByLabel('Buscar en la actividad').fill('participacion');
+    await expect(financialHistory.getByText('Participación en lote de prueba')).toBeVisible();
+    await financialHistory.getByRole('button', { name: 'Limpiar filtros' }).click();
+    await expect(financialHistory.getByText('Movimiento de Wallet de prueba')).toBeVisible();
+    foreignHistory = true;
+    await financialHistory.getByRole('button', { name: 'Actualizar' }).click();
+    await expect(financialHistory.getByRole('alert')).toBeVisible();
+    await expect(financialHistory.getByText('Movimiento de Wallet de prueba')).toHaveCount(0);
+    foreignHistory = false;
+    await financialHistory.getByRole('button', { name: 'Actualizar' }).click();
+    await expect(financialHistory.getByText('Movimiento de Wallet de prueba')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 
     // Connected account shortcuts are honest about maturity and do not expose foreign responses.

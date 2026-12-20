@@ -125,3 +125,8 @@ The contextual account shortcuts include Rewards and show Wallet and Rewards mat
 ## D-01T — Pending top-up overview
 
 The dashboard balance card separately displays an informational COP subtotal and count of the latest 20 pending top-up claims (submitted or verified). A sentinel row detects truncation and is validated but not aggregated. The authenticated read-only summary endpoint selects only owner, identifier, state and cents, returns aggregate values without claim identifiers, and rejects foreign, duplicate, malformed and overflowing rows. The owner-scoped browser boundary provides independent loading, error, empty and refresh states, and links to deposit history. Pending claims are never included in spendable balance; no ledger, permissions, or database schema changes.
+
+
+## D-01U — Canonical financial history
+
+The authenticated history page reads the same canonical domains as the dashboard preview: posted Wallet ledger movements, positive investment settlement credits, and external participant allocations. The dedicated cookie-authenticated endpoint queries at most 101 rows per domain, checks ownership and domain state and rejects malformed or duplicate rows, returns the latest 100 across domains, and explicitly signals truncation. Search, category and direction filters operate on that bounded window; the UI progressively reveals 20 items at a time. No amounts are aggregated across domains; participation has neutral direction. Pending claims and investment requests retain their separate tracking pages via direct links. The legacy operational transaction feed is no longer used on this page. No financial write or schema change.
