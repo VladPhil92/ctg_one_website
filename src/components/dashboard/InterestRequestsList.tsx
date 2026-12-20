@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
-import { INTEREST_STATUS_LABEL, isOpenInterestStatus, type InterestRequestView } from '@/lib/investment/interest-requests';
+import { INTEREST_SEEN_STORAGE_KEY, INTEREST_STATUS_LABEL, isOpenInterestStatus, type InterestRequestView } from '@/lib/investment/interest-requests';
 import { formatCOP } from '@/lib/investment/interest-format';
 
 const fmt = (v: string) => new Date(v).toLocaleString('es-CO', { timeZone: 'America/Bogota' });

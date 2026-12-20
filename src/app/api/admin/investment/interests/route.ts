@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
-import { isInterestStatus } from '@/lib/investment/interest-requests';
+import { isInterestStatus, summarizeInterestFunnel } from '@/lib/investment/interest-requests';
 
 export const dynamic = 'force-dynamic';
 const MAX_BODY_BYTES = 4 * 1024;
@@ -43,11 +43,19 @@ export async function GET(request: NextRequest) {
     const { data: profiles } = await context.admin.from('profiles').select('id, email, full_name').in('id', userIds);
     for (const p of profiles ?? []) people.set(p.id, { name: p.full_name, email: p.email });
   }
-  const { data: counts } = await context.admin.from('investment_interest_requests').select('status').limit(5000);
+  const [{ data: counts }, { data: firsts }] = await Promise.all([
+    context.admin.from('investment_interest_requests').select('id, modality, status, created_at').limit(5000),
+    context.admin.from('investment_interest_request_events').select('request_id, created_at').eq('actor_kind', 'ADMIN').order('created_at', { ascending: true }).limit(20000),
+  ]);
   const summary: Record<string, number> = {};
   for (const c of counts ?? []) summary[c.status] = (summary[c.status] ?? 0) + 1;
+  const firstResponse = new Map<string, string>();
+  for (const e of firsts ?? []) if (!firstResponse.has(e.request_id)) firstResponse.set(e.request_id, e.created_at);
+  const metrics = summarizeInterestFunnel((counts ?? []).map(c => ({
+    modality: c.modality, status: c.status, createdAt: c.created_at, firstResponseAt: firstResponse.get(c.id) ?? null,
+  })));
   return json({
-    summary,
+    summary, metrics,
     requests: (rows ?? []).map(r => ({
       id: r.id, modality: r.modality, offeringLabel: r.offering_label, shareTenths: r.share_tenths,
       quotedAmountCop: r.quoted_amount_cop === null ? null : Number(r.quoted_amount_cop), termMonths: r.term_months,

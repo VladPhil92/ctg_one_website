@@ -5,6 +5,7 @@ import { RefreshCw } from 'lucide-react';
 import { INTEREST_STATUS_LABEL, adminInterestTransitions, type InterestStatus } from '@/lib/investment/interest-requests';
 import { formatCOP } from '@/lib/investment/interest-format';
 
+type Metrics = { total: number; byModality: Record<string, { total: number; open: number; formalized: number }>; medianResponseHours: number | null; formalizationRatePct: number | null };
 type Row = {
   id: string; modality: string; offeringLabel: string; shareTenths: number | null; quotedAmountCop: number | null; termMonths: number | null;
   message: string | null; status: InterestStatus; userNote: string | null; internalNote: string | null; createdAt: string; updatedAt: string;
@@ -19,6 +20,7 @@ const fmt = (v: string) => new Date(v).toLocaleString('es-CO');
 export default function InterestRequestsAdminPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<Record<string, number>>({});
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [filter, setFilter] = useState('open');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export default function InterestRequestsAdminPage() {
       const res = await fetch(`/api/admin/investment/interests?status=${encodeURIComponent(filter)}`, { cache: 'no-store' });
       const body = await res.json();
       if (!res.ok) throw new Error(ERRORS[body.error] ?? 'No se pudo leer la cola.');
-      setRows(body.requests); setSummary(body.summary ?? {});
+      setRows(body.requests); setSummary(body.summary ?? {}); setMetrics(body.metrics ?? null);
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo leer la cola.'); }
     setLoading(false);
   }, [filter]);
@@ -59,6 +61,13 @@ export default function InterestRequestsAdminPage() {
   return <main className="mx-auto max-w-5xl px-4 pb-16 pt-28 text-white">
     <h1 className="font-outfit text-3xl font-semibold">Solicitudes de inversión</h1>
     <p className="mt-2 text-sm text-white/70">Expresiones de interés sin compromiso (acciones, franquicias, financiamiento privado). Cambiar el estado no mueve dinero ni crea contratos.</p>
+    {metrics && <dl className="mt-5 grid gap-3 sm:grid-cols-4" aria-label="Métricas del embudo">
+      <div className="rounded-xl border border-white/10 bg-[#101315] p-4"><dt className="text-xs text-white/60">Solicitudes totales</dt><dd className="font-outfit text-2xl font-semibold">{metrics.total}</dd></div>
+      <div className="rounded-xl border border-white/10 bg-[#101315] p-4"><dt className="text-xs text-white/60">Abiertas</dt><dd className="font-outfit text-2xl font-semibold">{Object.values(metrics.byModality).reduce((n, m) => n + m.open, 0)}</dd></div>
+      <div className="rounded-xl border border-white/10 bg-[#101315] p-4"><dt className="text-xs text-white/60">Mediana de 1.ª respuesta</dt><dd className="font-outfit text-2xl font-semibold">{metrics.medianResponseHours === null ? '—' : `${metrics.medianResponseHours.toLocaleString('es-CO', { maximumFractionDigits: 1 })} h`}</dd></div>
+      <div className="rounded-xl border border-white/10 bg-[#101315] p-4"><dt className="text-xs text-white/60">Formalizadas vs. decididas</dt><dd className="font-outfit text-2xl font-semibold">{metrics.formalizationRatePct === null ? '—' : `${metrics.formalizationRatePct} %`}</dd></div>
+    </dl>}
+    {metrics && <ul className="mt-3 flex flex-wrap gap-2 text-xs text-white/70">{Object.entries(metrics.byModality).map(([k, m]) => <li key={k} className="rounded-full border border-white/15 px-3 py-1">{k}: {m.total} ({m.open} abiertas)</li>)}</ul>}
     <div className="mt-5 flex flex-wrap items-center gap-3">
       <label className="text-sm text-white/70">Filtro
         <select value={filter} onChange={e => setFilter(e.target.value)} className="ml-2 min-h-11 rounded-xl border border-white/20 bg-[#101315] px-3 text-white">
