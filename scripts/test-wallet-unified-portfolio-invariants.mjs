@@ -9,13 +9,17 @@ if (!fs.existsSync(pagePath)) {
 }
 
 const page = fs.readFileSync(pagePath, 'utf8');
+const ownerRead = fs.readFileSync(path.join(root, 'src/hooks/useOwnerScopedRead.ts'), 'utf8');
+const walletHook = fs.readFileSync(path.join(root, 'src/hooks/useWalletOverview.ts'), 'utf8');
+const depositCard = fs.readFileSync(path.join(root, 'src/components/dashboard/WalletAccountContext.tsx'), 'utf8');
+const sharedRead = [page, ownerRead, walletHook, depositCard].join('\n');
+for (const fragment of ["'/api/wallet/overview'", "credentials: 'same-origin'", "cache: 'no-store'", 'parseWalletOverview', 'useOwnerScopedRead', 'result?.owner === owner', 'result.generation === generation', 'request.abort()']) {
+  if (!sharedRead.includes(fragment)) throw new Error(`Wallet owner read boundary missing: ${fragment}`);
+}
+if (!depositCard.includes('useWalletOverview()')) throw new Error('Deposit card must share the owner-scoped read boundary.');
 
 for (const fragment of [
-  "fetch('/api/wallet/overview'",
-  "credentials: 'same-origin'",
-  "cache: 'no-store'",
-  'WALLET_OVERVIEW_VERSION',
-  'WalletOverviewV2',
+  "useWalletOverview()",
   'overview.balance.availableBalanceCents',
   'overview?.blockchain?.positions',
   'overview?.activity.slice(0, 20)',
@@ -45,7 +49,7 @@ for (const forbidden of [
   '.upsert(',
   '.delete(',
 ]) {
-  if (page.includes(forbidden)) {
+  if (sharedRead.includes(forbidden)) {
     throw new Error(`wallet unified portfolio must remain read-only: ${forbidden}`);
   }
 }

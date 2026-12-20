@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Award, Clock3, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
 
+import { DashboardServiceMaturity } from '@/components/dashboard/DashboardServiceMaturity';
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRewardsSummary, type RewardsLedgerEntry } from '@/hooks/useRewardsSummary';
@@ -21,6 +22,7 @@ function formatDate(value: string) {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    timeZone: 'America/Bogota',
     hour: 'numeric',
     minute: '2-digit',
   });
@@ -65,13 +67,14 @@ export default function RewardsDashboardPage() {
         <div className="accountPanelHeader">
           <div>
             <p className="accountMicro"><Sparkles size={11} aria-hidden="true" /> Estado de Foundation v1</p>
-            <h2>Tu cuenta Rewards</h2>
+            <div className="flex flex-wrap items-center gap-2"><h2>Tu cuenta Rewards</h2><DashboardServiceMaturity service="rewards" /></div>
             <p>Lectura autenticada y auditable, separada de Wallet y CTGO.</p>
           </div>
           <button
             type="button"
             className="accountNode"
-            onClick={() => void refresh()}
+            onClick={refresh}
+            disabled={summary.state === 'loading'}
             aria-label="Actualizar Rewards"
             title="Actualizar Rewards"
           >

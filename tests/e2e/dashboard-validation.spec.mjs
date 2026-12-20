@@ -20,7 +20,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     expect(userId).toBeTruthy();
 
     // The browser starts without a session. Protected reads must reject it.
-    for (const endpoint of ['/api/dashboard/preferences', '/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
+    for (const endpoint of ['/api/rewards/account', '/api/wallet/overview', '/api/dashboard/preferences', '/api/dashboard/security', '/api/dashboard/financial', '/api/dashboard/documents', '/api/dashboard/documents/00000000-0000-0000-0000-000000000000/proof']) {
       const response = await request.get(endpoint);
       expect(response.status()).toBe(401);
       expect(response.headers()['cache-control']).toContain('no-store');
@@ -165,5 +165,51 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await expect(interests.getByRole('alert')).toBeVisible();
     await expect(interests.getByRole('heading', { name: 'PISÁO' })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+
+    // Connected account shortcuts are honest about maturity and do not expose foreign responses.
+    await page.goto('/dashboard');
+    const shortcuts = page.getByRole('region', { name: 'Accesos de tu cuenta' });
+    const rewardsLink = shortcuts.getByRole('link', { name: /CTG Rewards/ });
+    await expect(rewardsLink).toContainText('En desarrollo');
+    await expect(shortcuts.getByRole('link', { name: /Mi dinero/ })).toContainText('Disponibilidad parcial');
+    let foreignRewards = false;
+    await page.route('**/api/rewards/account', route => route.fulfill({ status: 200, json: {
+      ok: true, userId: foreignRewards ? 'foreign-user' : userId,
+      program: { commercialStatus: 'inactive', earningActive: false, redemptionActive: false, transfersActive: false, referralsActive: false, tokenConversionActive: false, monetaryValue: false },
+      account: { user_id: userId, status: 'foundation', points_balance: 123, lifetime_earned: 123, lifetime_reversed: 0, updated_at: date },
+      ledger: [],
+    } }));
+    await rewardsLink.click();
+    await expect(page).toHaveURL(/\/dashboard\/rewards$/);
+    await expect(page.getByText('123 pts', { exact: true }).first()).toBeVisible();
+    foreignRewards = true;
+    await page.getByRole('button', { name: 'Actualizar Rewards' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'No pudimos verificar tu cuenta Rewards' })).toBeVisible();
+    await expect(page.getByText('123 pts', { exact: true })).toHaveCount(0);
+    foreignRewards = false;
+    await page.getByRole('button', { name: 'Actualizar Rewards' }).click();
+    await expect(page.getByText('123 pts', { exact: true }).first()).toBeVisible();
+
+    let foreignWallet = false;
+    await page.route('**/api/wallet/overview', route => route.fulfill({ status: 200, json: {
+      version: 'ctg-wallet-overview-v2', asOf: date, user: { id: foreignWallet ? 'foreign-user' : userId, kycStatus: 'not_submitted' },
+      balance: { accountId: 'wallet-test', currency: 'COP', availableBalanceCents: 9876500, authority: 'ctg_ledger_v2', journalPostingEnabled: true, updatedAt: date },
+      identity: null, activity: [
+        { id: 'crypto-usdc', source: 'wallet_intent', kind: 'crypto_send', rail: 'polygon', status: 'pending', currency: 'USDC', amountCents: null, occurredAt: date },
+        { id: 'crypto-usdt', source: 'wallet_intent', kind: 'crypto_send', rail: 'polygon', status: 'pending', currency: 'USDT', amountCents: null, occurredAt: date },
+      ], externalAccounts: [],
+      capabilities: { copBalanceRead: true, walletIdentityRead: true, activityRead: true, journalPosting: true, moneyMovement: false, blockchainBalances: false, investmentPositions: false },
+    } }));
+    await page.goto('/dashboard/wallet');
+    await expect(page.getByText(/98[.\s]765/)).toBeVisible();
+    await expect(page.getByText(/USDC/)).toBeVisible();
+    await expect(page.getByText(/USDT/)).toBeVisible();
+    foreignWallet = true;
+    await page.getByRole('button', { name: 'Sincronizar' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'No fue posible sincronizar tu billetera' })).toBeVisible();
+    await expect(page.getByText(/98[.\s]765/)).toHaveCount(0);
+    foreignWallet = false;
+    await page.getByRole('button', { name: 'Sincronizar' }).click();
+    await expect(page.getByText(/98[.\s]765/)).toBeVisible();
   });
 });

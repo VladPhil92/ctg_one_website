@@ -15,6 +15,8 @@ const base = {
   education: { state: 'ready', activeEntitlements: 0, activeLearning: 0, pendingOrders: 0, topLearning: null },
 };
 const cards = input => buildDashboardShortcuts({ ...base, ...input });
+assert.equal(cards({}).find(x => x.key === 'rewards').href, '/dashboard/rewards');
+assert.match(cards({}).find(x => x.key === 'rewards').detail, /no monetarios.*aún no activos/);
 assert.equal(cards({ kyc: 'rejected' })[0].key, 'identity');
 assert.equal(cards({ allocationCount: 2 })[0].key, 'investment');
 assert.equal(cards({ allocationCount: 2 })[0].href, '/inversion/app');

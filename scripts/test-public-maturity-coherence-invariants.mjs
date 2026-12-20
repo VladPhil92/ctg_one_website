@@ -48,7 +48,12 @@ assert.match(
   'CTGO/Web3 must remain PARTIAL while production is verified but market/governance evidence is still consolidating.',
 );
 
+assert.match(proofItemBlock('wallet-account'), /status: 'PARTIAL'/);
+assert.match(proofItemBlock('rewards-foundation'), /status: 'IN DEVELOPMENT'/);
+
 for (const [serviceId, capabilityId, variableName] of [
+  ['wallet', 'wallet-account', 'walletStatus'],
+  ['rewards', 'rewards-foundation', 'rewardsStatus'],
   ['investment', 'investment-platform', 'investmentStatus'],
   ['token', 'web3', 'tokenStatus'],
   ['knowledge', 'ctg-knowledge-v01', 'knowledgeStatus'],

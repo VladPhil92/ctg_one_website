@@ -133,6 +133,31 @@ export const TECHNOLOGY_PROOF: ProofItem[] = [
     publicPath: '/products',
   },
   {
+    id: 'wallet-account',
+    area: 'Products',
+    capability: 'CTG One Wallet authenticated read surfaces',
+    status: 'PARTIAL',
+    evidence: [
+      'Authenticated Wallet overview reads COP ledger balance, activity and verified account links',
+      'Polygon positions are read independently when a verified link and chain data are available',
+      'Recargas use the existing reconciled COP flow; the overview does not authorize money movement',
+      'No claim of unrestricted sending, swap or automatic withdrawals from this dashboard',
+    ],
+    publicPath: '/wallet',
+  },
+  {
+    id: 'rewards-foundation',
+    area: 'Products',
+    capability: 'CTG Rewards authenticated foundation and audit history',
+    status: 'IN DEVELOPMENT',
+    evidence: [
+      'Foundation v1 stores one non-monetary points account per CTG One identity under RLS',
+      'Authenticated account and ledger history are read-only',
+      'Commercial earning, referrals, redemption, transfers and CTGO conversion are not active',
+    ],
+    publicPath: '/rewards',
+  },
+  {
     id: 'web3',
     area: 'Web3',
     capability: 'CTGO on-chain production utility',

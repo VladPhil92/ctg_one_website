@@ -1,6 +1,7 @@
 export const CANONICAL_WALLET_IDENTITY = 'supabase-profile' as const;
 export const WALLET_V2_BALANCE_AUTHORITY = 'ctg_ledger_v2' as const;
 export const WALLET_V2_JOURNAL_POSTING_ENABLED = true as const;
+export const WALLET_ASSET_SYMBOL_RE = /^[A-Z0-9]{2,12}$/;
 export const WALLET_OVERVIEW_VERSION = 'ctg-wallet-overview-v2' as const;
 
 export type WalletIdentityProvider = 'privy';
@@ -315,4 +316,29 @@ export function isEvmAddress(address: string): boolean {
 
 export function shouldPreserveLegacyWallet(linkMode: WalletIdentityLinkMode): boolean {
   return linkMode === 'legacy_preserve';
+}
+
+/** Browser read boundary. Never accept a financial snapshot for another identity. */
+export function parseWalletOverview(value: unknown, owner: string): WalletOverviewV2 | null {
+  if (!owner || !value || typeof value !== 'object') return null;
+  const x = value as Partial<WalletOverviewV2>;
+  if (x.version !== WALLET_OVERVIEW_VERSION || x.user?.id !== owner
+    || !x.balance || !Number.isSafeInteger(x.balance.availableBalanceCents) || x.balance.availableBalanceCents < 0
+    || x.balance.currency !== 'COP' || x.balance.authority !== WALLET_V2_BALANCE_AUTHORITY
+    || !x.capabilities || x.capabilities.moneyMovement !== false || x.capabilities.investmentPositions !== false
+    || (x.identity !== null && (!x.identity || !['pending', 'verified', 'revoked'].includes(x.identity.status)))
+    || !Array.isArray(x.activity) || !Array.isArray(x.externalAccounts)
+    || !x.activity.every(item => item && typeof item.id === 'string' && ['wallet_intent', 'legacy_transaction', 'ledger_entry'].includes(item.source)
+      && typeof item.kind === 'string' && typeof item.status === 'string'
+      && typeof item.currency === 'string'
+      && (item.source === 'wallet_intent' ? WALLET_ASSET_SYMBOL_RE : /^[A-Z]{3}$/).test(item.currency) && (item.rail === null || typeof item.rail === 'string')
+      && (item.amountCents === null || Number.isSafeInteger(item.amountCents))
+      && typeof item.occurredAt === 'string' && Number.isFinite(Date.parse(item.occurredAt)))
+    || !x.externalAccounts.every(account => account && typeof account.address === 'string'
+      && typeof account.status === 'string' && typeof account.chainFamily === 'string' && typeof account.isPrimary === 'boolean')
+    || (x.blockchain !== undefined && (!x.blockchain || !Array.isArray(x.blockchain.positions)
+      || typeof x.blockchain.status !== 'string' || !x.blockchain.positions.every(position => position && typeof position.symbol === 'string'
+        && typeof position.formattedBalance === 'string' && typeof position.assetKind === 'string'
+        && (position.assetAddress === null || typeof position.assetAddress === 'string'))))) return null;
+  return x as WalletOverviewV2;
 }
