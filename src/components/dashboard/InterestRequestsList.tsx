@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
-import { INTEREST_STATUS_LABEL, isOpenInterestStatus, type InterestRequestView } from '@/lib/investment/interest-requests';
+import { INTEREST_SEEN_STORAGE_KEY, INTEREST_STATUS_LABEL, isOpenInterestStatus, type InterestRequestView } from '@/lib/investment/interest-requests';
 import { formatCOP } from '@/lib/investment/interest-format';
 
 const fmt = (v: string) => new Date(v).toLocaleString('es-CO', { timeZone: 'America/Bogota' });
@@ -29,7 +29,10 @@ export function InterestRequestsList({ ownerId }: { ownerId: string }) {
       const response = await fetch('/api/dashboard/investment-interests', { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
       const data = await response.json();
       if (!response.ok || data.ownerId !== ownerId || !Array.isArray(data.requests)) throw new Error('invalid');
-      if (!controller.signal.aborted) setItems(data.requests);
+      if (!controller.signal.aborted) {
+        setItems(data.requests);
+        window.localStorage.setItem(`${INTEREST_SEEN_STORAGE_KEY}:${ownerId}`, new Date().toISOString());
+      }
     } catch {
       if (!controller.signal.aborted) {
         setItems(null);

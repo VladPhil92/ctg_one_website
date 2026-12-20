@@ -35,7 +35,7 @@ const load = async (p) => {
     .replace(/from '\.\/([a-z-]+)'/g, (_, m) => `from '${m === 'commercial-fiches' ? 'data:text/javascript;base64,' + Buffer.from(ts.transpile(read('src/lib/investment/commercial-fiches.ts'), { module: ts.ModuleKind.ESNext })).toString('base64') : m === 'share-offerings' ? 'data:text/javascript;base64,' + Buffer.from(ts.transpile(read('src/lib/investment/share-offerings.ts'), { module: ts.ModuleKind.ESNext })).toString('base64') : 'data:text/javascript;base64,' + Buffer.from(ts.transpile(read('src/lib/investment/private-financing.ts'), { module: ts.ModuleKind.ESNext })).toString('base64')}'`);
   return import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 };
-const { buildInterestRequest, allowedInterestTransitions, adminInterestTransitions, isOpenInterestStatus, buildInterestPreview, isInterestPreview } = await load('src/lib/investment/interest-requests.ts');
+const { countUnseenInterestUpdates, summarizeInterestFunnel, buildInterestRequest, allowedInterestTransitions, adminInterestTransitions, isOpenInterestStatus, buildInterestPreview, isInterestPreview } = await load('src/lib/investment/interest-requests.ts');
 const key = 'idem-12345678';
 
 const shares = buildInterestRequest({ modality: 'acciones', offering: 'pisao-bocagrande', percentage: '2,5', idempotencyKey: key, amount: 1 });
@@ -84,6 +84,21 @@ assert.equal(buildInterestPreview(owner, [rows[0], rows[0]]), null);
 assert.equal(buildInterestPreview(owner, Array(51).fill(rows[0])), null);
 assert.deepEqual(buildInterestPreview(owner, []), { ownerId: owner, consulted: 0, open: 0, closed: 0, recent: [] });
 
+// --- Unseen updates and funnel metrics ---
+const ev = (t, toStatus = 'IN_REVIEW') => ({ createdAt: t, toStatus });
+assert.equal(countUnseenInterestUpdates([{ events: [ev('2026-12-20T10:00:00Z', 'SUBMITTED')] }], null), 0, 'submission alone is not news');
+assert.equal(countUnseenInterestUpdates([{ events: [ev('2026-12-20T10:00:00Z', 'SUBMITTED'), ev('2026-12-20T12:00:00Z')] }], null), 1);
+assert.equal(countUnseenInterestUpdates([{ events: [ev('2026-12-20T10:00:00Z', 'SUBMITTED'), ev('2026-12-20T12:00:00Z')] }], '2026-12-20T13:00:00Z'), 0);
+assert.equal(countUnseenInterestUpdates([{ events: [ev('2026-12-20T10:00:00Z', 'SUBMITTED'), ev('2026-12-20T12:00:00Z', 'WITHDRAWN')] }], null), 0, 'own withdrawal is not news');
+const f = summarizeInterestFunnel([
+  { modality: 'acciones', status: 'CLOSED_FORMALIZED', createdAt: '2026-12-20T00:00:00Z', firstResponseAt: '2026-12-20T02:00:00Z' },
+  { modality: 'acciones', status: 'CLOSED_DECLINED', createdAt: '2026-12-20T00:00:00Z', firstResponseAt: '2026-12-20T04:00:00Z' },
+  { modality: 'financiamiento', status: 'SUBMITTED', createdAt: '2026-12-20T00:00:00Z', firstResponseAt: null },
+]);
+assert.equal(f.total, 3); assert.equal(f.medianResponseHours, 3); assert.equal(f.formalizationRatePct, 50);
+assert.equal(f.byModality.financiamiento.open, 1);
+assert.equal(summarizeInterestFunnel([]).medianResponseHours, null);
+
 // --- Route boundaries ---
 const userRoute = read('src/app/api/dashboard/investment-interests/route.ts');
 need(userRoute, "if (!sameOrigin(request))", 'user route');
@@ -99,4 +114,6 @@ const adminRoute = read('src/app/api/admin/investment/interests/route.ts');
 need(adminRoute, "investmentProfile?.investment_role !== 'SUPER_ADMIN'", 'admin route');
 need(adminRoute, "p_actor_user_id: context.userId", 'admin route');
 need(read('src/lib/supabase/middleware.ts'), "prefix:'/admin/inversion/solicitudes', roles:['SUPER_ADMIN']", 'middleware');
+need(read('src/components/dashboard/InterestRequestsList.tsx'), 'window.localStorage.setItem(`${INTEREST_SEEN_STORAGE_KEY}:${ownerId}`', 'list');
+need(adminRoute, 'fetchAll<', 'admin route');
 console.log('investment interest requests invariants passed');

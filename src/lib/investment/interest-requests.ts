@@ -125,3 +125,37 @@ export function isInterestPreview(value: unknown, ownerId: string): value is Int
     data.recent.filter(item => isOpenInterestStatus(item.status)).length <= data.open &&
     data.recent.filter(item => !isOpenInterestStatus(item.status)).length <= data.closed;
 }
+
+export const INTEREST_SEEN_STORAGE_KEY = 'ctg.interest.seen';
+
+/** Requests with a visible, admin-driven event newer than the last visit to the list. */
+export function countUnseenInterestUpdates(requests: ReadonlyArray<{ events: ReadonlyArray<{ createdAt: string; toStatus?: string }> }>, seenAt: string | null): number {
+  const seen = seenAt ? Date.parse(seenAt) : 0;
+  const floor = Number.isFinite(seen) ? seen : 0;
+  return requests.filter(r => r.events.some((e, i) => i > 0 && e.toStatus !== 'WITHDRAWN' && Date.parse(e.createdAt) > floor)).length;
+}
+
+export type InterestFunnelRow = { modality: string; status: string; createdAt: string; firstResponseAt: string | null };
+
+/** Funnel metrics for the superadmin queue. Response time is the median hours to the first admin event. */
+export function summarizeInterestFunnel(rows: readonly InterestFunnelRow[]) {
+  const byModality: Record<string, { total: number; open: number; formalized: number }> = {};
+  const hours: number[] = [];
+  let formalized = 0, declined = 0;
+  for (const r of rows) {
+    const m = (byModality[r.modality] ??= { total: 0, open: 0, formalized: 0 });
+    m.total++;
+    if (r.status === 'SUBMITTED' || r.status === 'IN_REVIEW' || r.status === 'CONTACTED') m.open++;
+    if (r.status === 'CLOSED_FORMALIZED') { m.formalized++; formalized++; }
+    if (r.status === 'CLOSED_DECLINED') declined++;
+    if (r.firstResponseAt) {
+      const h = (Date.parse(r.firstResponseAt) - Date.parse(r.createdAt)) / 3_600_000;
+      if (Number.isFinite(h) && h >= 0) hours.push(h);
+    }
+  }
+  hours.sort((a, b) => a - b);
+  const mid = hours.length >> 1;
+  const medianResponseHours = hours.length === 0 ? null : hours.length % 2 ? hours[mid] : (hours[mid - 1] + hours[mid]) / 2;
+  const decided = formalized + declined;
+  return { total: rows.length, byModality, medianResponseHours, formalizationRatePct: decided === 0 ? null : Math.round((formalized * 100) / decided) };
+}
