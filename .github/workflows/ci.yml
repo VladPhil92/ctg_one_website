@@ -285,6 +285,11 @@ jobs:
       - name: Start isolated local Supabase stack
         run: supabase start
 
+      - name: Match existing production investment read grants (isolated fixture)
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -v ON_ERROR_STOP=1 -f scripts/dashboard-history-e2e-read-grants.sql
+
       - name: Export isolated Supabase test credentials
         shell: bash
         run: |
