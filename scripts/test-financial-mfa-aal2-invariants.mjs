@@ -94,8 +94,8 @@ requireFragments(source.login, 'post-password MFA routing', [
 ]);
 
 requireFragments(source.mfaPage, 'TOTP enrollment/challenge surface', [
-  "factorType: 'totp'",
-  "friendlyName: 'CTG One Finance'",
+  "enrollTotpFactor(",
+  "'CTG One Finance'",
   'supabase.auth.mfa.listFactors()',
   "factor.status === 'verified'",
   'supabase.auth.mfa.challengeAndVerify({',
@@ -103,6 +103,12 @@ requireFragments(source.mfaPage, 'TOTP enrollment/challenge surface', [
   "safeRedirectPath(searchParams.get('next'), '/dashboard')",
   'autoComplete="one-time-code"',
 ]);
+{
+  const helper = fs.readFileSync(path.join(root, 'src/lib/security/mfa-enrollment.ts'), 'utf8');
+  for (const fragment of ["factorType: 'totp'", 'friendlyName:', 'issuer: MFA_ISSUER']) {
+    if (!helper.includes(fragment)) throw new Error(`Shared TOTP enrollment helper missing: ${fragment}`);
+  }
+}
 for (const forbidden of ['console.log(', 'trackFunnelEvent(', 'localStorage', 'sessionStorage']) {
   if (source.mfaPage.includes(forbidden)) throw new Error(`MFA page must not leak TOTP material through ${forbidden}`);
 }

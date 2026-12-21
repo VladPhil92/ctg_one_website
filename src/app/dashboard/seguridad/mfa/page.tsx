@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,26 +10,21 @@ import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { safeRedirectPath } from '@/lib/security/safe-redirect';
+import { enrollTotpFactor, mfaVerifyErrorMessage } from '@/lib/security/mfa-enrollment';
 
 const MFA_PATH = '/dashboard/seguridad/mfa';
 
 type EnrollmentState = {
   factorId: string;
-  qrCode: string;
+  qrSource: string;
   secret: string;
+  uri: string;
 };
 
 type Assurance = {
   currentLevel: 'aal1' | 'aal2';
   nextLevel: 'aal1' | 'aal2';
 };
-
-function normalizedQrSource(value: string) {
-  const trimmed = value.trim();
-  return trimmed.startsWith('<svg')
-    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(trimmed)}`
-    : trimmed;
-}
 
 export default function MfaSecurityPage() {
   const router = useRouter();
@@ -90,16 +85,8 @@ export default function MfaSecurityPage() {
     setError(null);
     try {
       const supabase = createClient();
-      const { data, error: enrollError } = await supabase.auth.mfa.enroll({
-        factorType: 'totp',
-        friendlyName: 'CTG One Finance',
-      });
-      if (enrollError) throw enrollError;
-      setEnrollment({
-        factorId: data.id,
-        qrCode: data.totp.qr_code,
-        secret: data.totp.secret,
-      });
+      const enrolled = await enrollTotpFactor(supabase.auth.mfa as Parameters<typeof enrollTotpFactor>[0], 'CTG One Finance');
+      setEnrollment(enrolled);
       setCode('');
     } catch {
       setError('No fue posible iniciar la configuración MFA. Intenta nuevamente.');
@@ -142,17 +129,13 @@ export default function MfaSecurityPage() {
       setCode('');
       router.replace(nextPath);
       router.refresh();
-    } catch {
-      setError('El código no pudo verificarse. Usa el código actual de tu autenticador e inténtalo otra vez.');
+    } catch (caught) {
+      setError(mfaVerifyErrorMessage(caught));
     } finally {
       setSubmitting(false);
     }
   };
 
-  const qrSource = useMemo(
-    () => enrollment?.qrCode ? normalizedQrSource(enrollment.qrCode) : null,
-    [enrollment],
-  );
   const aal2 = assurance?.currentLevel === 'aal2';
   const needsChallenge = !aal2 && !!verifiedFactorId;
 
@@ -208,12 +191,13 @@ export default function MfaSecurityPage() {
         {enrollment && (
           <div className="mt-5 grid gap-5 lg:grid-cols-[260px_1fr]">
             <div className="rounded-2xl bg-white p-3 w-fit">
-              {qrSource ? <Image src={qrSource} alt="Código QR para configurar MFA" width={232} height={232} unoptimized /> : null}
+              {enrollment.qrSource ? <Image src={enrollment.qrSource} alt="Código QR para configurar MFA" width={232} height={232} unoptimized /> : null}
             </div>
             <div>
               <p className="accountMicro">Configuración TOTP</p>
               <h3 className="mt-2 text-lg font-semibold text-white">Escanea el QR con tu autenticador</h3>
-              <p className="mt-2 text-sm leading-relaxed text-text-muted">Si no puedes escanearlo, introduce manualmente esta clave. No la compartas ni la guardes en capturas públicas.</p>
+              <p className="mt-2 text-sm leading-relaxed text-text-muted">Abre tu aplicación autenticadora (Google Authenticator, Microsoft Authenticator, Authy…), elige «Añadir cuenta» y escanea el QR desde ahí; la cámara normal del teléfono no lo procesa. Si no puedes escanearlo, introduce manualmente esta clave (tipo «basada en tiempo»). No la compartas ni la guardes en capturas públicas.</p>
+              <a className="mt-3 inline-flex min-h-11 items-center text-sm text-accent underline" href={enrollment.uri}>Abrir en mi aplicación autenticadora (en este dispositivo)</a>
               <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-xs text-white/70 break-all" aria-label="Clave secreta TOTP">
                 {enrollment.secret}
               </div>
