@@ -63,10 +63,11 @@ const contract = tr('src/lib/investment/pisao-mutuo-contract.ts')
   .replace("from 'node:crypto'", "from 'node:crypto'")
   .replace("from './interest-format'", `from '${b64(tr('src/lib/investment/interest-format.ts'))}'`);
 const c = await import(b64(contract));
-assert.ok(c.pendingContractFields().length > 0, 'facts pending => contract must not render');
+assert.deepEqual(c.pendingContractFields(), [], 'all contract facts are loaded');
+assert.ok(c.pendingContractFields({ ...c.PISAO_MUTUO_TERMS, platformOperator: null }).length > 0, 'a missing fact must block rendering');
 const base = { fullName: 'Ana Pérez', email: 'a@b.co', amountCop: 12_345_000, termMonths: 24, acceptedAtIso: '2026-12-21 10:00:00 (UTC-5)', reference: 'PISAO-AAAAAAAA' };
-assert.equal(c.renderPisaoMutuoContract(base), null, 'fails closed while facts are pending');
-const filled = { ...c.PISAO_MUTUO_TERMS, representativeName: 'R', representativeId: 'CC 1', mutuarioDomicile: 'Cartagena', mutuarioNoticeEmail: 'x@pisao.co', platformOperator: 'Operador S.A.S.' };
+assert.equal(c.renderPisaoMutuoContract(base, { ...c.PISAO_MUTUO_TERMS, mutuarioNoticeEmail: null }), null, 'fails closed when a fact is missing');
+const filled = c.PISAO_MUTUO_TERMS;
 assert.deepEqual(c.pendingContractFields(filled), []);
 const text = c.renderPisaoMutuoContract(base, filled);
 assert.ok(text && !/\[|\bnull\b|undefined/.test(text), 'rendered contract has no placeholders');

@@ -10,12 +10,12 @@ export const PISAO_MUTUO_CONTRACT_VERSION = 'v1.0';
 export const PISAO_MUTUO_TERMS = {
   mutuarioName: 'GRUPO PISÁO FOOD & DRINKS S.A.S.',
   mutuarioNit: '902.061.027',
-  // Datos de hecho pendientes (se cargan una vez Pablo los confirme):
-  representativeName: null as string | null,
-  representativeId: null as string | null,
-  mutuarioDomicile: null as string | null,
-  mutuarioNoticeEmail: null as string | null,
-  platformOperator: null as string | null,
+  // Datos de hecho confirmados por el administrador (2026-12-21). Si alguno vuelve a null el contrato no se genera.
+  representativeName: 'Juan Pablo Valderrama Pino' as string | null,
+  representativeId: 'C.C. 1.047.444.344' as string | null,
+  mutuarioDomicile: 'Floridablanca, Santander (Cra 21 # 35-109)' as string | null,
+  mutuarioNoticeEmail: 'cerveceriacartagena@gmail.com' as string | null,
+  platformOperator: 'CTG One Technology S.A.S.' as string | null,
 } as const;
 
 export type PisaoContractTerms = { [K in keyof typeof PISAO_MUTUO_TERMS]: string | null };
