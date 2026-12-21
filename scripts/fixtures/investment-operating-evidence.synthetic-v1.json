@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0182",
-    "schemaMigrationName": "bitcoin_receive_custody",
-    "schemaMigrationCount": 181,
+    "schemaMigration": "0183",
+    "schemaMigrationName": "accelerate_referral_rewards",
+    "schemaMigrationCount": 182,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
