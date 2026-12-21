@@ -57,9 +57,18 @@ assert.doesNotMatch(hook, /\.from\(/, 'Rewards dashboard hook must not query Rew
 
 // Pure parsers reject foreign and malformed data before rendering either account.
 const ts = (await import('typescript')).default;
-const loadPure = async path => import('data:text/javascript;base64,' + Buffer.from(
-  ts.transpile(await read(path), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 })
-).toString('base64'));
+// Resolve the Wallet domain's pure dependency explicitly because data: modules
+// cannot resolve relative import specifiers. Keep the actual production parser.
+const toModuleUrl = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+const compilePure = async path => ts.transpile(await read(path), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+const loadPure = async path => {
+  let compiled = await compilePure(path);
+  if (path === 'src/lib/wallet/domain.ts') {
+    const dependencyUrl = toModuleUrl(await compilePure('src/lib/wallet/financial-integration.ts'));
+    compiled = compiled.replace(/(['"])\.\/financial-integration\1/, JSON.stringify(dependencyUrl));
+  }
+  return import(toModuleUrl(compiled));
+};
 const { parseRewardsSummary } = await loadPure('src/lib/account/rewards-read.ts');
 const { parseWalletOverview, WALLET_OVERVIEW_VERSION, WALLET_V2_BALANCE_AUTHORITY } = await loadPure('src/lib/wallet/domain.ts');
 const at = '2026-12-20T12:00:00Z';
@@ -75,6 +84,9 @@ assert.equal(parseRewardsSummary({ ...rewards, program: { commercialStatus: 'act
 const wallet = { version: WALLET_OVERVIEW_VERSION, user: { id: 'owner' }, balance: { currency: 'COP', availableBalanceCents: 12345, authority: WALLET_V2_BALANCE_AUTHORITY }, identity: null, activity: [], externalAccounts: [], capabilities: { moneyMovement: false, investmentPositions: false } };
 assert.equal(parseWalletOverview(wallet, 'owner').balance.availableBalanceCents, 12345);
 assert.equal(parseWalletOverview(wallet, 'foreign'), null);
+const malformedExtension = { ...wallet, financialIntegration: { ownerId: 'foreign' } };
+assert.equal(parseWalletOverview(malformedExtension, 'owner').financialIntegration, undefined);
+assert.equal(parseWalletOverview(malformedExtension, 'owner').balance.availableBalanceCents, 12345);
 assert.equal(parseWalletOverview({ ...wallet, balance: { ...wallet.balance, availableBalanceCents: NaN } }, 'owner'), null);
 assert.equal(parseWalletOverview({ ...wallet, capabilities: { ...wallet.capabilities, moneyMovement: true } }, 'owner'), null);
 assert.equal(parseWalletOverview({ ...wallet, activity: [null] }, 'owner'), null);
