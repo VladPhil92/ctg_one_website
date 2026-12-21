@@ -19,6 +19,7 @@ import {
   Beer,
   BrainCircuit,
   ConciergeBell,
+  CreditCard,
   Cpu,
   Gamepad2,
   Gem,
@@ -80,6 +81,13 @@ const productIcons: Record<string, LucideIcon> = {
   world: Globe,
 };
 
+const timelineIcons: Record<string, LucideIcon> = {
+  beer: Beer,
+  hospitality: Hotel,
+  tech: Cpu,
+  finance: CreditCard,
+};
+
 const headingClass = 'font-outfit font-semibold text-3xl sm:text-4xl md:text-5xl tracking-[-0.035em] leading-[1.05]';
 
 export const AboutSection: React.FC = () => {
@@ -110,6 +118,8 @@ export const AboutSection: React.FC = () => {
         timelineBadge: 'Trayectoria',
         timelineTitle: 'De los negocios tradicionales a',
         timelineHighlight: 'un ecosistema virtual.',
+        timelineProjection: 'Proyección de lanzamiento',
+        timelineProjectionNote: 'Lanzamientos previstos, sujetos a desarrollo y a los requisitos aplicables.',
         productsBadge: 'Tecnología',
         productsTitle: 'Productos en',
         productsHighlight: 'desarrollo.',
@@ -145,6 +155,8 @@ export const AboutSection: React.FC = () => {
         timelineBadge: 'Journey',
         timelineTitle: 'From traditional businesses to',
         timelineHighlight: 'a virtual ecosystem.',
+        timelineProjection: 'Planned launches',
+        timelineProjectionNote: 'Planned launches, subject to development and applicable requirements.',
         productsBadge: 'Technology',
         productsTitle: 'Products in',
         productsHighlight: 'development.',
@@ -299,21 +311,46 @@ export const AboutSection: React.FC = () => {
               <span className="text-accent">{copy.timelineHighlight}</span>
             </h2>
           </FadeInSection>
-          <ol className="relative grid gap-10 md:grid-cols-3 md:gap-6">
-            <span className="hidden md:block absolute top-[11px] left-0 right-0 h-px bg-gradient-to-r from-accent/60 via-accent/30 to-accent/5" aria-hidden="true" />
-            <span className="md:hidden absolute top-2 bottom-2 left-[11px] w-px bg-gradient-to-b from-accent/60 to-accent/5" aria-hidden="true" />
-            {HOLDING_TIMELINE.map((step, index) => (
-              <li key={step.id} className="relative pl-10 md:pl-0 md:pt-10">
-                <FadeInSection delay={0.06 + index * 0.1}>
-                  <span className="absolute left-0 top-0 h-6 w-6 rounded-full border border-accent bg-bg-primary flex items-center justify-center" aria-hidden="true">
-                    <span className={`h-2 w-2 rounded-full bg-accent ${index === HOLDING_TIMELINE.length - 1 ? 'about-pulse' : ''}`} />
-                  </span>
-                  <span className="text-[10px] tracking-[0.2em] text-accent/70">0{index + 1}</span>
-                  <h3 className="mt-1 font-outfit text-xl text-white tracking-tight">{step.title[lang]}</h3>
-                  <p className="mt-2 text-sm text-text-muted leading-relaxed max-w-sm">{step.detail[lang]}</p>
-                </FadeInSection>
-              </li>
-            ))}
+          <ol className="relative grid gap-5 pl-7 sm:grid-cols-2 sm:gap-6 sm:pl-0 xl:grid-cols-4 xl:gap-4 xl:pt-7" aria-label={copy.timelineBadge}>
+            {HOLDING_TIMELINE.map((step, index) => {
+              const Icon = timelineIcons[step.icon];
+              const projected = step.status === 'projected';
+              return (
+                <li key={step.id} className="relative min-w-0">
+                  <span className={`absolute -left-7 top-8 h-3 w-3 rounded-full border-2 sm:hidden ${projected ? 'border-accent bg-bg-secondary' : 'border-accent bg-accent'}`} aria-hidden="true" />
+                  {index < HOLDING_TIMELINE.length - 1 && (
+                    <span className={`absolute -left-[23px] top-11 h-[calc(100%+8px)] w-px sm:hidden ${index === HOLDING_TIMELINE.length - 2 ? 'border-l border-dashed border-accent/60' : 'bg-accent/40'}`} aria-hidden="true" />
+                  )}
+                  <span className={`absolute -top-7 left-1/2 hidden h-4 w-4 -translate-x-1/2 rounded-full border-2 xl:block ${projected ? 'border-accent bg-bg-secondary' : 'border-accent bg-accent shadow-[0_0_18px_rgba(212,162,89,0.4)]'}`} aria-hidden="true" />
+                  {index < HOLDING_TIMELINE.length - 1 && (
+                    <span className={`absolute -top-5 left-[calc(50%+8px)] hidden w-[calc(100%-16px+1rem)] xl:block ${index === HOLDING_TIMELINE.length - 2 ? 'border-t border-dashed border-accent/60' : 'h-px bg-gradient-to-r from-accent/65 to-accent/30'}`} aria-hidden="true" />
+                  )}
+                  <FadeInSection delay={0.04 + index * 0.08} className="h-full">
+                    <article className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-gradient-to-b p-5 sm:p-6 xl:p-5 motion-safe:transition-colors ${projected ? 'border-dashed border-accent/60 from-accent/[0.12] to-bg-primary' : 'border-white/10 from-white/[0.045] to-bg-primary hover:border-accent/40'}`}>
+                      <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-full bg-accent/[0.07] blur-3xl" aria-hidden="true" />
+                      <div className="relative mb-5 flex items-center justify-between gap-2">
+                        <time dateTime={String(step.year)} className="font-outfit text-5xl font-semibold leading-none tracking-[-0.06em] text-accent sm:text-[3.5rem] xl:text-5xl">{step.year}</time>
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-accent/25 bg-accent/[0.08] text-accent">
+                          <Icon size={25} strokeWidth={1.4} aria-hidden="true" />
+                        </span>
+                      </div>
+                      <div className="relative mb-5 h-px bg-gradient-to-r from-accent/60 to-transparent" aria-hidden="true" />
+                      {projected && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-accent">{copy.timelineProjection}</p>}
+                      <h3 className="font-outfit text-xl font-medium leading-tight tracking-tight text-white sm:text-2xl xl:text-xl">{step.title[lang]}</h3>
+                      <ul className="mt-5 space-y-4 text-sm leading-relaxed text-text-secondary">
+                        {step.events.map((event) => (
+                          <li key={event.en} className="flex items-start gap-3">
+                            <span className={`mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full ${projected ? 'border border-accent' : 'bg-accent'}`} aria-hidden="true" />
+                            <span>{event[lang]}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {projected && <p className="mt-auto pt-6 text-xs leading-relaxed text-text-muted"><span className="block border-t border-accent/20 pt-3">{copy.timelineProjectionNote}</span></p>}
+                    </article>
+                  </FadeInSection>
+                </li>
+              );
+            })}
           </ol>
         </Container>
       </div>
