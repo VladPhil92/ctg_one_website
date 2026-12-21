@@ -355,3 +355,27 @@ main[tabindex='-1']:focus {
 @media (prefers-reduced-motion: reduce) {
   .about-float, .about-spin-slow, .about-pulse, .about-map-arc { animation: none; }
 }
+
+/* Investment directory illustrations */
+@keyframes inv-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes inv-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes inv-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes inv-flow { to { stroke-dashoffset: -20; } }
+@keyframes inv-bubble { 0% { transform: translateY(10px); opacity: 0; } 40% { opacity: 0.9; } 100% { transform: translateY(-8px); opacity: 0; } }
+.inv-bar { transform-box: fill-box; transform-origin: bottom; animation: inv-rise 0.8s cubic-bezier(.2,.8,.2,1) both; }
+.inv-line { stroke-dasharray: 1; animation: inv-draw 1.6s ease-out 0.5s both; }
+.inv-pulse { animation: about-pulse 2.4s ease-in-out infinite; }
+.inv-sign { animation: inv-bob 5s ease-in-out infinite; }
+.inv-coin-a { animation: inv-bob 4s ease-in-out infinite; }
+.inv-coin-b { animation: inv-bob 4s ease-in-out 1s infinite; }
+.inv-flow { animation: inv-flow 1.6s linear infinite; }
+.inv-bottle { animation: inv-bob 5s ease-in-out infinite; }
+.inv-bubble { animation: inv-bubble 2.6s ease-in infinite; }
+.inv-card:hover .inv-art svg { transform: scale(1.04); }
+.inv-art svg { transition: transform 0.5s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .inv-bar, .inv-line, .inv-pulse, .inv-sign, .inv-coin-a, .inv-coin-b, .inv-flow, .inv-bottle, .inv-bubble { animation: none; }
+  .inv-line { stroke-dasharray: none; }
+  .inv-card, .inv-card:hover { transform: none !important; }
+  .inv-card:hover .inv-art svg { transform: none; }
+}
