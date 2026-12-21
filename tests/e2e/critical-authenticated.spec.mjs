@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
 
 const runAuthenticatedSuite = process.env.E2E_AUTHENTICATED === '1';
 const localSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -7,6 +8,68 @@ const localSupabaseServiceRoleKey = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
 
 test.describe('CTG One authenticated critical journey', () => {
   test.skip(!runAuthenticatedSuite, 'Requires the isolated local Supabase stack from CI.');
+
+  test('recovery link works in a new browser without a PKCE cookie and cannot be reused', async ({ page, browser }) => {
+    const admin = createClient(localSupabaseUrl, localSupabaseServiceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const email = `e2e-recovery-${Date.now()}@example.com`;
+    const oldPassword = 'E2E-Old-Password!123';
+    const newPassword = 'E2E-New-Password!456';
+    const created = await admin.auth.admin.createUser({ email, password: oldPassword, email_confirm: true });
+    expect(created.error).toBeNull();
+    const generated = await admin.auth.admin.generateLink({ type: 'recovery', email });
+    expect(generated.error).toBeNull();
+    const tokenHash = generated.data.properties.hashed_token;
+    expect(tokenHash).toBeTruthy();
+    const link = `/recuperar-contrasena#token_hash=${encodeURIComponent(tokenHash)}`;
+
+    // A scanner/GET must not consume the token; no login or proof yet.
+    await page.goto(link);
+    await expect(page.getByRole('heading', { name: 'Confirma la recuperación de tu cuenta' })).toBeVisible();
+    await expect(page).toHaveURL(/\/recuperar-contrasena$/);
+    const before = await page.request.get('/api/account/recovery');
+    expect((await before.json()).valid).toBe(false);
+    const context = await browser.newContext({ locale: 'es-CO', baseURL: page.url() });
+    try {
+      const freshPage = await context.newPage();
+      await freshPage.goto(link);
+      await freshPage.getByRole('button', { name: 'Continuar', exact: true }).click();
+      await expect(freshPage).toHaveURL(/\/restablecer-contrasena$/);
+      await expect(freshPage.getByRole('button', { name: 'Guardar nueva contraseña' })).toBeEnabled();
+      await freshPage.getByLabel('Nueva contraseña', { exact: true }).fill(newPassword);
+      await freshPage.getByLabel('Confirmar contraseña', { exact: true }).fill(newPassword);
+      await freshPage.getByRole('button', { name: 'Guardar nueva contraseña' }).click();
+      await expect(freshPage).toHaveURL(/password_reset=success/);
+      // The used link cannot give the original (unverified) browser a proof.
+      await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+      await expect(page.locator('form').getByRole('alert')).toContainText('No pudimos validar la recuperación');
+      const after = await page.request.get('/api/account/recovery');
+      expect((await after.json()).valid).toBe(false);
+      const verifier = createClient(localSupabaseUrl, localSupabaseAnonKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      expect((await verifier.auth.signInWithPassword({ email, password: oldPassword })).error).not.toBeNull();
+      expect((await verifier.auth.signInWithPassword({ email, password: newPassword })).error).toBeNull();
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('recovery OTP works without the browser that requested the reset', async ({ page }) => {
+    const admin = createClient(localSupabaseUrl, localSupabaseServiceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const email = `e2e-recovery-otp-${Date.now()}@example.com`;
+    expect((await admin.auth.admin.createUser({ email, password: 'E2E-Old-Password!123', email_confirm: true })).error).toBeNull();
+    const generated = await admin.auth.admin.generateLink({ type: 'recovery', email });
+    expect(generated.error).toBeNull();
+    await page.goto('/recuperar-contrasena');
+    await page.getByRole('button', { name: 'Ya tengo un código' }).click();
+    await page.getByLabel('Correo electrónico').fill(email);
+    await page.getByLabel('Código de recuperación').fill(generated.data.properties.email_otp);
+    await page.getByRole('button', { name: 'Validar código' }).click();
+    await expect(page).toHaveURL(/\/restablecer-contrasena$/);
+    await expect(page.getByRole('button', { name: 'Guardar nueva contraseña' })).toBeEnabled();
+  });
 
   test('KYC survives a partial Storage failure and finalizes through the same resumable intake', async ({ page, request }) => {
     expect(localSupabaseUrl).toBeTruthy();

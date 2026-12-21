@@ -23,6 +23,15 @@ assert.equal(exports.validRecovery('test-user.0.' + '0'.repeat(64), 'test-user')
 env.SUPABASE_SERVICE_ROLE_KEY = '';
 assert.equal(exports.signRecovery('test-user'), null);
 assert.equal(exports.validRecovery(proof, 'test-user'), false);
+const recoveryVerifyRoute = read('src/app/api/account/recovery/verify/route.ts');
+assert.match(recoveryVerifyRoute, /sameOrigin\(request\)/);
+assert.match(recoveryVerifyRoute, /auth\.verifyOtp\(credentials\)/);
+assert.match(recoveryVerifyRoute, /token_hash: input\.data\.tokenHash, type: 'recovery'/);
+assert.match(recoveryVerifyRoute, /token: input\.data\.token, type: 'recovery'/);
+assert.doesNotMatch(recoveryVerifyRoute, /export async function GET/);
+assert.match(recoveryVerifyRoute, /signRecovery\(data\.user\.id\)/);
+assert.match(read('supabase/templates/recovery.html'), /#token_hash=\{\{ \.TokenHash \}\}/);
+assert.match(read('supabase/templates/recovery.html'), /\{\{ \.Token \}\}/);
 assert.match(read('src/app/auth/callback/route.ts'), /exchange\.redirectType === 'recovery'/);
 assert.match(read('src/lib/supabase/middleware.ts'), /email_verification_required/);
 assert.match(read('supabase/migrations/20261218130000_0163_account_deletion_requests.sql'), /enable row level security/);
