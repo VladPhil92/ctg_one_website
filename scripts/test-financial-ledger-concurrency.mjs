@@ -1,6 +1,7 @@
 // Only for the clean, disposable Supabase CI database AFTER baseline recovery.
 // Never connect to a configurable URL; never run as an application runtime.
 import assert from 'node:assert/strict';
+import { syntheticSigner } from './test-financial-provider-envelope.mjs';
 import { readFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -273,6 +274,82 @@ try {
   query(settle(otherCard,'remainder_release',100,'other-advanced-release').replace(user,otherUser));
   assert.equal(query("select public._wallet_ledger_balance_cents('" + otherUser + "')"),'10000');
   console.log('CTG F02B.2 partial capture, scoped refunds and real settlement races: PASS');
+
+  // F02B.3: signed synthetic intake, durable inbox and settlement reconciliation.
+  const inboxSetup = spawnSync('psql',[...args,'-c',"SET ctg.financial_test_target='local-ephemeral-supabase'",
+    '-f',fileURLToPath(new URL('./financial-provider-inbox-candidate.sql',import.meta.url))],
+    {encoding:'utf8',timeout:20000});
+  assert.equal(inboxSetup.status,0,inboxSetup.error?.message ?? inboxSetup.stderr);
+  for(const role of ['anon','authenticated','service_role']){
+    for(const fn of ['accept_test_event(text,text,text,bigint,text,text)','process_test_event(text)','bind_test_authorization(uuid,uuid,text)']){
+      assert.equal(query("select has_function_privilege('"+role+"','ctg_financial_test."+fn+"','EXECUTE')"),'f');
+    }
+    assert.equal(query("select has_table_privilege('"+role+"','ctg_financial_test.provider_inbox','SELECT')"),'f');
+  }
+  const issuer=syntheticSigner();
+  const quote = value => value===null?'null':"'"+String(value).replaceAll("'","''")+"'";
+  const accept = e => "select ctg_financial_test.accept_test_event("+[
+    e.eventId,e.authorizationRef,e.kind,e.amountCents,e.originalEventId,e.bodyDigest
+  ].map(quote).join(',')+")";
+  const receipt = (overrides) => issuer.verify(issuer.sign(overrides));
+  const processEvent = id => "select ctg_financial_test.process_test_event("+quote(id)+")";
+  const bindAuthorization=(owner,id,ref)=>"select ctg_financial_test.bind_test_authorization("+[owner,id,ref].map(quote).join(',')+")";
+  const providerCard=query(reserve('card','provider-inbox-card-01',600));
+  query(transition(providerCard,'submit'));
+  const cap=receipt({eventId:'issuer-cap-1',authorizationRef:'issuer-auth-1',amountCents:400});
+  assert.equal(query(accept(cap)),'pending');
+  assert.equal(query(processEvent(cap.eventId)),'pending');
+  assert.equal(projected(),'400:600:true');
+  rejected(bindAuthorization(otherUser,providerCard,cap.authorizationRef),/AUTHORIZATION_HOLD_INVALID/);
+  query(bindAuthorization(user,providerCard,cap.authorizationRef));
+  const refund=receipt({eventId:'issuer-refund-1',authorizationRef:cap.authorizationRef,kind:'refund',amountCents:100,originalEventId:cap.eventId});
+  query(accept(refund));
+  assert.equal(query(processEvent(refund.eventId)),'pending');
+  assert.equal(query("select reason from ctg_financial_test.provider_inbox where evidence='issuer-refund-1'"),'original_pending');
+  const workerA=client('ctg-inbox-first','BEGIN; '+processEvent(cap.eventId)+"; SELECT 'INBOX_LOCKED';");
+  await until(()=>workerA.state.stdout.includes('INBOX_LOCKED')||workerA.state.result,'inbox worker lock');
+  assert.ok(workerA.state.stdout.includes('INBOX_LOCKED'),workerA.state.stderr);
+  const workerB=client('ctg-inbox-retry',processEvent(cap.eventId)+';');
+  workerB.p.stdin.end();
+  await until(()=>query("select exists(select 1 from pg_stat_activity where application_name='ctg-inbox-retry' and wait_event_type='Lock')")==='t','second inbox worker waits');
+  workerA.p.stdin.end('COMMIT;\n');
+  await until(()=>workerA.state.result&&workerB.state.result,'inbox workers finish');
+  assert.equal(workerA.state.result.code,0,workerA.state.stderr);
+  assert.equal(workerB.state.result.code,0,workerB.state.stderr);
+  assert.equal(workerB.state.stdout.trim(),'applied');
+  assert.equal(projected(),'400:200:true');
+  assert.equal(query(accept(cap)),'applied');
+  rejected(accept(receipt({eventId:cap.eventId,authorizationRef:cap.authorizationRef,amountCents:399})),/PROVIDER_EVENT_CONFLICT/);
+  assert.equal(query(processEvent(refund.eventId)),'pending');
+  assert.equal(query("select reason from ctg_financial_test.provider_inbox where evidence='issuer-refund-1'"),'authorization_not_closed');
+  const releaseReceipt=receipt({eventId:'issuer-release-1',authorizationRef:cap.authorizationRef,kind:'release',amountCents:200});
+  query(accept(releaseReceipt));
+  assert.equal(query(processEvent(releaseReceipt.eventId)),'applied');
+  assert.equal(query(processEvent(refund.eventId)),'applied');
+  assert.equal(projected(),'700:0:true');
+  const dispute=receipt({eventId:'issuer-dispute-1',authorizationRef:cap.authorizationRef,kind:'dispute',amountCents:100,originalEventId:cap.eventId});
+  query(accept(dispute));
+  assert.equal(query(processEvent(dispute.eventId)),'review');
+  const lateReceipt=receipt({eventId:'issuer-late-1',authorizationRef:cap.authorizationRef,amountCents:1});
+  query(accept(lateReceipt));
+  assert.equal(query(processEvent(lateReceipt.eventId)),'review');
+  assert.equal(projected(),'700:0:true','dispute and late capture cannot change balance');
+  const foreignCard=query(reserve('card','provider-inbox-other-01',100).replace(user,otherUser));
+  query(transition(foreignCard,'submit').replace(user,otherUser));
+  rejected(bindAuthorization(otherUser,foreignCard,cap.authorizationRef),/duplicate key/);
+  query(bindAuthorization(otherUser,foreignCard,'issuer-auth-other'));
+  const wrongRefund=receipt({eventId:'issuer-foreign-refund',authorizationRef:'issuer-auth-other',kind:'refund',amountCents:1,originalEventId:cap.eventId});
+  query(accept(wrongRefund));
+  assert.equal(query(processEvent(wrongRefund.eventId)),'review');
+  const closeOther=receipt({eventId:'issuer-other-release',authorizationRef:'issuer-auth-other',kind:'release',amountCents:100});
+  query(accept(closeOther));
+  assert.equal(query(processEvent(closeOther.eventId)),'applied');
+  assert.equal(query("select public._wallet_ledger_balance_cents('"+otherUser+"')"),'10000');
+  assert.equal(query("select count(*) from ctg_financial_test.provider_reconciliation where reconciliation_state='matched'"),'4');
+  assert.equal(query("select count(*) from ctg_financial_test.provider_reconciliation where reconciliation_state='review'"),'3');
+  assert.equal(query("select count(*) from ctg_financial_test.provider_reconciliation where reconciliation_state='drift'"),'0');
+  assert.equal(query("select count(*) from ctg_financial_test.events where provider='ctg-test-issuer'"),'4');
+  console.log('CTG F02B.3 synthetic inbox, concurrent application and reconciliation: PASS');
   const balanced = query("select not exists(select e.id from public.wallet_journal_entries_v2 e " +
     "join public.wallet_journal_postings_v2 p on p.entry_id=e.id where e.source_type='financial_test' " +
     "group by e.id having count(*)<>2 or sum(p.amount_cents)<>0)");
