@@ -27,9 +27,12 @@ export default function Home() {
         <ShareOfferingsSection />
         <AccountValueSection />
         <PrivateFinancingSection />
-        <TechnologyDevelopmentIntro />
-        <WorldMakersFeaturedSection />
-        <HomeProductShowcases />
+        <HomeProductShowcases mode="business" />
+        <section id="desarrollo-tecnologico" aria-labelledby="technology-development-title" className="scroll-mt-28 bg-[#05080d]">
+          <TechnologyDevelopmentIntro />
+          <WorldMakersFeaturedSection />
+          <HomeProductShowcases mode="technology" />
+        </section>
         <EcosystemDirectorySection />
         <AccountCtaSection />
       </main>
