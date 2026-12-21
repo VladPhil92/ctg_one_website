@@ -24,11 +24,14 @@ assert.ok(render.includes('autoDeployTrigger: commit'), 'Render must deploy ever
 
 assert.ok(ci.includes('validate:\n    name: Application quality gates'), 'The application/browser validation job must not masquerade as the final required branch gate.');
 assert.ok(ci.includes('required-gate:\n    name: Test, typecheck and build'), 'CI must preserve the GitHub ruleset required status-check context as a final aggregate gate.');
-assert.ok(ci.includes('needs: [validate, golden-path-database, critical-authenticated-e2e]'), 'The required branch gate must depend on application, clean-database Golden Path, and authenticated KYC jobs.');
+assert.ok(ci.includes('needs: [validate, golden-path-database, critical-authenticated-e2e, financial-ledger-concurrency]'), 'The required branch gate must depend on application, clean-database Golden Path, authenticated KYC, and financial ledger concurrency jobs.');
 assert.ok(ci.includes('if: ${{ always() }}'), 'The aggregate required gate must evaluate even when an upstream critical job fails or is cancelled.');
 assert.ok(ci.includes('APPLICATION_RESULT: ${{ needs.validate.result }}'), 'Aggregate gate must inspect the application job result.');
 assert.ok(ci.includes('GOLDEN_PATH_RESULT: ${{ needs.golden-path-database.result }}'), 'Aggregate gate must inspect the clean-database Golden Path result.');
 assert.ok(ci.includes('AUTHENTICATED_E2E_RESULT: ${{ needs.critical-authenticated-e2e.result }}'), 'Aggregate gate must inspect the authenticated browser journey result.');
+assert.ok(ci.includes('FINANCIAL_LEDGER_RESULT: ${{ needs.financial-ledger-concurrency.result }}'), 'Aggregate gate must inspect financial ledger concurrency.');
+assert.ok(ci.includes('[ "$FINANCIAL_LEDGER_RESULT" != "success" ]'), 'Financial ledger concurrency must fail the required gate unless successful.');
+assert.ok(ci.includes('CTG_FINANCIAL_TEST_TARGET: local-ephemeral-supabase') && ci.includes('run: node scripts/test-financial-ledger-concurrency.mjs'), 'Financial concurrency must execute against isolated local Supabase.');
 assert.ok(ci.includes('Required CI gate failed because at least one critical job did not succeed.'), 'Aggregate gate must fail closed when any critical CI job is not successful.');
 
 assert.ok(deployment.includes('RENDER_GIT_COMMIT'), 'Deployment metadata must use Render authoritative commit SHA.');
