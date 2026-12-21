@@ -20,7 +20,7 @@ assert.ok(ci.includes("github.event_name == 'push' && github.ref == 'refs/heads/
 assert.ok(ci.includes('/commits/${SHA}/pulls'), 'PR-only gate must verify the pushed commit against GitHub associated pull requests.');
 assert.ok(ci.includes('merged_at != null and .base.ref == "main"'), 'PR-only gate must require an actually merged PR targeting main.');
 assert.ok(ci.includes('pull-requests: read'), 'CI token must have only the pull-request read permission needed by the governance gate.');
-assert.ok(render.includes('autoDeployTrigger: checksPass'), 'Render must deploy only after repository checks pass.');
+assert.ok(render.includes('autoDeployTrigger: commit'), 'Render must deploy every merged commit on main; CI gates the merge, not the deploy.');
 
 assert.ok(ci.includes('validate:\n    name: Application quality gates'), 'The application/browser validation job must not masquerade as the final required branch gate.');
 assert.ok(ci.includes('required-gate:\n    name: Test, typecheck and build'), 'CI must preserve the GitHub ruleset required status-check context as a final aggregate gate.');

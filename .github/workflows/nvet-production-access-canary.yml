@@ -1,8 +1,9 @@
 name: Nvet Production Access Canary
 
 on:
-  schedule:
-    - cron: '3,18,33,48 * * * *'
+  # Scheduled runs disabled 2026-12-21: the Nvet backend is still in development
+  # and not deployed, so a permanent red check on the head commit of main kept
+  # Render from deploying. Re-enable the schedule when Nvet goes live.
   workflow_dispatch:
 
 permissions:
