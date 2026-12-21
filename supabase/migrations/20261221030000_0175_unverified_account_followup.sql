@@ -248,7 +248,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------- owner reads
-create function public.my_account_validation_status()
+create function dashboard_private.account_validation_status()
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); v_created timestamptz; v_needs boolean; rem record; clo record;
 begin
@@ -270,7 +270,7 @@ begin
     'closureGraceEndsAt', clo.grace_ends_at);
 end $$;
 
-create function public.dismiss_account_validation_reminder(p_id uuid)
+create function dashboard_private.dismiss_account_validation_reminder(p_id uuid)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); n integer;
 begin
@@ -288,9 +288,7 @@ revoke all on function
   public.cancel_account_closure_server(uuid, uuid, text),
   public.begin_account_closure_server(uuid, uuid),
   public.complete_account_closure_server(uuid, uuid),
-  public.list_account_closures_server(uuid),
-  public.my_account_validation_status(),
-  public.dismiss_account_validation_reminder(uuid)
+  public.list_account_closures_server(uuid)
   from public, anon, authenticated, service_role;
 grant execute on function
   public.list_unverified_accounts_server(uuid, integer, integer),
@@ -301,4 +299,20 @@ grant execute on function
   public.complete_account_closure_server(uuid, uuid),
   public.list_account_closures_server(uuid)
   to service_role;
+
+-- Owner-facing functions follow the dashboard inbox pattern (0171): the
+-- SECURITY DEFINER body lives in a private schema and the public entry points
+-- are SECURITY INVOKER wrappers, so no public SECURITY DEFINER function is
+-- exposed to browser roles.
+revoke all on function dashboard_private.account_validation_status(), dashboard_private.dismiss_account_validation_reminder(uuid)
+  from public, anon, authenticated;
+grant execute on function dashboard_private.account_validation_status(), dashboard_private.dismiss_account_validation_reminder(uuid) to authenticated;
+
+create function public.my_account_validation_status()
+returns jsonb language sql stable security invoker set search_path = ''
+as $$ select dashboard_private.account_validation_status(); $$;
+create function public.dismiss_account_validation_reminder(p_id uuid)
+returns boolean language sql security invoker set search_path = ''
+as $$ select dashboard_private.dismiss_account_validation_reminder(p_id); $$;
+revoke all on function public.my_account_validation_status(), public.dismiss_account_validation_reminder(uuid) from public, anon, authenticated;
 grant execute on function public.my_account_validation_status(), public.dismiss_account_validation_reminder(uuid) to authenticated;
