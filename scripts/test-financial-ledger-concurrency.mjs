@@ -177,6 +177,11 @@ try {
   const card = query(reserve('card','test-card-partial-01',600));
   query(transition(card,'submit'));
   assert.equal(projected(), '400:600:true');
+  // All three external identity components must match the complete allowed pattern.
+  rejected(settle(card,'partial_capture',200,'cap-1!',null), /SETTLEMENT_INVALID/);
+  rejected(settle(card,'partial_capture',200,'cap-1',null,'test-provider!'), /SETTLEMENT_INVALID/);
+  rejected(settle(card,'partial_capture',200,'cap-1',null,'test-provider','test-program!'), /SETTLEMENT_INVALID/);
+  assert.equal(projected(), '400:600:true', 'Rejected provider identities must not alter balances');
   const cap1 = query(settle(card,'partial_capture',200,'cap-1'));
   const cap2 = query(settle(card,'partial_capture',100,'cap-2'));
   assert.equal(projected(), '400:300:true');
