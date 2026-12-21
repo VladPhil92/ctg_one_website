@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,12 +10,13 @@ import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { safeRedirectPath } from '@/lib/security/safe-redirect';
-import { enrollTotpFactor, mfaVerifyErrorMessage } from '@/lib/security/mfa-enrollment';
+import { enrollTotpFactor, formatSecretForDisplay, mfaVerifyErrorMessage } from '@/lib/security/mfa-enrollment';
 
 const MFA_PATH = '/dashboard/seguridad/mfa';
 
 type EnrollmentState = {
   factorId: string;
+  createdAt: number;
   qrSource: string;
   secret: string;
   uri: string;
@@ -38,6 +39,8 @@ export default function MfaSecurityPage() {
   const [code, setCode] = useState('');
   const [loadingState, setLoadingState] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const enrollingRef = useRef(false);
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refreshState = useCallback(async () => {
@@ -80,17 +83,21 @@ export default function MfaSecurityPage() {
   }, [isAuthenticated, isLoading, nextPath, refreshState, router]);
 
   const startEnrollment = async () => {
-    if (!isSupabaseConfigured || submitting) return;
+    // Synchronous lock: two quick clicks must never create two factors.
+    if (!isSupabaseConfigured || submitting || enrollingRef.current) return;
+    enrollingRef.current = true;
     setSubmitting(true);
     setError(null);
+    setCopied(false);
     try {
       const supabase = createClient();
       const enrolled = await enrollTotpFactor(supabase.auth.mfa as Parameters<typeof enrollTotpFactor>[0], 'CTG One Finance');
-      setEnrollment(enrolled);
+      setEnrollment({ ...enrolled, createdAt: Date.now() });
       setCode('');
     } catch {
       setError('No fue posible iniciar la configuración MFA. Intenta nuevamente.');
     } finally {
+      enrollingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -197,11 +204,22 @@ export default function MfaSecurityPage() {
               <p className="accountMicro">Configuración TOTP</p>
               <h3 className="mt-2 text-lg font-semibold text-white">Escanea el QR con tu autenticador</h3>
               <p className="mt-2 text-sm leading-relaxed text-text-muted">Abre tu aplicación autenticadora (Google Authenticator, Microsoft Authenticator, Authy…), elige «Añadir cuenta» y escanea el QR desde ahí; la cámara normal del teléfono no lo procesa. Si no puedes escanearlo, introduce manualmente esta clave (tipo «basada en tiempo»). No la compartas ni la guardes en capturas públicas.</p>
-              <a className="mt-3 inline-flex min-h-11 items-center text-sm text-accent underline" href={enrollment.uri}>Abrir en mi aplicación autenticadora (en este dispositivo)</a>
-              <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-xs text-white/70 break-all" aria-label="Clave secreta TOTP">
-                {enrollment.secret}
+              <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-4 font-mono text-xl tracking-widest text-white break-words" aria-label="Clave secreta TOTP" data-testid="mfa-secret">
+                {formatSecretForDisplay(enrollment.secret)}
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-text-muted">Cada vez que generas un QR se crea una clave distinta. Si tu aplicación ya tiene entradas de CTG One de intentos anteriores, elimínalas y usa solo la que corresponde a esta clave.</p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <Button
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(enrollment.secret).then(() => setCopied(true), () => setCopied(false));
+                  }}
+                  variant="outline"
+                  size="sm"
+                >
+                  {copied ? 'Clave copiada' : 'Copiar clave'}
+                </Button>
+                <span className="text-xs text-text-muted">Clave vigente generada a las {new Date(enrollment.createdAt).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-text-muted">Cada QR o clave nueva crea una entrada distinta con códigos distintos: en tu aplicación debe quedar una sola entrada de CTG One, la de esta clave. Elimina las demás y no pulses «Generar un QR nuevo» a menos que quieras reemplazarla (la clave anterior deja de servir).</p>
               <Button onClick={() => void startEnrollment()} loading={submitting} variant="secondary" size="md">
                 <QrCode size={15} /> Generar un QR nuevo
               </Button>
