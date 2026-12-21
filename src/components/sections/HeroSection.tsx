@@ -37,8 +37,8 @@ export const HeroSection: React.FC = () => {
   const aiStatus = getPublicProofStatus(getCapabilityProof('ai-layer'));
 
   const description = es
-    ? 'Crea tu cuenta CTG One para conocer oportunidades de inversión y acceder a los productos y servicios de nuestras marcas.'
-    : 'Create your CTG One account to explore investment opportunities and access products and services from our brands.';
+    ? 'Desarrollamos marcas y negocios en gastronomía, bebidas, hospitalidad y tecnología. Con una cuenta, explora sus oportunidades de inversión y servicios.'
+    : 'We develop brands and businesses in dining, beverages, hospitality and technology. With one account, explore their investment opportunities and services.';
 
   return (
     <section
@@ -55,9 +55,9 @@ export const HeroSection: React.FC = () => {
           <div className="order-1 max-w-2xl">
             <FadeInSection delay={0.02} distance={20} duration={0.85}>
               <h1 className={styles.heroTitle}>
-                <span className="text-white">{es ? 'Una cuenta para' : 'One account to'}</span>{' '}
+                <span className="text-white">{es ? 'Invierte en negocios' : 'Invest in businesses'}</span>{' '}
                 <span className={styles.heroGold}>
-                  {es ? 'invertir y acceder a más.' : 'invest and discover more.'}
+                  {es ? 'de CTG One.' : 'from CTG One.'}
                 </span>
               </h1>
             </FadeInSection>
@@ -69,17 +69,23 @@ export const HeroSection: React.FC = () => {
             <FadeInSection delay={0.2}>
               <div className={`${styles.heroActions} grid gap-2.5 sm:flex sm:flex-row sm:flex-wrap sm:gap-4`}>
                 <Button
-                  href="/registro"
-                  onClick={() => { void trackFunnelEvent('create_account_clicked', { sourcePath: '/' }); }}
+                  href="#oportunidades-societarias"
                   variant="primary"
                   size="md"
                   arrow
                   className="min-h-12 rounded-full border border-[#ffd56a]/30 bg-[#d6ae56] px-6 shadow-[0_8px_28px_rgba(214,174,86,.12)] hover:bg-[#f1c75b]"
                 >
-                  {es ? 'Crear mi cuenta' : 'Create my account'}
+                  {es ? 'Ver negocios para invertir' : 'Explore business investments'}
                 </Button>
-                <Button href="/inversion" variant="secondary" size="md" arrow className="min-h-12 rounded-full border-white/20 bg-transparent px-6 hover:border-[#d6ae56]/65 hover:bg-white/[0.04]">
-                  {es ? 'Ver oportunidades de inversión' : 'View investment opportunities'}
+                <Button
+                  href="/registro"
+                  onClick={() => { void trackFunnelEvent('create_account_clicked', { sourcePath: '/' }); }}
+                  variant="secondary"
+                  size="md"
+                  arrow
+                  className="min-h-12 rounded-full border-white/20 bg-transparent px-6 hover:border-[#d6ae56]/65 hover:bg-white/[0.04]"
+                >
+                  {es ? 'Crear mi cuenta' : 'Create my account'}
                 </Button>
               </div>
             </FadeInSection>
