@@ -37,7 +37,9 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await page.goto('/');
 
     await expectImmutableBrandName(page);
-    await expect(page.getByText('Portal multiservicios · Una sola cuenta', { exact: true })).toBeVisible();
+    await expect(page.getByText('Portal multiservicios · Una sola cuenta', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Arquitectura del ecosistema', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('CTG ONE CORE', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Una cuenta para invertir y acceder a más.');
     await expect(page.getByText('Crea tu cuenta CTG One para conocer oportunidades de inversión', { exact: false })).toBeVisible();
 
@@ -61,12 +63,12 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await accountValue.getByRole('tab', { name: /Wallet y actividad/ }).click();
     await expect(accountValue.getByRole('link', { name: 'Explorar Wallet' }).first()).toHaveAttribute('href', '/wallet');
     await expect(page.locator('#home').getByRole('link', { name: 'Ver oportunidades de inversión' })).toHaveAttribute('href', '/inversion');
-    await expect(page.getByText('Empieza por lo que necesitas', { exact: true })).toBeVisible();
+    await expect(page.getByText('Empieza por lo que necesitas', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Una cuenta que conecta experiencias distintas.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Entra a lo que ya puedes usar.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Disponible ahora' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'En evolución' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Una cuenta. Una Wallet. Menos fricción.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Una cuenta. Una Wallet. Menos fricción.' })).toHaveCount(0);
 
     for (const englishFallback of [
       'Multi-service portal · One account',

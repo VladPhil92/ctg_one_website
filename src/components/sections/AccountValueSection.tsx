@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import {
   ArrowUpRight,
-  Fingerprint,
   Gift,
 } from 'lucide-react';
 
@@ -55,10 +54,6 @@ export const AccountValueSection: React.FC = () => {
         <FadeInSection>
           <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-end lg:gap-12">
             <div>
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#d6ae56]/25 bg-[#d6ae56]/[0.055] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#f1c75b]">
-                <Fingerprint size={14} aria-hidden="true" />
-                {es ? 'Valor de tu cuenta' : 'Your account value'}
-              </div>
               <h2
                 id="account-value-title"
                 className="max-w-[720px] font-outfit text-4xl font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-5xl md:text-6xl"

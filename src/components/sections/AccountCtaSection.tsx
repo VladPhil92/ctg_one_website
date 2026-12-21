@@ -17,8 +17,7 @@ export const AccountCtaSection: React.FC = () => {
 
   const copy = locale === 'es'
     ? {
-        eyebrow: 'Tu cuenta CTG One',
-        returningTitle: 'Tu punto de control digital.',
+        returningTitle: 'Todo lo que necesitas, en tu cuenta.',
         returningDescription: 'Consulta tu identidad, Wallet, actividad y accesos habilitados desde una sola interfaz conectada al ecosistema CTG One.',
         guestTitle: 'Una identidad. Un ecosistema.',
         guestDescription: 'Crea tu cuenta para entrar a tu dashboard, gestionar identidad y Wallet, y conservar en un mismo perfil tus accesos financieros y educativos habilitados.',
@@ -30,8 +29,7 @@ export const AccountCtaSection: React.FC = () => {
         education: 'Accesos educativos',
       }
     : {
-        eyebrow: 'Your CTG One account',
-        returningTitle: 'Your digital control point.',
+        returningTitle: 'Everything you need, in your account.',
         returningDescription: 'Review your identity, Wallet, activity, and enabled access from one interface connected to the CTG One ecosystem.',
         guestTitle: 'One identity. One ecosystem.',
         guestDescription: 'Create your account to enter your dashboard, manage identity and Wallet, and keep enabled financial and educational access under one profile.',
@@ -53,20 +51,15 @@ export const AccountCtaSection: React.FC = () => {
     <section className={`${styles.theme} relative overflow-hidden py-20 sm:py-24 md:py-28 lg:py-32`} style={{ backgroundColor: '#030507' }}>
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute left-1/2 top-1/2 h-[540px] w-[880px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(ellipse, rgba(214,174,86,0.055) 0%, rgba(36,140,255,0.022) 42%, transparent 72%)' }} />
-        <div className="absolute left-[6%] right-[6%] top-1/2 h-px bg-gradient-to-r from-transparent via-[#d6ae56]/12 to-transparent" />
+        <div className="absolute left-[6%] right-[6%] top-0 h-px bg-gradient-to-r from-transparent via-[#d6ae56]/12 to-transparent" />
       </div>
 
       <Container size="large" className="relative z-10">
         <FadeInSection>
-          <div className={`${styles.commandPanel} p-7 sm:p-10 md:p-12 lg:p-14`}>
-            <div className="pointer-events-none absolute right-0 top-0 h-full w-[44%] opacity-[.12]" style={{ backgroundImage: 'linear-gradient(rgba(36,140,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(214,174,86,.08) 1px, transparent 1px)', backgroundSize: '54px 54px', maskImage: 'linear-gradient(to left, black, transparent)', WebkitMaskImage: 'linear-gradient(to left, black, transparent)' }} aria-hidden="true" />
+          <div className="relative py-4 sm:py-8 lg:py-12">
 
             <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1fr_0.72fr] lg:gap-16">
               <div>
-                <div className="mb-5 flex items-center gap-3">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f1c75b] shadow-[0_0_8px_rgba(241,199,91,.45)]" aria-hidden="true" />
-                  <span className="min-w-0 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#f1c75b] leading-tight">{copy.eyebrow}</span>
-                </div>
 
                 <h2 className="mb-5 max-w-2xl text-3xl sm:text-4xl md:text-5xl font-outfit font-semibold tracking-[-0.04em] leading-[1.02] text-white">
                   {isAuthenticated ? copy.returningTitle : copy.guestTitle}
@@ -96,8 +89,8 @@ export const AccountCtaSection: React.FC = () => {
               <div className="min-w-0">
                 <div className="space-y-3">
                   {signals.map(({ icon: Icon, label }) => (
-                    <div key={label} className={`${styles.techCard} flex min-w-0 items-center gap-4 p-4 sm:p-5`}>
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#d6ae56]/25 bg-[#050a10]">
+                    <div key={label} className="flex min-w-0 items-center gap-4 border-b border-white/10 py-4 sm:py-5">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#d6ae56]/[0.07]">
                         <Icon className="h-[18px] w-[18px] shrink-0 text-[#f1c75b]" strokeWidth={1.4} aria-hidden="true" />
                       </span>
                       <span className="min-w-0 text-sm text-text-secondary">{label}</span>

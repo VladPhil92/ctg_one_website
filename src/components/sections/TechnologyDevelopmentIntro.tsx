@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, Blocks, Code2, GraduationCap, Landmark, PawPrint } from 'lucide-react';
+import { ArrowUpRight, Blocks, GraduationCap, Landmark, PawPrint } from 'lucide-react';
 import { Container } from '@/components/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -17,13 +17,9 @@ export const TechnologyDevelopmentIntro: React.FC = () => {
   ];
 
   return (
-    <section id="desarrollo-tecnologico" aria-labelledby="technology-development-title" className="scroll-mt-28 border-b border-white/[0.06] bg-[#05080d] pb-8 pt-14 sm:pb-10 sm:pt-20">
+    <section id="desarrollo-tecnologico" aria-labelledby="technology-development-title" className="scroll-mt-28 bg-[#05080d] pb-8 pt-14 sm:pb-10 sm:pt-20">
       <Container size="large">
         <div className="max-w-4xl">
-          <div className="mb-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#f1c75b]">
-            <Code2 size={17} aria-hidden="true" />
-            CTG One Technology
-          </div>
           <h2 id="technology-development-title" className="font-outfit text-4xl font-semibold tracking-[-0.045em] text-white sm:text-5xl">
             {es ? 'Desarrollo Tecnológico' : 'Technology Development'}
           </h2>
