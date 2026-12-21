@@ -12,7 +12,16 @@ export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const origin = process.env.NEXT_PUBLIC_SITE_URL || requestUrl.origin;
   const code = requestUrl.searchParams.get('code');
+  const tokenHash = requestUrl.searchParams.get('token_hash');
+  const otpType = requestUrl.searchParams.get('type');
   const next = safeRedirectPath(requestUrl.searchParams.get('next'), '/dashboard');
+  const isRecoveryNext = next === '/restablecer-contrasena';
+  // Recovery failures go back to the recovery form (not the login page) so the
+  // user can request a fresh link immediately.
+  const failureRedirect = (reason: string) => NextResponse.redirect(new URL(
+    isRecoveryNext ? '/recuperar-contrasena?error=invalid_link' : `/iniciar-sesion?error=${reason}`,
+    origin,
+  ));
 
   const invalidRecovery = '/recuperar-contrasena?error=invalid_link';
   if (!isSupabaseConfigured || !code) {
@@ -24,14 +33,33 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     return NextResponse.redirect(new URL(next === '/restablecer-contrasena' ? invalidRecovery : '/iniciar-sesion?error=auth_callback_failed', origin));
+  // Cross-device-safe recovery: the email template links with token_hash, which
+  // does not depend on the PKCE code_verifier cookie of the browser that
+  // requested the reset (email apps / other browsers do not have it).
+  const useTokenHash = isRecoveryNext && otpType === 'recovery' && !!tokenHash;
+
+  if (!isSupabaseConfigured || (!code && !useTokenHash)) {
+    return failureRedirect('auth_callback_invalid');
+  }
+
+  const supabase = await createClient();
+  let exchange: { redirectType?: string | null } = {};
+  if (useTokenHash) {
+    const { error: otpError } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash });
+    if (otpError) return failureRedirect('auth_callback_failed');
+    exchange = { redirectType: 'recovery' };
+  } else {
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code as string);
+    if (error) return failureRedirect('auth_callback_failed');
+    exchange = data as { redirectType?: string | null };
   }
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email_confirmed_at) {
     return NextResponse.redirect(new URL('/verificar-correo', origin));
   }
-  if (next === '/restablecer-contrasena') {
-    const proof = ('redirectType' in exchange && exchange.redirectType === 'recovery') ? signRecovery(user.id) : null;
+  if (isRecoveryNext) {
+    const proof = (exchange.redirectType === 'recovery') ? signRecovery(user.id) : null;
     if (!proof) return NextResponse.redirect(new URL('/recuperar-contrasena?error=invalid_link', origin));
     const response = NextResponse.redirect(new URL(next, origin));
     response.cookies.set(recoveryCookie, proof, {
