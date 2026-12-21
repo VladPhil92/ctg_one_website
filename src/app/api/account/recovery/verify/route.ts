@@ -6,7 +6,7 @@ import { normalizeEmail } from '@/lib/auth/client-policy';
 import { recoveryCookie, signRecovery } from '@/lib/auth/recovery-proof';
 
 const verification = z.union([
-  z.object({ tokenHash: z.string().regex(/^[a-f0-9]{56,128}$/i) }).strict(),
+  z.object({ tokenHash: z.string().regex(/^[A-Za-z0-9_-]{32,160}$/) }).strict(),
   z.object({ email: z.string().trim().max(254).email(), token: z.string().regex(/^\d{6}$/) }).strict(),
 ]);
 
