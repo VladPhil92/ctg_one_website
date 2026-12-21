@@ -19,6 +19,15 @@ const query = sql => {
 };
 assert.equal(query("select count(*) from auth.users"), '0', 'CI fixture requires a clean auth database');
 assert.equal(query("select current_database()"), 'postgres');
+
+const audit = () => JSON.parse(query(readFileSync(new URL('./financial-ledger-security-preflight.sql',import.meta.url),'utf8')));
+const cleanBoundary=audit();
+assert.equal(cleanBoundary.canonicalObjectsPass,true,JSON.stringify(cleanBoundary));
+assert.equal(cleanBoundary.protectedRpcsPass,true);
+assert.equal(cleanBoundary.sandboxSchemaAbsent,true);
+assert.equal(cleanBoundary.ledgerReconciled,true);
+assert.equal(cleanBoundary.operationalActivationAuthorized,false);
+
 const setup = spawnSync('psql', [...args, '-f',
   fileURLToPath(new URL('./financial-ledger-concurrency-fixture.sql', import.meta.url))],
   { encoding: 'utf8', timeout: 20000 });
@@ -455,6 +464,49 @@ try {
   assert.equal(recon('batch-orphan','issuer-orphan-refund'),'orphan_ledger');
   assert.equal(projected(),initialBalance);
   console.log('CTG F02B.4 signed statement comparison and bounded recovery: PASS');
+
+  // F02B.5: prove compatibility-cache least privilege in this disposable DB.
+  const beforeHardening=audit();
+  assert.equal(beforeHardening.canonicalObjectsPass,true);
+  assert.equal(beforeHardening.protectedRpcsPass,true);
+  assert.equal(beforeHardening.ledgerReconciled,true);
+  assert.equal(beforeHardening.sandboxSchemaAbsent,false);
+  const servicePrivileges=()=>query("select string_agg(priv||':'||has_table_privilege('service_role','public.wallets',priv)::text,',' order by priv) from unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) priv");
+  const servicesBefore=servicePrivileges();
+  const balanceBefore=projected();
+  const noGuard=spawnSync('psql',[...args,'-f',fileURLToPath(new URL('./financial-wallet-cache-hardening-candidate.sql',import.meta.url))],{encoding:'utf8',timeout:15000});
+  assert.notEqual(noGuard.status,0);
+  assert.match(noGuard.stderr,/FINANCIAL_TEST_TARGET_REQUIRED/);
+  const hardening=spawnSync('psql',[...args,'-c',"SET ctg.financial_test_target='local-ephemeral-supabase'",
+    '-f',fileURLToPath(new URL('./financial-wallet-cache-hardening-candidate.sql',import.meta.url))],{encoding:'utf8',timeout:15000});
+  assert.equal(hardening.status,0,hardening.error?.message??hardening.stderr);
+  const afterHardening=audit();
+  assert.equal(afterHardening.cacheLeastPrivilege,true,JSON.stringify(afterHardening));
+  assert.equal(afterHardening.canonicalObjectsPass,true);
+  assert.equal(afterHardening.protectedRpcsPass,true);
+  assert.equal(afterHardening.ledgerReconciled,true);
+  assert.equal(afterHardening.operationalActivationAuthorized,false);
+  assert.equal(servicesBefore,servicePrivileges(),'existing server wallet privileges must remain unchanged');
+  assert.equal(projected(),balanceBefore,'privilege hardening must not change the balance');
+  // Read-own remains accessible, cross-account data and mutations are blocked.
+  const asUser=(id,sql)=>"SET ROLE authenticated; SET request.jwt.claim.sub="+quote(id)+
+    "; SET request.jwt.claims="+quote(JSON.stringify({sub:id,role:'authenticated'}))+"; "+sql;
+  for(const owner of [user,otherUser]){
+    assert.equal(query(asUser(owner,"select count(*) from public.wallets where user_id="+quote(owner))),'1');
+    const foreign=owner===user?otherUser:user;
+    assert.equal(query(asUser(owner,"select count(*) from public.wallets where user_id="+quote(foreign))),'0');
+    assert.equal(query(asUser(owner,"select count(*) from public.wallet_balance_compatibility_v2 where user_id="+quote(foreign))),'0');
+    assert.equal(query(asUser(owner,"select count(*) from public.wallet_balance_compatibility_v2 where user_id="+quote(owner))),'1');
+    rejected(asUser(owner,"update public.wallets set balance_cents=0 where user_id="+quote(owner)),/permission denied/);
+  }
+  rejected("SET ROLE anon; select count(*) from public.wallets",/permission denied/);
+  // Canonical server posting still works using exactly the established path.
+  const expectedAvailable=Number(balanceBefore.split(':')[0])-100;
+  const afterDebit=JSON.parse(query("SET ROLE service_role; "+debit('phase02b5-post-hardening','PHASE02B5-TEST',100)+";"));
+  assert.equal(Number(afterDebit.balanceCents),expectedAvailable);
+  assert.equal(projected(),expectedAvailable+':0:true');
+  assert.equal(audit().ledgerReconciled,true);
+  console.log('CTG F02B.5 catalog evidence, least privilege and actual role isolation: PASS');
   const balanced = query("select not exists(select e.id from public.wallet_journal_entries_v2 e " +
     "join public.wallet_journal_postings_v2 p on p.entry_id=e.id where e.source_type='financial_test' " +
     "group by e.id having count(*)<>2 or sum(p.amount_cents)<>0)");
