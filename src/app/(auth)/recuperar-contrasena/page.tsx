@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { z } from 'zod';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
@@ -31,6 +31,7 @@ export default function RecuperarContrasenaPage() {
         sentTitle: 'Revisa tu correo',
         sentPrefix: 'Si existe una cuenta asociada a',
         sentSuffix: 'recibirás un enlace para restablecer la contraseña.',
+        invalidLink: 'El enlace de recuperación venció, ya fue usado o no se pudo validar. Solicita uno nuevo y ábrelo una sola vez.',
       }
     : {
         title: 'Recover password',
@@ -43,7 +44,15 @@ export default function RecuperarContrasenaPage() {
         sentTitle: 'Check your email',
         sentPrefix: 'If an account is associated with',
         sentSuffix: 'you will receive a password-reset link.',
+        invalidLink: 'The recovery link expired, was already used or could not be validated. Request a new one and open it only once.',
       };
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('error') === 'invalid_link') {
+      setError(copy.invalidLink);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [es]);
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
