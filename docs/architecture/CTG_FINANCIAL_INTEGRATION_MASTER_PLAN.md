@@ -54,3 +54,29 @@ Deploy producer before consumer; both tolerate missing extension for backwards c
 - `scripts/test-financial-ledger-concurrency.mjs` uses an independently migrated ephemeral local Supabase DB and two real psql connections: first service-role consumption holds the wallet lock, second must actually wait, and then fail the overdraft; retry after commit returns the original posting; journal/reference/cache counts and reconciliation are checked. A committed synthetic fixture is left only inside a disposable CI runner, never in production.
 
 **Phase 02B (pending)**: design a reviewed migration with a hold registry referencing existing canonical `user_available` and `user_pending` accounts; serialize every spend and hold on the same wallet row before reading available funds; debit available/credit pending atomically and update the derived compatibility cache; release by inverse postings and capture pending into the approved clearing account, with no second debit to available. Use owner/rail/key uniqueness and an independent globally unique provider/program/event key, strict request fingerprinting and atomic state transition + posting. Recheck idempotency after acquiring the lock (existing 0086 consume checks replay before acquiring its row lock; parallel identical-key retries can encounter uniqueness contention). All rows must balance, no negative available/pending; reject frozen/closed accounts; ensure owner-only visibility, no direct API-role writes and protected server functions. Handle expiry versus submission and settlement uncertainty fail-closed; distinguish reservation events in activity/available versus settled in the UI. Cover concurrent reservation vs other rails, concurrent identical-key execution, capture/release races, provider duplicates across users, partial/late presentment, reversals, reconciliation, and real PostgreSQL role tests. No production DDL, operation gate, card provider, or money movement in 02A. Before real launch, independently verify production schema/RLS, responsible authorized financial partner, custody/liquidity, settlement and legal acceptance; do not represent CTG journal as a regulated deposit by itself.
+
+## Phase 02B.1 — isolated durable SQL reservation candidate (2026-12-21)
+
+This is a staged implementation of 02B, not its production acceptance. The candidate
+`scripts/financial-reservation-candidate.sql` is deliberately **outside** Supabase
+migrations: it runs only in the existing disposable CI ledger job after F02A.
+The candidate schema denies usage/execution to anon, authenticated and service_role.
+It uses the real canonical tables, existing balance helper and legacy wallet row
+lock, a dedicated test pending account and test clearing account; no runtime
+integration, operation flag, migration number or provider credentials change.
+
+The candidate records owner/rail/request identity and replay amount/expiry;
+it serializes before replay, balances each posting, updates the compatibility
+cache, and checks globally unique provider/program/event identities. Capturing
+moves pending to test clearing; cancellation/expiry releases to available.
+Submission cannot expire automatically; cancellation after submission and
+full capture require explicitly synthetic evidence. The existing CI script
+now exercises reservation vs existing debit concurrency, simultaneous replay,
+cross-owner event collisions, release, capture, expiry and conservation.
+
+Remaining before production migration or pilot: real deployment schema/RLS
+inspection, review of every existing debit and same-key replay, explicit
+authorized partner and legal/custody/settlement boundaries, provider-verified
+evidence, partial/late capture and reversals/disputes, concurrent capture/release
+and complete security-definer/RLS tests, activity presentation and migration
+discipline. Synthetic event strings are not real settlement evidence.
