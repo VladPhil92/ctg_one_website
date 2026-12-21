@@ -34,7 +34,9 @@ export function useDashboardFinancial() {
 
   useEffect(() => {
     void refresh();
-    return () => controller.current?.abort();
+    const onFocus = () => { void refresh(); };
+    window.addEventListener('focus', onFocus);
+    return () => { window.removeEventListener('focus', onFocus); controller.current?.abort(); };
   }, [refresh]);
 
   // Never expose a previous account's data during an identity change.

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
+import { readPisaoPortfolio } from '@/lib/account/pisao-portfolio-server';
 import { WALLET_V2_BALANCE_AUTHORITY } from '@/lib/wallet/domain';
 import {
   mergeFinancialActivity, safeNonnegativeCents, sumCommittedCapital,
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
       return null;
     }
 
-    const [wallet, allocationRows, ledger, credits] = await Promise.all([
+    const [wallet, allocationRows, ledger, credits, financing] = await Promise.all([
       supabase.from('wallet_balance_compatibility_v2')
         .select('user_id,currency,available_balance_cents,balance_authority,journal_posting_enabled')
         .eq('user_id', userId).maybeSingle(),
@@ -55,11 +56,13 @@ export async function GET(request: Request) {
         .eq('participant_user_id', userId).eq('entry_type', 'SETTLEMENT_CREDIT')
         .gt('amount_cents', 0).order('created_at', { ascending: false })
         .order('id', { ascending: false }).limit(5),
+      readPisaoPortfolio(userId),
     ]);
 
     const snapshot: DashboardFinancialSnapshot = {
       version: 'dashboard-financial-v1', ownerId: userId, asOf: new Date().toISOString(),
       wallet: { state: 'error' }, investment: { state: 'error' }, activity: { state: 'error' },
+      privateFinancing: financing ? { state: 'ready', data: financing.portfolio } : { state: 'error' },
     };
     if (!wallet.error) {
       const row = wallet.data;
@@ -102,7 +105,7 @@ export async function GET(request: Request) {
         add({ id: 'allocation-' + row.id, category: 'investment', title: lot?.beer_style ? 'CTG Craft Beer · ' + lot.beer_style : 'Participación en lote',
           amountCents: cents, direction: 'neutral', currency: 'COP', date: row.created_at });
       }
-      if (valid) snapshot.activity = { state: 'ready', data: mergeFinancialActivity(items) };
+      if (valid && financing) snapshot.activity = { state: 'ready', data: mergeFinancialActivity([...items, ...financing.activity]) };
     }
     return json(snapshot);
   } catch {
