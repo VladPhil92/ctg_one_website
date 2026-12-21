@@ -21,6 +21,7 @@ import { AccountNextAction } from './AccountNextAction';
 import { DashboardShortcuts } from './DashboardShortcuts';
 import { DashboardMobileMenu } from './DashboardMobileMenu';
 import { DashboardNotificationInbox } from './DashboardNotificationInbox';
+import { StatusNoticesPanel } from './StatusNoticesPanel';
 import { DashboardTopupPreview } from './DashboardTopupPreview';
 import { DashboardInterestPreview } from './DashboardInterestPreview';
 import { DashboardAttentionPanel } from './DashboardAttentionPanel';
@@ -168,6 +169,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             </div>
             </div>
           </section>
+          {userId && <StatusNoticesPanel key={`notices-${userId}`} userId={userId} />}
           <div className="grid items-start gap-3 xl:grid-cols-2">
             {preferences.notificationPreview ? <DashboardNotificationInbox key={userId ?? "anonymous"} userId={userId} /> : <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer text-[#e3b653]">Notificaciones</summary><DashboardNotificationInbox key={userId ?? "anonymous"} userId={userId} /></details>}
             {userId && <DashboardInterestPreview key={`interest-${userId}`} userId={userId} />}
