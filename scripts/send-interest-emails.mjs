@@ -1,5 +1,5 @@
-// On-demand worker: sends the generic "your request changed" email for visible
-// admin status changes. Service-role only. Fails closed without a provider key.
+// On-demand worker: sends generic "your request changed" emails for visible admin
+// status changes of interest requests and admin decisions on PISAO mutuos. Service-role only. Fails closed without a provider key.
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -21,39 +21,52 @@ const limit = Number.parseInt(process.env.INTEREST_EMAIL_BATCH_SIZE ?? '25', 10)
 if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('INTEREST_EMAIL_BATCH_SIZE must be 1-100.');
 
 const client = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
-const { data: claims, error } = await client.rpc('claim_investment_interest_emails', { p_limit: limit, p_lease_seconds: 120 });
-if (error) throw error;
 
-let sent = 0;
-let failed = 0;
-let skipped = 0;
-for (const c of claims ?? []) {
-  try {
-    const { data: u, error: ue } = await client.auth.admin.getUserById(c.recipient_user_id);
-    const to = u?.user?.email;
-    if (ue || !to) throw new Error('recipient email unavailable');
-    // Opt-out is honored by closing the intent without calling the provider.
-    if (u.user.user_metadata?.dashboard_preferences?.emailInterestNotices === false) {
-      await client.rpc('complete_investment_interest_email', { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: 'skipped:opt-out' });
-      skipped += 1;
-      continue;
+const queues = [
+  {
+    name: 'interest', claim: 'claim_investment_interest_emails', complete: 'complete_investment_interest_email',
+    fail: 'fail_investment_interest_email', keyPrefix: 'interest-email',
+    subject: () => 'Hay novedades en tu solicitud de inversión | CTG One',
+    text: () => `Hola,\n\nTu solicitud de inversión tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/invertir\n\nCTG One`,
+  },
+  {
+    name: 'pisao', claim: 'claim_pisao_loan_emails', complete: 'complete_pisao_loan_email',
+    fail: 'fail_pisao_loan_email', keyPrefix: 'pisao-email',
+    subject: () => 'Hay novedades en tu mutuo con PISÁO | CTG One',
+    text: () => `Hola,\n\nTu mutuo con PISÁO tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/invertir\n\nCTG One`,
+  },
+];
+
+for (const q of queues) {
+  const { data: claims, error } = await client.rpc(q.claim, { p_limit: limit, p_lease_seconds: 120 });
+  if (error) throw error;
+  let sent = 0;
+  let failed = 0;
+  let skipped = 0;
+  for (const c of claims ?? []) {
+    try {
+      const { data: u, error: ue } = await client.auth.admin.getUserById(c.recipient_user_id);
+      const to = u?.user?.email;
+      if (ue || !to) throw new Error('recipient email unavailable');
+      // Opt-out is honored by closing the intent without calling the provider.
+      if (u.user.user_metadata?.dashboard_preferences?.emailInterestNotices === false) {
+        await client.rpc(q.complete, { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: 'skipped:opt-out' });
+        skipped += 1;
+        continue;
+      }
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `${q.keyPrefix}-${c.id}` },
+        body: JSON.stringify({ from, to: [to], subject: q.subject(), text: q.text() }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`provider HTTP ${res.status}`);
+      await client.rpc(q.complete, { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: body?.id ?? null });
+      sent += 1;
+    } catch (e) {
+      failed += 1;
+      await client.rpc(q.fail, { p_id: c.id, p_lease_token: c.lease_token, p_error: String(e?.message ?? e).slice(0, 500), p_retry_after_seconds: 300 });
     }
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `interest-email-${c.id}` },
-      body: JSON.stringify({
-        from, to: [to],
-        subject: 'Hay novedades en tu solicitud de inversión | CTG One',
-        text: `Hola,\n\nTu solicitud de inversión tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/invertir\n\nCTG One`,
-      }),
-    });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(`provider HTTP ${res.status}`);
-    await client.rpc('complete_investment_interest_email', { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: body?.id ?? null });
-    sent += 1;
-  } catch (e) {
-    failed += 1;
-    await client.rpc('fail_investment_interest_email', { p_id: c.id, p_lease_token: c.lease_token, p_error: String(e?.message ?? e).slice(0, 500), p_retry_after_seconds: 300 });
   }
+  console.log(JSON.stringify({ event: `${q.name}_email_run`, claimed: (claims ?? []).length, sent, skipped, failed }));
 }
-console.log(JSON.stringify({ event: 'interest_email_run', claimed: (claims ?? []).length, sent, skipped, failed }));

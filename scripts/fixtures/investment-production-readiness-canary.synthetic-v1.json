@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0176",
-  "expectedMigrationName": "pisao_mutuo_loans",
-  "expectedMigrationCount": 175,
+  "expectedMigration": "0177",
+  "expectedMigrationName": "pisao_loan_email_outbox",
+  "expectedMigrationCount": 176,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
