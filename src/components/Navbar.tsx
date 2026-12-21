@@ -114,7 +114,7 @@ export const Navbar: React.FC = () => {
           {active && <span className="absolute -bottom-2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#f1c75b] shadow-[0_0_12px_rgba(241,199,91,.8)]" aria-hidden="true" />}
         </button>
         {open && (
-          <div id={menuId} role="menu" aria-label={label} className="absolute left-1/2 top-[calc(100%+18px)] w-72 -translate-x-1/2 overflow-hidden rounded-2xl border border-[#d6ae56]/20 bg-[#050a10]/[.985] p-2.5 shadow-[0_30px_90px_rgba(0,0,0,.55)] backdrop-blur-2xl">
+          <div id={menuId} role="menu" aria-label={label} className="absolute left-1/2 top-[calc(100%+18px)] w-72 max-h-[calc(100dvh-7.5rem)] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-[#d6ae56]/20 bg-[#050a10]/[.985] p-2.5 shadow-[0_30px_90px_rgba(0,0,0,.55)] backdrop-blur-2xl">
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#d6ae56]/[.055] via-transparent to-[#248cff]/[.035]" aria-hidden="true" />
             {items.map((item, index) => {
               const itemActive = isRouteActive(pathname, item.href);
