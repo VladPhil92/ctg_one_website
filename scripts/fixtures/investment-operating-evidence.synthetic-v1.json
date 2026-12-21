@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0179",
-    "schemaMigrationName": "pisao_discard_unproofed_loans",
-    "schemaMigrationCount": 178,
+    "schemaMigration": "0180",
+    "schemaMigrationName": "project_transparency",
+    "schemaMigrationCount": 179,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
