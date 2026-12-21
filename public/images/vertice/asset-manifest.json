@@ -20,5 +20,12 @@
       "purpose": "Official project icon in technology navigation",
       "variant": "symbol"
     }
+  ],
+  "localVariants": [
+    {
+      "file": "cartagena-civic-panorama-dark.svg",
+      "derivedFrom": "cartagena-civic-panorama.svg",
+      "purpose": "Local twilight palette adaptation for CTG One; original artwork and brand assets remain unchanged."
+    }
   ]
 }

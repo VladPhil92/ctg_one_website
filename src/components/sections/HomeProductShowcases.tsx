@@ -22,7 +22,7 @@ const LinkButton = ({
   external?: boolean;
 }) => {
   const classes = accent === 'green'
-    ? 'bg-[#34B27A] text-white hover:bg-[#289463]'
+    ? 'bg-[#54c895] text-[#06251a] hover:bg-[#73d8ab]'
     : accent === 'outline'
       ? 'border border-white/[0.14] bg-white/[0.03] text-white hover:border-[#d6ae56]/40 hover:bg-white/[0.06]'
       : 'bg-[#d6ae56] text-black hover:bg-[#f1c75b]';
@@ -48,7 +48,12 @@ const PUBLIC_STATUS_LABELS: Record<PublicProofStatus, { es: string; en: string }
   ROADMAP: { es: 'Hoja de ruta', en: 'Roadmap' },
 };
 
-export const HomeProductShowcases: React.FC = () => {
+type ShowcaseMode = 'all' | 'technology' | 'business';
+
+export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode = 'all' }) => {
+  const technology = mode === 'technology';
+  const business = mode === 'business';
+  const Wrapper = technology ? 'div' : 'section';
   const { locale } = useLanguage();
   const es = locale === 'es';
   const nvetStatusLabel = es ? 'New Vets Care App · En desarrollo' : 'New Vets Care App · In development';
@@ -66,42 +71,45 @@ export const HomeProductShowcases: React.FC = () => {
       };
 
   return (
-    <section className="relative overflow-hidden bg-[#030507] py-20 sm:py-24 md:py-28" aria-labelledby="featured-products-title">
+    <Wrapper className={technology ? "relative overflow-hidden bg-[#05080d] pb-16 sm:pb-20" : "relative overflow-hidden bg-[#030507] py-16 sm:py-20"} aria-labelledby={technology ? undefined : "featured-products-title"}>
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_14%_12%,rgba(214,174,86,.09),transparent_28%),radial-gradient(circle_at_88%_64%,rgba(74,144,226,.08),transparent_30%)]" aria-hidden="true" />
       <Container size="large" className="relative z-10">
-        <motion.div {...reveal} className="mb-10 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
+        {!technology && <motion.div {...reveal} className="mb-10 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl">
             <h2 id="featured-products-title" className="font-outfit text-3xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
-              {es ? 'Una cuenta que conecta experiencias distintas.' : 'One account connecting different experiences.'}
+              {business ? (es ? 'Productos y servicios' : 'Products and services') : (es ? 'Una cuenta que conecta experiencias distintas.' : 'One account connecting different experiences.')}
             </h2>
           </div>
-          <p className="max-w-lg text-sm leading-6 text-white/52 sm:text-base">
+          {!business && <p className="max-w-lg text-sm leading-6 text-white/52 sm:text-base">
             {es
               ? 'Productos reales. Experiencias distintas: cerveza artesanal, tecnología cívica y salud veterinaria conectadas por un mismo ecosistema digital.'
               : 'Real products. Distinct experiences: craft beer, civic technology and veterinary care connected by one digital ecosystem.'}
-          </p>
-        </motion.div>
+          </p>}
+        </motion.div>}
 
         <div className="grid gap-5 lg:grid-cols-12">
-          <motion.article
+          {!business && <motion.article
             {...reveal}
             whileHover={reduceMotion ? undefined : { y: -5 }}
-            className="group relative overflow-hidden rounded-[30px] border border-[#E1E7EF] bg-[#F7F9FC] text-[#0A2A66] lg:col-span-12"
+            data-technology-project="vertice"
+            className="group relative overflow-hidden rounded-[30px] border border-[#8eb8e1]/20 bg-[#0c1826] text-white lg:col-span-12"
           >
             <div className="grid lg:min-h-[560px] lg:grid-cols-[0.88fr_1.12fr]">
-              <div className="relative z-10 flex flex-col justify-center p-7 sm:p-10 md:p-12 lg:p-14">
+              <div className="relative z-10 flex flex-col justify-center bg-gradient-to-br from-[#132337] to-[#0c1826] p-7 sm:p-10 md:p-12 lg:p-14">
+                <div className="mb-7 w-fit max-w-full rounded-lg bg-[#c6d2df] px-4 py-3">
                 <Image
                   src="/images/vertice/vertice-wordmark.webp"
                   alt="VÉRTICE"
                   width={1066}
                   height={238}
                   unoptimized
-                  className="mb-7 h-auto w-[210px] max-w-full sm:w-[240px]"
+                  className="h-auto w-[180px] max-w-full sm:w-[205px]"
                 />
-                <h3 className="max-w-xl font-outfit text-4xl font-semibold leading-[1.01] tracking-[-0.045em] text-[#0A2A66] sm:text-5xl">
+                </div>
+                <h3 className="max-w-xl font-outfit text-4xl font-semibold leading-[1.01] tracking-[-0.045em] text-[#e7eff9] sm:text-5xl">
                   {es ? 'La ciudad también puede tener un sistema operativo.' : 'A city can have an operating system too.'}
                 </h3>
-                <p className="mt-5 max-w-xl text-sm leading-7 text-[#4B5870] sm:text-base">
+                <p className="mt-5 max-w-xl text-sm leading-7 text-[#b2c4d8] sm:text-base">
                   {es
                     ? 'VÉRTICE convierte reportes, propuestas, deliberación y seguimiento ciudadano en evidencia pública y trazable.'
                     : 'VÉRTICE turns reports, proposals, deliberation and civic follow-up into public, traceable evidence.'}
@@ -111,7 +119,7 @@ export const HomeProductShowcases: React.FC = () => {
                     href="https://vertice.ctgone.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0A2A66] px-5 text-xs font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#163F86] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A2A66]"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#a9c8e8] px-5 text-xs font-semibold uppercase tracking-[0.1em] text-[#0c1826] transition-colors hover:bg-[#c5dcf3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9c8e8]"
                   >
                     {es ? 'Explorar VÉRTICE' : 'Explore VÉRTICE'}
                     <ArrowUpRight size={14} aria-hidden="true" />
@@ -119,13 +127,15 @@ export const HomeProductShowcases: React.FC = () => {
                 </div>
               </div>
 
-              <div className="relative aspect-[8/5] overflow-hidden bg-[#E7F2FD] lg:aspect-auto lg:min-h-full">
+              <div className="relative aspect-[8/5] overflow-hidden bg-[#101e2e] lg:aspect-auto lg:min-h-full">
                 <motion.div
                   className="absolute inset-0"
+                  whileHover={reduceMotion ? undefined : { scale: 1.025 }}
+                  transition={{ duration: 0.55, ease: 'easeOut' }}
                 >
                   <Image
-                    src="/images/vertice/cartagena-civic-panorama.svg"
-                    alt={es ? 'Visual oficial de VÉRTICE sobre participación ciudadana en Cartagena' : 'Official VÉRTICE civic participation visual for Cartagena'}
+                    src="/images/vertice/cartagena-civic-panorama-dark.svg"
+                    alt={es ? 'Ilustración de VÉRTICE sobre participación ciudadana en Cartagena' : 'VÉRTICE civic participation illustration for Cartagena'}
                     fill
                     unoptimized
                     sizes="(min-width: 1024px) 56vw, 100vw"
@@ -134,12 +144,12 @@ export const HomeProductShowcases: React.FC = () => {
                 </motion.div>
               </div>
             </div>
-          </motion.article>
+          </motion.article>}
 
-          <motion.article
+          {!technology && <motion.article
             {...reveal}
             whileHover={reduceMotion ? undefined : { y: -5 }}
-            className="group overflow-hidden rounded-[30px] border border-[#d6ae56]/18 bg-[#090805] lg:col-span-6"
+            className={`group overflow-hidden rounded-[30px] border border-[#d6ae56]/18 bg-[#090805] ${business ? "lg:col-span-12 lg:grid lg:grid-cols-2 lg:items-center" : "lg:col-span-6"}`}
           >
             <div className="relative aspect-[16/10] overflow-hidden border-b border-white/[0.06] bg-[#050403]">
               <motion.div
@@ -170,14 +180,15 @@ export const HomeProductShowcases: React.FC = () => {
                 <LinkButton href="/inversion" accent="outline"><TrendingUp size={14} aria-hidden="true" />{es ? 'Ver inversión' : 'View investment'}</LinkButton>
               </div>
             </div>
-          </motion.article>
+          </motion.article>}
 
-          <motion.article
+          {!business && <motion.article
             {...reveal}
             whileHover={reduceMotion ? undefined : { y: -5 }}
-            className="group overflow-hidden rounded-[30px] border border-[#34B27A]/18 bg-white text-[#0D1B2A] lg:col-span-6"
+            data-technology-project="nvet"
+            className={`group overflow-hidden rounded-[30px] border border-[#54c895]/20 bg-[#091c1c] text-[#e8f5f0] ${technology ? "lg:col-span-12 lg:grid lg:grid-cols-[1.05fr_.95fr] lg:items-stretch" : "lg:col-span-6"}`}
           >
-            <div className="relative aspect-[16/10] overflow-hidden bg-[#061a2a]">
+            <div className={`relative aspect-[16/10] overflow-hidden bg-[#061524] ${technology ? "lg:aspect-auto lg:min-h-[420px]" : ""}`}>
               <motion.div
                 className="absolute inset-0"
                 whileHover={reduceMotion ? undefined : { scale: 1.025 }}
@@ -193,25 +204,25 @@ export const HomeProductShowcases: React.FC = () => {
                 />
               </motion.div>
             </div>
-            <div className="p-7 sm:p-9">
-              <div aria-label={nvetStatusLabel} className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#23885e]">
+            <div className={`flex flex-col justify-center bg-gradient-to-br from-[#102b29] to-[#091c1c] p-7 sm:p-9 ${technology ? "lg:p-14" : ""}`}>
+              <div aria-label={nvetStatusLabel} className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#83d8b0]">
                 <PawPrint size={14} aria-hidden="true" />
                 <span>New Vets Care App</span>
                 <span aria-hidden="true">·</span>
                 <span>{es ? 'En desarrollo' : 'In development'}</span>
               </div>
               <h3 className="mt-4 font-outfit text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">New Vets Care App</h3>
-              <p className="mt-4 text-sm leading-6 text-[#4A5A68]">
+              <p className="mt-4 text-sm leading-6 text-[#b6cec6]">
                 {es ? 'Cuidado veterinario, más cerca. Mascotas, citas, seguimiento y atención dentro de una sola experiencia digital.' : 'Veterinary care, closer. Pets, appointments, follow-up and care in one digital experience.'}
               </p>
               <div className="mt-7">
                 <LinkButton href="/nvetcareapp" accent="green">{es ? 'Explorar New Vets Care App' : 'Explore New Vets Care App'}</LinkButton>
               </div>
             </div>
-          </motion.article>
+          </motion.article>}
         </div>
 
-        <motion.aside
+        {!technology && <motion.aside
           {...reveal}
           className="mt-5 flex flex-col gap-5 rounded-[22px] border border-white/[0.07] bg-white/[0.025] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
           aria-label={es ? 'Estado público de CTGO' : 'CTGO public status'}
@@ -232,8 +243,8 @@ export const HomeProductShowcases: React.FC = () => {
           <div className="shrink-0">
             <LinkButton href="/ctgotoken" accent="outline">{es ? 'Ver CTGO' : 'View CTGO'}</LinkButton>
           </div>
-        </motion.aside>
+        </motion.aside>}
       </Container>
-    </section>
+    </Wrapper>
   );
 };

@@ -32,7 +32,7 @@ async function expectImmutableBrandName(page) {
 }
 
 test.describe('CTG One home UI/UX accessibility contract', () => {
-  test('Spanish home renders explicit multi-service localized copy without English fallback', async ({ page }) => {
+  test('Spanish home renders explicit business investment copy without English fallback', async ({ page }) => {
     await preferSpanish(page);
     await page.goto('/');
 
@@ -40,8 +40,8 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await expect(page.getByText('Portal multiservicios · Una sola cuenta', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Arquitectura del ecosistema', { exact: true })).toHaveCount(0);
     await expect(page.getByText('CTG ONE CORE', { exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Una cuenta para invertir y acceder a más.');
-    await expect(page.getByText('Crea tu cuenta CTG One para conocer oportunidades de inversión', { exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invierte en negocios de CTG One.');
+    await expect(page.getByText('Desarrollamos marcas y negocios en gastronomía, bebidas, hospitalidad y tecnología.', { exact: false })).toBeVisible();
 
     const accountValue = page.getByRole('region', { name: 'Un ecosistema. Múltiples oportunidades.' });
     const dining = accountValue.getByRole('tab', { name: /PISÁO La casa del patacón/ });
@@ -62,9 +62,20 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await expect(page.locator('#desarrollo-tecnologico').getByRole('heading', { name: 'Desarrollo Tecnológico' })).toBeVisible();
     await accountValue.getByRole('tab', { name: /Wallet y actividad/ }).click();
     await expect(accountValue.getByRole('link', { name: 'Explorar Wallet' }).first()).toHaveAttribute('href', '/wallet');
-    await expect(page.locator('#home').getByRole('link', { name: 'Ver oportunidades de inversión' })).toHaveAttribute('href', '/inversion');
+    await expect(page.locator('#home').getByRole('link', { name: 'Ver negocios para invertir' })).toHaveAttribute('href', '#oportunidades-societarias');
+    await expect(page.locator('#home').getByRole('link', { name: 'Crear mi cuenta' })).toHaveAttribute('href', '/registro');
     await expect(page.getByText('Empieza por lo que necesitas', { exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Una cuenta que conecta experiencias distintas.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Una cuenta que conecta experiencias distintas.' })).toHaveCount(0);
+    const technologySection = page.locator('#desarrollo-tecnologico');
+    await expect(technologySection.getByRole('heading', { name: 'World Makers', exact: true, level: 3 })).toBeVisible();
+    await expect(technologySection.getByRole('heading', { name: 'La ciudad también puede tener un sistema operativo.', level: 3 })).toBeVisible();
+    await expect(technologySection.getByRole('heading', { name: 'New Vets Care App', exact: true, level: 3 })).toBeVisible();
+    await expect(technologySection.getByRole('heading', { level: 2 })).toHaveCount(1);
+    await expect(technologySection.locator('[data-technology-project="vertice"]')).toHaveCSS('background-color', 'rgb(12, 24, 38)');
+    await expect(technologySection.locator('[data-technology-project="nvet"]')).toHaveCSS('background-color', 'rgb(9, 28, 28)');
+    await expect(technologySection.getByRole('img', { name: /Ilustración de VÉRTICE sobre/ })).toHaveAttribute('src', '/images/vertice/cartagena-civic-panorama-dark.svg');
+    await expect(technologySection.getByRole('link', { name: 'Explorar VÉRTICE' })).toHaveAttribute('href', 'https://vertice.ctgone.com');
+    await expect(technologySection.getByRole('link', { name: 'Explorar New Vets Care App' })).toHaveAttribute('href', '/nvetcareapp');
     await expect(page.getByRole('heading', { name: 'Entra a lo que ya puedes usar.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Disponible ahora' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'En evolución' })).toBeVisible();
@@ -72,8 +83,8 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
 
     for (const englishFallback of [
       'Multi-service portal · One account',
-      'One account to invest and discover more.',
-      'Create your CTG One account to explore investment opportunities and access products and services from our brands.',
+      'Invest in businesses from CTG One.',
+      'We develop brands and businesses in dining, beverages, hospitality and technology. With one account, explore their investment opportunities and services.',
       'One ecosystem. More opportunities.',
       'Start with what you need',
       'One account connecting different experiences.',
@@ -89,7 +100,7 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
 
     for (const label of [
       'Crear mi cuenta',
-      'Ver oportunidades de inversión',
+      'Ver negocios para invertir',
       'Explorar Wallet',
       'Ver servicios',
       'Conocer VÉRTICE',
@@ -118,6 +129,18 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     ]) {
       await expect(page.getByText(removedOrnamentalLabel, { exact: true })).toHaveCount(0);
     }
+  });
+
+  test('public business exploration lands on the showcase and is available in both languages', async ({ page }) => {
+    await preferSpanish(page);
+    await page.goto('/');
+    const hero = page.locator('#home');
+    await hero.getByRole('link', { name: 'Ver negocios para invertir' }).click();
+    await expect(page).toHaveURL(/#oportunidades-societarias$/);
+    await expect(page.locator('#oportunidades-societarias').getByRole('heading', { name: 'Hazte socio de nuestros negocios' })).toBeInViewport();
+    await page.getByRole('button', { name: 'Inglés' }).click();
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Invest in businesses from CTG One.');
+    await expect(hero.getByRole('link', { name: 'Explore business investments' })).toHaveAttribute('href', '#oportunidades-societarias');
   });
 
   test('CTG One Technology brand name never changes with the site locale', async ({ page }) => {
@@ -225,7 +248,7 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     expect(undersizedTargets).toEqual([]);
   });
 
-  test('phone viewports keep the registration action above the fold and clear of navigation', async ({ page }) => {
+  test('phone viewports prioritize the investment exploration action above the fold and keep registration accessible', async ({ page }) => {
     await preferSpanish(page);
 
     for (const viewport of [
@@ -239,10 +262,14 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
       const nav = page.getByRole('navigation', { name: 'Navegación principal' });
       const heading = page.getByRole('heading', { level: 1 });
       const register = page.locator('#home').getByRole('link', { name: 'Crear mi cuenta' });
-      await expect(register).toBeInViewport({ ratio: 1 });
-      const [navBox, headingBox, registerBox] = await Promise.all([
-        nav.boundingBox(), heading.boundingBox(), register.boundingBox(),
+      const explore = page.locator('#home').getByRole('link', { name: 'Ver negocios para invertir' });
+      await expect(explore).toBeInViewport({ ratio: 1 });
+      await expect(register).toBeVisible();
+      const [navBox, headingBox, registerBox, exploreBox] = await Promise.all([
+        nav.boundingBox(), heading.boundingBox(), register.boundingBox(), explore.boundingBox(),
       ]);
+      expect(exploreBox.height).toBeGreaterThanOrEqual(44);
+      expect(exploreBox.y).toBeLessThan(registerBox.y);
       expect(headingBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height);
       expect(registerBox.height).toBeGreaterThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width + 1);
