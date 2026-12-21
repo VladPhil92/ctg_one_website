@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Beer, Coins, PawPrint, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, Beer, PawPrint, TrendingUp } from 'lucide-react';
 
 import { Container } from '@/components/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -222,26 +222,60 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
           </motion.article>}
         </div>
 
-        {!technology && <motion.aside
+        {!business && <motion.aside
           {...reveal}
-          className="mt-5 flex flex-col gap-5 rounded-[22px] border border-white/[0.07] bg-white/[0.025] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          data-technology-project="ctgo"
+          className="mt-5 overflow-hidden rounded-[26px] border border-[#d6ae56]/20 bg-gradient-to-br from-[#171309] to-[#0b0d10] p-6 sm:p-8 lg:grid lg:grid-cols-[auto_1fr] lg:gap-9"
           aria-label={es ? 'Estado público de CTGO' : 'CTGO public status'}
         >
-          <div className="flex max-w-4xl items-start gap-4">
-            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#d6ae56]/20 bg-[#d6ae56]/[0.06] text-[#f1c75b]">
-              <Coins size={17} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#f1c75b]">CTGO · {ctgoStatusLabel}</p>
-              <p className="mt-2 text-sm leading-6 text-white/50">
-                {es
-                  ? 'CTGO ya está desplegado y verificado en Polygon PoS. El contrato canónico es 0xe4200d6beD0DB8E720Cbb840c572182676515132; liquidez, gobierno e indexación de precio continúan en consolidación y no se garantiza un precio fiat fijo.'
-                  : 'CTGO is deployed and verified on Polygon PoS. The canonical contract is 0xe4200d6beD0DB8E720Cbb840c572182676515132; liquidity, governance, and price indexing remain under consolidation and no fixed fiat price is guaranteed.'}
-              </p>
-            </div>
+          <div className="mx-auto mb-6 h-24 w-24 shrink-0 sm:h-28 sm:w-28 lg:mb-0">
+            <Image
+              src="/images/logo/ctg-one-coin-icon.png"
+              alt={es ? 'Moneda dorada de CTG One con la mariamulata' : 'CTG One gold coin with the mariamulata bird'}
+              width={112}
+              height={112}
+              className="h-full w-full object-contain drop-shadow-[0_8px_24px_rgba(214,174,86,.35)]"
+            />
           </div>
-          <div className="shrink-0">
-            <LinkButton href="/ctgotoken" accent="outline">{es ? 'Ver CTGO' : 'View CTGO'}</LinkButton>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#f1c75b]">CTGO · {ctgoStatusLabel}</p>
+            <h3 className="mt-2 text-xl font-semibold text-white sm:text-2xl">
+              {es ? 'CTGO, la moneda de uso del ecosistema CTG One' : 'CTGO, the everyday-use coin of the CTG One ecosystem'}
+            </h3>
+            <div className="mt-4 grid gap-4 text-sm leading-6 text-white/60 md:grid-cols-3">
+              <div>
+                <p className="font-semibold text-white/85">{es ? '¿Qué es?' : 'What is it?'}</p>
+                <p className="mt-1">
+                  {es
+                    ? 'Es una moneda digital creada para usarse dentro de ctgone.com: una llave de acceso a los servicios del ecosistema, no un producto para especular.'
+                    : 'A digital coin created to be used inside ctgone.com: a key to the ecosystem’s services, not a product for speculation.'}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-white/85">{es ? '¿Cómo conseguirlo?' : 'How to get it?'}</p>
+                <p className="mt-1">
+                  {es
+                    ? 'Hoy todavía no hay venta pública ni mercado abierto. La adquisición estará disponible próximamente, por fases, y la anunciaremos aquí.'
+                    : 'There is no public sale or open market yet. Acquisition will be available soon, in phases, and we will announce it here.'}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-white/85">{es ? '¿Para qué sirve?' : 'What is it for?'}</p>
+                <p className="mt-1">
+                  {es
+                    ? 'Está pensado para pagos, CTG Rewards, trazabilidad y reservas y experiencias dentro de CTG One. Estos usos se activan por fases y no todos están disponibles hoy.'
+                    : 'It is designed for payments, CTG Rewards, traceability, and bookings and experiences within CTG One. These uses roll out in phases and not all are available today.'}
+                </p>
+              </div>
+            </div>
+            <p className="mt-4 text-xs leading-5 text-white/45">
+              {es
+                ? 'Su valor depende de la oferta y la demanda y no se garantiza un precio fiat fijo. CTGO ya está desplegado y verificado en Polygon PoS. Contrato: 0xe4200d6beD0DB8E720Cbb840c572182676515132. Liquidez, gobierno e indexación de precio continúan en consolidación.'
+                : 'Its value depends on supply and demand, and no fixed fiat price is guaranteed. CTGO is deployed and verified on Polygon PoS. Contract: 0xe4200d6beD0DB8E720Cbb840c572182676515132. Liquidity, governance, and price indexing remain under consolidation.'}
+            </p>
+            <div className="mt-5">
+              <LinkButton href="/ctgotoken" accent="outline">{es ? 'Ver CTGO' : 'View CTGO'}</LinkButton>
+            </div>
           </div>
         </motion.aside>}
       </Container>
