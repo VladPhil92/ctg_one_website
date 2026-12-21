@@ -7,7 +7,7 @@ export type Localized = { es: string; en: string };
 
 export type HoldingCompany = {
   id: string;
-  icon: 'gastrobar' | 'beer' | 'security' | 'suites' | 'burger';
+  icon: 'gastrobar' | 'beer' | 'security' | 'suites' | 'burger' | 'dental';
   name: string;
   /** Legal entity (razón social) when it differs from the public name. */
   legalName?: string;
@@ -56,9 +56,21 @@ export const HOLDING_COMPANIES: readonly HoldingCompany[] = [
     name: 'Adictiva Burger House',
     kind: { es: 'Marca registrada', en: 'Registered brand' },
   },
+  // Razón social, NIT and website are intentionally absent: they are not recorded
+  // in this repository and must be supplied by the founder before being shown.
+  {
+    id: 'oralgreen',
+    icon: 'dental',
+    name: 'Oralgreen Sincelejo',
+    kind: { es: 'Empresa · Odontología · Sincelejo', en: 'Company · Dental care · Sincelejo' },
+  },
 ] as const;
 
-export type HoldingSector = { id: string; icon: 'food' | 'drinks' | 'hospitality' | 'experiences' | 'safety' | 'hr' | 'tech'; label: Localized };
+/** Entries counted as legal companies vs. registered brands (kind-derived, single source of truth). */
+export const HOLDING_COMPANY_COUNT = HOLDING_COMPANIES.length;
+export const HOLDING_BRAND_ONLY_COUNT = HOLDING_COMPANIES.filter((c) => c.kind.es.startsWith('Marca')).length;
+
+export type HoldingSector = { id: string; icon: 'food' | 'drinks' | 'hospitality' | 'experiences' | 'safety' | 'hr' | 'tech' | 'health'; label: Localized };
 
 export const HOLDING_SECTORS: readonly HoldingSector[] = [
   { id: 'food', icon: 'food', label: { es: 'Gastronomía', en: 'Gastronomy' } },
@@ -66,6 +78,7 @@ export const HOLDING_SECTORS: readonly HoldingSector[] = [
   { id: 'hospitality', icon: 'hospitality', label: { es: 'Hospitalidad', en: 'Hospitality' } },
   { id: 'experiences', icon: 'experiences', label: { es: 'Experiencias', en: 'Experiences' } },
   { id: 'safety', icon: 'safety', label: { es: 'Seguridad y salud en el trabajo', en: 'Occupational health & safety' } },
+  { id: 'health', icon: 'health', label: { es: 'Salud y odontología', en: 'Health & dental care' } },
   { id: 'hr', icon: 'hr', label: { es: 'Recursos humanos', en: 'Human resources' } },
   { id: 'tech', icon: 'tech', label: { es: 'Tecnología e innovación', en: 'Technology & innovation' } },
 ] as const;
