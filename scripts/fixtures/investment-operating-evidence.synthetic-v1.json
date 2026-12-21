@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0174",
-    "schemaMigrationName": "investment_interest_email_outbox",
-    "schemaMigrationCount": 173,
+    "schemaMigration": "0175",
+    "schemaMigrationName": "unverified_account_followup",
+    "schemaMigrationCount": 174,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

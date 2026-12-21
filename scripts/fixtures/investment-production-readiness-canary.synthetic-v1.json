@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0174",
-  "expectedMigrationName": "investment_interest_email_outbox",
-  "expectedMigrationCount": 173,
+  "expectedMigration": "0175",
+  "expectedMigrationName": "unverified_account_followup",
+  "expectedMigrationCount": 174,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
