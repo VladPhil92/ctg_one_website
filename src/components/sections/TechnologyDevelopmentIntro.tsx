@@ -17,7 +17,7 @@ export const TechnologyDevelopmentIntro: React.FC = () => {
   ];
 
   return (
-    <section id="desarrollo-tecnologico" aria-labelledby="technology-development-title" className="scroll-mt-28 bg-[#05080d] pb-8 pt-14 sm:pb-10 sm:pt-20">
+    <header className="bg-[#05080d] pb-8 pt-14 sm:pb-10 sm:pt-20">
       <Container size="large">
         <div className="max-w-4xl">
           <h2 id="technology-development-title" className="font-outfit text-4xl font-semibold tracking-[-0.045em] text-white sm:text-5xl">
@@ -34,7 +34,7 @@ export const TechnologyDevelopmentIntro: React.FC = () => {
             <Link key={name} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}
               className="group flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4 transition hover:border-[#d6ae56]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f1c75b]">
               {name === 'VÉRTICE' ? (
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f6f8fb] p-1">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#c6d2df] p-1">
                   <Image src="/images/vertice/vertice-symbol.webp" alt="" width={777} height={991} sizes="28px" className="h-full w-full object-contain" />
                 </span>
               ) : <Icon size={20} className="mt-1 shrink-0 text-[#f1c75b]" aria-hidden="true" />}
@@ -47,6 +47,6 @@ export const TechnologyDevelopmentIntro: React.FC = () => {
           ))}
         </nav>
       </Container>
-    </section>
+    </header>
   );
 };

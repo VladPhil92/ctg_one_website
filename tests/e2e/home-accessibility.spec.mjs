@@ -64,7 +64,17 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await expect(accountValue.getByRole('link', { name: 'Explorar Wallet' }).first()).toHaveAttribute('href', '/wallet');
     await expect(page.locator('#home').getByRole('link', { name: 'Ver oportunidades de inversión' })).toHaveAttribute('href', '/inversion');
     await expect(page.getByText('Empieza por lo que necesitas', { exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Una cuenta que conecta experiencias distintas.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Una cuenta que conecta experiencias distintas.' })).toHaveCount(0);
+    const technologySection = page.locator('#desarrollo-tecnologico');
+    await expect(technologySection.getByRole('heading', { name: 'World Makers', exact: true, level: 3 })).toBeVisible();
+    await expect(technologySection.getByRole('heading', { name: 'La ciudad también puede tener un sistema operativo.', level: 3 })).toBeVisible();
+    await expect(technologySection.getByRole('heading', { name: 'New Vets Care App', exact: true, level: 3 })).toBeVisible();
+    await expect(technologySection.getByRole('heading', { level: 2 })).toHaveCount(1);
+    await expect(technologySection.locator('[data-technology-project="vertice"]')).toHaveCSS('background-color', 'rgb(12, 24, 38)');
+    await expect(technologySection.locator('[data-technology-project="nvet"]')).toHaveCSS('background-color', 'rgb(9, 28, 28)');
+    await expect(technologySection.getByRole('img', { name: /Ilustración de VÉRTICE sobre/ })).toHaveAttribute('src', '/images/vertice/cartagena-civic-panorama-dark.svg');
+    await expect(technologySection.getByRole('link', { name: 'Explorar VÉRTICE' })).toHaveAttribute('href', 'https://vertice.ctgone.com');
+    await expect(technologySection.getByRole('link', { name: 'Explorar New Vets Care App' })).toHaveAttribute('href', '/nvetcareapp');
     await expect(page.getByRole('heading', { name: 'Entra a lo que ya puedes usar.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Disponible ahora' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'En evolución' })).toBeVisible();
