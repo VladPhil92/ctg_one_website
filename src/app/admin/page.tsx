@@ -21,7 +21,7 @@ import {
 
 import { StatCard } from '@/components/admin/StatCard';
 import { formatCents } from '@/lib/format';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 
 type AdminCommandSnapshot = {
   generated_at: string;
@@ -75,7 +75,15 @@ export default async function AdminOverviewPage() {
   const lots = Number(snapshot?.total_lots ?? 0);
   const pendingOrders = Number(snapshot?.pending_investment_orders ?? 0);
   const openLots = Number(snapshot?.funding_open_lots ?? 0);
-  const attentionCount = pendingKyc + pendingDeposits + pendingOrders;
+  // Mutuos PISÁO: comprobantes por validar. Tabla solo de servidor; el conteo se lee aquí tras comprobar SUPER_ADMIN.
+  let pendingMutuos = 0;
+  if (isSuperAdmin && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const { count } = await createAdminClient().from('pisao_loans').select('id', { count: 'exact', head: true }).eq('status', 'PAYMENT_SUBMITTED');
+      pendingMutuos = count ?? 0;
+    } catch { pendingMutuos = 0; }
+  }
+  const attentionCount = pendingKyc + pendingDeposits + pendingOrders + pendingMutuos;
   const generatedAt = snapshot?.generated_at
     ? new Date(snapshot.generated_at).toLocaleString('es-CO', {
         timeZone: 'America/Bogota',
@@ -179,7 +187,7 @@ export default async function AdminOverviewPage() {
           </span>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className={`grid gap-3 md:grid-cols-3 ${isSuperAdmin ? 'xl:grid-cols-4' : ''}`}>
           <QueueCard
             href="/admin/kyc"
             icon={<ShieldCheck size={18} />}
@@ -201,6 +209,15 @@ export default async function AdminOverviewPage() {
             value={pendingOrders}
             text="Pagos de inversión pendientes de verificación antes de allocation y ledger."
           />
+          {isSuperAdmin ? (
+            <QueueCard
+              href="/admin/inversion/mutuos"
+              icon={<CircleDollarSign size={18} />}
+              label="Mutuos PISÁO"
+              value={pendingMutuos}
+              text="Contratos firmados con comprobante por validar, cuotas e interruptor de habilitación."
+            />
+          ) : null}
         </div>
       </section>
 
