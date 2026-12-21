@@ -2,6 +2,7 @@
 // Never connect to a configurable URL; never run as an application runtime.
 import assert from 'node:assert/strict';
 import { syntheticSigner } from './test-financial-provider-envelope.mjs';
+import { authorizationSigner } from './test-financial-card-authorization.mjs';
 import { statementSigner } from './test-financial-provider-statement.mjs';
 import { readFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -529,6 +530,81 @@ try {
   assert.equal(audit().ledgerReconciled,true);
   console.log('CTG F02B.5 catalog evidence, least privilege and actual role isolation: PASS');
   console.log('CTG F02B.6 tracked migration establishes clean-stack ACL contract and preserves canonical posting: PASS');
+  // F02B.8: provider-side synthetic decision with immutable decline replay,
+  // internal card mapping, real wallet contention and settlement integration.
+  const authFile=fileURLToPath(new URL('./financial-card-authorization-candidate.sql',import.meta.url));
+  const unguardedAuth=spawnSync('psql',[...args,'-f',authFile],{encoding:'utf8',timeout:15000});
+  assert.notEqual(unguardedAuth.status,0);
+  assert.match(unguardedAuth.stderr,/FINANCIAL_TEST_TARGET_REQUIRED/);
+  const authSetup=spawnSync('psql',[...args,'-c',"SET ctg.financial_test_target='local-ephemeral-supabase'",'-f',authFile],{encoding:'utf8',timeout:20000});
+  assert.equal(authSetup.status,0,authSetup.error?.message??authSetup.stderr);
+  for(const role of ['anon','authenticated','service_role']){
+    assert.equal(query("select has_function_privilege('"+role+"','ctg_financial_test.decide_test_authorization(text,text,bigint,timestamptz,text)','EXECUTE')"),'f');
+    assert.equal(query("select has_table_privilege('"+role+"','ctg_financial_test.authorization_decisions','SELECT')"),'f');
+    rejected("SET ROLE "+role+"; select count(*) from ctg_financial_test.test_cards",/permission denied/);
+  }
+  query("insert into ctg_financial_test.test_cards(card_ref,owner_id,enabled,eligible,max_authorization_cents) values "+
+    "('test-card-main',"+quote(user)+",true,true,1000000),('test-card-second',"+quote(user)+",true,true,1000000),"+
+    "('test-card-disabled',"+quote(user)+",false,true,1000000),('test-card-ineligible',"+quote(user)+",true,false,1000000),"+
+    "('test-card-limit',"+quote(user)+",true,true,1),('test-card-other',"+quote(otherUser)+",true,true,1000000)");
+  const authSigner=authorizationSigner();
+  const signedAuth=overrides=>authSigner.verify(authSigner.sign(overrides));
+  const decisionSql=r=>"select ctg_financial_test.decide_test_authorization("+[
+    quote(r.authorizationRef),quote(r.cardRef),r.amountCents,"to_timestamp("+r.expiresAt+")",quote(r.bodyDigest)].join(',')+")";
+  const decide=r=>JSON.parse(query(decisionSql(r)));
+  const authBaseline=projected();
+  const baselineCents=Number(authBaseline.split(':')[0]);
+  assert.ok(baselineCents>=2);
+  const debitCents=Math.floor(baselineCents/2)+1;
+  const aReq=signedAuth({authorizationRef:'auth8-competing-1',cardRef:'test-card-main',amountCents:debitCents});
+  const bReq=signedAuth({authorizationRef:'auth8-competing-2',cardRef:'test-card-second',amountCents:debitCents});
+  const started=client('ctg-auth8-first','BEGIN; '+decisionSql(aReq)+"; SELECT 'AUTH8_LOCKED';");
+  await until(()=>started.state.stdout.includes('AUTH8_LOCKED')||started.state.result,'first authorization holds wallet');
+  assert.ok(started.state.stdout.includes('AUTH8_LOCKED'),started.state.stderr);
+  const same=client('ctg-auth8-replay',decisionSql(aReq)+';');
+  const competing=client('ctg-auth8-competing',decisionSql(bReq)+';');
+  same.p.stdin.end(); competing.p.stdin.end();
+  for(const application of ['ctg-auth8-replay','ctg-auth8-competing']){
+    await until(()=>query("select exists(select 1 from pg_stat_activity where application_name="+quote(application)+" and wait_event_type='Lock')")==='t',application+' lock');
+  }
+  started.p.stdin.end('COMMIT;\n');
+  await until(()=>started.state.result&&same.state.result&&competing.state.result,'authorization decisions commit');
+  for(const worker of [started,same,competing])assert.equal(worker.state.result.code,0,worker.state.stderr);
+  const approved=JSON.parse(started.state.stdout.split('\n')[0]);
+  assert.deepEqual(approved,{authorizationRef:aReq.authorizationRef,decision:'approved',reason:'approved'});
+  assert.deepEqual(JSON.parse(same.state.stdout.trim()),approved);
+  const declined=JSON.parse(competing.state.stdout.trim());
+  assert.deepEqual(declined,{authorizationRef:bReq.authorizationRef,decision:'declined',reason:'insufficient_funds'});
+  assert.equal(projected(),(baselineCents-debitCents)+':'+debitCents+':true');
+  rejected(decisionSql(signedAuth({authorizationRef:aReq.authorizationRef,cardRef:'test-card-other',amountCents:debitCents})),/AUTH8_REPLAY_CONFLICT/);
+  rejected(decisionSql(signedAuth({authorizationRef:aReq.authorizationRef,cardRef:aReq.cardRef,amountCents:debitCents+1})),/AUTH8_REPLAY_CONFLICT/);
+  assert.equal(query("select count(*) from ctg_financial_test.authorization_decisions where decision='approved'"),'1');
+  for(const [i,cardRef,reason,expiresAt] of [
+    [1,'test-card-unknown','unknown_card',authSigner.nowSeconds+120],
+    [2,'test-card-disabled','card_disabled',authSigner.nowSeconds+120],
+    [3,'test-card-ineligible','not_eligible',authSigner.nowSeconds+120],
+    [4,'test-card-limit','limit_exceeded',authSigner.nowSeconds+120],
+    [5,'test-card-main','expired',authSigner.nowSeconds-1],
+  ]){
+    const request=signedAuth({authorizationRef:'auth8-decline-'+i,cardRef,amountCents:2,expiresAt});
+    assert.deepEqual(decide(request),{authorizationRef:request.authorizationRef,decision:'declined',reason});
+  }
+  assert.equal(projected(),(baselineCents-debitCents)+':'+debitCents+':true','declines cannot post funds');
+  // A decline cannot be converted into a settlement by signed capture alone.
+  const declinedCapture=receipt({eventId:'issuer-auth8-declined-cap',authorizationRef:bReq.authorizationRef,amountCents:1});
+  query(accept(declinedCapture));
+  assert.equal(query(processEvent(declinedCapture.eventId)),'pending');
+  assert.equal(projected(),(baselineCents-debitCents)+':'+debitCents+':true');
+  const releaseAuth=receipt({eventId:'issuer-auth8-release',authorizationRef:aReq.authorizationRef,kind:'release',amountCents:debitCents});
+  query(accept(releaseAuth));assert.equal(query(processEvent(releaseAuth.eventId)),'applied');
+  assert.equal(projected(),authBaseline);
+  assert.deepEqual(decide(bReq),declined,'decline must remain a decline even after funding is available');
+  assert.deepEqual(decide(aReq),approved,'approved replay after release must not reserve twice');
+  assert.equal(projected(),authBaseline);
+  assert.equal(query("select count(*) from ctg_financial_test.authorization_decision_consistency where not consistent"),'0');
+  assert.equal(query("select count(*) from ctg_financial_test.authorization_decisions"),'7');
+  assert.equal(audit().ledgerReconciled,true);
+  console.log('CTG F02B.8 signed authorization, atomic approval, durable decline and release: PASS');
   const balanced = query("select not exists(select e.id from public.wallet_journal_entries_v2 e " +
     "join public.wallet_journal_postings_v2 p on p.entry_id=e.id where e.source_type='financial_test' " +
     "group by e.id having count(*)<>2 or sum(p.amount_cents)<>0)");
