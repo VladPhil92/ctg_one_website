@@ -42,6 +42,16 @@ for (const fn of fns) {
 }
 assert.ok(!/grant[^;]*\bto\b[^;]*\b(authenticated|anon|public)\b/i.test(sql.replace(/revoke[^;]*;/gi, '')), '0176 must not grant to browser roles');
 
+// --- Discard of unproofed drafts (0179) ---
+const sql179 = read('supabase/migrations/20261221150000_0179_pisao_discard_unproofed_loans.sql');
+need(sql179, "perform public._pisao_assert_super_admin(p_actor_user_id);", '0179');
+need(sql179, "v_row.status <> 'AWAITING_PAYMENT' or v_row.proof_storage_path is not null", '0179 only unproofed drafts');
+need(sql179, "insert into public.admin_audit_log", '0179 audit');
+need(sql179, "ctg.pisao_draft_discard", '0179 scoped append-only bypass');
+need(sql179, "grant execute on function public.discard_unproofed_pisao_loan_server(uuid, uuid, text) to service_role;", '0179');
+assert.ok(!/grant[^;]*\bto\b[^;]*\b(authenticated|anon|public)\b/i.test(sql179.replace(/revoke[^;]*;/gi, '')), '0179 must not grant to browser roles');
+need(read('src/app/api/admin/pisao-loans/route.ts'), "discard_unproofed_pisao_loan_server", 'discard route');
+
 // --- Pure logic: schedule parity with the SQL, contract fail-closed ---
 const tr = (p) => ts.transpile(read(p), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
 const b64 = (js) => 'data:text/javascript;base64,' + Buffer.from(js).toString('base64');
