@@ -23,16 +23,6 @@ export async function GET(request: NextRequest) {
     origin,
   ));
 
-  const invalidRecovery = '/recuperar-contrasena?error=invalid_link';
-  if (!isSupabaseConfigured || !code) {
-    return NextResponse.redirect(new URL(next === '/restablecer-contrasena' ? invalidRecovery : '/iniciar-sesion?error=auth_callback_invalid', origin));
-  }
-
-  const supabase = await createClient();
-  const { data: exchange, error } = await supabase.auth.exchangeCodeForSession(code);
-
-  if (error) {
-    return NextResponse.redirect(new URL(next === '/restablecer-contrasena' ? invalidRecovery : '/iniciar-sesion?error=auth_callback_failed', origin));
   // Cross-device-safe recovery: the email template links with token_hash, which
   // does not depend on the PKCE code_verifier cookie of the browser that
   // requested the reset (email apps / other browsers do not have it).

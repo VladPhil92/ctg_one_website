@@ -56,7 +56,6 @@ export default function RecuperarContrasenaPage() {
         confirm: 'Continuar',
         invalidLink: 'No pudimos validar la recuperación. Usa el último correo recibido o solicita uno nuevo. Si el enlace antiguo falla, ábrelo en el navegador donde lo solicitaste.',
         resend: 'Solicitar un enlace nuevo',
-        invalidLink: 'El enlace de recuperación venció, ya fue usado o no se pudo validar. Solicita uno nuevo y ábrelo una sola vez.',
       }
     : {
         title: 'Recover password',
@@ -78,7 +77,6 @@ export default function RecuperarContrasenaPage() {
         confirm: 'Continue',
         invalidLink: 'We could not verify recovery. Use the latest email or request a new one. If an older link fails, open it in the browser where you requested it.',
         resend: 'Request a new link',
-        invalidLink: 'The recovery link expired, was already used or could not be validated. Request a new one and open it only once.',
       };
 
   useEffect(() => {
