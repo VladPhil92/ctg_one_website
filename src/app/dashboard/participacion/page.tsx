@@ -42,7 +42,8 @@ export default function ParticipationPage() {
 
   const committed = snapshot?.investment.state === 'ready' ? snapshot.investment.data.committedCents : null;
   const financing = snapshot?.privateFinancing?.state === 'ready' ? snapshot.privateFinancing.data.investedCents : null;
-  const totalCents = committed !== null && financing !== null ? committed + financing : committed;
+  // Solo se muestra un total verificado cuando ambas fuentes se leen bien.
+  const totalCents = committed !== null && financing !== null ? committed + financing : null;
   const summary = useMemo(() => computeParticipation({
     accountCreatedAt: profile?.created_at ?? null, committedCents: totalCents, qualifiedReferrals: qualified,
   }), [profile?.created_at, totalCents, qualified]);
