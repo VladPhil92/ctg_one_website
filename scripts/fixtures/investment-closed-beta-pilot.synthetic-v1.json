@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0177",
-    "schemaMigrationName": "pisao_loan_email_outbox",
-    "schemaMigrationCount": 176,
+    "schemaMigration": "0178",
+    "schemaMigrationName": "wallet_card_waitlist",
+    "schemaMigrationCount": 177,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
