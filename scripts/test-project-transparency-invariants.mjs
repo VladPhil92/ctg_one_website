@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = (p) => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
 const [sql, admin, comments, feed, model, page, schema] = await Promise.all([
-  read('supabase/migrations/20261221210000_0180_project_transparency.sql'),
+  read('supabase/migrations/20261221210000_0181_project_transparency.sql'),
   read('src/app/api/admin/transparency/route.ts'),
   read('src/app/api/dashboard/transparency/comments/route.ts'),
   read('src/app/api/dashboard/transparency/route.ts'),
@@ -19,7 +19,7 @@ assert.match(sql, /status text not null default 'PENDING'/, 'comments default PE
 assert.ok(!/grant[^;]*\b(insert|update|delete)\b[^;]*to authenticated/i.test(sql), 'browsers get no write grant');
 assert.ok(!/grant[^;]*\bdelete\b[^;]*service_role/i.test(sql), 'no hard delete grant');
 assert.match(sql, /status = 'PUBLISHED'/);
-assert.match(schema, /EXPECTED_DATABASE_MIGRATION = '0180'/);
+assert.match(schema, /EXPECTED_DATABASE_MIGRATION = '0181'/);
 
 assert.match(admin, /requireSuperAdmin/, 'admin route is superadmin-gated');
 assert.match(admin, /admin_audit_log/, 'admin actions are audited');
