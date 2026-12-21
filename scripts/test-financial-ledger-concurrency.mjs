@@ -26,6 +26,9 @@ assert.equal(cleanBoundary.canonicalObjectsPass,true,JSON.stringify(cleanBoundar
 assert.equal(cleanBoundary.protectedRpcsPass,true);
 assert.equal(cleanBoundary.sandboxSchemaAbsent,true);
 assert.equal(cleanBoundary.ledgerReconciled,true);
+assert.equal(cleanBoundary.cacheLeastPrivilege,true,JSON.stringify(cleanBoundary));
+// F02B.6: the actual tracked migration, not only a late test candidate,
+// must establish this boundary on a clean database before seeding fixtures.
 assert.equal(cleanBoundary.operationalActivationAuthorized,false);
 
 const setup = spawnSync('psql', [...args, '-f',
@@ -507,6 +510,7 @@ try {
   assert.equal(projected(),expectedAvailable+':0:true');
   assert.equal(audit().ledgerReconciled,true);
   console.log('CTG F02B.5 catalog evidence, least privilege and actual role isolation: PASS');
+  console.log('CTG F02B.6 tracked migration establishes clean-stack ACL contract and preserves canonical posting: PASS');
   const balanced = query("select not exists(select e.id from public.wallet_journal_entries_v2 e " +
     "join public.wallet_journal_postings_v2 p on p.entry_id=e.id where e.source_type='financial_test' " +
     "group by e.id having count(*)<>2 or sum(p.amount_cents)<>0)");
