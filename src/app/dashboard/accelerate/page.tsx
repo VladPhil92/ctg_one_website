@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Calculator, Check, Copy, Gift, RefreshCw, ShieldCheck, UsersRound } from 'lucide-react';
+import { ReferralRewardsPanel } from '@/components/dashboard/ReferralRewardsPanel';
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
 import { useAuth } from '@/contexts/AuthContext';
 import { ACCELERATE_TERMS, simulateAcceleration, type AccelerateTerm } from '@/lib/accelerate/simulation';
@@ -170,6 +171,8 @@ export default function AccelerateDashboardPage() {
           </>
         ) : null}
       </section>
+
+      <ReferralRewardsPanel />
 
       <section className="accountPanel">
         <div className="accountPanelHeader">

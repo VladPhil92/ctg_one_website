@@ -9,10 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0181",
-    "schemaMigrationName": "project_transparency",
-    "schemaMigrationName": "project_transparency",
-    "schemaMigrationCount": 180,
+    "schemaMigration": "0182",
+    "schemaMigrationName": "accelerate_referral_rewards",
+    "schemaMigrationCount": 181,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
