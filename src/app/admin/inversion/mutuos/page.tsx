@@ -87,6 +87,11 @@ export default function PisaoLoansAdminPage() {
               <p className="text-xs text-white/55">Ref. {l.payment_reference} · firmado {fmt(l.accepted_at)} · hash {l.contract_sha256.slice(0, 12)}…</p></div>
             <span className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold">{status ? PISAO_LOAN_STATUS_LABEL[status] : l.status}</span>
           </div>
+          {l.status === 'AWAITING_PAYMENT' && !l.proof_submitted_at && <div className="mt-4 border-t border-white/10 pt-4">
+            <p className="text-xs text-white/60">Esta solicitud nunca subió comprobante: no cuenta como inversión. Puedes eliminarla; solo queda el registro en auditoría.</p>
+            <button type="button" disabled={busy === l.id} onClick={() => void act(l.id, { action: 'discard', id: l.id, note: 'Eliminada por superadmin: sin comprobante' }, `Eliminar definitivamente la solicitud ${l.payment_reference} de ${formatCOP(Number(l.amount_cop))} (${l.person.email ?? 'sin correo'})? No se puede deshacer.`)}
+              className="mt-2 min-h-11 rounded-xl border border-red-400/40 px-4 text-sm font-semibold text-red-300 disabled:opacity-50">Eliminar solicitud sin comprobante</button>
+          </div>}
           {l.status === 'PAYMENT_SUBMITTED' && <div className="mt-4 border-t border-white/10 pt-4">
             <button type="button" onClick={() => void viewProof(l.id)} className="min-h-11 rounded-xl border border-white/25 px-4 text-sm font-semibold">Ver documento</button>
             <p className="mt-2 text-xs text-white/60">Comprobante {l.proof_original_name ?? ''} subido {l.proof_submitted_at ? fmt(l.proof_submitted_at) : ''}. Verifica en tu banco, con la referencia {l.payment_reference}.</p>

@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0178",
-    "schemaMigrationName": "wallet_card_waitlist",
-    "schemaMigrationCount": 177,
+    "schemaMigration": "0179",
+    "schemaMigrationName": "pisao_discard_unproofed_loans",
+    "schemaMigrationCount": 178,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

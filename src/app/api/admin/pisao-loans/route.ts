@@ -61,6 +61,8 @@ export async function POST(request: Request) {
     call = ctx.admin.rpc('confirm_pisao_loan_payment_server', { p_actor_user_id: ctx.userId, p_loan_id: loanId, p_received_amount_cop: body.receivedAmountCop, p_note: note });
   } else if (action === 'reject' && loanId) {
     call = ctx.admin.rpc('reject_pisao_loan_server', { p_actor_user_id: ctx.userId, p_loan_id: loanId, p_note: note });
+  } else if (action === 'discard' && loanId) {
+    call = ctx.admin.rpc('discard_unproofed_pisao_loan_server', { p_actor_user_id: ctx.userId, p_loan_id: loanId, p_note: note });
   } else if (action === 'pay_installment' && loanId && typeof body?.monthNo === 'number' && Number.isInteger(body.monthNo)) {
     call = ctx.admin.rpc('mark_pisao_installment_paid_server', { p_actor_user_id: ctx.userId, p_loan_id: loanId, p_month_no: body.monthNo, p_note: note });
   } else if (action === 'settings' && typeof body?.enabled === 'boolean') {
