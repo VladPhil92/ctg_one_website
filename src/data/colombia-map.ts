@@ -20,7 +20,8 @@ export interface ColombiaMapPoint {
   y: number;
 }
 
-export const COLOMBIA_OFFICE_POINTS: Record<'cartagena' | 'floridablanca', ColombiaMapPoint> = {
+export const COLOMBIA_OFFICE_POINTS: Record<'cartagena' | 'sincelejo' | 'floridablanca', ColombiaMapPoint> = {
   cartagena: { lat: 10.39, lon: -75.48, x: 151.8, y: 89.2 },
+  sincelejo: { lat: 9.3, lon: -75.4, x: 155.2, y: 136.6 },
   floridablanca: { lat: 7.06, lon: -73.09, x: 254.1, y: 233.5 },
 };
