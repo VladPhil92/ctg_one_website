@@ -338,3 +338,58 @@ funding, payout or transfer capability added.
 Next: verify both clients against the same authenticated production
 response after rollout and progress the live reserved-funds design only
 after approved issuer program and custody/settlement contract are known.
+
+## Phase 02B.8 — synthetic issuer authorization decisions (2026-12-21)
+
+F02B.7 consumer CTG-Wallet #192 merged with successful CI. The web #673
+initial CI failure was the Rewards test's isolated data-URL loader failing
+to resolve the new account parser; the loader was corrected to execute
+both actual pure dependencies and check account owner isolation. Web CI
+remains pending at this phase's creation, so this branch depends on #673.
+
+This increment completes the missing pre-capture authorization step in the
+isolated candidate, not a production migration or real provider contract.
+
+- `financial-card-authorization.mjs` verifies the domain-separated
+  synthetic HMAC over exact canonical UTF-8 request bytes and a fresh
+  timestamp. Reject unrecognized program, currency, card/reference shape,
+  duplicate/extra fields, amounts outside positive safe integer minor
+  units and invalid expiry. No owner, PAN, CVV, bank data or real issuer key
+  enters this protocol. A future business expiry is bounded to five minutes;
+  an elapsed business expiry is a separate durable decision.
+- `financial-card-authorization-candidate.sql` adds a fixture-only card
+  registry with internal owner mapping, enabled/eligibility marker and per
+  authorization limit. These are synthetic fixtures, not a live KYC or
+  card issuance system. Normalized verified input reaches the database
+  owner harness only; PostgreSQL itself does not verify the signature.
+- Global authorization reference serialization and immutable request
+  fingerprint prevent cross-card/owner reuse and exact replays from
+  reserving funds twice. Approved and declined decisions are durable.
+  Eligibility, expiry, spending limit, active account and actual canonical
+  available balance are checked; the same wallet row lock serializes other
+  canonical spend and different cards for one owner. Reserve, submit,
+  issuer binding and decision commit atomically. Unexpected drift,
+  uniqueness or integrity faults abort, not fabricate a successful response.
+- A declined request has no hold or authorization binding; exact replay
+  stays declined even after funds return. A signed settlement event alone
+  cannot spend a declined authorization (existing pending/manual recovery
+  path). A funded authorization uses the existing signed settlement
+  lifecycle for capture or release. The response has no owner ID, internal
+  hold ID, card token or balance. The consistency view detects decision
+  versus binding/hold/reserve/submit mismatch; it is CI-only evidence.
+- Mandatory disposable PostgreSQL CI covers guard, role isolation,
+  simultaneous same-reference retry, different-card contention for one
+  owner, approval/insufficient-funds decline, altered owner/amount conflict,
+  disabled/ineligible/unknown cards, limits, expiry, declined capture
+  isolation, signed release, stable replay and canonical ledger reconciliation.
+  Pure verifier tests and concurrency-script syntax passed locally; the
+  real PostgreSQL job must be green before merge.
+
+No operation flags, reserved-funds UI state, runtime API routes, actual
+provider credentials or production DDL changed. The synthetic model is not
+an issuer authorization SLA: latency, real KYC/eligibility and program
+controls, velocity and fraud limits, amount adjustments, network reversals,
+provider-specific semantics, declined-event operational review, custody and
+settlement agreement, key rotation and live schema still require acceptance.
+The next phase should focus on adapting the control contracts to the
+selected issuer and defining an explicit reviewed live migration strategy.
