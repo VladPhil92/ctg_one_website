@@ -6,10 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0181",
-  "expectedMigrationName": "project_transparency",
-  "expectedMigrationName": "project_transparency",
-  "expectedMigrationCount": 180,
+  "expectedMigration": "0182",
+  "expectedMigrationName": "bitcoin_receive_custody",
+  "expectedMigrationCount": 181,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
