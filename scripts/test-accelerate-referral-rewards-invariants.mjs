@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = (p) => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
 const [sql, user, admin, panel] = await Promise.all([
-  read('supabase/migrations/20261221220000_0182_accelerate_referral_rewards.sql'),
+  read('supabase/migrations/20261221230000_0183_accelerate_referral_rewards.sql'),
   read('src/app/api/accelerate/rewards/route.ts'),
   read('src/app/api/admin/accelerate-rewards/route.ts'),
   read('src/components/dashboard/ReferralRewardsPanel.tsx'),

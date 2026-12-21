@@ -6,14 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0182",
-<<<<<<< HEAD
+  "expectedMigration": "0183",
   "expectedMigrationName": "accelerate_referral_rewards",
-  "expectedMigrationName": "accelerate_referral_rewards",
-=======
-  "expectedMigrationName": "bitcoin_receive_custody",
->>>>>>> origin/main
-  "expectedMigrationCount": 181,
+  "expectedMigrationCount": 182,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
