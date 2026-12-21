@@ -1,3 +1,4 @@
+import { parseCopAccountRead, type CopAccountRead } from '../account/financial-snapshot';
 import { parseFinancialIntegration, type FinancialIntegration } from './financial-integration';
 
 export const CANONICAL_WALLET_IDENTITY = 'supabase-profile' as const;
@@ -298,6 +299,7 @@ export interface WalletOverviewV2 {
   blockchain?: WalletOverviewBlockchainPortfolio;
   activity: WalletOverviewActivityItem[];
   financialIntegration?: FinancialIntegration;
+  copAccount?: CopAccountRead;
   capabilities: WalletOverviewCapabilities;
 }
 
@@ -343,7 +345,8 @@ export function parseWalletOverview(value: unknown, owner: string): WalletOvervi
       || typeof x.blockchain.status !== 'string' || !x.blockchain.positions.every(position => position && typeof position.symbol === 'string'
         && typeof position.formattedBalance === 'string' && typeof position.assetKind === 'string'
         && (position.assetAddress === null || typeof position.assetAddress === 'string'))))) return null;
-  const { financialIntegration, ...base } = x;
+  const { financialIntegration, copAccount, ...base } = x;
   const extension = parseFinancialIntegration(financialIntegration, owner);
-  return { ...base, ...(extension ? { financialIntegration: extension } : {}) } as WalletOverviewV2;
+  const account = typeof x.asOf === 'string' ? parseCopAccountRead(copAccount, { ownerId: owner, asOf: x.asOf, availableCents: x.balance.availableBalanceCents }) : null;
+  return { ...base, ...(extension ? { financialIntegration: extension } : {}), ...(account ? { copAccount: account } : {}) } as WalletOverviewV2;
 }
