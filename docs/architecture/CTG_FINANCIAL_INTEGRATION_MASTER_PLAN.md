@@ -80,3 +80,39 @@ authorized partner and legal/custody/settlement boundaries, provider-verified
 evidence, partial/late capture and reversals/disputes, concurrent capture/release
 and complete security-definer/RLS tests, activity presentation and migration
 discipline. Synthetic event strings are not real settlement evidence.
+
+## Phase 02B.2 — amount-aware card settlement (2026-12-21)
+
+Continues the isolated candidate only; no production migration, service/API
+grant, read-model change, provider connection or real operations. The same
+canonical wallet lock serializes the complete lifecycle.
+
+- A submitted card hold can be captured in multiple positive integer amounts
+  up to its uncaptured, unreleased amount; pending decreases and synthetic
+  clearing increases without debiting available again. Each posting has its
+  own journal and globally unique provider/program/event identity.
+- The remainder can be released only by an explicit synthetic final event
+  matching its exact outstanding amount. Closure rejects subsequent capture.
+  A submitted hold that still has reserved funds may be captured after local
+  expiry; expiry alone never releases an externally submitted authorization.
+- A refund is a new balanced posting from synthetic clearing to available,
+  tied to the original capture event, not a mutation/reversal of historical
+  journal rows. Aggregate refunds per capture cannot exceed that capture.
+  Refunds require the hold to be closed; real refund evidence remains gated.
+- The first advanced event binds the synthetic program; replay compares owner,
+  operation, amount, evidence and original capture before returning the same
+  event ID. Original full-capture API is disabled for advanced holds after
+  the first event to prevent consumption of other holds' pending balance.
+- The candidate checks owner-level pending against all open holds and
+  authoritative cache reconciliation; real DB tests exercise replay, competing
+  refund execution, capture/release races in both directions, funded
+  late-presentment vs. late-after-closure, per-capture refund bounds,
+  global collisions across accounts and legacy events, and role isolation.
+
+Intentional limits: only the card rail uses advanced settlement; COP transfer
+and mutuo stay at the old sandbox full-capture model. No partial refund while
+authorization remains open, no real provider or disputes, no stand-in or
+offline approval. Late-after-closure is rejected for manual reconciliation,
+not silently charged again. A provider may impose different capture and
+settlement requirements; a verified program contract, trusted event ingestion,
+production RLS, reviewed migration and reconciled canary must precede launch.
