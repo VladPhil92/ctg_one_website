@@ -15,9 +15,9 @@ export const WorldMakersFeaturedSection: React.FC = () => {
   const es = locale === 'es';
 
   return (
-    <section
+    <article
       id="world-makers"
-      className="relative scroll-mt-28 overflow-hidden border-b border-white/[0.06] bg-[#05080d] py-16 sm:py-20 md:py-24"
+      className="relative scroll-mt-28 overflow-hidden bg-[#05080d] pb-5"
       aria-labelledby="world-makers-feature-title"
     >
       <div
@@ -47,12 +47,12 @@ export const WorldMakersFeaturedSection: React.FC = () => {
                 <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#d6ae56]">
                   {es ? 'Nuestra creación más innovadora' : 'Our most innovative creation'}
                 </p>
-                <h2
+                <h3
                   id="world-makers-feature-title"
                   className="font-outfit text-4xl font-semibold leading-[0.96] tracking-[-0.045em] text-white sm:text-5xl md:text-6xl"
                 >
                   World Makers
-                </h2>
+                </h3>
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-white/72 sm:text-lg">
                   {es
                     ? 'Un videojuego de aventura ecofuturista que integra exploración, construcción, ciencia y aprendizaje en un mundo diseñado para descubrir, experimentar y crear.'
@@ -119,6 +119,6 @@ export const WorldMakersFeaturedSection: React.FC = () => {
           </div>
         </FadeInSection>
       </Container>
-    </section>
+    </article>
   );
 };
