@@ -1,0 +1,183 @@
+/* Ecosystem directory cards: depth, illustration motion, hover/focus.
+   All motion is decorative and removed under prefers-reduced-motion. */
+
+.card {
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 100%;
+  min-height: 300px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012) 55%, rgba(214, 174, 86, 0.03));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  transition: transform 0.35s cubic-bezier(0.33, 1, 0.68, 1), border-color 0.3s, box-shadow 0.35s;
+}
+
+/* cursor-following gold sheen */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(241, 199, 91, 0.14), transparent 60%);
+  transition: opacity 0.35s;
+}
+
+.card:hover,
+.card:focus-within {
+  transform: translateY(-6px);
+  border-color: rgba(214, 174, 86, 0.45);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 28px 50px -22px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(214, 174, 86, 0.12);
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  opacity: 1;
+}
+
+.stage {
+  position: relative;
+  height: 128px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background:
+    radial-gradient(circle at 50% 110%, rgba(214, 174, 86, 0.12), transparent 65%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 16px);
+}
+
+.art {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.card:hover .art,
+.card:focus-within .art {
+  transform: scale(1.06);
+}
+
+.badge {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(241, 199, 91, 0.28);
+  background: rgba(5, 7, 9, 0.72);
+  padding: 6px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.badge::before {
+  content: '';
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+.badgeMuted::before {
+  background: #f1c75b;
+  box-shadow: 0 0 8px #f1c75b;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 22px 24px 20px;
+}
+
+.cta {
+  margin-top: 18px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  border-bottom: 1px solid transparent;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f1c75b;
+  transition: color 0.2s, gap 0.25s, border-color 0.25s;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  gap: 12px;
+  color: #fff;
+  border-color: rgba(241, 199, 91, 0.6);
+}
+
+.cta:focus-visible {
+  outline: 2px solid #f1c75b;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ---- illustration motion ---- */
+.glow { animation: breathe 6s ease-in-out infinite; transform-origin: 120px 64px; }
+.float { animation: float 5s ease-in-out infinite; }
+.pulse { animation: pulse 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.twinkle { animation: twinkle 2.6s ease-in-out infinite; }
+.flow { animation: flow 3s linear infinite; }
+.bubble { animation: rise 4s ease-in infinite; }
+.bar { transform-box: fill-box; transform-origin: bottom; animation: grow 3.6s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
+.draw { stroke-dashoffset: 0; animation: draw 3.6s ease-in-out infinite; }
+
+@keyframes breathe { 0%, 100% { opacity: 0.6; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: 0.75; } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes flow { to { stroke-dashoffset: -18; } }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0.7; } 100% { transform: translateY(-22px); opacity: 0; } }
+@keyframes grow { 0%, 12% { transform: scaleY(0.2); } 45%, 100% { transform: scaleY(1); } }
+@keyframes draw { 0%, 10% { stroke-dashoffset: 120; } 55%, 100% { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .art,
+  .cta,
+  .card::before {
+    transition: none;
+  }
+
+  .card:hover,
+  .card:focus-within,
+  .card:hover .art,
+  .card:focus-within .art {
+    transform: none;
+  }
+
+  .glow,
+  .float,
+  .pulse,
+  .twinkle,
+  .flow,
+  .bubble,
+  .bar,
+  .draw {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .card { min-height: 0; }
+  .stage { height: 112px; }
+}
