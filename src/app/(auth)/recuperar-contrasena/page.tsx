@@ -29,7 +29,7 @@ export default function RecuperarContrasenaPage() {
     if (hash) {
       // Keep the bearer credential out of server URLs and browser history.
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-      if (/^[a-f0-9]{56,128}$/i.test(hash)) setTokenHash(hash);
+      if (/^[A-Za-z0-9_-]{32,160}$/.test(hash)) setTokenHash(hash);
       else setInvalidLink(true);
     }
     if (new URLSearchParams(window.location.search).get('error') === 'invalid_link') setInvalidLink(true);
