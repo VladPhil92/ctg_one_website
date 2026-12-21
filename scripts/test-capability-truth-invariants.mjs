@@ -101,8 +101,14 @@ assert.doesNotMatch(aboutData, /\b(launched|lanzado)\b/i, 'About holding data mu
 
 // Holding organizer: counts derive from one registry; Oralgreen Sincelejo belongs to it
 // and no legal data (razón social / NIT / website) may be invented for it.
-assert.match(aboutData, /id: 'oralgreen'[\s\S]*?name: 'Oralgreen Sincelejo'/, 'About holding must include Oralgreen Sincelejo.');
-assert.doesNotMatch(aboutData, /id: 'oralgreen'[\s\S]*?(nit|legalName|website)[\s\S]*?\n  \},/, 'Oralgreen must not carry unverified legal data.');
+const oralgreenBlock = between(aboutData, "id: 'oralgreen'", '\n  },');
+assert.match(oralgreenBlock, /name: 'Oralgreen Sincelejo'/, 'About holding must include Oralgreen Sincelejo.');
+assert.doesNotMatch(oralgreenBlock, /\b(?:nit|legalName|website)\s*:/, 'Oralgreen must not carry unverified legal data.');
+const timeline = between(aboutData, 'export const HOLDING_TIMELINE', 'export type DevelopmentProduct');
+assert.deepEqual([...timeline.matchAll(/\byear:\s*(\d{4})/g)].map((match) => Number(match[1])), [2024, 2025, 2026, 2027], 'Holding chronology must retain all four consecutive years.');
+assert.deepEqual([...timeline.matchAll(/\bstatus:\s*'(historical|projected)'/g)].map((match) => match[1]), ['historical', 'historical', 'historical', 'projected'], 'Future financial milestones must remain projected.');
+assert.match(about, /step\.status === 'projected'/, 'About must distinguish projected milestones visually.');
+assert.match(about, /timelineProjectionNote/, 'About must disclose that projected financial launches are not yet available.');
 assert.ok(aboutData.includes('HOLDING_COMPANY_COUNT = HOLDING_COMPANIES.length'), 'Holding company count must derive from the registry.');
 assert.ok(about.includes('String(HOLDING_COMPANY_COUNT)'), 'About stats must use the derived holding count.');
 assert.ok(!/\[\s*'[0-9]+',\s*'(Empresas|Companies)/.test(about), 'About stats must not hard-code the company count.');

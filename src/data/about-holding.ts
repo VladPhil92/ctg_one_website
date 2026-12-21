@@ -83,29 +83,62 @@ export const HOLDING_SECTORS: readonly HoldingSector[] = [
   { id: 'tech', icon: 'tech', label: { es: 'Tecnología e innovación', en: 'Technology & innovation' } },
 ] as const;
 
-export type TimelineStep = { id: string; title: Localized; detail: Localized };
+export type TimelineStep = {
+  id: string;
+  year: number;
+  status: 'historical' | 'projected';
+  icon: 'beer' | 'hospitality' | 'tech' | 'finance';
+  title: Localized;
+  events: readonly Localized[];
+};
 
 export const HOLDING_TIMELINE: readonly TimelineStep[] = [
   {
-    id: 'commercial-base',
-    title: { es: 'Base comercial', en: 'Commercial base' },
-    detail: { es: 'Negocios tradicionales: restaurantes y hoteles.', en: 'Traditional businesses: restaurants and hotels.' },
+    id: 'foundation',
+    year: 2024,
+    status: 'historical',
+    icon: 'beer',
+    title: { es: 'Fundación y consolidación', en: 'Foundation and consolidation' },
+    events: [
+      { es: 'Fundación e integración de proyectos y negocios que operaban en paralelo.', en: 'Foundation and integration of projects and businesses that had been operating in parallel.' },
+      { es: 'Consolidación de la misión empresarial en gastronomía, bebidas y licores.', en: 'Consolidation of the business mission in gastronomy, beverages and spirits.' },
+      { es: 'CTG Craft Beer obtiene el registro sanitario INVIMA y se inaugura la fábrica de Cervecería Cartagena S.A.S.', en: 'CTG Craft Beer obtains INVIMA sanitary registration and the Cervecería Cartagena S.A.S. brewery opens.' },
+    ],
   },
   {
-    id: 'learning-center',
-    title: { es: 'Learning Center Virtual', en: 'Virtual Learning Center' },
-    detail: {
-      es: 'Proyecto educativo del fundador y filósofo Juan Pablo Valderrama Pino.',
-      en: 'Educational project of founder and philosopher Juan Pablo Valderrama Pino.',
-    },
+    id: 'hospitality-expansion',
+    year: 2025,
+    status: 'historical',
+    icon: 'hospitality',
+    title: { es: 'Diversificación y expansión', en: 'Diversification and expansion' },
+    events: [
+      { es: 'Desarrollo de Adictiva Burger House.', en: 'Development of Adictiva Burger House.' },
+      { es: 'Fundación y operación de CTG Suites a través de una red hotelera en Cartagena con más de 30 unidades habitacionales.', en: 'Foundation and operation of CTG Suites through a hospitality network in Cartagena with more than 30 accommodation units.' },
+    ],
   },
   {
-    id: 'ctgo',
-    title: { es: 'Token CTGO · Polygon mainnet', en: 'CTGO token · Polygon mainnet' },
-    detail: {
-      es: 'Investigación y desarrollo del token que busca ser la criptodivisa eje del ecosistema virtual.',
-      en: 'Research and development of the token meant to be the core cryptocurrency of the virtual ecosystem.',
-    },
+    id: 'technology-holding',
+    year: 2026,
+    status: 'historical',
+    icon: 'tech',
+    title: { es: 'Gastronomía y tecnología', en: 'Gastronomy and technology' },
+    events: [
+      { es: 'Lanzamiento de PISÁO Gastrobar.', en: 'Launch of PISÁO Gastrobar.' },
+      { es: 'Despliegue de CTG One Technology como holding tecnológico.', en: 'Rollout of CTG One Technology as a technology holding company.' },
+    ],
+  },
+  {
+    id: 'financial-roadmap',
+    year: 2027,
+    status: 'projected',
+    icon: 'finance',
+    title: { es: 'Expansión financiera digital', en: 'Digital financial expansion' },
+    events: [
+      { es: 'Tarjetas de pago.', en: 'Payment cards.' },
+      { es: 'Billetera digital.', en: 'Digital wallet.' },
+      { es: 'Ahorros digitales.', en: 'Digital savings.' },
+      { es: 'Planes de inversión digital.', en: 'Digital investment plans.' },
+    ],
   },
 ] as const;
 
