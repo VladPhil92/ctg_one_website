@@ -27,8 +27,7 @@ assert.equal(cleanBoundary.protectedRpcsPass,true);
 assert.equal(cleanBoundary.sandboxSchemaAbsent,true);
 assert.equal(cleanBoundary.ledgerReconciled,true);
 assert.equal(cleanBoundary.cacheLeastPrivilege,true,JSON.stringify(cleanBoundary));
-// F02B.6: the actual tracked migration, not only a late test candidate,
-// must establish this boundary on a clean database before seeding fixtures.
+// F02B.6: actual tracked migration must establish ACL boundary before fixtures.
 assert.equal(cleanBoundary.operationalActivationAuthorized,false);
 
 const setup = spawnSync('psql', [...args, '-f',
@@ -469,17 +468,36 @@ try {
   console.log('CTG F02B.4 signed statement comparison and bounded recovery: PASS');
 
   // F02B.5: prove compatibility-cache least privilege in this disposable DB.
+  // Clean migration history and deployed ACLs need not match. Reproduce the
+  // observed production grants only on the disposable fixture so the candidate
+  // must remove the excessive privileges while preserving an existing read grant.
+  // Never add SELECT as part of the hardening candidate itself.
+  const cleanCache=audit();
+  assert.equal(cleanCache.cacheEvidence.rls,true);
+  assert.equal(cleanCache.cacheEvidence.no_write_policy,true);
+  assert.equal(query("select count(*) from auth.users"),'2','ACL fixture requires only the two synthetic identities');
+  assert.equal(query("select count(*) from auth.users where id in ("+quote(user)+","+quote(otherUser)+")"),'2');
+  assert.equal(cleanCache.sandboxSchemaAbsent,false);
+  const servicePrivileges=()=>query("select string_agg(priv||':'||has_table_privilege('service_role','public.wallets',priv)::text,',' order by priv) from unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) priv");
+  const serviceBeforeFixture=servicePrivileges();
+  query("begin; grant select, maintain on table public.wallets to anon; "+
+    "grant select, insert, update, delete, maintain on table public.wallets to authenticated; commit;");
   const beforeHardening=audit();
+  assert.equal(beforeHardening.cacheLeastPrivilege,false,'production-like ACL fixture must expose the scoped gap');
+  for(const grant of ['anon_read','auth_read','auth_write','anon_maintain','auth_maintain']){
+    assert.equal(beforeHardening.cacheEvidence[grant],true,'missing fixture grant: '+grant);
+  }
   assert.equal(beforeHardening.canonicalObjectsPass,true);
   assert.equal(beforeHardening.protectedRpcsPass,true);
   assert.equal(beforeHardening.ledgerReconciled,true);
   assert.equal(beforeHardening.sandboxSchemaAbsent,false);
-  const servicePrivileges=()=>query("select string_agg(priv||':'||has_table_privilege('service_role','public.wallets',priv)::text,',' order by priv) from unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) priv");
   const servicesBefore=servicePrivileges();
+  assert.equal(servicesBefore,serviceBeforeFixture,'fixture must not modify server grants');
   const balanceBefore=projected();
   const noGuard=spawnSync('psql',[...args,'-f',fileURLToPath(new URL('./financial-wallet-cache-hardening-candidate.sql',import.meta.url))],{encoding:'utf8',timeout:15000});
   assert.notEqual(noGuard.status,0);
   assert.match(noGuard.stderr,/FINANCIAL_TEST_TARGET_REQUIRED/);
+  assert.deepEqual(audit().cacheEvidence,beforeHardening.cacheEvidence,'unguarded candidate must leave fixture privileges unchanged');
   const hardening=spawnSync('psql',[...args,'-c',"SET ctg.financial_test_target='local-ephemeral-supabase'",
     '-f',fileURLToPath(new URL('./financial-wallet-cache-hardening-candidate.sql',import.meta.url))],{encoding:'utf8',timeout:15000});
   assert.equal(hardening.status,0,hardening.error?.message??hardening.stderr);
