@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { Container } from '@/components/ui';
 import { FadeInSection } from '@/components/ui/FadeInSection';
 import { Badge } from '@/components/ui/Badge';
@@ -9,6 +10,7 @@ import config from '@/config/config.json';
 import {
   DEVELOPMENT_PRODUCTS,
   HOLDING_COMPANIES,
+  HOLDING_COMPANY_COUNT,
   HOLDING_SECTORS,
   HOLDING_TIMELINE,
 } from '@/data/about-holding';
@@ -27,12 +29,13 @@ import {
   Hexagon,
   Hotel,
   Landmark,
-  Layers3,
   MapPin,
   PawPrint,
   Sandwich,
   ShieldCheck,
   Sparkles,
+  Stethoscope,
+  HeartPulse,
   TrendingUp,
   UtensilsCrossed,
   Users,
@@ -50,6 +53,7 @@ const companyIcons: Record<string, LucideIcon> = {
   security: ShieldCheck,
   suites: Hotel,
   burger: Sandwich,
+  dental: Stethoscope,
 };
 
 const sectorIcons: Record<string, LucideIcon> = {
@@ -57,6 +61,7 @@ const sectorIcons: Record<string, LucideIcon> = {
   drinks: Wine,
   hospitality: BedDouble,
   experiences: Sparkles,
+  health: HeartPulse,
   safety: HardHat,
   hr: Users,
   tech: Cpu,
@@ -89,7 +94,7 @@ export const AboutSection: React.FC = () => {
         titleHighlight: 'ecosistema empresarial CTG.',
         intro: 'Desarrollamos empresas, marcas y tecnología.',
         stats: [
-          [String(HOLDING_COMPANIES.length), 'Empresas y marcas'],
+          [String(HOLDING_COMPANY_COUNT), 'Empresas y marcas'],
           [String(HOLDING_SECTORS.length), 'Sectores'],
           [String(DEVELOPMENT_PRODUCTS.length), 'Productos en desarrollo'],
         ],
@@ -124,7 +129,7 @@ export const AboutSection: React.FC = () => {
         titleHighlight: 'CTG business ecosystem.',
         intro: 'We develop companies, brands and technology.',
         stats: [
-          [String(HOLDING_COMPANIES.length), 'Companies & brands'],
+          [String(HOLDING_COMPANY_COUNT), 'Companies & brands'],
           [String(HOLDING_SECTORS.length), 'Sectors'],
           [String(DEVELOPMENT_PRODUCTS.length), 'Products in development'],
         ],
@@ -198,34 +203,49 @@ export const AboutSection: React.FC = () => {
             </h2>
           </FadeInSection>
 
-          <div role="group" aria-label={copy.holdingAria}>
+          <div role="group" aria-label={copy.holdingAria} className="holding-org">
             <FadeInSection>
-              <div className="relative mx-auto w-44 h-44 rounded-full border border-accent/40 bg-black/60 flex flex-col items-center justify-center text-center shadow-[0_0_90px_rgba(212,162,89,0.16)]">
-                <span className="absolute inset-[-14px] rounded-full border border-dashed border-accent/20 about-spin-slow" aria-hidden="true" />
-                <Layers3 className="text-accent mb-2" size={26} strokeWidth={1.3} aria-hidden="true" />
-                <span className="font-outfit text-2xl text-white tracking-tight">CTG One</span>
-                <span className="mt-1 text-[10px] uppercase tracking-[0.14em] text-text-dim px-4">{copy.holdingCore}</span>
+              <div className="relative mx-auto flex w-56 flex-col items-center text-center">
+                <span className="holding-core-glow" aria-hidden="true" />
+                <span className="relative flex h-40 w-40 items-center justify-center rounded-full border border-accent/45 bg-gradient-to-b from-[#1c1710] to-black shadow-[0_0_80px_rgba(212,162,89,0.22),inset_0_0_30px_rgba(212,162,89,0.08)]">
+                  <span className="absolute inset-[-14px] rounded-full border border-dashed border-accent/30 about-spin-slow" aria-hidden="true" />
+                  <span className="absolute inset-[-28px] rounded-full border border-accent/10 holding-ring-reverse" aria-hidden="true" />
+                  <Image
+                    src="/images/logo/ctg-one-coin-icon.png"
+                    alt=""
+                    width={176}
+                    height={176}
+                    sizes="112px"
+                    priority
+                    className="about-float relative h-28 w-28 object-contain drop-shadow-[0_6px_18px_rgba(212,162,89,0.45)]"
+                  />
+                </span>
+                <span className="mt-5 font-outfit text-2xl tracking-tight text-white">CTG <span className="text-accent">One</span></span>
+                <span className="mt-1 text-[10px] uppercase tracking-[0.18em] text-text-dim">{copy.holdingCore}</span>
               </div>
             </FadeInSection>
 
-            <div className="mx-auto h-10 w-px bg-gradient-to-b from-accent/60 to-accent/10" aria-hidden="true" />
+            <div className="holding-trunk mx-auto xl:h-14" aria-hidden="true"><span className="holding-pulse holding-pulse-v" /></div>
 
-            <ul className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:pt-6">
-              <span className="hidden lg:block absolute top-0 left-[10%] right-[10%] h-px bg-accent/25" aria-hidden="true" />
+            <ul className="holding-grid relative grid gap-6 mx-auto sm:max-w-2xl md:max-w-3xl xl:max-w-none xl:grid-cols-6 xl:gap-4 xl:pt-7">
+              <span className="holding-spine xl:hidden" aria-hidden="true" />
+              <span className="hidden xl:block holding-bus" aria-hidden="true"><span className="holding-pulse holding-pulse-h" /></span>
               {HOLDING_COMPANIES.map((company, index) => {
                 const Icon = companyIcons[company.icon];
                 return (
                   <li key={company.id} className="relative">
-                    <FadeInSection delay={0.05 + index * 0.06} className="h-full">
-                      <div className="group h-full rounded-2xl border border-white/[0.07] bg-white/[0.015] p-5 hover:border-accent/30 transition-colors duration-500">
-                        <span className="hidden lg:block absolute -top-6 left-1/2 h-6 w-px bg-accent/25" aria-hidden="true" />
-                        <span className="w-12 h-12 mb-4 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/[0.14] to-accent/[0.02] flex items-center justify-center text-accent">
+                    <span className="holding-branch" aria-hidden="true" />
+                    <FadeInSection delay={0.05 + index * 0.07} className="h-full">
+                      <div className="holding-card group relative h-full overflow-hidden p-5">
+                        <span className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-accent/70 to-transparent" aria-hidden="true" />
+                        <span className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-accent/10 blur-2xl transition-opacity duration-500 group-hover:opacity-100 opacity-50" aria-hidden="true" />
+                        <span className="relative mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-accent/35 bg-gradient-to-br from-accent/[0.2] to-accent/[0.03] text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                           <Icon size={22} strokeWidth={1.4} aria-hidden="true" />
                         </span>
-                        <h3 className="font-outfit text-lg text-white leading-snug">{company.name}</h3>
-                        <p className="mt-1 text-[11px] uppercase tracking-[0.1em] text-accent/80">{company.kind[lang]}</p>
+                        <h3 className="relative font-outfit text-lg leading-snug text-white">{company.name}</h3>
+                        <p className="relative mt-1.5 text-[11px] uppercase leading-relaxed tracking-[0.1em] text-accent/85">{company.kind[lang]}</p>
                         {(company.legalName || company.website) && (
-                          <div className="mt-4 pt-3 border-t border-white/[0.05] text-[11px] leading-relaxed text-text-dim">
+                          <div className="relative mt-4 border-t border-white/[0.06] pt-3 text-[11px] leading-relaxed text-text-dim">
                             {company.legalName && <div>{company.legalName}</div>}
                             {company.nit && <div>{copy.legalNit} {company.nit}</div>}
                             {company.website && <div className="text-text-muted">{company.website}</div>}

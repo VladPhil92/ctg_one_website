@@ -99,6 +99,17 @@ const aboutData = await read('src/data/about-holding.ts');
 assert.equal((aboutData.match(/id: '/g) ?? []).length > 0, true, 'About holding data must exist.');
 assert.doesNotMatch(aboutData, /\b(launched|lanzado)\b/i, 'About holding data must not describe products as launched.');
 
+// Holding organizer: counts derive from one registry; Oralgreen Sincelejo belongs to it
+// and no legal data (razón social / NIT / website) may be invented for it.
+assert.match(aboutData, /id: 'oralgreen'[\s\S]*?name: 'Oralgreen Sincelejo'/, 'About holding must include Oralgreen Sincelejo.');
+assert.doesNotMatch(aboutData, /id: 'oralgreen'[\s\S]*?(nit|legalName|website)[\s\S]*?\n  \},/, 'Oralgreen must not carry unverified legal data.');
+assert.ok(aboutData.includes('HOLDING_COMPANY_COUNT = HOLDING_COMPANIES.length'), 'Holding company count must derive from the registry.');
+assert.ok(about.includes('String(HOLDING_COMPANY_COUNT)'), 'About stats must use the derived holding count.');
+assert.ok(!/\[\s*'[0-9]+',\s*'(Empresas|Companies)/.test(about), 'About stats must not hard-code the company count.');
+assert.ok(about.includes('ctg-one-coin-icon.png'), 'Holding organizer core must show the CTG One mariamulata coin.');
+const ecosystemData = await read('src/data/content.ts');
+assert.ok(ecosystemData.includes("id: 'dental', name: 'Oralgreen'"), 'Ecosystem registry must keep Oralgreen.');
+
 for (const capabilityId of ['identity-auth', 'data-security', 'delivery-platform', 'observability-baseline', 'ai-layer']) {
   assert.ok(
     services.includes(`getCapabilityProof('${capabilityId}').status`),

@@ -352,8 +352,33 @@ main[tabindex='-1']:focus {
   to { stroke-dashoffset: -28; }
 }
 .about-map-arc { animation: about-map-arc 2.4s linear infinite; }
+/* Holding organizer */
+@keyframes holding-run-v { 0% { top: -20%; opacity: 0; } 15%, 80% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes holding-run-h { 0% { left: -20%; opacity: 0; } 15%, 80% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes holding-glow { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .9; transform: scale(1.08); } }
+@keyframes holding-node { 0%, 100% { box-shadow: 0 0 0 0 rgba(212,162,89,.5); } 50% { box-shadow: 0 0 0 6px rgba(212,162,89,0); } }
+.holding-core-glow { position: absolute; top: 0; left: 50%; width: 260px; height: 260px; margin-left: -130px; margin-top: -50px; border-radius: 9999px; background: radial-gradient(circle, rgba(212,162,89,.22), transparent 68%); animation: holding-glow 6s ease-in-out infinite; pointer-events: none; }
+.holding-ring-reverse { animation: about-spin 140s linear infinite reverse; }
+.holding-trunk { position: relative; height: 2.5rem; width: 2px; background: linear-gradient(to bottom, rgba(212,162,89,.8), rgba(212,162,89,.25)); overflow: hidden; }
+.holding-pulse { position: absolute; background: linear-gradient(var(--hp-dir, to bottom), transparent, #f3d28a, transparent); }
+.holding-pulse-v { left: 0; width: 100%; height: 40%; animation: holding-run-v 3.2s ease-in-out infinite; }
+.holding-pulse-h { top: 0; height: 100%; width: 20%; --hp-dir: to right; animation: holding-run-h 4.5s ease-in-out infinite; }
+/* below xl: a central spine behind a single column of solid cards, a node on each card */
+.holding-spine { z-index: 0; position: absolute; left: 50%; top: -2.5rem; bottom: 1.5rem; width: 2px; margin-left: -1px; background: linear-gradient(to bottom, rgba(212,162,89,.8), rgba(212,162,89,.12)); }
+.holding-grid > li { z-index: 1; }
+.holding-card { border-radius: 1rem; border: 1px solid rgba(212,162,89,.2); background: linear-gradient(to bottom, #16130e, #0c0a07); transition: transform .5s, border-color .5s, box-shadow .5s; }
+.holding-card:hover { transform: translateY(-4px); border-color: rgba(212,162,89,.55); box-shadow: 0 18px 50px -18px rgba(212,162,89,.4); }
+.holding-branch { position: absolute; left: 50%; top: -0.65rem; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 9999px; background: #d4a259; z-index: 2; animation: holding-node 3s ease-in-out infinite; }
+@media (min-width: 1280px) {
+  .holding-trunk { height: 3.5rem; }
+  .holding-bus { position: absolute; top: 0; left: calc(100% / 12); right: calc(100% / 12); height: 2px; overflow: hidden; background: linear-gradient(to right, rgba(212,162,89,.25), rgba(212,162,89,.8) 50%, rgba(212,162,89,.25)); }
+  .holding-branch { top: -1.75rem; width: 2px; height: 1.75rem; margin-left: -1px; border-radius: 0; background: linear-gradient(to bottom, rgba(212,162,89,.8), rgba(212,162,89,.3)); animation: none; }
+  .holding-branch::after { content: ''; position: absolute; left: -3.5px; bottom: -4px; width: 9px; height: 9px; border-radius: 9999px; background: #d4a259; animation: holding-node 3s ease-in-out infinite; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .about-float, .about-spin-slow, .about-pulse, .about-map-arc { animation: none; }
+  .about-float, .about-spin-slow, .about-pulse, .about-map-arc, .holding-ring-reverse, .holding-core-glow, .holding-pulse, .holding-branch, .holding-branch::after { animation: none; }
+  .holding-pulse { display: none; }
+  .holding-card, .holding-card:hover { transition: none; transform: none; }
 }
 
 /* Investment directory illustrations */
