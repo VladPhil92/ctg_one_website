@@ -1,3 +1,5 @@
+import { parseFinancialIntegration, type FinancialIntegration } from './financial-integration';
+
 export const CANONICAL_WALLET_IDENTITY = 'supabase-profile' as const;
 export const WALLET_V2_BALANCE_AUTHORITY = 'ctg_ledger_v2' as const;
 export const WALLET_V2_JOURNAL_POSTING_ENABLED = true as const;
@@ -295,6 +297,7 @@ export interface WalletOverviewV2 {
   externalAccounts: WalletOverviewExternalAccount[];
   blockchain?: WalletOverviewBlockchainPortfolio;
   activity: WalletOverviewActivityItem[];
+  financialIntegration?: FinancialIntegration;
   capabilities: WalletOverviewCapabilities;
 }
 
@@ -340,5 +343,7 @@ export function parseWalletOverview(value: unknown, owner: string): WalletOvervi
       || typeof x.blockchain.status !== 'string' || !x.blockchain.positions.every(position => position && typeof position.symbol === 'string'
         && typeof position.formattedBalance === 'string' && typeof position.assetKind === 'string'
         && (position.assetAddress === null || typeof position.assetAddress === 'string'))))) return null;
-  return x as WalletOverviewV2;
+  const { financialIntegration, ...base } = x;
+  const extension = parseFinancialIntegration(financialIntegration, owner);
+  return { ...base, ...(extension ? { financialIntegration: extension } : {}) } as WalletOverviewV2;
 }

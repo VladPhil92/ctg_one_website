@@ -7,6 +7,8 @@ import {
 import { applyWalletCors, walletCorsPreflight } from '@/lib/wallet/cors';
 import { buildWalletCopTopUpCapability } from '@/lib/wallet/cop-topup-capability';
 import { readPolygonPortfolio } from '@/lib/wallet/polygon-portfolio';
+import { readPisaoPortfolio } from '@/lib/account/pisao-portfolio-server';
+import { FINANCIAL_INTEGRATION_VERSION, type CardWaitlistSummary, type FinancialIntegration } from '@/lib/wallet/financial-integration';
 import {
   WalletReadModelError,
   buildWalletOverviewV2,
@@ -146,13 +148,45 @@ export async function GET(request: Request) {
           )
         : undefined;
 
-    const blockchain = await readPolygonPortfolio(primaryVerifiedEvmAccount?.address ?? null);
+    // This extension has no balance or money movement authority. Existing
+    // contract consumers retain the same canonical balance and capability gates.
+    async function readCardWaitlist(): Promise<CardWaitlistSummary> {
+      try {
+        const { data, error } = await supabase.from('wallet_card_waitlist')
+          .select('user_id').eq('user_id', userId).maybeSingle();
+        if (error || (data && data.user_id !== userId)) return { state: 'unavailable' };
+        return { state: 'waitlist', joined: Boolean(data) };
+      } catch { return { state: 'unavailable' }; }
+    }
+    const [blockchain, financing, cards] = await Promise.all([
+      readPolygonPortfolio(primaryVerifiedEvmAccount?.address ?? null),
+      readPisaoPortfolio(userId),
+      readCardWaitlist(),
+    ]);
+    const portfolio = financing?.portfolio;
+    const financialIntegration: FinancialIntegration = {
+      version: FINANCIAL_INTEGRATION_VERSION,
+      ownerId: userId,
+      mode: 'read_only',
+      privateFinancing: portfolio?.ownerId === userId ? {
+        state: 'ready',
+        investedCents: portfolio.investedCents,
+        outstandingCents: portfolio.outstandingCents,
+        principalReturnedCents: portfolio.principalReturnedCents,
+        interestPaidCents: portfolio.interestPaidCents,
+        interestRemainingCents: portfolio.interestRemainingCents,
+      } : { state: 'unavailable' },
+      cards,
+      operations: { cardIssuance: false, cardPayments: false, copTransfers: false,
+        walletFundedMutuo: false, mutuoWalletPayouts: false },
+    };
     const blockchainBalances =
       blockchain.status === 'available' || blockchain.status === 'degraded';
     const copTopUp = buildWalletCopTopUpCapability(overview.user.kycStatus);
 
     return noStoreJson(request, {
       ...overview,
+      financialIntegration,
       blockchain,
       ...(copTopUp.action ? { copTopUp: copTopUp.action } : {}),
       capabilities: {

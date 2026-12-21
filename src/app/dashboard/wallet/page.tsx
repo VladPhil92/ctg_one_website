@@ -64,6 +64,8 @@ export default function WalletDashboardPage() {
     [overview],
   );
   const polygonPositions = overview?.blockchain?.positions ?? [];
+  const financing = overview?.financialIntegration?.privateFinancing;
+  const cards = overview?.financialIntegration?.cards;
 
   if (authLoading || !isAuthenticated) {
     return (
@@ -90,9 +92,9 @@ export default function WalletDashboardPage() {
                 <ArrowLeft size={14} /> Volver al Personal OS
               </button>
               <div className="flex flex-wrap items-center gap-2"><p className="text-[10px] tracking-[.24em] text-accent/70 font-semibold">CTG ONE / CANONICAL WALLET</p><DashboardServiceMaturity service="wallet" /></div>
-              <h1 className="font-semibold tracking-[-.04em] text-4xl sm:text-5xl mt-2">Una billetera. Varias autoridades.</h1>
+              <h1 className="font-semibold tracking-[-.04em] text-4xl sm:text-5xl mt-2">Tu cuenta CTG One</h1>
               <p className="text-sm text-white/45 max-w-3xl mt-3 leading-6">
-                COP se lee del ledger CTG One; los activos Polygon se leen de la cadena. Esta vista no mezcla ni reescribe esas fuentes de verdad.
+                Consulta tu saldo, inversiones y tarjetas desde una misma cuenta. Los activos digitales y el capital invertido no forman parte del saldo disponible.
               </p>
             </div>
             <button
@@ -144,6 +146,29 @@ export default function WalletDashboardPage() {
               <p className="text-[10px] text-white/30 mt-3">Privy: {overview ? overview.identity?.status ?? 'sin vínculo canónico' : 'sin confirmar'}</p>
             </article>
           </section>
+
+          {overview && (
+            <section className="grid md:grid-cols-2 gap-4 mb-6" aria-label="Inversiones y tarjetas">
+              <article className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
+                <h2 className="text-lg font-semibold">Financiamiento privado · PISÁO</h2>
+                {financing?.state === 'ready' ? (
+                  <dl className="grid grid-cols-2 gap-3 mt-4">
+                    <div><dt className="text-xs text-white/50">Capital pendiente de devolución</dt><dd className="font-semibold mt-1">{formatCents(financing.outstandingCents, 'COP')}</dd></div>
+                    <div><dt className="text-xs text-white/50">Intereses registrados como pagados</dt><dd className="font-semibold mt-1">{formatCents(financing.interestPaidCents, 'COP')}</dd></div>
+                  </dl>
+                ) : <p className="text-sm mt-3 text-white/50">No fue posible consultar las inversiones.</p>}
+                <p className="text-xs mt-4 text-white/50">Estos valores contractuales no aumentan el saldo de la Wallet. Solo un abono conciliado es disponible.</p>
+                <Link href="/dashboard/inversion" className="inline-block mt-3 text-sm text-accent">Consultar inversiones</Link>
+              </article>
+              <article className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
+                <h2 className="text-lg font-semibold">Tarjetas CTG One</h2>
+                <p className="text-sm mt-4 text-white/70">{cards?.state === 'waitlist'
+                  ? cards.joined ? 'Estás en la lista de espera.' : 'Lista de espera disponible en la página de inicio.'
+                  : 'Estado de la lista de espera no disponible.'}</p>
+                <p className="text-xs mt-3 text-white/50">La emisión y los pagos con tarjetas aún no están habilitados.</p>
+              </article>
+            </section>
+          )}
 
           <section className="grid xl:grid-cols-[.9fr_1.1fr] gap-4 mb-6">
             <article className="rounded-2xl border border-white/10 bg-white/[.025] overflow-hidden">

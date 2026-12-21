@@ -1,0 +1,45 @@
+# CTG One Financial Integration — Plan Maestro
+
+Status: Phase 01 candidate; no promotion of production capability by this document.
+Review date: 2026-12-21.
+
+## Product and authority
+
+One verified CTG identity, one COP spendable balance, multiple interfaces (dashboard, web Wallet, mobile Wallet, cards). Reuse the existing modular monolith, not a third financial backend. Blockchain assets remain distinct. Regulated custody, issuance, settlement and scheme obligations must be assigned explicitly to authorized partners; CTG Ledger V2 remains the canonical CTG read/journal boundary, NOT independently spendable against a second provider balance.
+
+## Phase 01 — current main/master audit and additive read contract
+
+Observed in the source branches before this work:
+- Dashboard financial read: `src/app/api/dashboard/financial/route.ts`, `financial-snapshot.ts` and `pisao-portfolio-server.ts` already publish owner-scoped PISÁO committed positions, installments and registered paid interest.
+- Wallet: `src/app/api/wallet/overview/route.ts`, `wallet_balance_compatibility_v2`, `wallet_ledger_activity_v2` and `ctg-wallet-overview-v2` supply the shared COP balance.
+- PISÁO mutuo: `pisao_loans`, `pisao_loan_installments` and `pisao_loan_settings` establish a separate contract lifecycle; bank receipt + operator confirmation, no wallet journal. Do not change that migration or reinterpret historic payments as wallet credits.
+- Cards: `wallet_card_waitlist` and `/api/wallet/card-waitlist` are a waitlist, not an issuing provider.
+- Mobile `src/services/canonicalWalletOverview.ts` refuses money movement and investment execution. Its local crypto-equivalent displays are not COP balances.
+
+Change: optional extension `financialIntegration` with version `ctg-financial-integration-v1` inside the authenticated existing Wallet Overview V2. Producer is CTG One; consumers are web wallet and CTG-Wallet. Summary uses existing validated portfolio reader (no identifiers, no contract details), owner-bound waitlist lookup, and explicit read-only operation gates. No second balance, no available-money total, no journal posting, no database migration, no partner API call, no broadened KYC or payment capability. Registered paid interest is not proof of credit to the wallet; remaining interest is contractual, not accrued income. Unavailable is not zero. Unsupported/malformed/missing extension is omitted by clients while valid base overview remains usable. Data comes from separate reads, not a single atomic settlement snapshot.
+
+Deploy producer before consumer; both tolerate missing extension for backwards compatibility. CI: `scripts/test-financial-integration-v1.mjs` in each repo, existing CI gates, then independent production SHA and authenticated parity checks without new money movement. Keep the base API's current `moneyMovement` and `investmentPositions` flags unchanged. No claim that the extension is active merely because code is merged.
+
+## Sequenced release gates
+
+| Phase | Work and acceptance |
+| --- | --- |
+| 01 | Inventory and read-only shared summary, owner validation, missing/invalid data, no expanded capability; paired CI and authenticated parity. |
+| 02 | Inventory actual deployed ledger/SQL/RLS; confirm single spendable COP authority and partner legal custody. Design atomic reservations, immutable posting, cancellation, expiry, unique external events, real concurrency tests. No parallel writable balances. |
+| 03 | Wallet-funded mutuo only after legal review of eligibility, contract and rate by modality. Durable request, consent, reservation, verified transfer to named borrower, idempotent activation. Payout credit only on verified receipt and allocation, not operator marking alone. Preserve prior bank-funded contracts; reconcile without backfilling fictitious credits. |
+| 04 | External financial partner authorization and sandbox; verify custody, accounts, funds availability, settlement, liquidity responsibilities, KYC/AML, consumer protections, reconciliation and outage behavior. |
+| 05 | COP transfer/withdrawal sandbox, allowlists, limits, fraud screens, retry/reversal/timeout, verification and controlled pilot only with approval. |
+| 06 | Card provider adapter sandbox (candidate Pomelo only); compare delegated vs external authorization. Single funding authority including stand-in/late presentment, partial capture, reversal, dispute and reconciliation. Prohibit fallback approval from stale/cache balance. |
+| 07 | Virtual cards under approved program, dynamic capability, provider tokens, PCI scope, 3DS, freeze, telemetry and verified canary. |
+| 08 | Physical cards after network design approval, authorized manufacturer and delivery; waitlist is not issuance. |
+| 09 | Unified mobile and dashboard operational experience, notifications, accessibility and real-device tests without ledger duplication. |
+| 10 | Independent security/financial/legal acceptance, reconciled live evidence, controlled scale-up and public claims only from canonical maturity registry. |
+
+## Invariants
+
+- Every new COP spend rail serializes against the same authoritative available funds. Holds and settled debits cannot double-count; any offline/stand-in policy must have tightly bounded funding or be disabled.
+- No payment from a contractual position, expected or marked-paid interest, screenshots, client cache, or blockchain balance.
+- No real-money gate is enabled by phase 01. Legal work must review Colombian deposit/captación rules, transaction rails, proper mutuo modality and usury rate before launch; 3% monthly is a contractual setting, not a perpetual legal entitlement.
+- Keep provider secrets server-side, card PAN/CVV/PIN outside CTG app stores/logs, least privilege, audit, redaction and secure reconciliation.
+- No direct changes to production until required CI, approvals and runtime evidence are obtained. Never disable branch protection to force release.
+
