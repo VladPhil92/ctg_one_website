@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { enrollTotpFactor, mfaVerifyErrorMessage } from '@/lib/security/mfa-enrollment';
 
 export function ReviewerMfa() {
   const router = useRouter();
@@ -32,18 +33,10 @@ export function ReviewerMfa() {
     setBusy(true); setError('');
     try {
       const client = createClient();
-      // Un intento previo abandonado deja un factor sin verificar que bloquea un nuevo enrolamiento: se descarta.
-      const existing = await client.auth.mfa.listFactors();
-      if (existing.error) throw new Error();
-      for (const stale of existing.data.all.filter(f => f.factor_type === 'totp' && f.status === 'unverified')) {
-        await client.auth.mfa.unenroll({ factorId: stale.id });
-      }
-      const { data, error } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: `CTG One Revisión de identidad ${Date.now()}` });
-      if (error || !data) throw new Error();
-      setFactor(data.id);
-      setSecret(data.totp.secret ?? null);
-      const svg = data.totp.qr_code;
-      setQr(svg.startsWith('data:image/') ? svg : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+      const enrolled = await enrollTotpFactor(client.auth.mfa as Parameters<typeof enrollTotpFactor>[0], 'CTG One Revisión de identidad');
+      setFactor(enrolled.factorId);
+      setSecret(enrolled.secret);
+      setQr(enrolled.qrSource);
     } catch { setError('No se pudo configurar el factor.'); }
     finally { setBusy(false); }
   }
@@ -54,7 +47,7 @@ export function ReviewerMfa() {
       const { error } = await createClient().auth.mfa.challengeAndVerify({ factorId: factor, code });
       if (error) throw new Error();
       setCode(''); setQr(null); setSecret(null); setReady(true); router.refresh();
-    } catch { setError('Código inválido o vencido. Inténtelo nuevamente.'); }
+    } catch (caught) { setError(mfaVerifyErrorMessage(caught)); }
     finally { setBusy(false); }
   }
   return <section className="space-y-4">
