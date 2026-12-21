@@ -201,6 +201,10 @@ export default function MfaSecurityPage() {
               <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-3 font-mono text-xs text-white/70 break-all" aria-label="Clave secreta TOTP">
                 {enrollment.secret}
               </div>
+              <p className="mt-3 text-xs leading-relaxed text-text-muted">Cada vez que generas un QR se crea una clave distinta. Si tu aplicación ya tiene entradas de CTG One de intentos anteriores, elimínalas y usa solo la que corresponde a esta clave.</p>
+              <Button onClick={() => void startEnrollment()} loading={submitting} variant="secondary" size="md">
+                <QrCode size={15} /> Generar un QR nuevo
+              </Button>
             </div>
           </div>
         )}
