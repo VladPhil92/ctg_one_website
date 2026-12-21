@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0179",
-  "expectedMigrationName": "pisao_discard_unproofed_loans",
-  "expectedMigrationCount": 178,
+  "expectedMigration": "0180",
+  "expectedMigrationName": "bitcoin_receive_custody",
+  "expectedMigrationCount": 179,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

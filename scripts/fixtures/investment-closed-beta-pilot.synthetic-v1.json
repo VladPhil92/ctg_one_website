@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0179",
-    "schemaMigrationName": "pisao_discard_unproofed_loans",
-    "schemaMigrationCount": 178,
+    "schemaMigration": "0180",
+    "schemaMigrationName": "bitcoin_receive_custody",
+    "schemaMigrationCount": 179,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
