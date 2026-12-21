@@ -8,6 +8,7 @@
   "expectedBranch": "main",
   "expectedMigration": "0180",
   "expectedMigrationName": "bitcoin_receive_custody",
+  "expectedMigrationName": "wallet_cache_least_privilege",
   "expectedMigrationCount": 179,
   "observed": {
     "readinessHttp": 200,

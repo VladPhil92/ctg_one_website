@@ -11,6 +11,7 @@
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
     "schemaMigration": "0180",
     "schemaMigrationName": "bitcoin_receive_custody",
+    "schemaMigrationName": "wallet_cache_least_privilege",
     "schemaMigrationCount": 179,
     "schemaCompatible": true,
     "productionReadinessVerified": false
