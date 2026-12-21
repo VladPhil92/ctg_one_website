@@ -102,9 +102,10 @@ const ServiceCard = ({ service, label, es }: { service: DashboardService; label:
             <Icon size={34} aria-hidden="true" />
           </span>
         )}
-        <span className={`${styles.badge} ${available ? '' : styles.badgeMuted}`}>{label}</span>
       </div>
       <div className={styles.body}>
+        {/* Badge lives beside the title in the DOM (stable a11y/test contract) but is positioned over the illustration. */}
+        <span className={`${styles.badge} ${available ? '' : styles.badgeMuted}`}>{label}</span>
         <h3 className="font-outfit text-xl font-semibold tracking-[-0.025em] text-white">{service.title}</h3>
         <p className="mt-2 flex-1 text-sm leading-6 text-white/55">{description}</p>
         <a
