@@ -116,3 +116,44 @@ offline approval. Late-after-closure is rejected for manual reconciliation,
 not silently charged again. A provider may impose different capture and
 settlement requirements; a verified program contract, trusted event ingestion,
 production RLS, reviewed migration and reconciled canary must precede launch.
+
+## Phase 02B.3 — synthetic signed provider inbox (2026-12-21)
+
+The F02B.2 candidate merged in #661 with full required CI. This increment
+remains entirely outside production migrations and application routes. The
+synthetic issuer protocol is not Pomelo or any other actual provider contract.
+
+- `scripts/lib/financial-provider-envelope.mjs` validates HMAC-SHA256 over
+  timestamp plus exact raw JSON bytes, timing-safe comparison, short clock
+  window, canonical UTF-8 format, strict fixed sandbox identity, COP and
+  positive safe integer minor units. No user/account identifiers, PAN,
+  secrets, raw bodies or unsupported event fields are persisted.
+- `scripts/financial-provider-inbox-candidate.sql` adds owner-independent
+  receipt identity, body digest and durable pending/applied/review status,
+  with trusted internal authorization-to-hold binding. Only the database
+  owner in the isolated test harness can invoke acceptance/processing.
+  SQL itself does not validate a signature: only the verified harness
+  supplies its output, never an untrusted API request.
+- The processor locks the receipt, resolves owner via the trusted binding,
+  then calls F02B.2 under its canonical wallet lock; journal and applied
+  receipt commit atomically. Exact receipt and processing replays cannot
+  double-post. Unknown authorization and out-of-order original capture
+  stay pending; proven conflicting event scope or unsuitable amounts go
+  to review, and unexpected invariant faults propagate without marking
+  success. A dispute/chargeback notice is review-only, never a balance
+  credit or debit.
+- The synthetic reconciliation view proves matched event, owner, currency,
+  amount, original capture link, balanced journal and correct posting
+  accounts, and explicitly separates pending/review/drift.
+- Pure envelope tests cover tampering, stale/future signatures, wrong
+  program/currency, malformed IDs and duplicate-key payloads. The mandatory
+  isolated PostgreSQL job exercises concurrent workers, replay conflict,
+  authorization binding, out-of-order refund, review-only disputes, cross
+  account isolation and reconciliation.
+
+Remaining: no HTTP webhook, real signing scheme, partner credential or
+provider statement feed yet. Actual provider identity and keys, trusted
+service boundary, independently signed settlement statement reconciliation,
+dispute resolution/chargeback policy, operational alerting/recovery,
+production RLS/grants, reviewed migration and controlled acceptance must
+be completed before any activation. Keep all new real-money gates disabled.
