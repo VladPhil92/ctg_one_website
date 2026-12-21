@@ -93,7 +93,7 @@ assert.match(publicStyles, /\.mediaHero\s*\{[\s\S]*?max-width:\s*320px\s*!import
 
 // The gold CTG nucleus must emit visible radial energy rather than only pulse in place.
 assert.match(network, /data-core-energy="radial-emission"/);
-assert.match(network, /const ENERGY_RAYS = 12/);
+assert.match(network, /const ENERGY_RAYS = 16/);
 assert.match(network, /styles\.coreEnergyRing/);
 assert.match(network, /styles\.coreEnergyRay/);
 assert.match(network, /styles\.coreEnergySpark/);
