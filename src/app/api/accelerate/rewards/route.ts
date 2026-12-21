@@ -30,14 +30,22 @@ export async function GET(request: Request) {
     if (sync.error) return json({ ok: false, code: 'REWARDS_READ_UNAVAILABLE' }, 503);
   }
 
-  const events = await admin.from('ctg_accelerate_reward_events')
-    .select('credit_cents, status, created_at').eq('referrer_user_id', context.user.id)
-    .order('created_at', { ascending: false }).limit(200);
-  if (events.error) return json({ ok: false, code: 'REWARDS_READ_UNAVAILABLE' }, 503);
-
-  const rows = events.data ?? [];
-  const reservedCents = rows.filter(r => r.status === 'ELIGIBLE').reduce((sum, r) => sum + Number(r.credit_cents), 0);
+  // Totals are computed over ALL of this referrer's events; the history list is limited separately.
+  const [eligible, reversed, history] = await Promise.all([
+    admin.from('ctg_accelerate_reward_events').select('credit_cents')
+      .eq('referrer_user_id', context.user.id).eq('status', 'ELIGIBLE').limit(1001),
+    admin.from('ctg_accelerate_reward_events').select('id', { count: 'exact', head: true })
+      .eq('referrer_user_id', context.user.id).eq('status', 'REVERSED'),
+    admin.from('ctg_accelerate_reward_events').select('credit_cents, status, created_at')
+      .eq('referrer_user_id', context.user.id).order('created_at', { ascending: false }).limit(50),
+  ]);
+  if (eligible.error || reversed.error || history.error) return json({ ok: false, code: 'REWARDS_READ_UNAVAILABLE' }, 503);
+  const eligibleRows = eligible.data ?? [];
+  // The policy caps rewarded referrals at 1,000; more rows means inconsistent state, so fail closed.
+  if (eligibleRows.length > 1000) return json({ ok: false, code: 'REWARDS_COUNT_INVALID' }, 503);
+  const reservedCents = eligibleRows.reduce((sum, r) => sum + Number(r.credit_cents), 0);
   if (!Number.isSafeInteger(reservedCents)) return json({ ok: false, code: 'REWARDS_COUNT_INVALID' }, 503);
+  const rows = history.data ?? [];
 
   return json({
     ok: true,
@@ -46,7 +54,7 @@ export async function GET(request: Request) {
       creditCentsPerReferral: policy.data.enabled ? Number(policy.data.credit_cents_per_referral) : null,
       maxRewardedReferrals: policy.data.enabled ? policy.data.max_rewarded_referrals : null,
     },
-    totals: { reservedCents, rewardedReferrals: rows.filter(r => r.status === 'ELIGIBLE').length, reversed: rows.filter(r => r.status === 'REVERSED').length },
+    totals: { reservedCents, rewardedReferrals: eligibleRows.length, reversed: reversed.count ?? 0 },
     events: rows.map(r => ({ creditCents: Number(r.credit_cents), status: r.status, createdAt: r.created_at })),
     // Recorded only: applying credit to an open contract needs its own approved boundary.
     credit: { status: 'pending_contract_application', cashBalanceCredits: false, principalRecoveryCredits: false, contractMaturityChanges: false },

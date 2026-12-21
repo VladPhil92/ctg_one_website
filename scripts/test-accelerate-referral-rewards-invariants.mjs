@@ -13,7 +13,10 @@ for (const t of ['ctg_accelerate_reward_policy', 'ctg_accelerate_reward_events']
   assert.match(sql, new RegExp(`alter table public\\.${t} enable row level security`), `${t} RLS`);
 }
 assert.match(sql, /enabled boolean not null default false/, 'Program must ship OFF.');
-assert.match(sql, /referred_user_id uuid not null unique/, 'One reward per referred person, ever.');
+assert.match(sql, /referred_user_id uuid unique references auth\.users\(id\) on delete set null/, 'One reward per referred person, ever; account closure anonymises instead of deleting.');
+assert.match(sql, /referrer_user_id uuid references auth\.users\(id\) on delete set null/, 'Account closure must not be blocked by the append-only guard.');
+assert.doesNotMatch(sql, /references auth\.users\(id\) on delete cascade/, 'No cascade into append-only facts.');
+assert.match(user, /limit\(1001\)/, 'Totals are independent of the history display limit.');
 assert.match(sql, /referrer_user_id <> referred_user_id/, 'No self rewards.');
 assert.match(sql, /ipp\.kyc_status = 'VERIFIED'/);
 assert.match(sql, /io\.status = 'ALLOCATED'/);

@@ -23,8 +23,10 @@ insert into public.ctg_accelerate_reward_policy (id) values (true);
 
 create table public.ctg_accelerate_reward_events (
   id uuid primary key default gen_random_uuid(),
-  referrer_user_id uuid not null references auth.users(id) on delete cascade,
-  referred_user_id uuid not null unique references auth.users(id) on delete cascade,
+  -- Retained facts: closing an account anonymises the link (SET NULL) instead of deleting history,
+  -- so the append-only guard never blocks account closure.
+  referrer_user_id uuid references auth.users(id) on delete set null,
+  referred_user_id uuid unique references auth.users(id) on delete set null,
   credit_cents bigint not null check (credit_cents > 0),
   policy_version integer not null,
   status text not null default 'ELIGIBLE' check (status in ('ELIGIBLE', 'REVERSED')),
@@ -48,7 +50,9 @@ begin
   if tg_op = 'DELETE' then
     raise exception 'referral reward events are append-only; reverse instead of deleting';
   end if;
-  if new.referrer_user_id <> old.referrer_user_id or new.referred_user_id <> old.referred_user_id
+  -- The only identity change allowed is anonymisation (value -> NULL) when an account is closed.
+  if (new.referrer_user_id is distinct from old.referrer_user_id and new.referrer_user_id is not null)
+     or (new.referred_user_id is distinct from old.referred_user_id and new.referred_user_id is not null)
      or new.credit_cents <> old.credit_cents or new.policy_version <> old.policy_version or new.created_at <> old.created_at then
     raise exception 'referral reward facts are immutable';
   end if;
