@@ -12,6 +12,7 @@ export function StatusNoticesPanel({ userId }: { userId: string }) {
   const [seenAt, setSeenAt] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     try { setSeenAt(window.localStorage.getItem(seenKey(userId))); } catch { setSeenAt(null); }
@@ -43,13 +44,13 @@ export function StatusNoticesPanel({ userId }: { userId: string }) {
         {unseen > 0 && <span className="rounded-full bg-[#e3b653]/15 px-2 py-1 text-xs text-[#e3b653]">{unseen} nueva{unseen === 1 ? '' : 's'}</span>}
       </h2>
       <div className="flex items-center gap-3">
-        {unseen > 0 && <button type="button" onClick={markSeen} className="min-h-11 text-sm text-[#e3b653]">Marcar como vistas</button>}
+        {unseen > 0 && (showAll || (notices?.length ?? 0) <= 4) && <button type="button" onClick={markSeen} className="min-h-11 text-sm text-[#e3b653]">Marcar como vistas</button>}
         <button type="button" onClick={() => setAttempt(n => n + 1)} className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]"><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>
       </div>
     </div>
     {error && !notices && <p role="status" className="mt-3 text-sm text-white/70">No pudimos cargar tus novedades ahora. Intenta de nuevo en un momento.</p>}
     <ul className="mt-3 grid gap-2">
-      {(notices ?? []).slice(0, 4).map(n => {
+      {(notices ?? []).slice(0, showAll ? 10 : 4).map(n => {
         const fresh = !seenAt || Date.parse(n.at) > (Number.isFinite(Date.parse(seenAt)) ? Date.parse(seenAt) : 0);
         return <li key={n.id} className={`rounded-xl border p-3 ${fresh ? 'border-[#e3b653]/40 bg-[#e3b653]/5' : 'border-white/10'}`}>
           <p className="flex items-center gap-2 text-sm font-semibold">{n.tone === 'success' && <PartyPopper size={16} className="text-[#e3b653]" aria-hidden="true" />}{n.title}</p>
@@ -61,5 +62,6 @@ export function StatusNoticesPanel({ userId }: { userId: string }) {
         </li>;
       })}
     </ul>
+    {notices && notices.length > 4 && <button type="button" onClick={() => setShowAll(v => !v)} aria-expanded={showAll} className="mt-2 min-h-11 text-sm text-[#e3b653]">{showAll ? 'Ver menos' : `Ver todas (${notices.length})`}</button>}
   </section>;
 }
