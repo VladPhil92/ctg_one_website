@@ -78,7 +78,7 @@ assert.match(hero, /Container size="large"/, 'Homepage hero must use the wide co
 assert.doesNotMatch(hero, /Portal multiservicios|Multi-service portal/, 'Consumer hero must not repeat the main proposition as a decorative badge.');
 assert.match(hero, /Invierte en negocios[\s\S]*?de CTG One\./, 'Hero must explicitly communicate investment in CTG One businesses.');
 assert.match(hero, /Desarrollamos marcas y negocios en gastronomía, bebidas, hospitalidad y tecnología/, 'Hero must explain which businesses CTG One develops.');
-assert.match(hero, /Con una cuenta, explora sus oportunidades de inversión y servicios/, 'Hero must retain access to services with one account.');
+assert.match(hero, /Con una cuenta, explora las oportunidades de inversión y servicios/, 'Hero must retain access to services with one account.');
 assert.match(hero, /href="#oportunidades-societarias"[\s\S]*?variant="primary"[\s\S]*?href="\/registro"[\s\S]*?variant="secondary"/, 'Hero must prioritize browsing businesses and keep account registration accessible.');
 assert.match(hero, /<BlockchainNetwork size="lg" interactive\s*\/>/, 'Hero must render the interactive ecosystem network in its primary visual column.');
 assert.doesNotMatch(hero, /CTG ONE CORE|Arquitectura del ecosistema|Ecosystem architecture/, 'Network visual must be integrated without an overlaid technical header.');
