@@ -232,7 +232,7 @@ export const AboutSection: React.FC = () => {
                     className="about-float relative h-28 w-28 object-contain drop-shadow-[0_6px_18px_rgba(212,162,89,0.45)]"
                   />
                 </span>
-                <span className="mt-5 font-outfit text-2xl tracking-tight text-white">CTG <span className="text-accent">One</span></span>
+                <span translate="no" data-no-translate className="mt-5 font-outfit text-2xl tracking-tight text-white">CTG <span className="text-accent">One</span></span>
                 <span className="mt-1 text-[10px] uppercase tracking-[0.18em] text-text-dim">{copy.holdingCore}</span>
               </div>
             </FadeInSection>
@@ -241,27 +241,38 @@ export const AboutSection: React.FC = () => {
 
             <ul className="holding-grid relative grid gap-6 mx-auto sm:max-w-2xl md:max-w-3xl xl:max-w-none xl:grid-cols-6 xl:gap-4 xl:pt-7">
               <span className="holding-spine xl:hidden" aria-hidden="true" />
-              <span className="hidden xl:block holding-bus" aria-hidden="true"><span className="holding-pulse holding-pulse-h" /></span>
               {HOLDING_COMPANIES.map((company, index) => {
                 const Icon = companyIcons[company.icon];
                 return (
-                  <li key={company.id} className="relative">
+                  <li key={company.id} className="relative" style={{ ['--i' as string]: index }}>
+                    <span className="holding-arm holding-arm-l" aria-hidden="true" />
+                    <span className="holding-arm holding-arm-r" aria-hidden="true" />
                     <span className="holding-branch" aria-hidden="true" />
                     <FadeInSection delay={0.05 + index * 0.07} className="h-full">
-                      <div className="holding-card group relative h-full overflow-hidden p-5">
-                        <span className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-accent/70 to-transparent" aria-hidden="true" />
-                        <span className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-accent/10 blur-2xl transition-opacity duration-500 group-hover:opacity-100 opacity-50" aria-hidden="true" />
-                        <span className="relative mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-accent/35 bg-gradient-to-br from-accent/[0.2] to-accent/[0.03] text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                          <Icon size={22} strokeWidth={1.4} aria-hidden="true" />
-                        </span>
-                        <h3 className="relative font-outfit text-lg leading-snug text-white">{company.name}</h3>
-                        <p className="relative mt-1.5 text-[11px] uppercase leading-relaxed tracking-[0.1em] text-accent/85">{company.kind[lang]}</p>
+                      <div className="holding-card group relative flex h-full flex-col overflow-hidden p-5">
+                        <span className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-accent/80 to-transparent" aria-hidden="true" />
+                        <span className="holding-card-glow" aria-hidden="true" />
+                        <div className="relative flex items-start justify-between gap-2">
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-gradient-to-br from-accent/25 to-accent/[0.04] text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_6px_20px_-8px_rgba(212,162,89,0.6)] transition-transform duration-500 group-hover:scale-105">
+                            <Icon size={22} strokeWidth={1.4} aria-hidden="true" />
+                          </span>
+                        </div>
+                        <span className="relative mt-4 inline-flex self-start whitespace-nowrap rounded-full border border-accent/30 bg-accent/[0.08] px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.14em] text-accent">{company.kind[lang]}</span>
+                        <h3 className="relative mt-3 font-outfit text-xl leading-tight tracking-tight text-white">{company.name}</h3>
+                        <p className="relative mt-2 flex items-start gap-2 text-xs leading-snug text-text-muted">
+                          <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                          {company.sector[lang]}
+                        </p>
+                        {company.note && (
+                          <p className="relative mt-3 rounded-lg border border-accent/20 bg-accent/[0.06] px-2.5 py-1.5 text-[11px] leading-snug text-accent/90">{company.note[lang]}</p>
+                        )}
+                        <span className="min-h-5 flex-1" aria-hidden="true" />
                         {(company.legalName || company.website) && (
-                          <div className="relative mt-4 border-t border-white/[0.06] pt-3 text-[11px] leading-relaxed text-text-dim">
-                            {company.legalName && <div>{company.legalName}</div>}
-                            {company.nit && <div>{copy.legalNit} {company.nit}</div>}
-                            {company.website && <div className="text-text-muted">{company.website}</div>}
-                          </div>
+                          <dl className="relative border-t border-accent/15 pt-3 text-[11px] leading-relaxed text-text-dim">
+                            {company.legalName && <dd className="text-text-muted">{company.legalName}</dd>}
+                            {company.nit && <dd className="tabular-nums">{copy.legalNit} {company.nit}</dd>}
+                            {company.website && <dd className="text-accent/80">{company.website}</dd>}
+                          </dl>
                         )}
                       </div>
                     </FadeInSection>
