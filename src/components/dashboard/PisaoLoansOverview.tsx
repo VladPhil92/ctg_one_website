@@ -41,11 +41,11 @@ export function PisaoLoansOverview() {
   return <section aria-labelledby="pisao-loans-title" className="my-5 rounded-2xl border border-[#e3b653]/25 bg-gradient-to-br from-[#182126] to-[#101315] p-5 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="pisao-loans-title" className="flex items-center gap-2 font-outfit text-xl font-semibold"><Landmark className="text-[#e3b653]" size={20} aria-hidden="true" /> Mis mutuos con PISÁO</h2>
-      <button type="button" onClick={() => void load()} disabled={state === 'loading'} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653] disabled:opacity-50"><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>
+      <button type="button" onClick={() => void load()} disabled={state === 'loading'} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653] disabled:opacity-50"><RefreshCw size={16} aria-hidden="true" /> Recargar mis mutuos</button>
     </div>
     <p className="mt-1 text-xs text-white/60">Capital prestado a Grupo PISÁO. Es un registro aparte de tu Saldo CTG.</p>
     {state === 'loading' ? <p role="status" className="mt-4 text-sm text-white/65">Consultando tus mutuos…</p>
-      : state === 'error' ? <p role="alert" className="mt-4 text-sm text-amber-200">No pudimos cargar tus mutuos en este momento. Usa Actualizar para intentarlo de nuevo.</p>
+      : state === 'error' ? <p role="alert" className="mt-4 text-sm text-amber-200">No pudimos cargar tus mutuos en este momento. Usa Recargar para intentarlo de nuevo.</p>
       : loans.length === 0 ? <div className="mt-4 text-sm text-white/70">
         <p>Aún no tienes mutuos registrados.</p>
         <Link href="/dashboard/invertir/financiamiento" prefetch={false} className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#e3b653]">Conocer el mutuo con interés</Link>
