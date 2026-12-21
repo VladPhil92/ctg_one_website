@@ -13,6 +13,10 @@ export type HoldingCompany = {
   legalName?: string;
   nit?: string;
   kind: Localized;
+  /** Business line, from the holding sector list. */
+  sector: Localized;
+  /** Extra public fact shown under the name, e.g. a registered brand owned by the company. */
+  note?: Localized;
   website?: string;
 };
 
@@ -24,6 +28,7 @@ export const HOLDING_COMPANIES: readonly HoldingCompany[] = [
     legalName: 'Grupo PISÁO Food & Drinks S.A.S',
     nit: '902061027',
     kind: { es: 'Empresa', en: 'Company' },
+    sector: { es: 'Gastronomía', en: 'Gastronomy' },
     website: 'pisaogastrobar.com',
   },
   {
@@ -32,7 +37,9 @@ export const HOLDING_COMPANIES: readonly HoldingCompany[] = [
     name: 'Cervecería Cartagena',
     legalName: 'Cervecería Cartagena S.A.S.',
     nit: '901379760',
-    kind: { es: 'Empresa · Marca registrada CTG Craft Beer', en: 'Company · Registered brand CTG Craft Beer' },
+    kind: { es: 'Empresa', en: 'Company' },
+    sector: { es: 'Bebidas y licores', en: 'Beverages & spirits' },
+    note: { es: 'Marca registrada CTG Craft Beer', en: 'Registered brand CTG Craft Beer' },
   },
   {
     id: 'valpi',
@@ -41,6 +48,7 @@ export const HOLDING_COMPANIES: readonly HoldingCompany[] = [
     legalName: 'VALPI Security & QMS S.A.S.',
     nit: '901883859',
     kind: { es: 'Empresa', en: 'Company' },
+    sector: { es: 'Seguridad y salud en el trabajo', en: 'Occupational health & safety' },
   },
   {
     id: 'ctg-suites',
@@ -49,12 +57,14 @@ export const HOLDING_COMPANIES: readonly HoldingCompany[] = [
     legalName: 'CTG Suites S.A.S.',
     nit: '902009678',
     kind: { es: 'Empresa', en: 'Company' },
+    sector: { es: 'Hospitalidad', en: 'Hospitality' },
   },
   {
     id: 'adictiva',
     icon: 'burger',
     name: 'Adictiva Burger House',
     kind: { es: 'Marca registrada', en: 'Registered brand' },
+    sector: { es: 'Gastronomía', en: 'Gastronomy' },
   },
   // Razón social, NIT and website are intentionally absent: they are not recorded
   // in this repository and must be supplied by the founder before being shown.
@@ -62,7 +72,8 @@ export const HOLDING_COMPANIES: readonly HoldingCompany[] = [
     id: 'oralgreen',
     icon: 'dental',
     name: 'Oralgreen Sincelejo',
-    kind: { es: 'Empresa · Odontología · Sincelejo', en: 'Company · Dental care · Sincelejo' },
+    kind: { es: 'Empresa', en: 'Company' },
+    sector: { es: 'Odontología · Sincelejo', en: 'Dental care · Sincelejo' },
   },
 ] as const;
 
