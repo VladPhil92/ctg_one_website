@@ -187,7 +187,7 @@ end $$;
 -- One globally unique provider/program/evidence identity for *all* operations.
 create function ctg_financial_test.settle_card(p_owner uuid,p_hold uuid,p_action text,
     p_amount bigint,p_provider text,p_program text,p_evidence text,p_original_event uuid default null)
-returns uuid language plpgsql set search_path = '' as $
+returns uuid language plpgsql set search_path = '' as $$
 declare
   w public.wallets%rowtype; h ctg_financial_test.holds%rowtype; prior ctg_financial_test.events%rowtype;
   original ctg_financial_test.events%rowtype;
@@ -198,15 +198,9 @@ declare
 begin
   if p_action is null or p_action not in ('partial_capture','remainder_release','refund')
       or p_amount is null or p_amount<=0
-      or p_provider is null or p_provider !~ '^[a-z0-9_-]{1,64} ctg_financial_test from public, anon, authenticated, service_role;
-commit;
-
-      or p_program is null or p_program !~ '^[a-z0-9_-]{1,64} ctg_financial_test from public, anon, authenticated, service_role;
-commit;
-
-      or p_evidence is null or p_evidence !~ '^[a-z0-9_.:-]{1,128} ctg_financial_test from public, anon, authenticated, service_role;
-commit;
-
+      or p_provider is null or p_provider !~ '^[a-z0-9_-]{1,64}$'
+      or p_program is null or p_program !~ '^[a-z0-9_-]{1,64}$'
+      or p_evidence is null or p_evidence !~ '^[a-z0-9_.:-]{1,128}$'
       or ((p_action='refund') <> (p_original_event is not null)) then
     raise exception 'SETTLEMENT_INVALID';
   end if;
@@ -299,7 +293,7 @@ commit;
     raise exception 'SETTLEMENT_POSTING_MISMATCH';
   end if;
   return e_id;
-end $;
+end $$;
 
 revoke all on all functions in schema ctg_financial_test from public, anon, authenticated, service_role;
 commit;
