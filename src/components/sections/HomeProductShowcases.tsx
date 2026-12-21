@@ -71,10 +71,7 @@ export const HomeProductShowcases: React.FC = () => {
       <Container size="large" className="relative z-10">
         <motion.div {...reveal} className="mb-10 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d6ae56]">
-              {es ? 'Empieza por lo que necesitas' : 'Start with what you need'}
-            </span>
-            <h2 id="featured-products-title" className="mt-4 font-outfit text-3xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
+            <h2 id="featured-products-title" className="font-outfit text-3xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
               {es ? 'Una cuenta que conecta experiencias distintas.' : 'One account connecting different experiences.'}
             </h2>
           </div>

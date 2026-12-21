@@ -14,11 +14,8 @@ export function PrivateFinancingSection() {
       className="border-y border-white/10 bg-[#0b1015] py-16 text-white sm:py-20">
       <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-12">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e3b653]">
+          <h2 id="private-financing-title" className="font-outfit text-3xl font-semibold leading-tight sm:text-5xl">
             {es ? 'Financiamiento privado' : 'Private financing'}
-          </p>
-          <h2 id="private-financing-title" className="mt-4 font-outfit text-3xl font-semibold leading-tight sm:text-5xl">
-            {es ? 'Conoce la propuesta de financiamiento' : 'Explore the financing proposal'}
           </h2>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
             {es

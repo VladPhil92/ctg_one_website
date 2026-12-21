@@ -127,12 +127,7 @@ export const EcosystemDirectorySection: React.FC<{ mode?: EcosystemDirectoryMode
         <FadeInSection>
           <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
             <div className="max-w-3xl">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d6ae56]">
-                {isFullDirectory
-                  ? (es ? 'Servicios y plataformas' : 'Services and platforms')
-                  : (es ? 'Más de CTG One' : 'More from CTG One')}
-              </span>
-              <h2 id="ecosystem-directory-title" className="mt-4 font-outfit text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
+              <h2 id="ecosystem-directory-title" className="font-outfit text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
                 {isFullDirectory
                   ? (es ? 'Todo el ecosistema, con su estado real.' : 'The full ecosystem, with its real status.')
                   : (es ? 'Entra a lo que ya puedes usar.' : 'Enter what you can use today.')}
@@ -146,11 +141,7 @@ export const EcosystemDirectorySection: React.FC<{ mode?: EcosystemDirectoryMode
                       ? 'Wallet, inversión, gastronomía, conocimiento y educación: accesos directos al resto del ecosistema.'
                       : 'Wallet, investment, food, knowledge and education: direct access to the rest of the ecosystem.')}
               </p>
-              {!isFullDirectory && (
-                <h3 className="mt-6 font-outfit text-lg font-semibold tracking-[-0.02em] text-white/72 sm:text-xl">
-                  {es ? 'Una cuenta. Una Wallet. Menos fricción.' : 'One account. One Wallet. Less friction.'}
-                </h3>
-              )}
+
             </div>
             {!isFullDirectory && (
               <Link href="/ecosystem" className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#f1c75b] transition hover:text-white">

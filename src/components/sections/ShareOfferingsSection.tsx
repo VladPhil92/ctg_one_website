@@ -54,13 +54,10 @@ export function ShareOfferingsSection() {
 
   return (
     <section id="oportunidades-societarias" aria-labelledby="share-opportunities-title"
-      className="overflow-hidden border-b border-white/10 bg-[#0b1015] py-14 text-white sm:py-20">
+      className="overflow-hidden bg-[#0b1015] py-14 text-white sm:py-20">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#e3b653]">
-              {es ? 'Participación empresarial' : 'Business participation'}
-            </p>
             <h2 id="share-opportunities-title" className="font-outfit text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
               {es ? 'Hazte socio de nuestros negocios' : 'Explore business ownership'}
             </h2>
