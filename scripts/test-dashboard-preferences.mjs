@@ -9,7 +9,12 @@ assert.equal(isDashboardPreferences(valid), true);
 for (const value of [null, [], {}, { ...valid, locale: 'fr' }, { ...valid, version: 2 }, { ...valid, density: 'bad' }, { ...valid, notificationPreview: 'false' }, { ...valid, role: 'admin' }]) {
   assert.equal(isDashboardPreferences(value), false);
 }
-assert.deepEqual(readDashboardPreferences({ dashboard_preferences: valid, role: 'user' }), valid);
+assert.deepEqual(readDashboardPreferences({ dashboard_preferences: valid, role: 'user' }), { ...valid, emailInterestNotices: true });
+const withEmail = { ...valid, emailInterestNotices: false };
+assert.equal(isDashboardPreferences(withEmail), true);
+assert.equal(isDashboardPreferences({ ...valid, emailInterestNotices: 'no' }), false);
+assert.deepEqual(readDashboardPreferences({ dashboard_preferences: withEmail }), withEmail);
+assert.equal(defaults.emailInterestNotices, true);
 assert.deepEqual(readDashboardPreferences({ dashboard_preferences: { role: 'admin' } }), defaults);
 assert.notEqual(readDashboardPreferences(null), defaults);
 console.log('Dashboard preferences contracts passed');

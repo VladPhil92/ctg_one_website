@@ -22,4 +22,6 @@ need(worker, 'process.exit(1)', 'worker');
 assert.ok(worker.indexOf("RESEND_API_KEY and INTEREST_EMAIL_FROM") < worker.indexOf("claim_investment_interest_emails"), 'worker must fail closed before claiming');
 need(worker, "'Idempotency-Key'", 'worker');
 assert.ok(!/user_note|internal_note|message:/.test(worker), 'email must not include notes');
+need(worker, "emailInterestNotices === false", 'worker');
+assert.ok(worker.indexOf('emailInterestNotices === false') < worker.indexOf("fetch('https://api.resend.com"), 'opt-out must be checked before calling the provider');
 console.log('investment interest email invariants passed');

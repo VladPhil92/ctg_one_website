@@ -25,3 +25,5 @@ Registro auditable de expresiones de interés en las modalidades del dashboard d
 ## Email notices (migration 0174)
 
 A visible admin status change enqueues one row in `investment_interest_email_outbox` (unique per event). `scripts/send-interest-emails.mjs` is an on-demand, service-role worker that leases rows and sends a generic notice through Resend; it carries no notes or amounts. It exits without claiming anything unless `RESEND_API_KEY` and `INTEREST_EMAIL_FROM` are set. Retries back off 5 minutes; after 5 attempts a row becomes `FAILED`. No scheduler is wired yet: run the worker manually or add a cron after the first verified send.
+
+Users can opt out in `/dashboard/preferencias` (`emailInterestNotices`, stored with the other dashboard preferences; default on). The worker closes an opted-out intent as `SENT` with `provider_message_id = 'skipped:opt-out'` without calling the provider. This preference is presentation-only metadata and never authorizes anything.
