@@ -8,7 +8,11 @@
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "schemaMigration": "0182",
+<<<<<<< HEAD
     "schemaMigrationName": "accelerate_referral_rewards",
+=======
+    "schemaMigrationName": "bitcoin_receive_custody",
+>>>>>>> origin/main
     "schemaMigrationCount": 181,
     "schemaCompatible": true,
     "productionReadinessVerified": false

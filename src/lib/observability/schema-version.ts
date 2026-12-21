@@ -1,5 +1,9 @@
 export const EXPECTED_DATABASE_MIGRATION = '0182' as const;
+<<<<<<< HEAD
 export const EXPECTED_DATABASE_MIGRATION_NAME = 'accelerate_referral_rewards' as const;
+=======
+export const EXPECTED_DATABASE_MIGRATION_NAME = 'bitcoin_receive_custody' as const;
+>>>>>>> origin/main
 export const EXPECTED_DATABASE_MIGRATION_COUNT = 181 as const;
 
 // Wallet Canary V1 depends on migrations through 0091, but it remains compatible

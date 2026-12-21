@@ -1,21 +1,23 @@
--- CTG Accelerate referral rewards (points, shadow-only, OFF by default).
--- Records that a referred person qualified and how many Rewards points the referrer
--- WOULD receive under the current policy. It does NOT credit reward_accounts or
--- reward_ledger_entries, wallets, investments or any money, and it never changes a
--- contract. Crediting the Rewards ledger requires a later migration after the
--- CTG Rewards promotion gates are met (docs/product/CTG_REWARDS_FOUNDATION_V1.md).
--- Reward amounts are configuration, not an approved commercial rate.
+-- CTG Accelerate referral rewards: "acceleration credit" (COP cents), shadow-only, OFF by default.
+-- CTG Accelerate is the official referral system; its rewards are meant to accelerate the
+-- referrer's open contracts (see docs/product/CTG_ACCELERATE_REFERRALS_SPEC.md). CTG Rewards
+-- (CTGO, purchases/usage) is a separate program and is NOT touched here.
+-- This migration only RECORDS that a referred person qualified and how much acceleration
+-- credit the referrer WOULD hold under the current policy. It does NOT apply any credit to
+-- a contract, wallet, investment, maturity or ledger, and it moves no money. Applying credit
+-- to an open contract needs its own migration after legal/contract approval and a funded budget.
+-- Amounts are configuration, not an approved commercial rate. Integer COP cents only.
 
 create table public.ctg_accelerate_reward_policy (
   id boolean primary key default true check (id),
   enabled boolean not null default false,
-  points_per_referral integer not null default 0 check (points_per_referral between 0 and 100000),
+  credit_cents_per_referral bigint not null default 0 check (credit_cents_per_referral between 0 and 100000000),
   max_rewarded_referrals integer not null default 0 check (max_rewarded_referrals between 0 and 1000),
   version integer not null default 1 check (version >= 1),
   updated_by uuid,
   updated_at timestamptz not null default now(),
   constraint ctg_accelerate_policy_enabled_needs_values
-    check (not enabled or (points_per_referral > 0 and max_rewarded_referrals > 0))
+    check (not enabled or (credit_cents_per_referral > 0 and max_rewarded_referrals > 0))
 );
 insert into public.ctg_accelerate_reward_policy (id) values (true);
 
@@ -23,7 +25,7 @@ create table public.ctg_accelerate_reward_events (
   id uuid primary key default gen_random_uuid(),
   referrer_user_id uuid not null references auth.users(id) on delete cascade,
   referred_user_id uuid not null unique references auth.users(id) on delete cascade,
-  points integer not null check (points > 0),
+  credit_cents bigint not null check (credit_cents > 0),
   policy_version integer not null,
   status text not null default 'ELIGIBLE' check (status in ('ELIGIBLE', 'REVERSED')),
   reversal_reason text check (reversal_reason is null or char_length(reversal_reason) <= 240),
@@ -47,7 +49,7 @@ begin
     raise exception 'referral reward events are append-only; reverse instead of deleting';
   end if;
   if new.referrer_user_id <> old.referrer_user_id or new.referred_user_id <> old.referred_user_id
-     or new.points <> old.points or new.policy_version <> old.policy_version or new.created_at <> old.created_at then
+     or new.credit_cents <> old.credit_cents or new.policy_version <> old.policy_version or new.created_at <> old.created_at then
     raise exception 'referral reward facts are immutable';
   end if;
   if old.status = 'REVERSED' and new.status <> 'REVERSED' then
@@ -89,7 +91,7 @@ declare
   v_inserted integer := 0;
 begin
   select * into v_policy from public.ctg_accelerate_reward_policy where id;
-  if not found or not v_policy.enabled or v_policy.points_per_referral <= 0 then
+  if not found or not v_policy.enabled or v_policy.credit_cents_per_referral <= 0 then
     return 0;
   end if;
   perform pg_advisory_xact_lock(hashtextextended('ctg_accelerate_rewards:' || p_referrer::text, 0));
@@ -114,8 +116,8 @@ begin
      order by a.attributed_at, a.referred_user_id
      limit v_room
   ), ins as (
-    insert into public.ctg_accelerate_reward_events (referrer_user_id, referred_user_id, points, policy_version)
-    select p_referrer, c.referred_user_id, v_policy.points_per_referral, v_policy.version from candidates c
+    insert into public.ctg_accelerate_reward_events (referrer_user_id, referred_user_id, credit_cents, policy_version)
+    select p_referrer, c.referred_user_id, v_policy.credit_cents_per_referral, v_policy.version from candidates c
     on conflict (referred_user_id) do nothing
     returning 1
   )
@@ -135,4 +137,4 @@ revoke all on function public.ctg_accelerate_materialize_rewards_server(uuid) fr
 grant execute on function public.ctg_accelerate_materialize_rewards_server(uuid) to service_role;
 
 comment on table public.ctg_accelerate_reward_events is
-  'Shadow referral reward facts (points the referrer would earn). Not a ledger credit; no balance, money or contract effect.';
+  'Shadow referral acceleration-credit facts (COP cents the referrer would hold). Not applied to any contract or ledger; no balance, money or maturity effect.';

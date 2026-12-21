@@ -19,7 +19,11 @@ assert.match(sql, /status text not null default 'PENDING'/, 'comments default PE
 assert.ok(!/grant[^;]*\b(insert|update|delete)\b[^;]*to authenticated/i.test(sql), 'browsers get no write grant');
 assert.ok(!/grant[^;]*\bdelete\b[^;]*service_role/i.test(sql), 'no hard delete grant');
 assert.match(sql, /status = 'PUBLISHED'/);
+<<<<<<< HEAD
 assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/.exec(schema)?.[1]) >= 181, 'Schema authority must retain 0181 or newer.');
+=======
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 181, 'schema contract covers migration 0181 or later');
+>>>>>>> origin/main
 
 assert.match(admin, /requireSuperAdmin/, 'admin route is superadmin-gated');
 assert.match(admin, /admin_audit_log/, 'admin actions are audited');
