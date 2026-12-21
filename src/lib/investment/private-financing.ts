@@ -15,6 +15,11 @@ export function illustrativeMonthlyAmount(value: number): number | null {
   return isValidFinancingAmount(value) ? Math.round(value * privateFinancing.monthlyRate) : null;
 }
 
+// Integer round-half-up of balance * 3 / 100. Mirrors public._pisao_monthly_interest (migration 0176).
+export function monthlyInterestCOP(balance: number): number {
+  return Math.floor((balance * 3 + 50) / 100);
+}
+
 export function effectiveAnnualRate(monthlyRate: number): number {
   return Math.pow(1 + monthlyRate, 12) - 1;
 }
@@ -33,7 +38,7 @@ export function projectPrivateFinancing(amount: number, term: number) {
   let balance = amount;
   const rows = Array.from({ length: term }, (_, index) => {
     const month = index + 1;
-    const interest = Math.round(balance * privateFinancing.monthlyRate);
+    const interest = monthlyInterestCOP(balance);
     const principal = month < term - 2 ? 0 : month === term ? balance : installment;
     const openingBalance = balance;
     balance -= principal;
