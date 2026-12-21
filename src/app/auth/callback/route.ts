@@ -14,15 +14,16 @@ export async function GET(request: NextRequest) {
   const code = requestUrl.searchParams.get('code');
   const next = safeRedirectPath(requestUrl.searchParams.get('next'), '/dashboard');
 
+  const invalidRecovery = '/recuperar-contrasena?error=invalid_link';
   if (!isSupabaseConfigured || !code) {
-    return NextResponse.redirect(new URL('/iniciar-sesion?error=auth_callback_invalid', origin));
+    return NextResponse.redirect(new URL(next === '/restablecer-contrasena' ? invalidRecovery : '/iniciar-sesion?error=auth_callback_invalid', origin));
   }
 
   const supabase = await createClient();
   const { data: exchange, error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
-    return NextResponse.redirect(new URL('/iniciar-sesion?error=auth_callback_failed', origin));
+    return NextResponse.redirect(new URL(next === '/restablecer-contrasena' ? invalidRecovery : '/iniciar-sesion?error=auth_callback_failed', origin));
   }
 
   const { data: { user } } = await supabase.auth.getUser();
