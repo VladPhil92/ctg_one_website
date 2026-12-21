@@ -47,7 +47,10 @@ const [
 
 // SSR / PKCE lifecycle and redirect confinement.
 assert.ok(registerPage.includes('/auth/callback?next=/dashboard'), 'Signup confirmation must return through the SSR auth callback.');
-assert.ok(callbackRoute.includes('exchangeCodeForSession(code)'), 'Auth callback must exchange the PKCE code for a cookie-backed session.');
+assert.ok(callbackRoute.includes('exchangeCodeForSession(code as string)'), 'Auth callback must exchange the PKCE code for a cookie-backed session.');
+assert.ok(callbackRoute.includes("verifyOtp({ type: 'recovery', token_hash: tokenHash })"), 'Auth callback must support cross-device recovery links via token_hash verifyOtp.');
+assert.ok(callbackRoute.includes("isRecoveryNext && otpType === 'recovery'"), 'token_hash verification must be limited to the recovery flow.');
+assert.ok(callbackRoute.includes('/recuperar-contrasena?error=invalid_link'), 'Failed recovery links must return to the recovery form.');
 assert.ok(callbackRoute.includes('safeRedirectPath'), 'Auth callback must reject external/protocol-relative redirect targets via the shared safeRedirectPath guard.');
 assert.ok(loginPage.includes('/recuperar-contrasena'), 'Login must expose password recovery.');
 assert.ok(recoveryPage.includes('resetPasswordForEmail'), 'Password recovery must request a Supabase reset email.');
