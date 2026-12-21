@@ -84,7 +84,7 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     for (const englishFallback of [
       'Multi-service portal · One account',
       'Invest in businesses from CTG One.',
-      'We develop brands and businesses in dining, beverages, hospitality and technology. With one account, explore their investment opportunities and services.',
+      'We develop brands and businesses in dining, beverages, hospitality and technology. With one account, explore the investment opportunities and services.',
       'One ecosystem. More opportunities.',
       'Start with what you need',
       'One account connecting different experiences.',

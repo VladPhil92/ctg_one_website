@@ -37,8 +37,8 @@ export const HeroSection: React.FC = () => {
   const aiStatus = getPublicProofStatus(getCapabilityProof('ai-layer'));
 
   const description = es
-    ? 'Desarrollamos marcas y negocios en gastronomía, bebidas, hospitalidad y tecnología. Con una cuenta, explora sus oportunidades de inversión y servicios.'
-    : 'We develop brands and businesses in dining, beverages, hospitality and technology. With one account, explore their investment opportunities and services.';
+    ? 'Desarrollamos marcas y negocios en gastronomía, bebidas, hospitalidad y tecnología. Con una cuenta, explora las oportunidades de inversión y servicios.'
+    : 'We develop brands and businesses in dining, beverages, hospitality and technology. With one account, explore the investment opportunities and services.';
 
   return (
     <section

@@ -28,8 +28,8 @@ const GOLD_LIGHT = '#f1c75b';
 const BLUE = '#248cff';
 const CENTER = 260;
 const NODE_RADIUS = 194;
-const ENERGY_RAYS = 12;
-const ENERGY_SPARKS = 8;
+const ENERGY_RAYS = 16;
+const ENERGY_SPARKS = 12;
 
 const units: BusinessUnit[] = [
   { id: 'ai', en: 'AI Strategy', es: 'Estrategia de IA', icon: BrainCircuit, href: '/ecosystem/process/ai' },
@@ -52,7 +52,7 @@ const getNodePosition = (index: number, total: number) => {
 
 const getEnergySparkPosition = (index: number, total: number) => {
   const angle = (index / total) * Math.PI * 2 - Math.PI / 2;
-  const radius = index % 2 === 0 ? 78 : 88;
+  const radius = index % 2 === 0 ? 80 : 94;
   return {
     x: CENTER + radius * Math.cos(angle),
     y: CENTER + radius * Math.sin(angle),
@@ -110,8 +110,8 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
             <stop offset="100%" stopColor={GOLD} stopOpacity="0" />
           </radialGradient>
           <radialGradient id="coreEnergyGlow">
-            <stop offset="0%" stopColor={GOLD_LIGHT} stopOpacity="0.3" />
-            <stop offset="46%" stopColor={GOLD} stopOpacity="0.12" />
+            <stop offset="0%" stopColor={GOLD_LIGHT} stopOpacity="0.55" />
+            <stop offset="46%" stopColor={GOLD} stopOpacity="0.22" />
             <stop offset="100%" stopColor={GOLD} stopOpacity="0" />
           </radialGradient>
           <linearGradient id="networkLine" x1="0" y1="0" x2="1" y2="1">
@@ -121,13 +121,25 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
           </linearGradient>
           <linearGradient id="coreEnergyRay" x1="0" y1="1" x2="0" y2="0">
             <stop offset="0%" stopColor={GOLD} stopOpacity="0.2" />
-            <stop offset="58%" stopColor={GOLD_LIGHT} stopOpacity="0.95" />
+            <stop offset="58%" stopColor={GOLD_LIGHT} stopOpacity="1" />
             <stop offset="100%" stopColor="#fff2b2" stopOpacity="0.08" />
           </linearGradient>
+          <radialGradient id="nodeFill" cx="50%" cy="38%" r="75%">
+            <stop offset="0%" stopColor="#3a2d12" stopOpacity="0.98" />
+            <stop offset="60%" stopColor="#120e07" stopOpacity="0.98" />
+            <stop offset="100%" stopColor="#04080d" stopOpacity="1" />
+          </radialGradient>
           <filter id="softGoldGlow" x="-100%" y="-100%" width="300%" height="300%">
             <feGaussianBlur stdDeviation="4" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="nodeGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
@@ -166,8 +178,8 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
                 x2={pos.x}
                 y2={pos.y}
                 stroke={active ? GOLD_LIGHT : 'url(#networkLine)'}
-                strokeOpacity={active ? 0.9 : 0.48}
-                strokeWidth={active ? 1.25 : 0.75}
+                strokeOpacity={active ? 0.95 : 0.7}
+                strokeWidth={active ? 1.6 : 1.1}
                 filter={active ? 'url(#softGoldGlow)' : undefined}
                 className={styles.ecosystemConnection}
                 style={{ animationDelay: `${index * -0.38}s` }}
@@ -178,8 +190,8 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
                 x2={pos.x}
                 y2={pos.y}
                 stroke={GOLD_LIGHT}
-                strokeOpacity={active ? 0.96 : 0.72}
-                strokeWidth={active ? 1.8 : 1.35}
+                strokeOpacity={1}
+                strokeWidth={active ? 3 : 2.4}
                 strokeLinecap="round"
                 className={styles.ecosystemEnergyOutbound}
                 style={{ animationDelay: `${index * -0.24}s` }}
@@ -190,8 +202,8 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
                 x2={CENTER}
                 y2={CENTER}
                 stroke={BLUE}
-                strokeOpacity={active ? 0.7 : 0.38}
-                strokeWidth={active ? 1.35 : 0.95}
+                strokeOpacity={active ? 0.85 : 0.55}
+                strokeWidth={active ? 1.8 : 1.3}
                 strokeLinecap="round"
                 className={styles.ecosystemEnergyReturn}
                 style={{ animationDelay: `${index * -0.24 - 1.1}s` }}
@@ -232,11 +244,11 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
                 <circle
                   cx={pos.x}
                   cy={pos.y}
-                  r="40"
+                  r="46"
                   fill="none"
                   stroke={GOLD_LIGHT}
-                  strokeOpacity="0.14"
-                  strokeWidth="0.9"
+                  strokeOpacity="0.3"
+                  strokeWidth="1.1"
                   className={styles.ecosystemNodeReceive}
                   style={{ animationDelay: `${index * -0.24}s` }}
                 />
@@ -244,10 +256,10 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
                   <circle
                     cx={pos.x}
                     cy={pos.y}
-                    r="42"
-                    fill="rgba(214,174,86,.03)"
+                    r="46"
+                    fill="rgba(214,174,86,.08)"
                     stroke={GOLD_LIGHT}
-                    strokeOpacity="0.35"
+                    strokeOpacity="0.6"
                     strokeWidth="1"
                     filter="url(#softGoldGlow)"
                   />
@@ -255,23 +267,41 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
                 <circle
                   cx={pos.x}
                   cy={pos.y}
-                  r="34"
-                  fill="rgba(4,8,13,0.97)"
-                  stroke={active ? GOLD_LIGHT : GOLD}
-                  strokeOpacity={active ? 0.98 : 0.6}
-                  strokeWidth={active ? 1.35 : 0.9}
+                  r="36"
+                  fill="none"
+                  stroke={GOLD_LIGHT}
+                  strokeOpacity="0.55"
+                  strokeWidth="2.5"
+                  strokeDasharray="1.5 5"
+                  strokeLinecap="round"
+                  className={styles.ecosystemNodeBezel}
                 />
-                <foreignObject x={pos.x - 14} y={pos.y - 14} width="28" height="28">
-                  <div className="flex h-7 w-7 items-center justify-center">
-                    <Icon size={20} color={active ? GOLD_LIGHT : GOLD} strokeWidth={active ? 1.75 : 1.4} />
+                <circle
+                  cx={pos.x}
+                  cy={pos.y}
+                  r="38"
+                  fill="url(#nodeFill)"
+                  stroke={active ? GOLD_LIGHT : GOLD}
+                  strokeOpacity={active ? 1 : 0.95}
+                  strokeWidth={active ? 2 : 1.6}
+                  filter="url(#nodeGlow)"
+                />
+                <foreignObject x={pos.x - 18} y={pos.y - 18} width="36" height="36">
+                  <div className="flex h-9 w-9 items-center justify-center">
+                    <Icon
+                      size={28}
+                      color={active ? '#fff2b2' : GOLD_LIGHT}
+                      strokeWidth={active ? 2 : 1.8}
+                      style={{ filter: 'drop-shadow(0 0 4px rgba(241,199,91,.65))' }}
+                    />
                   </div>
                 </foreignObject>
                 <text
                   x={pos.x}
-                  y={pos.y + 53}
+                  y={pos.y + 60}
                   textAnchor="middle"
                   fill={active ? GOLD_LIGHT : '#d5d0c7'}
-                  fontSize="12.5"
+                  fontSize="13"
                   fontWeight="600"
                   fontFamily="DM Sans, sans-serif"
                   letterSpacing="0.012em"
@@ -287,7 +317,7 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
           <circle
             cx={CENTER}
             cy={CENTER}
-            r="70"
+            r="96"
             fill="url(#coreEnergyGlow)"
             className={styles.coreEnergyGlow}
           />
@@ -299,7 +329,7 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
               r="64"
               fill="none"
               stroke={GOLD_LIGHT}
-              strokeWidth="0.9"
+              strokeWidth="1.8"
               className={styles.coreEnergyRing}
               style={{ animationDelay: `${ring * 0.72}s` }}
             />
@@ -310,9 +340,9 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
               x1={CENTER}
               y1={CENTER - 56}
               x2={CENTER}
-              y2={CENTER - 112}
+              y2={CENTER - 132}
               stroke="url(#coreEnergyRay)"
-              strokeWidth="1.45"
+              strokeWidth="2.4"
               strokeLinecap="round"
               transform={`rotate(${index * (360 / ENERGY_RAYS)} ${CENTER} ${CENTER})`}
               className={styles.coreEnergyRay}
@@ -326,7 +356,7 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
                 key={`energy-spark-${index}`}
                 cx={spark.x}
                 cy={spark.y}
-                r={index % 2 === 0 ? 2.1 : 1.55}
+                r={index % 2 === 0 ? 3 : 2.2}
                 fill={index % 3 === 0 ? '#fff2b2' : GOLD_LIGHT}
                 className={styles.coreEnergySpark}
                 style={{ animationDelay: `${index * -0.19}s` }}
