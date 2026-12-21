@@ -95,4 +95,8 @@ need(adminRoute, "sameOrigin(request)", 'admin route');
 need(adminRoute, "CONTRACT_INCOMPLETE", 'admin route cannot enable an incomplete contract');
 need(read('src/app/api/admin/pisao-loans/[id]/proof/route.ts'), 'createSignedUrl(loan.proof_storage_path, 120)', 'admin proof');
 assert.ok(!/NEXT_PUBLIC_.*SERVICE|service_role/i.test(read('src/components/dashboard/PisaoLoanFlow.tsx')), 'browser code never references service role');
+need(read('src/lib/supabase/middleware.ts'), "{ prefix:'/admin/inversion/mutuos', roles:['SUPER_ADMIN'] }", 'middleware route guard');
+const adminHome = read('src/app/admin/page.tsx');
+need(adminHome, 'href="/admin/inversion/mutuos"', 'Command Center button');
+need(adminHome, "isSuperAdmin && process.env.SUPABASE_SERVICE_ROLE_KEY", 'Command Center count is SUPER_ADMIN only');
 console.log('PISÁO mutuo loans invariants: PASS');
