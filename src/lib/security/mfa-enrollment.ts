@@ -63,7 +63,7 @@ export async function enrollTotpFactor(mfa: MfaEnrollClient, label: string, now 
 export function mfaVerifyErrorMessage(error: unknown): string {
   const code = typeof error === 'object' && error !== null ? String((error as { code?: unknown }).code ?? '') : '';
   if (code === 'mfa_verification_failed') {
-    return 'El código no coincide. Usa el código vigente de tu autenticador y verifica que la hora de tu teléfono esté en automático.';
+    return 'El código no coincide. Usa el código vigente de tu autenticador y verifica que la hora de tu teléfono esté en automático. Si tu aplicación tiene varias entradas de CTG One de intentos anteriores, elimínalas y usa solo la del QR actual (o genera un QR nuevo).';
   }
   if (code === 'mfa_challenge_expired' || code === 'mfa_factor_not_found') {
     return 'El intento de configuración venció. Pulsa «Configurar autenticador» para generar un QR nuevo.';
