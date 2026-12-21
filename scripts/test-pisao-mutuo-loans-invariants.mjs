@@ -122,3 +122,22 @@ console.log('PISÁO mutuo loans invariants: PASS');
   if (!comp.includes('groupCopDigits(e.target.value)') || !comp.includes('parseAmountDigits(amount)')) throw new Error('PisaoLoanFlow debe formatear el monto y enviar el valor numérico');
   console.log('Formato de miles de montos verificado.');
 }
+
+// Portafolio del inversor: los mutuos se listan desde pisao_loans, sin tocar el libro de Saldo CTG.
+{
+  const fs = (await import('node:fs'));
+  const overview = fs.readFileSync('src/components/dashboard/PisaoLoansOverview.tsx', 'utf8');
+  const portfolio = fs.readFileSync('src/components/dashboard/DashboardPortfolio.tsx', 'utf8');
+  const flow = fs.readFileSync('src/components/dashboard/PisaoLoanFlow.tsx', 'utf8');
+  if (!portfolio.includes('<PisaoLoansOverview />')) throw new Error('El portafolio debe mostrar los mutuos del usuario');
+  if (!overview.includes('/api/dashboard/pisao-loans')) throw new Error('Los mutuos se leen de la ruta del usuario autenticado');
+  if (/ledger|wallet/i.test(overview.replace('Saldo CTG', ''))) throw new Error('La vista de mutuos no se mezcla con el ledger de Saldo CTG');
+  if (/service_role|SERVICE_ROLE/.test(overview)) throw new Error('El navegador nunca referencia service role');
+  if (/incumpl|mora|moroso|penaliz/i.test(overview)) throw new Error('Sin avisos de incumplimiento en la vista del inversor');
+  if (!flow.includes('href="/dashboard/portafolio"')) throw new Error('El flujo de comprobante termina en el portafolio');
+  const src = overview.match(/export const pesos = [^\n]+/)[0].replace('export const', 'const').replace(/\(value: number\)/, '(value)');
+  const pesos = new Function(`${src}; return pesos;`)();
+  const cases = { 100000: '$100.000', 1000000: '$1.000.000', 100000000: '$100.000.000', 0: '$0' };
+  for (const [i, o] of Object.entries(cases)) if (pesos(Number(i)) !== o) throw new Error(`pesos(${i}) = ${pesos(Number(i))}, esperado ${o}`);
+  console.log('Vista de mutuos en el portafolio verificada.');
+}
