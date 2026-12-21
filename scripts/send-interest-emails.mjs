@@ -26,11 +26,18 @@ if (error) throw error;
 
 let sent = 0;
 let failed = 0;
+let skipped = 0;
 for (const c of claims ?? []) {
   try {
     const { data: u, error: ue } = await client.auth.admin.getUserById(c.recipient_user_id);
     const to = u?.user?.email;
     if (ue || !to) throw new Error('recipient email unavailable');
+    // Opt-out is honored by closing the intent without calling the provider.
+    if (u.user.user_metadata?.dashboard_preferences?.emailInterestNotices === false) {
+      await client.rpc('complete_investment_interest_email', { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: 'skipped:opt-out' });
+      skipped += 1;
+      continue;
+    }
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': `interest-email-${c.id}` },
@@ -49,4 +56,4 @@ for (const c of claims ?? []) {
     await client.rpc('fail_investment_interest_email', { p_id: c.id, p_lease_token: c.lease_token, p_error: String(e?.message ?? e).slice(0, 500), p_retry_after_seconds: 300 });
   }
 }
-console.log(JSON.stringify({ event: 'interest_email_run', claimed: (claims ?? []).length, sent, failed }));
+console.log(JSON.stringify({ event: 'interest_email_run', claimed: (claims ?? []).length, sent, skipped, failed }));
