@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 
 import { StatCard } from '@/components/admin/StatCard';
+import { InvestmentFunnelPanel } from '@/components/admin/InvestmentFunnelPanel';
 import { formatCents } from '@/lib/format';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 
@@ -77,13 +78,16 @@ export default async function AdminOverviewPage() {
   const openLots = Number(snapshot?.funding_open_lots ?? 0);
   // Mutuos PISÁO: comprobantes por validar. Tabla solo de servidor; el conteo se lee aquí tras comprobar SUPER_ADMIN.
   let pendingMutuos = 0;
+  let pendingInterests = 0;
   if (isSuperAdmin && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     try {
       const { count } = await createAdminClient().from('pisao_loans').select('id', { count: 'exact', head: true }).eq('status', 'PAYMENT_SUBMITTED');
       pendingMutuos = count ?? 0;
+      const interests = await createAdminClient().from('investment_interest_requests').select('id', { count: 'exact', head: true }).in('status', ['SUBMITTED', 'IN_REVIEW']);
+      pendingInterests = interests.count ?? 0;
     } catch { pendingMutuos = 0; }
   }
-  const attentionCount = pendingKyc + pendingDeposits + pendingOrders + pendingMutuos;
+  const attentionCount = pendingKyc + pendingDeposits + pendingOrders + pendingMutuos + pendingInterests;
   const generatedAt = snapshot?.generated_at
     ? new Date(snapshot.generated_at).toLocaleString('es-CO', {
         timeZone: 'America/Bogota',
@@ -187,7 +191,7 @@ export default async function AdminOverviewPage() {
           </span>
         </div>
 
-        <div className={`grid gap-3 md:grid-cols-3 ${isSuperAdmin ? 'xl:grid-cols-4' : ''}`}>
+        <div className={`grid gap-3 md:grid-cols-3 ${isSuperAdmin ? 'xl:grid-cols-5' : ''}`}>
           <QueueCard
             href="/admin/kyc"
             icon={<ShieldCheck size={18} />}
@@ -211,6 +215,15 @@ export default async function AdminOverviewPage() {
           />
           {isSuperAdmin ? (
             <QueueCard
+              href="/admin/inversion/solicitudes"
+              icon={<CircleDollarSign size={18} />}
+              label="Solicitudes de inversión"
+              value={pendingInterests}
+              text="Solicitudes nuevas o en revisión que esperan respuesta del equipo."
+            />
+          ) : null}
+          {isSuperAdmin ? (
+            <QueueCard
               href="/admin/inversion/mutuos"
               icon={<CircleDollarSign size={18} />}
               label="Mutuos PISÁO"
@@ -220,6 +233,8 @@ export default async function AdminOverviewPage() {
           ) : null}
         </div>
       </section>
+
+      {isSuperAdmin ? <InvestmentFunnelPanel /> : null}
 
       {isSuperAdmin ? (
         <section>
