@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
-import { formatCOP } from '@/lib/investment/interest-format';
+import { formatCOP, groupCopDigits, parseAmountDigits } from '@/lib/investment/interest-format';
 
 type Loan = {
   id: string; amount_cop: number; term_months: number; status: string; payment_reference: string; accepted_at: string; expires_at: string;
@@ -91,7 +91,7 @@ export default function PisaoLoansAdminPage() {
             <button type="button" onClick={() => void viewProof(l.id)} className="min-h-11 rounded-xl border border-white/25 px-4 text-sm font-semibold">Ver documento</button>
             <p className="mt-2 text-xs text-white/60">Comprobante {l.proof_original_name ?? ''} subido {l.proof_submitted_at ? fmt(l.proof_submitted_at) : ''}. Verifica en tu banco, con la referencia {l.payment_reference}.</p>
             <label className="mt-3 block text-xs text-white/60" htmlFor={`rec-${l.id}`}>Monto que recibiste en tu banco (COP, solo números)</label>
-            <input id={`rec-${l.id}`} inputMode="numeric" value={received[l.id] ?? ''} onChange={e => setReceived(r => ({ ...r, [l.id]: e.target.value }))} className="mt-1 w-full max-w-xs rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
+            <input id={`rec-${l.id}`} inputMode="numeric" autoComplete="off" value={groupCopDigits(received[l.id] ?? '')} onChange={e => setReceived(r => ({ ...r, [l.id]: parseAmountDigits(e.target.value) }))} className="mt-1 w-full max-w-xs rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
             <label className="mt-2 block text-xs text-white/60" htmlFor={`note-${l.id}`}>Nota obligatoria</label>
             <textarea id={`note-${l.id}`} rows={2} maxLength={500} value={notes[l.id] ?? ''} onChange={e => setNotes(n => ({ ...n, [l.id]: e.target.value }))} className="mt-1 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
             <div className="mt-3 flex flex-wrap gap-2">

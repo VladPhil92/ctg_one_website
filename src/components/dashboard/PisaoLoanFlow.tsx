@@ -5,6 +5,8 @@ import { Check, FileSignature, PartyPopper, QrCode, ShieldCheck, Wallet } from '
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
 import { formatCOP } from '@/lib/investment/interest-format';
 import { isFinancingTerm, isValidFinancingAmount, projectPrivateFinancing } from '@/lib/investment/private-financing';
+import { formatCOP, groupCopDigits, parseAmountDigits } from '@/lib/investment/interest-format';
+import { isFinancingTerm, isValidFinancingAmount } from '@/lib/investment/private-financing';
 
 type Loan = {
   id: string; amount_cop: number; term_months: number; status: string; payment_reference: string; accepted_at: string; expires_at: string;
@@ -23,7 +25,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
   const [enabled, setEnabled] = useState(false);
   const [loans, setLoans] = useState<Loan[]>([]);
   const [installments, setInstallments] = useState<Installment[]>([]);
-  const [amount, setAmount] = useState(initialAmount ? String(initialAmount) : '');
+  const [amount, setAmount] = useState(initialAmount ? groupCopDigits(String(initialAmount)) : '');
   const [term, setTerm] = useState<number>(initialTerm && isFinancingTerm(initialTerm) ? initialTerm : 12);
   const [contract, setContract] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
@@ -54,6 +56,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
   const pending = loans.find(l => l.status === 'AWAITING_PAYMENT' || l.status === 'PAYMENT_SUBMITTED');
   const step = contract ? 2 : pending ? (pending.status === 'AWAITING_PAYMENT' ? 3 : 4) : 1;
   const steps = [['Monto y plazo', Wallet], ['Contrato', FileSignature], ['Pago', QrCode], ['Confirmación', ShieldCheck]] as const;
+  const value = Number(parseAmountDigits(amount));
   const selectionValid = isValidFinancingAmount(value) && isFinancingTerm(term);
 
   async function post(accept: boolean) {
@@ -130,6 +133,18 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
         <p className="mt-3 text-xs text-white/65">3% mensual (42,58% efectivo anual) sobre saldo pendiente. Tu capital vuelve en los meses {term - 2}, {term - 1} y {term}. El calendario definitivo consta en el contrato.</p>
       </div>}
       <button type="button" disabled={busy || !selectionValid} onClick={() => void post(false)} className="mt-4 min-h-12 w-full rounded-xl bg-[#e3b653] px-5 text-base font-bold text-[#171207] transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#e3b653]/20 disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto">{busy ? 'Preparando tu contrato…' : 'Continuar al contrato'}</button>
+  return <section className="mt-7 rounded-2xl border border-[#e3b653]/30 bg-[#101315] p-5 sm:p-6" aria-labelledby="pisao-mutuo-title">
+    <h2 id="pisao-mutuo-title" className="font-outfit text-xl font-semibold">Invertir con mutuo a Grupo PISÁO</h2>
+    <p className="mt-2 text-sm leading-6 text-white/70">Firmas el contrato con Grupo PISÁO Food &amp; Drinks S.A.S., pagas al QR de PISÁO y subes el comprobante. Tu inversión solo se activa cuando PISÁO confirma que recibió exactamente el monto. Existe riesgo de incumplimiento.</p>
+    {!enabled && loans.length === 0 && <p className="mt-3 rounded-xl border border-white/10 p-3 text-sm text-white/70">La inversión en línea con contrato digital aún no está habilitada. Mientras tanto puedes consultar las condiciones por correo.</p>}
+    {error && <p role="alert" className="mt-3 rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{error}</p>}
+    {enabled && !contract && <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <label className="text-sm text-white/70">Monto (COP)
+        <input inputMode="numeric" autoComplete="off" placeholder="10'000.000" value={amount} onChange={e => setAmount(groupCopDigits(e.target.value))} className="mt-1 min-h-11 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 text-white" /></label>
+      <label className="text-sm text-white/70">Plazo
+        <select value={term} onChange={e => setTerm(Number(e.target.value))} className="mt-1 min-h-11 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 text-white">
+          {[12, 24, 36].map(t => <option key={t} value={t}>{t} meses</option>)}</select></label>
+      <button type="button" disabled={busy || !selectionValid} onClick={() => void post(false)} className="min-h-11 self-end rounded-xl bg-[#e3b653] px-5 text-sm font-bold text-[#171207] disabled:opacity-50">Continuar</button>
     </div>}
     {contract && <div className="mutuo-rise mt-5">
       <p className="text-sm font-semibold">Paso 2 · Lee y firma tu contrato por {formatCOP(value)} a {term} meses</p>
