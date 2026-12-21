@@ -39,6 +39,10 @@ financial/signing client  veterinary domain    civic participation
 | VÉRTICE domain authority | VÉRTICE backend / PostgreSQL | VÉRTICE web + mobile | Civic workflows, governance ledger, authority roles and civic identity assurance remain VÉRTICE-owned; CTG One federation is not civic identity assurance |
 | Public maturity/evidence | CTG One technology proof + runtime health | Corporate web | A screen or dependency does not imply LIVE |
 
+## Financial integration extension
+
+The additive, read-only `ctg-financial-integration-v1` extension of Wallet Overview V2 shares owner-scoped PISÁO summaries and card waitlist status. It cannot promote new rails, credit funds or change the available COP authority. See [CTG Financial Integration Master Plan](CTG_FINANCIAL_INTEGRATION_MASTER_PLAN.md) for the paired release order and gates.
+
 ## Capability rule
 
 A product capability must have an explicit runtime state. Recommended states:
