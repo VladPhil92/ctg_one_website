@@ -50,7 +50,7 @@ for (const header of ['X-Content-Type-Options','X-Frame-Options','Referrer-Polic
 assert.ok(health.includes("'Cache-Control': 'no-store, max-age=0'"), 'Health responses must not be cached.');
 assert.ok(!health.includes('SUPABASE_SERVICE_ROLE_KEY'), 'Health endpoint must never expose or inspect the Supabase service-role secret.');
 assert.ok(render.includes('healthCheckPath: /api/health'), 'Render must use the application health endpoint.');
-assert.ok(render.includes('autoDeployTrigger: checksPass'), 'Render must wait for repository checks before deployment.');
+assert.ok(render.includes('autoDeployTrigger: commit'), 'Render must deploy merged commits without waiting on scheduled canaries.');
 assert.ok(
   render.includes('buildCommand: npm ci && node scripts/verify-production-schema-gate.mjs && npm run build'),
   'Render must install dependencies, prove production schema readiness, and only then perform the production build.'

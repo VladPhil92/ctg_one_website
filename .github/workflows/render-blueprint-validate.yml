@@ -60,7 +60,7 @@ jobs:
             "buildCommand" => "npm ci && node scripts/verify-production-schema-gate.mjs && npm run build",
             "startCommand" => "npm run start",
             "healthCheckPath" => "/api/health",
-            "autoDeployTrigger" => "checksPass"
+            "autoDeployTrigger" => "commit"
           }
 
           expected.each do |key, value|
