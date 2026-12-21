@@ -58,7 +58,7 @@ export default async function CommercialFichePage({ params, searchParams }: { pa
         <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
           <h2 className="flex items-center gap-2 font-outfit text-xl font-semibold"><ShieldCheck size={20} className="text-[#e3b653]" /> Condiciones y riesgos</h2>
           <p className="mt-3 text-sm leading-6 text-white/70">{fiche.details}</p>
-          {modalidad === 'financiamiento' && <p className="mt-3 text-sm leading-6 text-amber-200">Disponibilidad sujeta a revisión jurídica y contractual. Esta ficha no recibe depósitos ni garantiza rendimientos.</p>}
+          {modalidad === 'financiamiento' && <p className="mt-3 text-sm leading-6 text-amber-200">Disponibilidad sujeta a revisión jurídica y contractual. Esta ficha no garantiza rendimientos y la plataforma no recibe ni administra los fondos del mutuo.</p>}
           {modalidad !== 'acciones' && <><a href={inquiry()} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#e3b653] px-5 text-sm font-bold text-[#171207]"><Mail size={17} /> {fiche.action}</a>
           <p className="mt-2 text-xs text-white/55">Se abrirá tu aplicación de correo para enviar la consulta.</p></>}
         </section>
