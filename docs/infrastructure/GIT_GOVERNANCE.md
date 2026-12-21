@@ -4,7 +4,7 @@
 
 All production changes must follow:
 
-`feature/fix branch → pull request → CI green → merge to main → Render checksPass deploy`
+`feature/fix branch → pull request → CI green → merge to main → Render deploys the merged commit`
 
 Direct pushes to `main` are not an approved delivery path.
 
@@ -22,7 +22,7 @@ The repository should configure `main` with the following GitHub branch protecti
 - Block branch deletion.
 - Apply rules to administrators where operationally acceptable.
 
-The connected GitHub integration used by ChatGPT does not currently have permission to mutate branch-protection settings. Until the native ruleset is enabled in GitHub, CI provides a compensating control: every push to `main` must be associated with a merged pull request or the CI check fails. Render is configured with `autoDeployTrigger: checksPass`, so an unapproved direct push must not auto-deploy.
+The connected GitHub integration used by ChatGPT does not currently have permission to mutate branch-protection settings. Until the native ruleset is enabled in GitHub, CI provides a compensating control: every push to `main` must be associated with a merged pull request or the CI check fails. Render is configured with `autoDeployTrigger: commit`: the gate is CI on the pull request, not a check on the deployed commit. `checksPass` was abandoned on 2026-12-21 because scheduled canaries (Nvet connectivity, Privy registry) attach to the head commit of `main` and, when red or pending, kept Render from ever deploying merged work. Enable the native branch ruleset above so direct pushes cannot reach `main`.
 
 ## Migration governance
 

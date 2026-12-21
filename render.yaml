@@ -9,7 +9,7 @@ services:
     buildCommand: npm ci && node scripts/verify-production-schema-gate.mjs && npm run build
     startCommand: npm run start
     healthCheckPath: /api/health
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: commit
     domains:
       - worldmakers.ctgone.com
       - valderramalearnigncenter.ctgone.com
