@@ -3,7 +3,7 @@ import { createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/s
 import { readPisaoPortfolio } from '@/lib/account/pisao-portfolio-server';
 import { WALLET_V2_BALANCE_AUTHORITY } from '@/lib/wallet/domain';
 import {
-  mergeFinancialActivity, safeNonnegativeCents, sumCommittedCapital,
+  buildCopAccountRead, mergeFinancialActivity, safeNonnegativeCents, sumCommittedCapital,
   type DashboardFinancialActivity, type DashboardFinancialSnapshot,
 } from '@/lib/account/financial-snapshot';
 
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
       allocations(),
       supabase.from('wallet_ledger_activity_v2')
         .select('id,user_id,event_type,status,currency,amount_cents,direction,occurred_at')
-        .eq('user_id', userId).eq('status', 'posted')
+        .eq('user_id', userId).eq('status', 'posted').eq('currency', 'COP')
         .order('occurred_at', { ascending: false }).order('id', { ascending: false }).limit(5),
       supabase.from('investment_ledger_entries')
         .select('id,participant_user_id,amount_cents,created_at')
@@ -72,6 +72,10 @@ export async function GET(request: Request) {
           row.journal_posting_enabled === true && /^[A-Z]{3}$/.test(row.currency) && cents !== null) {
         snapshot.wallet = { state: 'ready', data: { currency: row.currency, availableCents: cents } };
       }
+    }
+    if (snapshot.wallet.state === 'ready' && snapshot.wallet.data?.currency === 'COP' && !ledger.error) {
+      const copAccount = buildCopAccountRead({ ownerId: userId, asOf: snapshot.asOf, availableCents: snapshot.wallet.data.availableCents }, ledger.data ?? []);
+      if (copAccount) snapshot.copAccount = copAccount;
     }
     const committed = allocationRows ? sumCommittedCapital(allocationRows.map(row => row.capital_committed_cents)) : null;
     if (allocationRows && committed !== null) {

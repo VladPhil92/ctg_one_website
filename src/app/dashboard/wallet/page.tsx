@@ -25,6 +25,7 @@ import {
 import Link from 'next/link';
 
 import { useWalletOverview } from '@/hooks/useWalletOverview';
+import { CopAccountReadPanel } from '@/components/dashboard/CopAccountReadPanel';
 import { DashboardServiceMaturity } from '@/components/dashboard/DashboardServiceMaturity';
 
 function activityLabel(item: WalletOverviewActivityItem) {
@@ -124,6 +125,7 @@ export default function WalletDashboardPage() {
                 {overview ? formatCents(overview.balance.availableBalanceCents, overview.balance.currency) : '—'}
               </p>
               <p className="text-[10px] text-white/30 mt-3">Autoridad: {overview?.balance.authority ?? 'sin confirmar'}</p>
+              <CopAccountReadPanel account={overview?.copAccount} />
             </article>
 
             <article className="rounded-2xl border border-white/10 bg-white/[.025] p-5">

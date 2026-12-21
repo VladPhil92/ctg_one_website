@@ -66,6 +66,8 @@ const loadPure = async path => {
   if (path === 'src/lib/wallet/domain.ts') {
     const dependencyUrl = toModuleUrl(await compilePure('src/lib/wallet/financial-integration.ts'));
     compiled = compiled.replace(/(['"])\.\/financial-integration\1/, JSON.stringify(dependencyUrl));
+    const accountUrl = toModuleUrl(await compilePure('src/lib/account/financial-snapshot.ts'));
+    compiled = compiled.replace(/(['"])\.\.\/account\/financial-snapshot\1/, JSON.stringify(accountUrl));
   }
   return import(toModuleUrl(compiled));
 };
@@ -84,6 +86,10 @@ assert.equal(parseRewardsSummary({ ...rewards, program: { commercialStatus: 'act
 const wallet = { version: WALLET_OVERVIEW_VERSION, user: { id: 'owner' }, balance: { currency: 'COP', availableBalanceCents: 12345, authority: WALLET_V2_BALANCE_AUTHORITY }, identity: null, activity: [], externalAccounts: [], capabilities: { moneyMovement: false, investmentPositions: false } };
 assert.equal(parseWalletOverview(wallet, 'owner').balance.availableBalanceCents, 12345);
 assert.equal(parseWalletOverview(wallet, 'foreign'), null);
+const accountRead = { version: 'ctg-cop-account-read-v1', ownerId: 'owner', asOf: at, authority: 'ctg_ledger_v2',
+  currency: 'COP', availableCents: 12345, reserved: { state: 'not_enabled' }, recentPosted: [] };
+assert.deepEqual(parseWalletOverview({ ...wallet, asOf: at, copAccount: accountRead }, 'owner').copAccount, accountRead);
+assert.equal(parseWalletOverview({ ...wallet, asOf: at, copAccount: { ...accountRead, ownerId: 'foreign' } }, 'owner').copAccount, undefined);
 const malformedExtension = { ...wallet, financialIntegration: { ownerId: 'foreign' } };
 assert.equal(parseWalletOverview(malformedExtension, 'owner').financialIntegration, undefined);
 assert.equal(parseWalletOverview(malformedExtension, 'owner').balance.availableBalanceCents, 12345);

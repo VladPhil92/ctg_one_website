@@ -7,6 +7,7 @@ import {
 import { applyWalletCors, walletCorsPreflight } from '@/lib/wallet/cors';
 import { buildWalletCopTopUpCapability } from '@/lib/wallet/cop-topup-capability';
 import { readPolygonPortfolio } from '@/lib/wallet/polygon-portfolio';
+import { buildCopAccountRead } from '@/lib/account/financial-snapshot';
 import { readPisaoPortfolio } from '@/lib/account/pisao-portfolio-server';
 import { FINANCIAL_INTEGRATION_VERSION, type CardWaitlistSummary, type FinancialIntegration } from '@/lib/wallet/financial-integration';
 import {
@@ -104,8 +105,8 @@ export async function GET(request: Request) {
       .select(
         'id,user_id,event_type,status,currency,amount_cents,direction,source_type,source_id,external_reference,occurred_at,posted_at',
       )
-      .eq('user_id', userId)
-      .order('occurred_at', { ascending: false })
+      .eq('user_id', userId).eq('status', 'posted').eq('currency', 'COP')
+      .order('occurred_at', { ascending: false }).order('id', { ascending: false })
       .limit(ACTIVITY_FETCH_LIMIT),
   ]);
 
@@ -184,9 +185,14 @@ export async function GET(request: Request) {
       blockchain.status === 'available' || blockchain.status === 'degraded';
     const copTopUp = buildWalletCopTopUpCapability(overview.user.kycStatus);
 
+    const copAccount = overview.balance.currency === 'COP'
+      ? buildCopAccountRead({ ownerId: userId, asOf: overview.asOf, availableCents: overview.balance.availableBalanceCents }, ledgerActivityResult.data ?? [])
+      : null;
+
     return noStoreJson(request, {
       ...overview,
       financialIntegration,
+      ...(copAccount ? { copAccount } : {}),
       blockchain,
       ...(copTopUp.action ? { copTopUp: copTopUp.action } : {}),
       capabilities: {

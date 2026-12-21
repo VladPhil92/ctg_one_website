@@ -303,3 +303,38 @@ is merged and all migration/operational checks pass. No production migration,
 provider connection, card issuance, transfer, payout, or new payment gate
 is authorized by this phase. Run the read-only preflight before and after
 approved deployment; production schema gate prevents a runtime ahead of DB.
+
+## Phase 02B.7 — unified authenticated COP account read (2026-12-21)
+
+PRs #667 and #669 merged after required CI passed (including full 0180 clean
+migration tests). This phase does not introduce a migration or claim that
+0180 has been applied to the live database. Production schema and privileges
+still require verified deployment evidence.
+
+Both authenticated GET /api/dashboard/financial and GET /api/wallet/overview
+now emit an optional versioned `copAccount` projection from the established
+canonical COP balance and posted owner journal activity. Only canonical
+COP posted records are selected, with stable descending occurred_at/id
+ordering. The parser checks owner, exact source amount, currency, response
+timestamp, positive safe integer minor units, duplicate IDs, ordering and
+bounded recent activity (five). It refuses unsafe/unknown reserve states or
+numeric reserved amounts: `reserved: { state: 'not_enabled' }` reflects
+that the reserved-funds ledger is not live. Missing/invalid optional
+projection never substitutes a fake zero balance. This is a display-only
+snapshot assembled from separate queries; asOf is not a transaction
+watermark, and the result must never authorize spending.
+
+The virtual branch and web wallet share a compact accessible disclosure
+of confirmed COP movements and reserved-funds status, independent of
+contractual investment amounts, crypto, pending proofs or outstanding
+intents. Original balance, waitlist, financialIntegration read contract and
+disabled money movement flags stay unchanged. Existing external Wallet
+clients can ignore the additive optional field; a separate compatible
+consumer update may adopt it without changing its PIN/session boundary.
+Local pure contract/invariant tests pass; full CI must pass before merge.
+No operator or provider signing keys, production DDL, card authorization,
+funding, payout or transfer capability added.
+
+Next: verify both clients against the same authenticated production
+response after rollout and progress the live reserved-funds design only
+after approved issuer program and custody/settlement contract are known.
