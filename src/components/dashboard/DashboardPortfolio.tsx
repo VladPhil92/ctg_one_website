@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOwnerScopedRead } from '@/hooks/useOwnerScopedRead';
+import { PisaoPortfolioPanel } from './PisaoPortfolioPanel';
 import { PortfolioTracking } from './PortfolioTracking';
 import { ArrowRight, BarChart3, RefreshCw, Search } from 'lucide-react';
 import { parsePortfolioSnapshot, normalizePortfolioSearch } from '@/lib/account/portfolio';
@@ -30,6 +31,7 @@ export function DashboardPortfolio({ ownerId }: { ownerId: string }) {
       <button type="button" onClick={refresh} disabled={!snapshot && !error}
         className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653] disabled:opacity-50"><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>
     </div>
+    <PisaoPortfolioPanel owner={owner} />
     {snapshot && <PortfolioTracking snapshot={snapshot} />}
     {error ? <p role="alert" className="rounded-xl border border-amber-400/30 p-4 text-sm text-amber-200">No fue posible confirmar el portafolio. Usa Actualizar para reintentar.</p>
       : !snapshot ? <p role="status" className="text-sm text-white/65">Consultando participaciones…</p>
@@ -68,6 +70,6 @@ export function DashboardPortfolio({ ownerId }: { ownerId: string }) {
           </article>;
         })}
       </>}
-    <p className="mt-4 text-xs leading-5 text-white/55">El capital corresponde a asignaciones registradas. Los saldos de Wallet y los registros de liquidación se mantienen separados. Otros negocios aparecerán cuando dispongan de una fuente de asignaciones integrada.</p>
+    <p className="mt-4 text-xs leading-5 text-white/55">El capital corresponde a asignaciones registradas. Los saldos de Wallet y los registros de liquidación se mantienen separados. Las inversiones PISÁO se consultan por separado de las participaciones por lotes.</p>
   </section>;
 }

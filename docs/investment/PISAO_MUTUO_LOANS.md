@@ -34,3 +34,10 @@ El abogado de Pablo revisó y aprobó el texto (2026-12-21). Se enciende desde `
 ## Avisos por correo (migración 0177)
 
 Cuando el SUPER_ADMIN confirma el pago, rechaza o marca una cuota como pagada, un trigger encola una intención de correo (`pisao_loan_email_outbox`, una por evento, idempotente). El mismo trabajador `scripts/send-interest-emails.mjs` la envía por Resend: correo genérico que enlaza a `/dashboard/invertir`, sin montos, notas ni calendario. Respeta la preferencia `emailInterestNotices` y falla cerrado sin `RESEND_API_KEY`/`INTEREST_EMAIL_FROM`. Reintenta cada 5 minutos, máximo 5 intentos. El trabajador se ejecuta a mano; no hay programador.
+
+## FP-04: lectura de portafolio y actividad
+- El resumen financiero y el portafolio incorporan mutuos ACTIVE/COMPLETED, cobrados y confirmados; los pendientes quedan excluidos.
+- La consulta es de solo lectura y de alcance del usuario autenticado; nunca modifica el saldo de Wallet.
+- Se distingue capital histórico, capital pendiente, capital devuelto, interés registrado como pagado e interés pendiente de calendario. Los pagos administrativos aparecen en actividad e informe CSV como conceptos separados, sin inferir créditos de Wallet.
+- Un calendario incompleto o datos incoherentes devuelven estado no disponible, no un saldo cero. Límite de seguridad de 500 posiciones por usuario.
+- Validación pendiente en producción con mutuo confirmado de prueba, incluida reconciliación de pago real y evidencias.

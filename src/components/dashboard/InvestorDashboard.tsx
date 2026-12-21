@@ -70,7 +70,9 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   if (!isAuthenticated) return null;
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] || 'Usuario';
   const balance = walletState === 'error' ? 'No disponible' : walletState === 'loading' ? 'Cargando…' : wallet ? formatCents(wallet.availableCents, wallet.currency) : 'Sin Wallet vinculada';
-  const invested = investmentState === 'error' ? 'No disponible' : investmentState === 'loading' ? 'Cargando…' : investment ? formatCents(investment.committedCents, 'COP') : 'No disponible';
+  const financing = snapshot?.privateFinancing?.state === 'ready' ? snapshot.privateFinancing.data : null;
+  const totalInvested = investment && financing ? investment.committedCents + financing.investedCents : null;
+  const invested = investmentState === 'error' ? 'No disponible' : investmentState === 'loading' ? 'Cargando…' : totalInvested !== null && Number.isSafeInteger(totalInvested) ? formatCents(totalInvested, 'COP') : 'No disponible';
   const hasError = [walletState, investmentState, transactionState, education.state].includes('error');
   const contextsLoading = [walletState, investmentState, transactionState, education.state].includes('loading');
   const activation = buildAccountActivationPlan({
@@ -159,7 +161,9 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
               {userId && <DashboardTopupPreview key={userId} userId={userId} />}
             </div>
             <div data-dash-card data-dash-surface data-dash-financial-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
-              <p className="text-sm text-white/65">Capital comprometido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
+              <p className="text-sm text-white/65">Capital invertido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
+              <p className="mt-2 text-xs text-white/65">Lotes: {investment ? formatCents(investment.committedCents, 'COP') : 'No disponible'} · Mutuos: {financing ? formatCents(financing.investedCents, 'COP') : 'No disponible'}</p>
+              {financing && financing.positions.length > 0 && <p className="mt-2 text-xs text-white/65">PISÁO · Capital pendiente: {formatCents(financing.outstandingCents, 'COP')} · Intereses pagados: {formatCents(financing.interestPaidCents, 'COP')}</p>}
               <Link href="/dashboard/portafolio" prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
             </div>
             </div>
