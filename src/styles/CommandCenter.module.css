@@ -187,16 +187,16 @@
 }
 
 .ecosystemEnergyOutbound {
-  stroke-dasharray: 4 58;
-  stroke-dashoffset: 62;
-  filter: drop-shadow(0 0 3px rgba(241, 199, 91, .38));
+  stroke-dasharray: 14 52;
+  stroke-dashoffset: 66;
+  filter: drop-shadow(0 0 6px rgba(241, 199, 91, .9));
   animation: ecosystemOutboundFlow 2.8s linear infinite;
 }
 
 .ecosystemEnergyReturn {
-  stroke-dasharray: 3 64;
-  stroke-dashoffset: 67;
-  filter: drop-shadow(0 0 2px rgba(36, 140, 255, .24));
+  stroke-dasharray: 6 62;
+  stroke-dashoffset: 68;
+  filter: drop-shadow(0 0 4px rgba(36, 140, 255, .6));
   animation: ecosystemReturnFlow 3.25s linear infinite;
 }
 
@@ -215,10 +215,16 @@
   animation: ecosystemNodeFloat 6.4s ease-in-out infinite;
 }
 
+.ecosystemNodeBezel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ecosystemOrbit 24s linear infinite;
+}
+
 .ecosystemNodeReceive {
   transform-box: fill-box;
   transform-origin: center;
-  opacity: .12;
+  opacity: .2;
   animation: ecosystemNodeReceivePulse 2.8s ease-out infinite;
 }
 
@@ -241,7 +247,7 @@
 
 .coreEnergyRay {
   vector-effect: non-scaling-stroke;
-  stroke-dasharray: 7 38;
+  stroke-dasharray: 10 40;
   stroke-dashoffset: 42;
   opacity: 0;
   animation: coreEnergyRayBurst 1.95s linear infinite;
@@ -271,11 +277,11 @@
 }
 
 @keyframes ecosystemOutboundFlow {
-  0% { stroke-dashoffset: 62; opacity: 0; }
-  10% { opacity: .24; }
+  0% { stroke-dashoffset: 66; opacity: 0; }
+  10% { opacity: .5; }
   38% { opacity: 1; }
   78% { opacity: .62; }
-  100% { stroke-dashoffset: -62; opacity: 0; }
+  100% { stroke-dashoffset: -66; opacity: 0; }
 }
 
 @keyframes ecosystemReturnFlow {
@@ -302,26 +308,26 @@
 @keyframes ecosystemNodeReceivePulse {
   0%, 100% { opacity: .08; transform: scale(.9); }
   34% { opacity: .18; transform: scale(.98); }
-  52% { opacity: .68; transform: scale(1.12); }
+  52% { opacity: .95; transform: scale(1.14); }
   72% { opacity: .18; transform: scale(1.24); }
 }
 
 @keyframes coreEnergyGlowPulse {
-  0%, 100% { opacity: .42; transform: scale(.88); }
-  48% { opacity: .9; transform: scale(1.16); }
+  0%, 100% { opacity: .6; transform: scale(.9); }
+  48% { opacity: 1; transform: scale(1.2); }
 }
 
 @keyframes coreEnergyRingBurst {
   0% { opacity: 0; transform: scale(.78); }
-  12% { opacity: .72; }
-  52% { opacity: .3; }
-  100% { opacity: 0; transform: scale(2.08); }
+  12% { opacity: 1; }
+  52% { opacity: .5; }
+  100% { opacity: 0; transform: scale(2.6); }
 }
 
 @keyframes coreEnergyRayBurst {
   0% { opacity: 0; stroke-dashoffset: 42; }
-  16% { opacity: .88; }
-  58% { opacity: .42; }
+  16% { opacity: 1; }
+  58% { opacity: .65; }
   100% { opacity: 0; stroke-dashoffset: -44; }
 }
 
@@ -431,6 +437,7 @@
   .ecosystemEnergyReturn,
   .ecosystemNode,
   .ecosystemNodeReceive,
+  .ecosystemNodeBezel,
   .coreEnergyGlow,
   .coreEnergyRing,
   .coreEnergyRay,
@@ -465,9 +472,9 @@
 }
 .stageNetwork > nav { max-width: 610px; }
 /* Retain the network paths and official mark, soften node chrome only in the home. */
-.stageNetwork .ecosystemNode circle:last-of-type { fill: rgba(15,24,31,.8); stroke-opacity: .35; transition: fill 320ms ease, stroke-opacity 320ms ease; }
+.stageNetwork .ecosystemNode circle:last-of-type { stroke-opacity: .95; transition: fill 320ms ease, stroke-opacity 320ms ease; }
 .stageNetwork .ecosystemNodeLink:hover .ecosystemNode circle:last-of-type,
-.stageNetwork .ecosystemNodeLink:focus-visible .ecosystemNode circle:last-of-type { fill: rgba(60,48,27,.72); stroke-opacity: 1; }
+.stageNetwork .ecosystemNodeLink:focus-visible .ecosystemNode circle:last-of-type { stroke-opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .stageNetwork .ecosystemNode circle:last-of-type { transition: none; } }
 
 .stagePreview {
