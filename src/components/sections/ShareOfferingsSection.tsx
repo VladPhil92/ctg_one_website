@@ -54,7 +54,7 @@ export function ShareOfferingsSection() {
 
   return (
     <section id="oportunidades-societarias" aria-labelledby="share-opportunities-title"
-      className="overflow-hidden bg-[#0b1015] py-14 text-white sm:py-20">
+      className="scroll-mt-32 overflow-hidden bg-[#0b1015] py-14 text-white sm:py-20">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
