@@ -76,9 +76,18 @@ try {
     "select exists(select 1 from pg_stat_activity where application_name='ctg-phase02-b' and wait_event_type='Lock')") === 't',
     'second transaction blocked on a real PostgreSQL lock');
   assert.equal(b.state.result, null, 'second debit must wait for the first transaction lock');
+  // Identical retry while the original is still uncommitted must replay, not fail.
+  const retry = client('ctg-phase02-retry', 'SET ROLE service_role; ' + debit(keyA, 'PHASE02-A', 6000) + ';');
+  retry.p.stdin.end();
+  await until(() => retry.state.result || query(
+    "select exists(select 1 from pg_stat_activity where application_name='ctg-phase02-retry' and wait_event_type='Lock')") === 't',
+    'identical retry blocked on the canonical wallet lock');
+  assert.equal(retry.state.result, null, 'identical retry must wait for the original');
   a.p.stdin.end('COMMIT;\n');
-  await until(() => a.state.result && b.state.result, 'settlement of both transactions');
+  await until(() => a.state.result && b.state.result && retry.state.result, 'settlement of all transactions');
   assert.equal(a.state.result.code, 0, a.state.stderr);
+  assert.equal(retry.state.result.code, 0, retry.state.stderr);
+  assert.equal(JSON.parse(retry.state.stdout.trim()).idempotentReplay, true);
   assert.notEqual(b.state.result.code, 0, 'competing overdraft must fail');
   assert.match(b.state.stderr, /WALLET_COP_INSUFFICIENT_FUNDS/);
   const replay = JSON.parse(query('SET ROLE service_role; ' + debit(keyA, 'PHASE02-A', 6000) + ';'));

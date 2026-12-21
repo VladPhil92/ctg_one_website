@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0183",
-    "schemaMigrationName": "accelerate_referral_rewards",
-    "schemaMigrationCount": 182,
+    "schemaMigration": "0184",
+    "schemaMigrationName": "wallet_consumption_replay_after_lock",
+    "schemaMigrationCount": 183,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

@@ -393,3 +393,14 @@ provider-specific semantics, declined-event operational review, custody and
 settlement agreement, key rotation and live schema still require acceptance.
 The next phase should focus on adapting the control contracts to the
 selected issuer and defining an explicit reviewed live migration strategy.
+
+## Phase 02B.9 — same-key replay under concurrency
+
+`consume_wallet_cop_balance_server` (0086) looked up a replay before taking the
+wallet row lock, so an identical concurrent retry could fail with insufficient
+funds or a unique violation instead of replaying. No double debit was possible.
+Migration 0184 takes the lock first; the isolated CI ledger job now exercises an
+identical retry while the original is uncommitted. No application caller exists
+yet, and no grant, balance or operation gate changes.
+
+Release order: apply the pending 0180–0182 entries first, then 0184, then deploy.
