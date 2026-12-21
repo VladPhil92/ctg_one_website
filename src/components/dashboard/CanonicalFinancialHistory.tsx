@@ -94,7 +94,7 @@ export function CanonicalFinancialHistory({ userId }: { userId: string }) {
               return <li key={item.id} className="flex flex-wrap items-center gap-3 py-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e3b653]/10 text-[#e3b653]"><Icon size={19} aria-hidden="true" /></span>
                 <div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{item.title}</p>
-                  <p className="mt-1 text-xs text-white/65">{item.category === 'wallet' ? 'Mi dinero' : 'Inversiones'} · {directions[item.direction]} · {new Date(item.date).toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}</p>
+                  <p className="mt-1 text-xs text-white/65">{item.category === 'wallet' ? 'Mi dinero' : 'Inversiones'} · {item.id.startsWith('pisao-') ? (item.direction === 'neutral' ? 'Mutuo confirmado' : 'Pago registrado') : directions[item.direction]} · {new Date(item.date).toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}</p>
                 </div>
                 <span className="text-right text-sm font-semibold">{item.direction === 'credit' ? '+ ' : item.direction === 'debit' ? '− ' : ''}{formatCents(item.amountCents, item.currency)} <span className="text-xs text-white/65">{item.currency}</span></span>
               </li>;

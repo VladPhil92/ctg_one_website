@@ -10,7 +10,7 @@ const [source, route, hook, dashboard] = await Promise.all([
   read('src/components/dashboard/InvestorDashboard.tsx'),
 ]);
 const js = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
-const { safeNonnegativeCents, sumCommittedCapital, mergeFinancialActivity, isDashboardFinancialSnapshot, buildFinancialHistory, parseFinancialHistory, filterFinancialHistory, bogotaReportDate, filterFinancialReportPeriod, summarizeFinancialReport, formatFinancialReportCents, serializeFinancialReportCsv } =
+const { safeNonnegativeCents, sumCommittedCapital, mergeFinancialActivity, isDashboardFinancialSnapshot, buildFinancialHistory, parseFinancialHistory, filterFinancialHistory, bogotaReportDate, filterFinancialReportPeriod, summarizeFinancialReport, formatFinancialReportCents, serializeFinancialReportCsv, buildPisaoPortfolio, parsePisaoPortfolio } =
   await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 assert.equal(safeNonnegativeCents('123'), 123);
 for (const bad of [-1, 1.1, '', '1e5', null, Number.MAX_SAFE_INTEGER + 1]) assert.equal(safeNonnegativeCents(bad), null);
@@ -120,3 +120,49 @@ for (const title of ['+1', '-1', '@SUM(1)', '\tfoo', '＝SUM(1)']) {
   assert.ok(serializeFinancialReportCsv([{ ...hostile, title }], reportDate, false, 'all').includes('"' + "'" + title));
 }
 console.log('Financial report periods, exact subtotals, CSV: PASS');
+
+const loan = {id:'loan-1', user_id:owner, payment_reference:'PISAO-12345678',status:'ACTIVE',term_months:12,amount_cop:'1000000',received_amount_cop:1000000,confirmed_at:date};
+const installments = Array.from({length:12},(_,i)=>({loan_id:loan.id,month_no:i+1,due_date:'2027-01-20',interest_cop:30000,principal_cop:i<9?0:i===11?333334:333333,status:i<10?'PAID':'PENDING',paid_at:i<10?date:null}));
+const financed = buildPisaoPortfolio([loan],installments,owner);
+assert.ok(financed);
+assert.equal(financed.portfolio.investedCents,100000000);
+assert.equal(financed.portfolio.principalReturnedCents,33333300);
+assert.equal(financed.portfolio.outstandingCents,66666700);
+assert.equal(financed.portfolio.interestPaidCents,30000000);
+assert.equal(financed.portfolio.interestRemainingCents,6000000);
+assert.equal(financed.portfolio.positions[0].paidCount,10);
+assert.equal(financed.portfolio.positions[0].nextDue.principalCents,33333300);
+assert.equal(financed.activity.length,12);
+assert.ok(parsePisaoPortfolio(financed.portfolio,owner));
+assert.equal(parsePisaoPortfolio(financed.portfolio,'other'),null);
+assert.equal(parsePisaoPortfolio({...financed.portfolio, investedCents:1},owner),null);
+assert.equal(buildPisaoPortfolio([{...loan,status:'PAYMENT_SUBMITTED'}],installments,owner),null);
+assert.equal(buildPisaoPortfolio([{...loan,user_id:'other'}],installments,owner),null);
+assert.equal(buildPisaoPortfolio([{...loan,received_amount_cop:1}],installments,owner),null);
+assert.equal(buildPisaoPortfolio([loan],installments.slice(1),owner),null);
+assert.equal(buildPisaoPortfolio([loan],[...installments,{...installments[0],loan_id:'other'}],owner),null);
+assert.equal(buildPisaoPortfolio([],[],owner).portfolio.investedCents,0);
+const combined = buildFinancialHistory({...rows,privateFinancing:financed.activity},owner,date);
+assert.ok(parseFinancialHistory(combined,owner));
+const financingGroups = summarizeFinancialReport(combined.items);
+assert.equal(financingGroups.find(x=>x.kind==='financingInterest').amountCents,30000000n);
+assert.equal(financingGroups.find(x=>x.kind==='financingPrincipal').amountCents,33333300n);
+assert.equal(financingGroups.find(x=>x.kind==='financingCommitted').amountCents,100000000n);
+assert.equal(isDashboardFinancialSnapshot({...base,privateFinancing:{state:'ready',data:financed.portfolio}}),true);
+assert.equal(isDashboardFinancialSnapshot({...base,privateFinancing:{state:'ready',data:{...financed.portfolio,ownerId:'other'}}}),false);
+const completed = buildPisaoPortfolio([{...loan,status:'COMPLETED'}],installments.map(i=>({...i,status:'PAID',paid_at:date})),owner);
+assert.equal(completed.portfolio.outstandingCents,0);
+assert.equal(completed.portfolio.positions[0].nextDue,null);
+console.log('Private financing confirmed positions, real paid installments, ownership and financial history: PASS');
+
+const loanRead = await read('src/lib/account/pisao-portfolio-server.ts');
+assert.match(loanRead, /import 'server-only'/);
+assert.match(loanRead, /\.eq\('user_id', ownerId\)/);
+assert.match(loanRead, /\.in\('status', \['ACTIVE','COMPLETED'\]\)/);
+assert.match(loanRead, /\.in\('loan_id', ids\)/);
+assert.doesNotMatch(loanRead, /\.insert\(|\.update\(|\.delete\(|\.rpc\(/);
+const financingRoute = await read('src/app/api/dashboard/private-financing/route.ts');
+assert.match(financingRoute, /readPisaoPortfolio\(auth\.user\.id\)/);
+assert.match(financingRoute, /private, no-store/);
+assert.doesNotMatch(financingRoute, /request\.json\(|searchParams|createAdminClient/);
+console.log('Private financing read and ownership boundaries: PASS');

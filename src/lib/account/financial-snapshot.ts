@@ -16,6 +16,7 @@ export type DashboardFinancialSnapshot = {
   wallet: FinancialSection<{ currency: string; availableCents: number } | null>;
   investment: FinancialSection<{ committedCents: number; allocationCount: number }>;
   activity: FinancialSection<DashboardFinancialActivity[]>;
+  privateFinancing?: FinancialSection<PisaoPortfolio>;
 };
 
 export function safeNonnegativeCents(value: unknown): number | null {
@@ -49,6 +50,7 @@ export function isDashboardFinancialSnapshot(value: unknown): value is Dashboard
       (s.wallet.data !== null && (!s.wallet.data || !currency(s.wallet.data.currency) || !cents(s.wallet.data.availableCents))))) return false;
   if (s.investment.state !== 'error' && (s.investment.state !== 'ready' || !s.investment.data ||
       !cents(s.investment.data.committedCents) || !cents(s.investment.data.allocationCount))) return false;
+  if (s.privateFinancing !== undefined && (!s.privateFinancing || s.privateFinancing.state !== 'error' && (s.privateFinancing.state !== 'ready' || !parsePisaoPortfolio(s.privateFinancing.data, s.ownerId)))) return false;
   if (s.activity.state === 'error') return true;
   return s.activity.state === 'ready' && Array.isArray(s.activity.data) && s.activity.data.length <= 5 &&
     s.activity.data.every(item => item && typeof item.id === 'string' && typeof item.title === 'string' &&
@@ -63,6 +65,7 @@ export type FinancialHistoryRows = {
   ledger: Array<{ id: string; user_id: string; status: string; currency: string; amount_cents: unknown; direction: string; occurred_at: string }>;
   credits: Array<{ id: string; participant_user_id: string; entry_type: string; amount_cents: unknown; created_at: string }>;
   allocations: Array<{ id: string; participant_user_id: string; is_ctg_internal: boolean; capital_committed_cents: unknown; created_at: string; lot: unknown }>;
+  privateFinancing?: DashboardFinancialActivity[];
 };
 
 function validFinancialHistoryItem(item: DashboardFinancialActivity): boolean {
@@ -73,7 +76,8 @@ function validFinancialHistoryItem(item: DashboardFinancialActivity): boolean {
   return (item.category === 'wallet' && item.id.startsWith('wallet-') && (item.direction === 'credit' || item.direction === 'debit')) ||
     (item.category === 'investment' && item.currency === 'COP' &&
       ((item.id.startsWith('credit-') && item.direction === 'credit' && item.amountCents > 0) ||
-       (item.id.startsWith('allocation-') && item.direction === 'neutral')));
+       ((item.id.startsWith('allocation-') || item.id.startsWith('pisao-activated-')) && item.direction === 'neutral') ||
+       ((item.id.startsWith('pisao-interest-') || item.id.startsWith('pisao-principal-')) && item.direction === 'credit' && item.amountCents > 0)));
 }
 
 /** Read-only bounded union of canonical domains; does not sum them or infer a balance. */
@@ -108,6 +112,10 @@ export function buildFinancialHistory(rows: FinancialHistoryRows, ownerId: strin
         !add(row.id, { category: 'investment', title: typeof lot?.beer_style === 'string' && lot.beer_style ? 'CTG Craft Beer · ' + lot.beer_style : 'Participación en lote',
           amountCents, direction: 'neutral', currency: 'COP', date: row.created_at }, 'allocation-')) return null;
   }
+  for (const item of rows.privateFinancing ?? []) {
+    if (!validFinancialHistoryItem(item) || !item.id.startsWith('pisao-') || seen.has(item.id)) return null;
+    seen.add(item.id); items.push(item);
+  }
   return { ownerId, asOf, items: mergeFinancialActivity(items, FINANCIAL_HISTORY_LIMIT), hasMore: items.length > FINANCIAL_HISTORY_LIMIT };
 }
 
@@ -141,6 +149,9 @@ export const financialReportKinds = {
   walletDebit: 'Cargos de Wallet',
   investmentCredit: 'Liquidaciones de inversión',
   investmentNeutral: 'Participaciones registradas',
+  financingCommitted: 'Capital desembolsado a PISÁO',
+  financingInterest: 'Intereses pagados por PISÁO',
+  financingPrincipal: 'Capital devuelto por PISÁO',
 } as const;
 type ReportKind = keyof typeof financialReportKinds;
 export type FinancialReportGroup = { kind: ReportKind; currency: string; amountCents: bigint; count: number };
@@ -170,6 +181,9 @@ export function filterFinancialReportPeriod(items: DashboardFinancialActivity[],
 
 function reportKind(item: DashboardFinancialActivity): ReportKind {
   if (item.category === 'wallet') return item.direction === 'credit' ? 'walletCredit' : 'walletDebit';
+  if (item.id.startsWith('pisao-activated-')) return 'financingCommitted';
+  if (item.id.startsWith('pisao-interest-')) return 'financingInterest';
+  if (item.id.startsWith('pisao-principal-')) return 'financingPrincipal';
   return item.direction === 'credit' ? 'investmentCredit' : 'investmentNeutral';
 }
 
@@ -210,4 +224,83 @@ export function serializeFinancialReportCsv(items: DashboardFinancialActivity[],
     String(item.amountCents), new Date(asOf).toISOString(), financialReportPeriods.find(entry => entry.value === period)!.label, scope,
   ]);
   return '\uFEFF' + [headers, ...rows].map(row => row.map(csvText).join(';')).join('\r\n') + '\r\n';
+}
+
+export type PisaoPosition = {
+  id: string; reference: string; status: 'ACTIVE' | 'COMPLETED'; term: number;
+  investedCents: number; outstandingCents: number; principalReturnedCents: number;
+  interestPaidCents: number; interestRemainingCents: number; paidCount: number;
+  nextDue: { date: string; interestCents: number; principalCents: number } | null;
+};
+export type PisaoPortfolio = { ownerId: string; positions: PisaoPosition[]; investedCents: number; outstandingCents: number; interestPaidCents: number; principalReturnedCents: number; interestRemainingCents: number };
+type PisaoLoanRow = { id: string; user_id: string; payment_reference: string; status: string; term_months: number; amount_cop: unknown; received_amount_cop: unknown; confirmed_at: string };
+type PisaoInstallmentRow = { loan_id: string; month_no: number; due_date: string; interest_cop: unknown; principal_cop: unknown; status: string; paid_at: string | null };
+const copCents = (value: unknown) => {
+  const cop = safeNonnegativeCents(value);
+  return cop === null || !Number.isSafeInteger(cop * 100) ? null : cop * 100;
+};
+const positionTotals = (positions: PisaoPosition[]) => {
+  const keys = ['investedCents', 'outstandingCents', 'interestPaidCents', 'principalReturnedCents', 'interestRemainingCents'] as const;
+  const totals = Object.fromEntries(keys.map(k => [k, sumCommittedCapital(positions.map(p => p[k]))])) as Record<typeof keys[number], number | null>;
+  if (keys.some(k => totals[k] === null)) return null;
+  return totals as Record<typeof keys[number], number>;
+};
+/** Only confirmed bank receipts and marked-paid installments contribute; no wallet mutation. */
+export function buildPisaoPortfolio(loans: PisaoLoanRow[], installments: PisaoInstallmentRow[], ownerId: string): { portfolio: PisaoPortfolio; activity: DashboardFinancialActivity[] } | null {
+  if (!ownerId || loans.length > 500 || installments.length > 18000) return null;
+  const ids = new Set(loans.map(l => l.id));
+  if (ids.size !== loans.length || installments.some(i => !ids.has(i.loan_id))) return null;
+  const positions: PisaoPosition[] = [], activity: DashboardFinancialActivity[] = [];
+  for (const l of loans) {
+    const amount = copCents(l.amount_cop);
+    if (l.user_id !== ownerId || !l.id || !/^PISAO-[A-Z0-9]{8}$/.test(l.payment_reference) ||
+        (l.status !== 'ACTIVE' && l.status !== 'COMPLETED') || ![12,24,36].includes(l.term_months) ||
+        amount === null || amount < 10000000 || amount > 10000000000 || amount !== copCents(l.received_amount_cop) ||
+        !Number.isFinite(Date.parse(l.confirmed_at))) return null;
+    const rows = installments.filter(i => i.loan_id === l.id).sort((a,b) => a.month_no - b.month_no);
+    if (rows.length !== l.term_months) return null;
+    let principal = 0, principalPaid = 0, interestPaid = 0, interestRemaining = 0, paidCount = 0;
+    let nextDue: PisaoPosition['nextDue'] = null;
+    const event = (id: string, title: string, amountCents: number, date: string, direction: DashboardFinancialActivity['direction']) =>
+      activity.push({ id, category: 'investment', title, amountCents, date, direction, currency: 'COP' });
+    event('pisao-activated-' + l.id, 'PISÁO · Mutuo confirmado', amount, l.confirmed_at, 'neutral');
+    for (const [index, i] of rows.entries()) {
+      const interest = copCents(i.interest_cop), capital = copCents(i.principal_cop);
+      if (i.month_no !== index + 1 || interest === null || capital === null || !/^\d{4}-\d{2}-\d{2}$/.test(i.due_date) ||
+          !Number.isFinite(Date.parse(i.due_date)) || !['PENDING','PAID'].includes(i.status)) return null;
+      principal += capital;
+      if (i.status === 'PAID') {
+        if (nextDue || !i.paid_at || !Number.isFinite(Date.parse(i.paid_at)) || Date.parse(i.paid_at) < Date.parse(l.confirmed_at)) return null;
+        paidCount++; principalPaid += capital; interestPaid += interest;
+        if (interest) event('pisao-interest-' + l.id + '-' + i.month_no, 'PISÁO · Interés pagado', interest, i.paid_at, 'credit');
+        if (capital) event('pisao-principal-' + l.id + '-' + i.month_no, 'PISÁO · Capital devuelto', capital, i.paid_at, 'credit');
+      } else {
+        if (i.paid_at !== null) return null;
+        interestRemaining += interest;
+        nextDue ??= { date: i.due_date, interestCents: interest, principalCents: capital };
+      }
+      if (![principal,principalPaid,interestPaid,interestRemaining].every(Number.isSafeInteger)) return null;
+    }
+    if (principal !== amount || principalPaid > amount || (l.status === 'COMPLETED') !== (paidCount === l.term_months)) return null;
+    positions.push({ id:l.id, reference:l.payment_reference, status:l.status, term:l.term_months, investedCents:amount,
+      outstandingCents:amount-principalPaid, principalReturnedCents:principalPaid, interestPaidCents:interestPaid, interestRemainingCents:interestRemaining, paidCount,nextDue });
+  }
+  const totals = positionTotals(positions);
+  return totals ? { portfolio: { ownerId, positions, ...totals }, activity } : null;
+}
+export function parsePisaoPortfolio(value: unknown, ownerId: string): PisaoPortfolio | null {
+  if (!value || typeof value !== 'object') return null;
+  const p = value as PisaoPortfolio;
+  const cents = (v: unknown) => typeof v === 'number' && safeNonnegativeCents(v) !== null;
+  if (p.ownerId !== ownerId || !Array.isArray(p.positions) || p.positions.length > 500 ||
+      !p.positions.every(i => i && typeof i.id === 'string' && /^PISAO-[A-Z0-9]{8}$/.test(i.reference) &&
+        ['ACTIVE','COMPLETED'].includes(i.status) && [12,24,36].includes(i.term) &&
+        [i.investedCents,i.outstandingCents,i.principalReturnedCents,i.interestPaidCents,i.interestRemainingCents,i.paidCount].every(cents) &&
+        i.paidCount <= i.term && i.outstandingCents === i.investedCents - i.principalReturnedCents &&
+        (i.status === 'COMPLETED' ? i.paidCount === i.term && i.outstandingCents === 0 && i.nextDue === null :
+          i.paidCount < i.term && !!i.nextDue && typeof i.nextDue.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(i.nextDue.date) &&
+          cents(i.nextDue.interestCents) && cents(i.nextDue.principalCents))) ||
+      new Set(p.positions.map(i => i.id)).size !== p.positions.length) return null;
+  const totals = positionTotals(p.positions);
+  return totals && Object.entries(totals).every(([k,v]) => p[k as keyof typeof totals] === v) ? p : null;
 }
