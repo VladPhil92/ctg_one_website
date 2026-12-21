@@ -99,6 +99,11 @@ const jsonLd = {
   foundingDate: '2024',
   foundingLocation: { '@type': 'Place', name: 'Cartagena de Indias, Colombia' },
   address: { '@type': 'PostalAddress', addressLocality: 'Cartagena de Indias', addressCountry: 'CO' },
+  location: [
+    { '@type': 'Place', name: 'CTG One Cartagena (sede administrativa)', address: { '@type': 'PostalAddress', streetAddress: 'Bocagrande, Cra. 2 #7 - 88, Of. 17A', addressLocality: 'Cartagena de Indias', addressRegion: 'Bolívar', addressCountry: 'CO' } },
+    { '@type': 'Place', name: 'CTG One Sincelejo', address: { '@type': 'PostalAddress', streetAddress: 'Cra. 19 # 32 A 39, Bloque 2, Of. 602', addressLocality: 'Sincelejo', addressRegion: 'Sucre', addressCountry: 'CO' } },
+    { '@type': 'Place', name: 'CTG One Floridablanca', address: { '@type': 'PostalAddress', streetAddress: 'Cra. 21 #35 - 109', addressLocality: 'Floridablanca', addressRegion: 'Santander', addressCountry: 'CO' } },
+  ],
   contactPoint: { '@type': 'ContactPoint', email: 'direccion@ctgone.com', contactType: 'general inquiries' },
   knowsAbout: [
     'Software engineering',

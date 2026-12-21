@@ -12,6 +12,12 @@
         "department": "Bolívar"
       },
       {
+        "city": "Sincelejo",
+        "address": "Cra. 19 # 32 A 39, Bloque 2, Of. 602",
+        "administrative": false,
+        "department": "Sucre"
+      },
+      {
         "city": "Floridablanca",
         "address": "Cra. 21 #35 - 109",
         "administrative": false,
