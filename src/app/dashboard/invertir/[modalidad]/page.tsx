@@ -8,6 +8,7 @@ import { parseFinancingSelection } from '@/lib/investment/private-financing';
 import { PrivateFinancingSimulator } from '@/components/investment/PrivateFinancingSimulator';
 import { ShareOfferingCatalog } from '@/components/dashboard/ShareOfferingCatalog';
 import { InterestRequestForm } from '@/components/dashboard/InterestRequestForm';
+import { PisaoLoanFlow } from '@/components/dashboard/PisaoLoanFlow';
 import { FinancingInterestRequest } from '@/components/dashboard/FinancingInterestRequest';
 
 export const dynamic = 'force-dynamic';
@@ -38,6 +39,7 @@ export default async function CommercialFichePage({ params, searchParams }: { pa
         <h1 className="mt-5 font-outfit text-3xl font-semibold sm:text-4xl">{fiche.title}</h1>
         <p className="mt-3 text-base leading-7 text-white/70">{fiche.summary}</p>
         {modalidad === 'financiamiento' && <div className="mt-7"><PrivateFinancingSimulator inPanel initialAmount={initial?.amount} initialTerm={initial?.term} /></div>}
+        {modalidad === 'financiamiento' && <PisaoLoanFlow initialAmount={initial?.amount} initialTerm={initial?.term} />}
         {modalidad === 'acciones' ? <>
           <ShareOfferingCatalog email={CONTACT.email} />
           <p className="mt-4 text-sm leading-6 text-white/60">Los porcentajes máximos corresponden a la oferta anunciada. La disponibilidad restante y las condiciones se confirman antes de contratar. Registrar una solicitud no realiza un cobro ni una reserva; puedes seguirla en Mis solicitudes.</p>
