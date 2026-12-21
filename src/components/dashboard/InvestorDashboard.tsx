@@ -180,7 +180,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <DashboardSecurityOverview userId={userId} />
           <InvestmentRoutes />
           <div className="flex flex-wrap gap-5 text-sm text-white/65">
-            <Link href="/dashboard/documentos" prefetch={false}>Mis documentos</Link><Link href="/dashboard/participacion">Mi participación</Link><Link href="/dashboard/accelerate">Referidos</Link><Link href="/dashboard/educacion">Educación</Link><Link href="/products">Productos y servicios</Link>
+            <Link href="/dashboard/documentos" prefetch={false}>Mis documentos</Link><Link href="/dashboard/participacion">Mi participación</Link><Link href="/dashboard/transparencia">Transparencia</Link><Link href="/dashboard/accelerate">Referidos</Link><Link href="/dashboard/educacion">Educación</Link><Link href="/products">Productos y servicios</Link>
           </div>
         </main>
       </div>

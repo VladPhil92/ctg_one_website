@@ -6,10 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0180",
+  "expectedMigration": "0182",
   "expectedMigrationName": "bitcoin_receive_custody",
-  "expectedMigrationName": "wallet_cache_least_privilege",
-  "expectedMigrationCount": 179,
+  "expectedMigrationCount": 181,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

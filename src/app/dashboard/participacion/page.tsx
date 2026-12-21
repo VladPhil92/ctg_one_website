@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Award, Gift, Sparkles, TrendingUp, UsersRound } from 'lucide-react';
+import { Award, Eye, Gift, Sparkles, TrendingUp, UsersRound } from 'lucide-react';
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDashboardFinancial } from '@/hooks/useDashboardFinancial';
@@ -86,6 +86,7 @@ export default function ParticipationPage() {
         <p className="mt-5 text-xs leading-5 text-white/55">
           Los rangos reconocen tu trayectoria; por ahora no otorgan dinero, CTGO ni descuentos. Los beneficios del ecosistema (acceso anticipado, descuentos en PISÁO, Nvet y más) se anunciarán cuando estén aprobados. Los umbrales son una propuesta y pueden cambiar.
         </p>
+        <Link href="/dashboard/transparencia" className="mt-4 mr-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><Eye size={16} /> Ver el impacto de los proyectos</Link>
         <Link href="/dashboard/accelerate" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><Gift size={16} /> Invita y comparte tu enlace de referidos</Link>
       </section>
     </AccountSurface>

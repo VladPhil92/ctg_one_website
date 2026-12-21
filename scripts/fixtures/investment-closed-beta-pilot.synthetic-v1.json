@@ -7,10 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0180",
+    "schemaMigration": "0182",
     "schemaMigrationName": "bitcoin_receive_custody",
-    "schemaMigrationName": "wallet_cache_least_privilege",
-    "schemaMigrationCount": 179,
+    "schemaMigrationCount": 181,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
