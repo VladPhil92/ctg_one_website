@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0177",
-  "expectedMigrationName": "pisao_loan_email_outbox",
-  "expectedMigrationCount": 176,
+  "expectedMigration": "0178",
+  "expectedMigrationName": "wallet_card_waitlist",
+  "expectedMigrationCount": 177,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
