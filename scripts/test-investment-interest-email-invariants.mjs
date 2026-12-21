@@ -24,4 +24,20 @@ need(worker, "'Idempotency-Key'", 'worker');
 assert.ok(!/user_note|internal_note|message:/.test(worker), 'email must not include notes');
 need(worker, "emailInterestNotices === false", 'worker');
 assert.ok(worker.indexOf('emailInterestNotices === false') < worker.indexOf("fetch('https://api.resend.com"), 'opt-out must be checked before calling the provider');
+
+// --- PISAO mutuo email outbox (0177) ---
+const pisaoSql = read('supabase/migrations/20261221060000_0177_pisao_loan_email_outbox.sql');
+need(pisaoSql, 'alter table public.pisao_loan_email_outbox enable row level security;', '0177');
+need(pisaoSql, 'revoke all on public.pisao_loan_email_outbox from public, anon, authenticated, service_role;', '0177');
+need(pisaoSql, 'event_id uuid not null unique', '0177');
+need(pisaoSql, "if new.actor_kind <> 'ADMIN'", '0177');
+need(pisaoSql, 'on conflict (event_id) do nothing', '0177');
+need(pisaoSql, 'for update skip locked', '0177');
+need(pisaoSql, "when attempt_count >= 5 then 'FAILED'", '0177');
+for (const fn of ['claim_pisao_loan_emails(integer, integer)', 'complete_pisao_loan_email(uuid, uuid, text)', 'fail_pisao_loan_email(uuid, uuid, text, integer)']) {
+  need(pisaoSql, `grant execute on function public.${fn} to service_role;`, '0177');
+}
+assert.ok(!/grant[^;]*\bto\b[^;]*\b(authenticated|anon|public)\b/i.test(pisaoSql.replace(/revoke[^;]*;/gi, '')), '0177 must not grant to browser roles');
+assert.ok(!/amount|note|detail/.test(pisaoSql.replace(/--[^\n]*/g, '').replace(/'[^']*'/g, '')), '0177 outbox must not copy amounts or notes');
+need(worker, "claim_pisao_loan_emails", 'worker');
 console.log('investment interest email invariants passed');
