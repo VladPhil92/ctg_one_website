@@ -164,6 +164,110 @@ try {
   await sleep(3200);
   query(transition(shortHold,'expire'));
   assert.equal(projected(), '1000:0:true');
+
+  // F02B.2: amount-aware card settlement, per-original-capture refunds and races.
+  for (const role of ['anon','authenticated','service_role']) {
+    assert.equal(query("select has_function_privilege('" + role +
+      "','ctg_financial_test.settle_card(uuid,uuid,text,bigint,text,text,text,uuid)','EXECUTE')"), 'f');
+  }
+  const settle = (id, action, amount, ev, original, provider = 'test-provider', program = 'test-program') =>
+    "select ctg_financial_test.settle_card('" + user + "','" + id + "','" + action + "'," +
+    amount + ",'" + provider + "','" + program + "','" + ev + "'" +
+    (original ? ",'" + original + "'" : '') + ")";
+  const card = query(reserve('card','test-card-partial-01',600));
+  query(transition(card,'submit'));
+  assert.equal(projected(), '400:600:true');
+  const cap1 = query(settle(card,'partial_capture',200,'cap-1'));
+  const cap2 = query(settle(card,'partial_capture',100,'cap-2'));
+  assert.equal(projected(), '400:300:true');
+  assert.equal(query(settle(card,'partial_capture',200,'cap-1')), cap1);
+  rejected(settle(card,'partial_capture',201,'cap-1'), /SETTLEMENT_EVENT_CONFLICT/);
+  rejected(settle(card,'partial_capture',301,'cap-over'), /SETTLEMENT_EXCEEDS_REMAINING/);
+  rejected(settle(card,'partial_capture',1,'wrong-program',null,'test-provider','other-program'), /SETTLEMENT_PROGRAM_CONFLICT/);
+  rejected(settle(card,'refund',100,'refund-too-early',cap1), /SETTLEMENT_REFUND_NOT_CLOSED/);
+  rejected(transition(card,'capture','legacy-after-partial'), /HOLD_ADVANCED_SETTLEMENT_ONLY/);
+  rejected(transition(card,'cancel','legacy-cancel-after-partial'), /HOLD_ADVANCED_SETTLEMENT_ONLY/);
+  rejected(settle(card,'remainder_release',299,'release-wrong'), /SETTLEMENT_RELEASE_MUST_CLOSE/);
+  const release = query(settle(card,'remainder_release',300,'release-1'));
+  assert.equal(query(settle(card,'remainder_release',300,'release-1')), release);
+  assert.equal(projected(), '700:0:true');
+  assert.equal(query("select state from ctg_financial_test.holds where id='" + card + "'"), 'partially_captured_closed');
+  rejected(settle(card,'partial_capture',1,'late-after-close'), /SETTLEMENT_HOLD_NOT_SUBMITTED/);
+  rejected(settle(card,'refund',101,'cap2-over-refund',cap2), /SETTLEMENT_REFUND_EXCEEDS_CAPTURE/);
+  // Test competing refund retries while the first transaction still owns the wallet lock.
+  const rr1 = client('ctg-refund-first','BEGIN; ' + settle(card,'refund',100,'refund-1',cap1) + "; SELECT 'REFUND_LOCKED';");
+  await until(() => rr1.state.stdout.includes('REFUND_LOCKED') || rr1.state.result,'refund lock');
+  assert.ok(rr1.state.stdout.includes('REFUND_LOCKED'),rr1.state.stderr);
+  const rr2 = client('ctg-refund-retry',settle(card,'refund',100,'refund-1',cap1)+';');
+  rr2.p.stdin.end();
+  await until(() => query("select exists(select 1 from pg_stat_activity where application_name='ctg-refund-retry' and wait_event_type='Lock')") === 't','refund retry lock');
+  rr1.p.stdin.end('COMMIT;\n');
+  await until(() => rr1.state.result && rr2.state.result,'refund retry completion');
+  assert.equal(rr1.state.result.code,0,rr1.state.stderr);
+  assert.equal(rr2.state.result.code,0,rr2.state.stderr);
+  assert.ok(rr1.state.stdout.includes(rr2.state.stdout.trim()));
+  assert.equal(projected(),'800:0:true');
+  rejected(settle(card,'refund',101,'ref-over-remaining',cap1), /SETTLEMENT_REFUND_EXCEEDS_CAPTURE/);
+  rejected(settle(card,'refund',100,'refund-1',cap2), /SETTLEMENT_EVENT_CONFLICT/);
+  query(settle(card,'refund',100,'refund-2',cap1));
+  query(settle(card,'refund',100,'refund-3',cap2));
+  assert.equal(projected(),'1000:0:true');
+
+  // Capture wins; the stale all-remaining release must not consume another hold.
+  const race = query(reserve('card','test-card-race-01',400));
+  query(transition(race,'submit'));
+  const keep = query(reserve('card','test-card-keep-01',100));
+  const c1 = client('ctg-capture-first','BEGIN; ' + settle(race,'partial_capture',200,'race-capture') + "; SELECT 'CAPTURE_LOCKED';");
+  await until(() => c1.state.stdout.includes('CAPTURE_LOCKED') || c1.state.result,'capture lock');
+  assert.ok(c1.state.stdout.includes('CAPTURE_LOCKED'),c1.state.stderr);
+  const c2 = client('ctg-release-second',settle(race,'remainder_release',400,'race-release')+';');
+  c2.p.stdin.end();
+  await until(() => query("select exists(select 1 from pg_stat_activity where application_name='ctg-release-second' and wait_event_type='Lock')") === 't','release waits on capture');
+  c1.p.stdin.end('COMMIT;\n');
+  await until(() => c1.state.result && c2.state.result,'capture/release race');
+  assert.equal(c1.state.result.code,0,c1.state.stderr);
+  assert.notEqual(c2.state.result.code,0);
+  assert.match(c2.state.stderr,/SETTLEMENT_EXCEEDS_REMAINING/);
+  assert.equal(projected(),'500:300:true');
+  query(settle(race,'remainder_release',200,'race-release-reconciled'));
+  assert.equal(projected(),'700:100:true');
+  query(transition(keep,'cancel'));
+  const raceCapture = query("select event_id from ctg_financial_test.events where hold_id='" + race + "' and action='partial_capture'");
+  query(settle(race,'refund',200,'race-refund',raceCapture));
+  assert.equal(projected(),'1000:0:true');
+
+  // Release wins; a late presentation must fail closed rather than create a fresh debit.
+  const late = query(reserve('card','test-card-race-02',100));
+  query(transition(late,'submit'));
+  const l1 = client('ctg-release-first','BEGIN; ' + settle(late,'remainder_release',100,'late-release') + "; SELECT 'RELEASE_LOCKED';");
+  await until(() => l1.state.stdout.includes('RELEASE_LOCKED') || l1.state.result,'release lock');
+  assert.ok(l1.state.stdout.includes('RELEASE_LOCKED'),l1.state.stderr);
+  const l2 = client('ctg-capture-second',settle(late,'partial_capture',100,'late-capture')+';');
+  l2.p.stdin.end();
+  await until(() => query("select exists(select 1 from pg_stat_activity where application_name='ctg-capture-second' and wait_event_type='Lock')") === 't','capture waits on release');
+  l1.p.stdin.end('COMMIT;\n');
+  await until(() => l1.state.result && l2.state.result,'release/capture race');
+  assert.equal(l1.state.result.code,0,l1.state.stderr);
+  assert.notEqual(l2.state.result.code,0);
+  assert.match(l2.state.stderr,/SETTLEMENT_HOLD_NOT_SUBMITTED/);
+  assert.equal(projected(),'1000:0:true');
+  // Submission remains funded even when its local expiry passes.
+  const elapsed = query(reserve('card','test-card-elapsed',100,query("select (clock_timestamp()+interval '5 seconds')::text")));
+  query(transition(elapsed,'submit'));
+  await sleep(5200);
+  rejected(transition(elapsed,'expire'),/HOLD_EXPIRY_INVALID/);
+  const elapsedCapture = query(settle(elapsed,'partial_capture',100,'elapsed-funded'));
+  assert.equal(projected(),'900:0:true');
+  query(settle(elapsed,'refund',100,'elapsed-refund',elapsedCapture));
+  assert.equal(projected(),'1000:0:true');
+  // Cross-account identity and event-scope checks across both settlement versions.
+  const otherCard = query(reserve('card','test-card-advanced-other',100).replace(user,otherUser));
+  query(transition(otherCard,'submit').replace(user,otherUser));
+  rejected(settle(otherCard,'partial_capture',100,'cap-1').replace(user,otherUser), /SETTLEMENT_EVENT_CONFLICT/);
+  rejected(settle(otherCard,'partial_capture',100,'synthetic-settlement-1').replace(user,otherUser), /SETTLEMENT_EVENT_CONFLICT/);
+  query(settle(otherCard,'remainder_release',100,'other-advanced-release').replace(user,otherUser));
+  assert.equal(query("select public._wallet_ledger_balance_cents('" + otherUser + "')"),'10000');
+  console.log('CTG F02B.2 partial capture, scoped refunds and real settlement races: PASS');
   const balanced = query("select not exists(select e.id from public.wallet_journal_entries_v2 e " +
     "join public.wallet_journal_postings_v2 p on p.entry_id=e.id where e.source_type='financial_test' " +
     "group by e.id having count(*)<>2 or sum(p.amount_cents)<>0)");
