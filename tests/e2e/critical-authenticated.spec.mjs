@@ -43,7 +43,7 @@ test.describe('CTG One authenticated critical journey', () => {
       await expect(freshPage).toHaveURL(/password_reset=success/);
       // The used link cannot give the original (unverified) browser a proof.
       await page.getByRole('button', { name: 'Continuar', exact: true }).click();
-      await expect(page.getByRole('alert')).toContainText('No pudimos validar la recuperación');
+      await expect(page.locator('form').getByRole('alert')).toContainText('No pudimos validar la recuperación');
       const after = await page.request.get('/api/account/recovery');
       expect((await after.json()).valid).toBe(false);
       const verifier = createClient(localSupabaseUrl, localSupabaseAnonKey, {
