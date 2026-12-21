@@ -28,6 +28,7 @@ const ITEMS: Item[] = [
   { href: '/inversion/admin/orders', label: 'Verificación Bancolombia', roles: ['SUPER_ADMIN','FINANCE_ADMIN'] },
   { href: '/admin/finance/private-financing', label: 'Financiamiento privado', roles: ['SUPER_ADMIN'] },
   { href: '/admin/inversion/solicitudes', label: 'Solicitudes de inversión', roles: ['SUPER_ADMIN'] },
+  { href: '/admin/inversion/mutuos', label: 'Mutuos PISÁO', roles: ['SUPER_ADMIN'] },
   { href: '/admin/finance/rails', label: 'Payment Rails', roles: ['SUPER_ADMIN','FINANCE_ADMIN'] },
   { href: '/admin/finance/crypto-address-pool', label: 'Crypto Address Pool', roles: ['SUPER_ADMIN'] },
   { href: '/admin/finance/topup-single-operator', label: 'Operador único QR', roles: ['SUPER_ADMIN'] },

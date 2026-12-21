@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import ts from 'typescript';
+
+const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const sql = read('supabase/migrations/20261221040000_0176_pisao_mutuo_loans.sql');
+const need = (src, fragment, label) => assert.ok(src.includes(fragment), `${label} missing invariant: ${fragment}`);
+
+// --- Database contract (0176) ---
+for (const t of ['pisao_loan_settings', 'pisao_loans', 'pisao_loan_installments', 'pisao_loan_events']) {
+  need(sql, `alter table public.${t} enable row level security;`, '0176');
+  need(sql, `revoke all on public.${t} from public, anon, authenticated, service_role;`, '0176');
+  need(sql, `grant select on public.${t} to service_role;`, '0176');
+}
+need(sql, "enabled boolean not null default false", '0176 collection is OFF by default');
+need(sql, "raise exception 'PISAO_LOAN_EVENTS_APPEND_ONLY'", '0176');
+need(sql, "raise exception 'PISAO_LOAN_CONTRACT_FACTS_IMMUTABLE'", '0176');
+need(sql, "raise exception 'PISAO_AMOUNT_MISMATCH'", '0176');
+need(sql, "p_received_amount_cop is distinct from v_row.amount_cop", '0176');
+need(sql, "public.get_investment_role() <> 'SUPER_ADMIN'", '0176');
+need(sql, "create unique index pisao_loans_proof_sha256_unique", '0176');
+need(sql, "unique (user_id, idempotency_key)", '0176');
+need(sql, "pg_advisory_xact_lock", '0176');
+need(sql, "kyc_status = 'verified'", '0176');
+need(sql, "raise exception 'PISAO_INSTALLMENT_OUT_OF_ORDER'", '0176');
+need(sql, "raise exception 'PISAO_SCHEDULE_INVARIANT'", '0176');
+need(sql, "(p_balance * 3 + 50) / 100", '0176 integer interest');
+need(sql, "if v_row.status in ('ACTIVE', 'COMPLETED') then", '0176 idempotent confirmation');
+// Activation is reachable only through the confirm function.
+const activations = sql.match(/set status = 'ACTIVE'/g) ?? [];
+assert.equal(activations.length, 1, "only confirm_pisao_loan_payment_server may set ACTIVE");
+// No wallet/ledger writes: the position is independent of Saldo CTG.
+assert.ok(!/wallet_journal|wallet_accounts_v2|public\.wallets|balance_cents/.test(sql.replace(/^--.*$/gm, '')), '0176 must not touch the wallet ledger');
+assert.ok(!/float|double precision|numeric\(|\breal\b/i.test(sql), '0176 must use integer money only');
+const fns = ['set_pisao_loan_settings_server(uuid, boolean, text, text)', 'expire_stale_pisao_loans_server()',
+  'create_pisao_loan_server(uuid, bigint, integer, text, text, text, text, text, text, timestamptz)',
+  'attach_pisao_loan_proof_server(uuid, uuid, text, text, text, text)', 'confirm_pisao_loan_payment_server(uuid, uuid, bigint, text)',
+  'reject_pisao_loan_server(uuid, uuid, text)', 'mark_pisao_installment_paid_server(uuid, uuid, integer, text)'];
+for (const fn of fns) {
+  need(sql, `revoke all on function public.${fn} from public, anon, authenticated, service_role;`, '0176');
+  need(sql, `grant execute on function public.${fn} to service_role;`, '0176');
+}
+assert.ok(!/grant[^;]*\bto\b[^;]*\b(authenticated|anon|public)\b/i.test(sql.replace(/revoke[^;]*;/gi, '')), '0176 must not grant to browser roles');
+
+// --- Pure logic: schedule parity with the SQL, contract fail-closed ---
+const tr = (p) => ts.transpile(read(p), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+const b64 = (js) => 'data:text/javascript;base64,' + Buffer.from(js).toString('base64');
+const fin = await import(b64(tr('src/lib/investment/private-financing.ts')));
+for (const [balance, expected] of [[100_000, 3_000], [150, 5], [50, 2], [49, 1], [10_000_000, 300_000], [3_333_334, 100_000]]) {
+  assert.equal(fin.monthlyInterestCOP(balance), expected, `interest ${balance}`);
+}
+for (const term of [12, 24, 36]) {
+  for (const amount of [100_000, 1_000_001, 7_777_777, 100_000_000]) {
+    const p = fin.projectPrivateFinancing(amount, term);
+    assert.equal(p.rows.reduce((s, r) => s + r.principal, 0), amount, 'principal fully repaid');
+    assert.equal(p.rows.at(-1).balance, 0);
+    assert.ok(p.rows.slice(0, term - 3).every(r => r.principal === 0), 'interest only until the last three months');
+    assert.ok(p.rows.slice(term - 3).every(r => r.principal > 0), 'capital in the last three months');
+    assert.ok(p.rows.every(r => Number.isSafeInteger(r.interest)));
+  }
+}
+const contract = tr('src/lib/investment/pisao-mutuo-contract.ts')
+  .replace("from 'node:crypto'", "from 'node:crypto'")
+  .replace("from './interest-format'", `from '${b64(tr('src/lib/investment/interest-format.ts'))}'`);
+const c = await import(b64(contract));
+assert.ok(c.pendingContractFields().length > 0, 'legal fields pending => contract must not render');
+assert.equal(c.renderPisaoMutuoContract({ fullName: 'A', email: 'a@b.co', amountCop: 1_000_000, termMonths: 12, acceptedAtIso: 'x', reference: 'PISAO-AAAAAAAA' }), null);
+assert.match(c.contractSha256('x'), /^[0-9a-f]{64}$/);
+
+// --- Route boundaries ---
+const userRoute = read('src/app/api/dashboard/pisao-loans/route.ts');
+need(userRoute, "sameOrigin(request)", 'user route');
+need(userRoute, "auth.transport !== 'cookie'", 'user route');
+need(userRoute, ".eq('user_id', auth.user.id)", 'user route ownership');
+need(userRoute, "pendingContractFields().length === 0", 'user route fail-closed contract');
+need(userRoute, "body?.accept !== true", 'user route explicit acceptance');
+const proofRoute = read('src/app/api/dashboard/pisao-loans/[id]/proof/route.ts');
+need(proofRoute, "matchesDeclaredFileType", 'proof route');
+need(proofRoute, ".eq('user_id', user.id)", 'proof route ownership');
+need(proofRoute, "MAX_FILE_BYTES = 8 * 1024 * 1024", 'proof route');
+const adminRoute = read('src/app/api/admin/pisao-loans/route.ts');
+need(adminRoute, "requireSuperAdmin()", 'admin route');
+need(adminRoute, "sameOrigin(request)", 'admin route');
+need(adminRoute, "CONTRACT_INCOMPLETE", 'admin route cannot enable an incomplete contract');
+need(read('src/app/api/admin/pisao-loans/[id]/proof/route.ts'), 'createSignedUrl(loan.proof_storage_path, 120)', 'admin proof');
+assert.ok(!/NEXT_PUBLIC_.*SERVICE|service_role/i.test(read('src/components/dashboard/PisaoLoanFlow.tsx')), 'browser code never references service role');
+console.log('PISÁO mutuo loans invariants: PASS');

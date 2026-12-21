@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0175",
-    "schemaMigrationName": "unverified_account_followup",
-    "schemaMigrationCount": 174,
+    "schemaMigration": "0176",
+    "schemaMigrationName": "pisao_mutuo_loans",
+    "schemaMigrationCount": 175,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
