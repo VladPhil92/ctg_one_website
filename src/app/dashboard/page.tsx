@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import DashboardNotificationBoundary from '@/components/dashboard/DashboardNotificationBoundary';
+import AccountValidationBanner, { type AccountValidationStatus } from '@/components/dashboard/AccountValidationBanner';
 import InvestorDashboard from '@/components/dashboard/InvestorDashboard';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { resolveDashboardAdminEntry } from '@/lib/auth/dashboard-access';
@@ -25,8 +26,13 @@ export default async function DashboardPage() {
     ? null
     : resolveDashboardAdminEntry(profile?.role, investmentProfile?.investment_role);
 
+  // Fail quiet: the reminder is informational and must never block the dashboard.
+  const { data: validation } = await supabase.rpc('my_account_validation_status');
+  const validationStatus = (validation ?? null) as AccountValidationStatus | null;
+
   return (
     <DashboardNotificationBoundary>
+      {validationStatus?.needsDocument ? <AccountValidationBanner status={validationStatus} /> : null}
       <InvestorDashboard adminEntry={adminEntry} adminUserId={adminEntry ? user.id : null} />
     </DashboardNotificationBoundary>
   );

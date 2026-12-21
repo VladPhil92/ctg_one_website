@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { UsersTable } from '@/components/admin/UsersTable';
@@ -50,6 +51,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
         <div>
           <h1 className="text-3xl font-outfit font-bold text-white">Usuarios</h1>
           <p className="mt-2 text-xs text-text-dim">Consulta paginada · {totalCount} registros</p>
+          <Link className="text-accent underline" href="/admin/usuarios/sin-documento">Usuarios sin documento de identidad</Link>
         </div>
       </div>
       <UsersTable users={profiles ?? []} />

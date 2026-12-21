@@ -36,6 +36,7 @@ const ITEMS: Item[] = [
   { href: '/admin/security/mfa', label: 'MFA Seguridad', roles: ['SUPER_ADMIN','FINANCE_ADMIN'] },
   { href: '/admin/roles', label: 'Roles', roles: ['SUPER_ADMIN'] },
   { href: '/admin/usuarios', label: 'Usuarios', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },
+  { href: '/admin/usuarios/sin-documento', label: 'Sin documento', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },
   { href: '/admin/kyc', label: 'KYC', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },
   { href: '/admin/depositos', label: 'Depósitos', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },
   { href: '/admin/knowledge', label: 'Knowledge' },
