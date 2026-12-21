@@ -198,3 +198,68 @@ Remaining production acceptance: agreed provider settlement format and
   monitoring/retry scheduling and durable fault evidence, verified deployed
   grants/RLS and reviewed immutable migration, approved partner/custody and
   isolated-to-live canary. No real settlement is represented by this candidate.
+
+## Phase 02B.5 — live catalog preflight and cache privilege candidate (2026-12-21)
+
+F02B.4 merged in #666 after all required CI passed. Unlike the prior
+synthetic-only stages, this increment includes an actual **read-only**
+catalog and aggregate reconciliation inspection of the CTG One Web
+Supabase project. No user rows, amounts, project credentials or production
+DDL are included in the repository.
+
+Observed evidence from the live catalog, point-in-time on the review date:
+- PostgreSQL 17.6, latest migration 0179 (timestamp 20261221150000), matching
+  the repository expected schema version; synthetic test schema absent.
+- Nine canonical ledger tables/views meet the scoped catalog contract:
+  owner-read tables have RLS and no write policy, restricted grants; views
+  use security-invoker; the aggregate health view is server-only.
+- Internal ledger helpers cannot be executed by anon/authenticated/service_role;
+  the existing consumption RPC is service-role-only and uses an empty search
+  path. The aggregate ledger/cache check reports in-sync with zero drift.
+- **Least-privilege gap:** legacy `public.wallets` has anon SELECT and
+  authenticated INSERT/UPDATE/DELETE grants; anon/authenticated also have
+  MAINTAIN. RLS only exposes a SELECT policy (owner or admin), so this is
+  unnecessary permission surface, not evidence of successful direct writes.
+  Service-role table privileges are broader and require a separate source
+  inventory before narrowing; existing workflows must not break.
+
+`scripts/financial-ledger-security-preflight.sql` is the reproducible
+catalog/aggregate report, with independent object and protected-RPC checks,
+compatibility-cache least privilege, canonical reconciliation and sandbox
+absence. The result expressly never authorizes financial activation.
+A missing or failed check is a block, not an authorization. Catalog checks
+are structural; they do not prove every policy predicate, underlying view
+definition, role inheritance or external partner behavior. Validate actual
+RLS with representative roles and identities in disposable CI.
+
+`scripts/financial-wallet-cache-hardening-candidate.sql` tests the targeted
+REVOKE for anon and authenticated while preserving authenticated SELECT,
+all existing policies and server privileges. It is guarded and outside the
+migration folder; it must not be run against production. CI checks the
+report on a clean database, then confirms no balances change, own-device
+read remains available, cross-owner reads and browser-role writes fail,
+anon reads fail, and the existing trusted debit still posts and reconciles.
+The actual grant change has NOT been applied to production.
+
+### Migration preparation and activation controls
+
+1. Inventory all consumers of the compatibility table and existing server
+   mutations; review the scoped candidate and full CI, including authenticated
+   browser journeys. Generate the next immutable migration using the pinned
+   Supabase CLI workflow, update schema-version and migration evidence only
+   with that reviewed migration. Preserve previous applied SQL.
+2. Verify current deployed SHA, DB version, effective privileges (including
+   column/default ACLs and inherited roles), role-bound integration tests
+   and canonical reconciliation before approved application. Re-run the same
+   preflight after application; any drift or uncleared privilege gap blocks
+   promotion. Restore only reviewed grants in an additive corrective
+   migration if genuine application regression is observed.
+3. Design the eventual live reserved-funds/event/statement tables and
+   restricted server functions with explicit trust boundaries, authenticated
+   provider evidence, append-only audit and operator review. Do not copy
+   synthetic schema/grants or synthetic keys into production.
+4. Define approved partner custody, settlement, legal and security acceptance,
+   production secrets and key rotation, independent statements, operational
+   alerts and controlled canary. Existing financialIntegration operation
+   gates stay explicitly false; catalog health alone never enables cards,
+   transfers, wallet-funded mutuo or payouts.
