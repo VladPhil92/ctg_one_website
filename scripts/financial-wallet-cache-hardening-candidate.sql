@@ -13,4 +13,7 @@ end $guard$;
 -- RLS. No change to service_role, server RPCs, ledger rows or policies.
 revoke select,insert,update,delete,truncate,references,trigger,maintain on table public.wallets from anon;
 revoke insert,update,delete,truncate,references,trigger,maintain on table public.wallets from authenticated;
+-- Make the existing owner/admin RLS read contract explicit on clean stacks
+-- where the platform default ACL does not supply authenticated SELECT.
+grant select on table public.wallets to authenticated;
 commit;
