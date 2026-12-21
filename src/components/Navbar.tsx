@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import { PLATFORM_NAV_ITEMS, PRIMARY_NAV_ITEMS } from '@/lib/constants';
+import { PLATFORM_NAV_ITEMS, PRIMARY_NAV_ITEMS, PRODUCT_NAV_ITEMS } from '@/lib/constants';
 import { Button } from './ui/Button';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { BrandLogo } from './BrandLogo';
@@ -15,17 +15,23 @@ import Link from 'next/link';
 
 const MOBILE_NAVIGATION_ID = 'mobile-navigation';
 const PLATFORM_MENU_ID = 'platform-navigation';
+const PRODUCTS_MENU_ID = 'products-navigation';
+
+type NavMenuItem = { readonly label: string; readonly href: string };
+type OpenMenu = 'products' | 'platforms' | null;
+
+const isRouteActive = (pathname: string, href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
 
 export const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [platformsOpen, setPlatformsOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
   const { isAuthenticated, isLoading } = useAuth();
   const { locale, t } = useLanguage();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMobileLinkRef = useRef<HTMLAnchorElement>(null);
-  const platformRootRef = useRef<HTMLDivElement>(null);
+  const menuRootRef = useRef<HTMLDivElement>(null);
 
   const primaryLabel = locale === 'es' ? 'Navegación principal' : 'Primary navigation';
   const mobileLabel = locale === 'es' ? 'Navegación móvil' : 'Mobile navigation';
@@ -33,8 +39,11 @@ export const Navbar: React.FC = () => {
   const openMenuLabel = locale === 'es' ? 'Abrir menú' : 'Open menu';
   const closeMenuLabel = locale === 'es' ? 'Cerrar menú' : 'Close menu';
   const platformsLabel = locale === 'es' ? 'Explorar' : 'Explore';
+  const productsLabel = locale === 'es' ? 'Productos' : 'Products';
   const contentStartLabel = locale === 'es' ? 'Inicio del contenido' : 'Start of content';
-  const isPlatformActive = PLATFORM_NAV_ITEMS.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const isPlatformActive = PLATFORM_NAV_ITEMS.some((item) => isRouteActive(pathname, item.href));
+  // The Products trigger is active on the catalog and on any product page listed in its menu (external origins never match).
+  const isProductsActive = PRODUCT_NAV_ITEMS.some((item) => item.href.startsWith('/') && isRouteActive(pathname, item.href));
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 48);
@@ -50,24 +59,24 @@ export const Navbar: React.FC = () => {
         setIsOpen(false);
         menuButtonRef.current?.focus();
       }
-      setPlatformsOpen(false);
+      setOpenMenu(null);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
   useEffect(() => {
-    if (!platformsOpen) return;
+    if (!openMenu) return;
     const handlePointerDown = (event: PointerEvent) => {
-      if (!platformRootRef.current?.contains(event.target as Node)) setPlatformsOpen(false);
+      if (!menuRootRef.current?.contains(event.target as Node)) setOpenMenu(null);
     };
     window.addEventListener('pointerdown', handlePointerDown);
     return () => window.removeEventListener('pointerdown', handlePointerDown);
-  }, [platformsOpen]);
+  }, [openMenu]);
 
   useEffect(() => {
     setIsOpen(false);
-    setPlatformsOpen(false);
+    setOpenMenu(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -81,9 +90,55 @@ export const Navbar: React.FC = () => {
     };
   }, [isOpen]);
 
-  const desktopItemsBeforePlatforms = PRIMARY_NAV_ITEMS.filter((item) => item.href !== '/contact');
+  const desktopLinkItems = PRIMARY_NAV_ITEMS.filter((item) => item.href !== '/contact' && item.href !== '/products' && item.href !== '/about');
   const contactItem = PRIMARY_NAV_ITEMS.find((item) => item.href === '/contact') ?? PRIMARY_NAV_ITEMS[PRIMARY_NAV_ITEMS.length - 1];
+  const aboutItem = PRIMARY_NAV_ITEMS.find((item) => item.href === '/about');
   const navLinkClass = (active: boolean) => `relative inline-flex min-h-11 items-center text-sm uppercase tracking-[0.105em] font-semibold transition-colors duration-200 ${active ? 'text-[#f1c75b]' : 'text-text-dim hover:text-white'}`;
+
+  const renderDesktopLink = (item: NavMenuItem) => {
+    const isActive = isRouteActive(pathname, item.href);
+    return (
+      <Link key={item.href} href={item.href} aria-current={isActive ? 'page' : undefined} className={navLinkClass(isActive)}>
+        {t(item.label)}
+        {isActive && <><span className="absolute -bottom-0.5 left-1/2 h-px w-full -translate-x-1/2 bg-gradient-to-r from-transparent via-[#f1c75b] to-transparent" aria-hidden="true" /><span className="absolute -bottom-2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#f1c75b] shadow-[0_0_12px_rgba(241,199,91,.8)]" aria-hidden="true" /></>}
+      </Link>
+    );
+  };
+
+  const renderDropdown = (key: Exclude<OpenMenu, null>, menuId: string, label: string, items: readonly NavMenuItem[], active: boolean) => {
+    const open = openMenu === key;
+    return (
+      <div className="relative" key={key}>
+        <button type="button" className={`${navLinkClass(active)} gap-1.5 bg-transparent`} aria-expanded={open} aria-controls={menuId} aria-haspopup="menu" onClick={() => setOpenMenu(open ? null : key)}>
+          {label}<ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+          {active && <span className="absolute -bottom-2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#f1c75b] shadow-[0_0_12px_rgba(241,199,91,.8)]" aria-hidden="true" />}
+        </button>
+        {open && (
+          <div id={menuId} role="menu" aria-label={label} className="absolute left-1/2 top-[calc(100%+18px)] w-72 max-h-[calc(100dvh-7.5rem)] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-[#d6ae56]/20 bg-[#050a10]/[.985] p-2.5 shadow-[0_30px_90px_rgba(0,0,0,.55)] backdrop-blur-2xl">
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#d6ae56]/[.055] via-transparent to-[#248cff]/[.035]" aria-hidden="true" />
+            {items.map((item, index) => {
+              const itemActive = isRouteActive(pathname, item.href);
+              const external = item.href.startsWith('http');
+              return <Link key={item.href} href={item.href} role="menuitem" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} aria-current={itemActive ? 'page' : undefined} className={`relative flex min-h-11 items-center justify-between rounded-xl px-4 text-sm font-medium transition-colors ${itemActive ? 'bg-[#d6ae56]/[.09] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.05] hover:text-white'}`}><span>{t(item.label)}</span><span className="font-mono text-[9px] tracking-[.12em] text-text-dim">0{index + 1}</span></Link>;
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderMobileGroup = (label: string, items: readonly NavMenuItem[]) => (
+    <div className="my-2 ml-3 border-l border-white/[.08] pl-3" role="group" aria-label={label}>
+      <p className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#f1c75b]">{label}</p>
+      <div className="space-y-1">
+        {items.map((item) => {
+          const active = isRouteActive(pathname, item.href);
+          const external = item.href.startsWith('http');
+          return <Link key={item.href} href={item.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} aria-current={active ? 'page' : undefined} onClick={() => setIsOpen(false)} className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-medium ${active ? 'bg-[#d6ae56]/[.07] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.035] hover:text-white'}`}>{t(item.label)}</Link>;
+        })}
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -93,34 +148,12 @@ export const Navbar: React.FC = () => {
           <div className="relative z-10 flex min-h-[60px] items-center justify-between gap-2 sm:min-h-[72px] sm:gap-4 lg:min-h-[78px]">
             <Link href="/" className="z-10 flex min-h-12 shrink-0 items-center" aria-label={logoLabel}><BrandLogo priority className="transition-transform duration-300 hover:-translate-y-px" /></Link>
 
-            <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 xl:flex 2xl:gap-5">
-              {desktopItemsBeforePlatforms.map((item) => {
-                const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`));
-                return (
-                  <Link key={item.href} href={item.href} aria-current={isActive ? 'page' : undefined} className={navLinkClass(isActive)}>
-                    {t(item.label)}
-                    {isActive && <><span className="absolute -bottom-0.5 left-1/2 h-px w-full -translate-x-1/2 bg-gradient-to-r from-transparent via-[#f1c75b] to-transparent" aria-hidden="true" /><span className="absolute -bottom-2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#f1c75b] shadow-[0_0_12px_rgba(241,199,91,.8)]" aria-hidden="true" /></>}
-                  </Link>
-                );
-              })}
-
-              <div className="relative" ref={platformRootRef}>
-                <button type="button" className={`${navLinkClass(isPlatformActive)} gap-1.5 bg-transparent`} aria-expanded={platformsOpen} aria-controls={PLATFORM_MENU_ID} aria-haspopup="menu" onClick={() => setPlatformsOpen((open) => !open)}>
-                  {platformsLabel}<ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${platformsOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-                  {isPlatformActive && <span className="absolute -bottom-2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#f1c75b] shadow-[0_0_12px_rgba(241,199,91,.8)]" aria-hidden="true" />}
-                </button>
-                {platformsOpen && (
-                  <div id={PLATFORM_MENU_ID} role="menu" aria-label={platformsLabel} className="absolute left-1/2 top-[calc(100%+18px)] w-72 -translate-x-1/2 overflow-hidden rounded-2xl border border-[#d6ae56]/20 bg-[#050a10]/[.985] p-2.5 shadow-[0_30px_90px_rgba(0,0,0,.55)] backdrop-blur-2xl">
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#d6ae56]/[.055] via-transparent to-[#248cff]/[.035]" aria-hidden="true" />
-                    {PLATFORM_NAV_ITEMS.map((item, index) => {
-                      const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                      return <Link key={item.href} href={item.href} role="menuitem" aria-current={active ? 'page' : undefined} className={`relative flex min-h-11 items-center justify-between rounded-xl px-4 text-sm font-medium transition-colors ${active ? 'bg-[#d6ae56]/[.09] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.05] hover:text-white'}`}><span>{t(item.label)}</span><span className="font-mono text-[9px] tracking-[.12em] text-text-dim">0{index + 1}</span></Link>;
-                    })}
-                  </div>
-                )}
-              </div>
-
-              <Link href={contactItem.href} aria-current={pathname === contactItem.href ? 'page' : undefined} className={navLinkClass(pathname === contactItem.href)}>{t(contactItem.label)}</Link>
+            <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 xl:flex 2xl:gap-5" ref={menuRootRef}>
+              {desktopLinkItems.map((item) => renderDesktopLink(item))}
+              {renderDropdown('products', PRODUCTS_MENU_ID, productsLabel, PRODUCT_NAV_ITEMS, isProductsActive)}
+              {aboutItem && renderDesktopLink(aboutItem)}
+              {renderDropdown('platforms', PLATFORM_MENU_ID, platformsLabel, PLATFORM_NAV_ITEMS, isPlatformActive)}
+              {renderDesktopLink(contactItem)}
             </div>
 
             <div className="hidden shrink-0 items-center gap-3 xl:flex">
@@ -151,13 +184,15 @@ export const Navbar: React.FC = () => {
               <div className="flex-1">
                 <div className="space-y-1">
                   {PRIMARY_NAV_ITEMS.map((item, index) => {
-                    const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`));
-                    return <Link key={item.href} ref={index === 0 ? firstMobileLinkRef : undefined} href={item.href} aria-current={active ? 'page' : undefined} onClick={() => setIsOpen(false)} className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-sm font-semibold uppercase tracking-[0.12em] ${active ? 'bg-[#d6ae56]/[.08] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.035] hover:text-white'}`}><span>{t(item.label)}</span><span className="font-mono text-[9px] text-text-dim">0{index + 1}</span></Link>;
+                    const active = isRouteActive(pathname, item.href);
+                    return (
+                      <React.Fragment key={item.href}>
+                        {item.href === '/contact' && renderMobileGroup(platformsLabel, PLATFORM_NAV_ITEMS)}
+                        <Link ref={index === 0 ? firstMobileLinkRef : undefined} href={item.href} aria-current={active ? 'page' : undefined} onClick={() => setIsOpen(false)} className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-sm font-semibold uppercase tracking-[0.12em] ${active ? 'bg-[#d6ae56]/[.08] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.035] hover:text-white'}`}><span>{t(item.label)}</span><span className="font-mono text-[9px] text-text-dim">0{index + 1}</span></Link>
+                        {item.href === '/products' && renderMobileGroup(productsLabel, PRODUCT_NAV_ITEMS.slice(1))}
+                      </React.Fragment>
+                    );
                   })}
-                </div>
-                <div className="mt-6 border-t border-white/[.08] pt-5">
-                  <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#f1c75b]">{platformsLabel}</p>
-                  <div className="space-y-1">{PLATFORM_NAV_ITEMS.map((item) => { const active = pathname === item.href || pathname.startsWith(`${item.href}/`); return <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined} onClick={() => setIsOpen(false)} className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-medium ${active ? 'bg-[#d6ae56]/[.07] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.035] hover:text-white'}`}>{t(item.label)}</Link>; })}</div>
                 </div>
               </div>
               <div className="mt-8 space-y-3 border-t border-white/[.08] pt-6">

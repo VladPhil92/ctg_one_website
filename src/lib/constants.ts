@@ -29,27 +29,38 @@ export const NAV_ITEMS = [
   { label: 'Contact', href: '/contact' },
 ] as const;
 
-// Keep the first level consumer-oriented. Technical, educational and roadmap
-// surfaces live one level deeper under the Explore menu. Wallet stays first-level
-// and points directly to its canonical production origin at wallet.ctgone.com.
+// The top bar holds only broad categories: Home, Wallet (the single product that
+// may stand alone), Products, About, Explore and Contact. Individual products and
+// brands live inside the Products menu and the /products catalog; the Explore
+// menu holds only non-product corporate and technical surfaces, so nothing
+// appears in both. Wallet points directly to its canonical production origin.
 export const PRIMARY_NAV_ITEMS = [
   { label: 'Home', href: '/' },
   { label: 'Wallet', href: CTG_WALLET_URL },
   { label: 'Products', href: '/products' },
-  { label: 'New Vets Care App', href: '/nvetcareapp' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ] as const;
 
-export const PLATFORM_NAV_ITEMS = [
+// Dropdown under "Products". Brand and product names are proper nouns and stay
+// untranslated; the first entry is the full catalog.
+export const PRODUCT_NAV_ITEMS = [
+  { label: 'All products and services', href: '/products' },
+  { label: 'New Vets Care App', href: '/nvetcareapp' },
+  { label: 'CTG Craft Beer', href: '/craft-beer' },
+  { label: 'CTG Craft Beer Inversión', href: '/inversion' },
   { label: 'JP Valderrama', href: '/jpvalderrama' },
+  { label: 'Valderrama Learning Center', href: '/jpvalderrama/learningcenter' },
   { label: 'VÉRTICE', href: VERTICE_URL },
-  { label: 'Craft Beer', href: '/craft-beer' },
-  { label: 'Ecosystem', href: '/ecosystem' },
-  { label: 'Technology', href: '/services' },
-  { label: 'Investment', href: '/inversion' },
+  { label: 'CTG Knowledge', href: '/knowledge' },
   { label: 'AI', href: '/ai' },
   { label: 'CTGO Token', href: '/ctgotoken' },
+] as const;
+
+// Dropdown under "Explore": corporate and technical surfaces that are not products.
+export const PLATFORM_NAV_ITEMS = [
+  { label: 'Ecosystem', href: '/ecosystem' },
+  { label: 'Technology', href: '/services' },
 ] as const;
 
 export const ANIMATION = {

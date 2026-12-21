@@ -12,6 +12,8 @@ export const PHRASES: Pair[] = [
   { en: 'Investment', es: 'Inversión' },
   { en: 'Rewards', es: 'Recompensas' },
   { en: 'Contact', es: 'Contacto' },
+  { en: 'All products and services', es: 'Todos los productos y servicios' },
+  { en: 'AI', es: 'IA' },
   { en: 'Navigation', es: 'Navegación' },
   { en: 'Platforms', es: 'Plataformas' },
   { en: 'Privacy Policy', es: 'Política de privacidad' },
