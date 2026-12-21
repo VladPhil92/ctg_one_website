@@ -243,8 +243,8 @@ assert.equal(
 assert.match(translations, /en: 'Operating Businesses', es: 'Negocios operativos'/, 'Operating-business metric must have explicit bilingual terminology.');
 assert.match(
   hero,
-  /'Una cuenta para'[\s\S]*?'One account to'/,
-  'Hero multi-service identity must have explicit bilingual terminology in the main heading.',
+  /'Invierte en negocios'[\s\S]*?'Invest in businesses'[\s\S]*?'de CTG One\.'[\s\S]*?'from CTG One\.'/,
+  'Hero business investment proposition must have explicit bilingual terminology in the main heading.',
 );
 
 console.log('Capability truth invariants: PASS');

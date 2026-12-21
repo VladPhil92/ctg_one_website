@@ -83,6 +83,7 @@ Primary implementation surfaces include:
 ### Products / SEO
 
 - `products/` — product-specific documentation and evidence.
+- `products/CTG_ONE_COMMERCIAL_UX_PLAN.md` — phased public commercial UX optimization and acceptance gates.
 - `seo/` — search/discovery implementation guidance.
 
 ## Historical documents

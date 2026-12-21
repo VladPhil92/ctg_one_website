@@ -120,11 +120,15 @@ assert.ok((layout.match(/preload:\s*true/g) ?? []).length >= 2, 'Both primary fo
 assert.match(layout, /style=\{\{ backgroundColor: '#050505'/, 'Root document must paint the dark canvas before hydration.');
 assert.doesNotMatch(layout, /fonts\.googleapis\.com|fonts\.gstatic\.com/, 'Root layout must not add a second external font delivery path.');
 
-// UX-04 — mobile hero is content-first; account acquisition and the interactive ecosystem architecture are the primary paths.
-assert.match(hero, /href="\/registro"/, 'Hero must lead new users to CTG One account registration.');
+// UX-04 — mobile hero is content-first; business opportunities lead and account acquisition remains accessible.
+assert.match(hero, /href="\/registro"/, 'Hero must retain CTG One account registration.');
 assert.doesNotMatch(hero, /Portal multiservicios|Multi-service portal/, 'Hero must not duplicate its title with a floating eyebrow.');
-assert.match(hero, /conocer oportunidades de inversión y acceder a los productos y servicios/, 'Hero must state the consumer-facing multi-service value proposition.');
-assert.match(hero, /href="\/inversion"/, 'Hero must link directly to the investment opportunities.');
+assert.match(hero, /Con una cuenta, explora sus oportunidades de inversión y servicios/, 'Hero must retain the unified consumer-facing account proposition.');
+assert.match(hero, /href="#oportunidades-societarias"/, 'General business-investment CTA must target the public business showcase, not the beer-only route.');
+assert.doesNotMatch(hero, /href="\/inversion"/, 'Hero must not misrepresent the beer-only investment route as a general investment catalog.');
+const shareOfferings = await read('src/components/sections/ShareOfferingsSection.tsx');
+assert.match(shareOfferings, /id="oportunidades-societarias"/, 'The public business showcase anchor must exist.');
+assert.match(shareOfferings, /scroll-mt-32/, 'The showcase must reserve scroll clearance for the fixed navbar.');
 assert.match(hero, /<BlockchainNetwork size="lg" interactive\s*\/>/, 'Hero must expose the interactive CTG ecosystem network as its primary visual.');
 assert.doesNotMatch(hero, /Arquitectura del ecosistema|Ecosystem architecture|CTG ONE CORE/, 'Hero must not label the visual like a command console.');
 assert.doesNotMatch(hero, /href="\/craft-beer"/, 'Hero must not duplicate the Craft Beer product card already present in the product showcase.');
