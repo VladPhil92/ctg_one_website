@@ -55,7 +55,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
       if (!res.ok) throw new Error(ERRORS[body.error] ?? 'No se pudo continuar.');
       if (accept) { setContract(null); setAccepted(false); idempotencyKey.current = ''; await load(); }
       else setContract(body.contractText);
-    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo continuar.'); }
+    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo continuar.'); if (accept) setAccepted(false); }
     setBusy(false);
   }
 
@@ -73,10 +73,10 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
     setBusy(false);
   }
 
-  if (!enabled && loans.length === 0) return null;
   return <section className="mt-7 rounded-2xl border border-[#e3b653]/30 bg-[#101315] p-5 sm:p-6" aria-labelledby="pisao-mutuo-title">
     <h2 id="pisao-mutuo-title" className="font-outfit text-xl font-semibold">Invertir con mutuo a Grupo PISÁO</h2>
     <p className="mt-2 text-sm leading-6 text-white/70">Firmas el contrato con Grupo PISÁO Food &amp; Drinks S.A.S., pagas al QR de PISÁO y subes el comprobante. Tu inversión solo se activa cuando PISÁO confirma que recibió exactamente el monto. Existe riesgo de incumplimiento.</p>
+    {!enabled && loans.length === 0 && <p className="mt-3 rounded-xl border border-white/10 p-3 text-sm text-white/70">La inversión en línea con contrato digital aún no está habilitada. Mientras tanto puedes consultar las condiciones por correo.</p>}
     {error && <p role="alert" className="mt-3 rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{error}</p>}
     {enabled && !contract && <div className="mt-4 grid gap-3 sm:grid-cols-3">
       <label className="text-sm text-white/70">Monto (COP)
@@ -89,10 +89,10 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
     {contract && <div className="mt-4">
       <p className="text-sm font-semibold">Revisa el contrato por {formatCOP(value)} a {term} meses</p>
       <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-xl bg-[#080a0c] p-4 text-xs leading-5 text-white/80">{contract}</pre>
-      <label className="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} className="mt-1" />
-        <span>He leído el contrato completo y los riesgos, y acepto firmarlo electrónicamente con la fecha y hora de hoy.</span></label>
+      <label className="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" checked={accepted} disabled={busy}
+        onChange={e => { setAccepted(e.target.checked); if (e.target.checked) void post(true); }} className="mt-1 h-5 w-5" />
+        <span><strong>Acepto y firmo electrónicamente este contrato.</strong> Al marcar esta casilla firmo con la fecha y hora de hoy, y paso a ver el QR de pago. Leí el contrato completo y sus riesgos.</span></label>
       <div className="mt-3 flex gap-3">
-        <button type="button" disabled={busy || !accepted} onClick={() => void post(true)} className="min-h-11 rounded-xl bg-[#e3b653] px-5 text-sm font-bold text-[#171207] disabled:opacity-50">Firmar y ver QR de pago</button>
         <button type="button" disabled={busy} onClick={() => { setContract(null); setAccepted(false); }} className="min-h-11 rounded-xl border border-white/20 px-5 text-sm">Cancelar</button>
       </div>
     </div>}

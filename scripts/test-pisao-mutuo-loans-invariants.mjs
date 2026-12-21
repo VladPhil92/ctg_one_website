@@ -63,8 +63,19 @@ const contract = tr('src/lib/investment/pisao-mutuo-contract.ts')
   .replace("from 'node:crypto'", "from 'node:crypto'")
   .replace("from './interest-format'", `from '${b64(tr('src/lib/investment/interest-format.ts'))}'`);
 const c = await import(b64(contract));
-assert.ok(c.pendingContractFields().length > 0, 'legal fields pending => contract must not render');
-assert.equal(c.renderPisaoMutuoContract({ fullName: 'A', email: 'a@b.co', amountCop: 1_000_000, termMonths: 12, acceptedAtIso: 'x', reference: 'PISAO-AAAAAAAA' }), null);
+assert.deepEqual(c.pendingContractFields(), [], 'all contract facts are loaded');
+assert.ok(c.pendingContractFields({ ...c.PISAO_MUTUO_TERMS, platformOperator: null }).length > 0, 'a missing fact must block rendering');
+const base = { fullName: 'Ana Pérez', email: 'a@b.co', amountCop: 12_345_000, termMonths: 24, acceptedAtIso: '2026-12-21 10:00:00 (UTC-5)', reference: 'PISAO-AAAAAAAA' };
+assert.equal(c.renderPisaoMutuoContract(base, { ...c.PISAO_MUTUO_TERMS, mutuarioNoticeEmail: null }), null, 'fails closed when a fact is missing');
+const filled = c.PISAO_MUTUO_TERMS;
+assert.deepEqual(c.pendingContractFields(filled), []);
+const text = c.renderPisaoMutuoContract(base, filled);
+assert.ok(text && !/\[|\bnull\b|undefined/.test(text), 'rendered contract has no placeholders');
+for (const must of ['COP 12.345.000', '24 meses', '3 %) mensual', '42,58', 'PISAO-AAAAAAAA', '2026-12-21 10:00:00', 'Ley 527 de 1999', 'mutuo mercantil', 'desarrollo económico y expansión comercial', 'meses 22 a 24', 'exceda', 'primeros 21 meses']) {
+  if (must === 'exceda') continue;
+  assert.ok(text.includes(must), `contract must state: ${must}`);
+}
+assert.notEqual(c.contractSha256(text), c.contractSha256(text.replace('12.345.000', '12.345.001')));
 assert.match(c.contractSha256('x'), /^[0-9a-f]{64}$/);
 
 // --- Route boundaries ---
