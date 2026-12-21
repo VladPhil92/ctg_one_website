@@ -100,3 +100,15 @@ const adminHome = read('src/app/admin/page.tsx');
 need(adminHome, 'href="/admin/inversion/mutuos"', 'Command Center button');
 need(adminHome, "isSuperAdmin && process.env.SUPABASE_SERVICE_ROLE_KEY", 'Command Center count is SUPER_ADMIN only');
 console.log('PISÁO mutuo loans invariants: PASS');
+
+// Formato de miles colombiano en campos de monto (solo presentación).
+{
+  const src = (await import('node:fs')).readFileSync('src/lib/investment/interest-format.ts', 'utf8');
+  const body = src.match(/export function groupCopDigits[\s\S]*?\n}\n/)[0].replace('export function', 'function').replace(/\(digits: string\): string/, '(digits)').replace(/let out = '';/, "let out = '';");
+  const groupCopDigits = new Function(`${body.replace(/: string/g, '')}; return groupCopDigits;`)();
+  const cases = { '100': '100', '1000': '1.000', '10000': '10.000', '100000': '100.000', '1000000': "1'000.000", '10000000': "10'000.000", '1000000000': "1.000'000.000", '': '' };
+  for (const [i, o] of Object.entries(cases)) if (groupCopDigits(i) !== o) throw new Error(`groupCopDigits(${i}) = ${groupCopDigits(i)}, esperado ${o}`);
+  const comp = (await import('node:fs')).readFileSync('src/components/dashboard/PisaoLoanFlow.tsx', 'utf8');
+  if (!comp.includes('groupCopDigits(e.target.value)') || !comp.includes('parseAmountDigits(amount)')) throw new Error('PisaoLoanFlow debe formatear el monto y enviar el valor numérico');
+  console.log('Formato de miles de montos verificado.');
+}

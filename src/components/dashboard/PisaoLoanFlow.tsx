@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
-import { formatCOP } from '@/lib/investment/interest-format';
+import { formatCOP, groupCopDigits, parseAmountDigits } from '@/lib/investment/interest-format';
 import { isFinancingTerm, isValidFinancingAmount } from '@/lib/investment/private-financing';
 
 type Loan = {
@@ -22,7 +22,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
   const [enabled, setEnabled] = useState(false);
   const [loans, setLoans] = useState<Loan[]>([]);
   const [installments, setInstallments] = useState<Installment[]>([]);
-  const [amount, setAmount] = useState(initialAmount ? String(initialAmount) : '');
+  const [amount, setAmount] = useState(initialAmount ? groupCopDigits(String(initialAmount)) : '');
   const [term, setTerm] = useState<number>(initialTerm && isFinancingTerm(initialTerm) ? initialTerm : 12);
   const [contract, setContract] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
@@ -40,7 +40,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const value = Number(amount.replace(/\D/g, ''));
+  const value = Number(parseAmountDigits(amount));
   const selectionValid = isValidFinancingAmount(value) && isFinancingTerm(term);
 
   async function post(accept: boolean) {
@@ -80,7 +80,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
     {error && <p role="alert" className="mt-3 rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{error}</p>}
     {enabled && !contract && <div className="mt-4 grid gap-3 sm:grid-cols-3">
       <label className="text-sm text-white/70">Monto (COP)
-        <input inputMode="numeric" value={amount} onChange={e => setAmount(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 text-white" /></label>
+        <input inputMode="numeric" autoComplete="off" placeholder="10'000.000" value={amount} onChange={e => setAmount(groupCopDigits(e.target.value))} className="mt-1 min-h-11 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 text-white" /></label>
       <label className="text-sm text-white/70">Plazo
         <select value={term} onChange={e => setTerm(Number(e.target.value))} className="mt-1 min-h-11 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 text-white">
           {[12, 24, 36].map(t => <option key={t} value={t}>{t} meses</option>)}</select></label>
