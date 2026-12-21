@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { createAdminClient, createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
-import { buildLoanContract, newPaymentReference, parseLoanSelection } from '@/lib/investment/pisao-loans';
+import { bogotaTimestamp, buildLoanContract, newPaymentReference, parseLoanSelection } from '@/lib/investment/pisao-loans';
 import { pendingContractFields } from '@/lib/investment/pisao-mutuo-contract';
 
 export const dynamic = 'force-dynamic';
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
       amount: selection.amount, term: selection.term, reference, acceptedAt,
     });
     if (!contract) return json({ error: 'DISABLED' }, 409);
-    if (body?.accept !== true) return json({ ok: true, preview: true, contractText: contract.text.replace(reference, 'PISAO-(se asigna al aceptar)') });
+    if (body?.accept !== true) return json({ ok: true, preview: true, contractText: contract.text.replace(reference, 'PISAO-(se asigna al firmar)').replace(bogotaTimestamp(acceptedAt), '(se fija al firmar)') });
 
     // Idempotent replay is resolved by the RPC from (user, key) before anything else is written.
     const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '';

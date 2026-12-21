@@ -27,4 +27,6 @@ Flujo para que un usuario con identidad verificada preste capital a Grupo PISÁO
 
 ## Antes de habilitar
 
-El texto de contrato es un borrador. Completar los campos pendientes, citar la categoría y el tope de usura vigente que respalda la tasa, y obtener revisión de abogado (incluye captación masiva y marco de plataforma). Después, habilitar desde la pantalla de superadmin.
+El contrato v1.0 (`pisao-mutuo-contract.ts`) está redactado completo (naturaleza de mutuo mercantil, destino de fondos, tasa/plazo/monto fijados por la plataforma, límite de usura con reducción de pleno derecho, desembolso, mora, riesgos, firma electrónica Ley 527 de 1999 y Decreto 2364 de 2012, mérito ejecutivo, datos personales, controversias). Solo faltan **datos de hecho** en `PISAO_MUTUO_TERMS`: representante legal (nombre y documento), domicilio de PISÁO, correo de notificaciones de PISÁO y razón social/NIT del operador de la plataforma. Mientras alguno sea `null` el contrato no se genera y el interruptor no puede encenderse.
+
+El texto es un borrador jurídico y debe revisarlo un abogado colombiano antes de habilitar (incluye tope de usura vigente para la clasificación de la operación, captación masiva y marco de la plataforma). Después se enciende desde `/admin/inversion/mutuos` con motivo auditado. Marcar la casilla de aceptación firma y pasa al pago.
