@@ -22,6 +22,10 @@ import { FadeInSection } from '@/components/ui/FadeInSection';
 import { PUBLIC_ECOSYSTEM_SERVICES, type DashboardService, type DashboardServiceStatus } from '@/config/dashboard-services';
 import { useLanguage } from '@/contexts/LanguageContext';
 import Link from 'next/link';
+import { ServiceIllustration } from './ServiceIllustration';
+import styles from './EcosystemDirectorySection.module.css';
+
+const SERVICE_ART_IDS = new Set(['investment', 'craft-beer', 'pisao', 'knowledge', 'education-jp', 'learning-center']);
 
 const SERVICE_ICONS: Record<string, LucideIcon> = {
   'world-makers': Gamepad2,
@@ -75,34 +79,45 @@ const ServiceCard = ({ service, label, es }: { service: DashboardService; label:
   const isExternal = href.startsWith('http://') || href.startsWith('https://');
   const isVertice = service.id === 'vertice';
 
+  const available = AVAILABLE_STATUSES.has(service.status);
+  const onMove = (event: React.PointerEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+    event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  };
+
   return (
-    <article className="group flex h-full min-h-[220px] flex-col rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-6 transition duration-300 hover:-translate-y-1 hover:border-[#d6ae56]/25 hover:bg-white/[0.03]">
-      <div className="flex items-start justify-between gap-4">
+    <article className={`group ${styles.card}`} onPointerMove={onMove}>
+      <div className={styles.stage}>
         {isVertice ? (
-          <span className="flex h-10 min-w-[110px] items-center justify-center rounded-lg bg-[#F7F9FC] px-2.5">
-            <Image src="/images/vertice/vertice-wordmark.webp" alt="VÉRTICE" width={1066} height={238} unoptimized className="h-auto w-[90px]" />
+          <span className="absolute inset-0 flex items-center justify-center" aria-hidden="false">
+            <span className="flex h-12 min-w-[130px] items-center justify-center rounded-lg bg-[#F7F9FC] px-3">
+              <Image src="/images/vertice/vertice-wordmark.webp" alt="VÉRTICE" width={1066} height={238} unoptimized className="h-auto w-[108px]" />
+            </span>
           </span>
+        ) : SERVICE_ART_IDS.has(service.id) ? (
+          <ServiceIllustration serviceId={service.id} />
         ) : (
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d6ae56]/20 bg-[#d6ae56]/[0.05] text-[#f1c75b]">
-            <Icon size={18} aria-hidden="true" />
+          <span className="absolute inset-0 flex items-center justify-center text-[#f1c75b]">
+            <Icon size={34} aria-hidden="true" />
           </span>
         )}
-        <span className="rounded-full border border-white/[0.08] bg-white/[0.025] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-white/55">
-          {label}
-        </span>
+        <span className={`${styles.badge} ${available ? '' : styles.badgeMuted}`}>{label}</span>
       </div>
-      <h3 className="mt-5 font-outfit text-xl font-semibold tracking-[-0.025em] text-white">{service.title}</h3>
-      <p className="mt-2 flex-1 text-sm leading-6 text-white/50">{description}</p>
-      <a
-        href={href}
-        data-service-key={service.serviceKey}
-        target={isExternal ? '_blank' : undefined}
-        rel={isExternal ? 'noopener noreferrer' : undefined}
-        className="mt-5 inline-flex min-h-11 items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#f1c75b] transition-colors hover:text-white"
-      >
-        {cta}
-        <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-      </a>
+      <div className={styles.body}>
+        <h3 className="font-outfit text-xl font-semibold tracking-[-0.025em] text-white">{service.title}</h3>
+        <p className="mt-2 flex-1 text-sm leading-6 text-white/55">{description}</p>
+        <a
+          href={href}
+          data-service-key={service.serviceKey}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+          className={styles.cta}
+        >
+          {cta}
+          <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+        </a>
+      </div>
     </article>
   );
 };
@@ -159,7 +174,7 @@ export const EcosystemDirectorySection: React.FC<{ mode?: EcosystemDirectoryMode
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {availableServices.map((service, index) => (
-                <FadeInSection key={service.id} delay={Math.min(index * 0.035, 0.18)}>
+                <FadeInSection key={service.id} delay={Math.min(index * 0.09, 0.45)} className="h-full">
                   <ServiceCard service={service} label={labels[service.status]} es={es} />
                 </FadeInSection>
               ))}
@@ -186,7 +201,7 @@ export const EcosystemDirectorySection: React.FC<{ mode?: EcosystemDirectoryMode
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {evolvingServices.map((service, index) => (
-                <FadeInSection key={service.id} delay={Math.min(index * 0.035, 0.14)}>
+                <FadeInSection key={service.id} delay={Math.min(index * 0.09, 0.45)} className="h-full">
                   <ServiceCard service={service} label={labels[service.status]} es={es} />
                 </FadeInSection>
               ))}
