@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, FileSignature, PartyPopper, QrCode, ShieldCheck, Wallet } from 'lucide-react';
+import Link from 'next/link';
+import { Check, FileSignature, Loader2, PartyPopper, QrCode, ShieldCheck, Wallet } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
 import { formatCOP, groupCopDigits, parseAmountDigits } from '@/lib/investment/interest-format';
 import { isFinancingTerm, isValidFinancingAmount, projectPrivateFinancing } from '@/lib/investment/private-financing';
@@ -17,9 +19,19 @@ const ERRORS: Record<string, string> = {
   PROOF_DUPLICATE: 'Ese comprobante ya fue usado en otra solicitud.', EXPIRED: 'La solicitud venció. Crea una nueva.', STATE_INVALID: 'La solicitud ya no admite comprobante.',
   TYPE_MISMATCH: 'El archivo no coincide con su tipo (JPG, PNG, WebP o PDF).', UNSUPPORTED_TYPE: 'Usa JPG, PNG, WebP o PDF.', TOO_LARGE: 'El archivo supera 8 MB.', RATE_LIMITED: 'Demasiados intentos. Espera un momento.',
 };
+const ERRORS_EN: Record<string, string> = {
+  PROOF_DUPLICATE: 'That receipt was already used in another request.', EXPIRED: 'This request expired. Please create a new one.', STATE_INVALID: 'This request no longer accepts a receipt.',
+  TYPE_MISMATCH: 'The file does not match its type (JPG, PNG, WebP or PDF).', UNSUPPORTED_TYPE: 'Use JPG, PNG, WebP or PDF.', TOO_LARGE: 'The file is larger than 8 MB.', TOO_LARGE_OR_EMPTY: 'The file is empty or larger than 8 MB.',
+  RATE_LIMITED: 'Too many attempts. Please wait a moment.', UNAUTHENTICATED: 'Your session expired. Sign in again.', UPLOAD_FAILED: 'We could not store the file. Try again.', UNAVAILABLE: 'The service is unavailable right now. Try again in a few minutes.',
+};
+const PROOF_MIME: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf' };
+const MAX_PROOF_BYTES = 8 * 1024 * 1024;
 const fmt = (v: string) => new Date(v).toLocaleString('es-CO');
 
 export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: number; initialTerm?: number }) {
+  const { locale } = useLanguage();
+  const en = locale !== 'es';
+  const t = (es: string, enText: string) => en ? enText : es;
   const [enabled, setEnabled] = useState(false);
   const [loans, setLoans] = useState<Loan[]>([]);
   const [installments, setInstallments] = useState<Installment[]>([]);
@@ -31,6 +43,10 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
   const [error, setError] = useState<string | null>(null);
   const [readAll, setReadAll] = useState(false);
   const [justSigned, setJustSigned] = useState(false);
+  const [uploading, setUploading] = useState<{ loanId: string; name: string } | null>(null);
+  const [proofError, setProofError] = useState<{ loanId: string; message: string } | null>(null);
+  const [proofDone, setProofDone] = useState<string | null>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
   const contractRef = useRef<HTMLPreElement>(null);
   const idempotencyKey = useRef<string>('');
 
@@ -52,8 +68,8 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
   const value = Number(parseAmountDigits(amount));
   const projection = projectPrivateFinancing(value, term);
   const pending = loans.find(l => l.status === 'AWAITING_PAYMENT' || l.status === 'PAYMENT_SUBMITTED');
-  const step = contract ? 2 : pending ? (pending.status === 'AWAITING_PAYMENT' ? 3 : 4) : 1;
-  const steps = [['Monto y plazo', Wallet], ['Contrato', FileSignature], ['Pago', QrCode], ['Confirmación', ShieldCheck]] as const;
+  const step = contract ? 2 : pending ? (pending.status === 'AWAITING_PAYMENT' ? 3 : 5) : 1;
+  const steps = [['Monto y plazo', Wallet], ['Contrato', FileSignature], ['Pago', QrCode], ['Comprobante enviado', ShieldCheck]] as const;
   const selectionValid = isValidFinancingAmount(value) && isFinancingTerm(term);
 
   async function post(accept: boolean) {
@@ -72,18 +88,29 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
     setBusy(false);
   }
 
-  async function upload(loan: Loan, file: File | undefined) {
+  async function upload(loan: Loan, input: HTMLInputElement) {
+    const file = input.files?.[0];
     if (!file) return;
-    setBusy(true); setError(null);
+    const fail = (message: string) => { setProofError({ loanId: loan.id, message }); input.value = ''; setUploading(null); };
+    // Some phones report an empty MIME type; infer it from the extension.
+    const mime = file.type || PROOF_MIME[file.name.split('.').pop()?.toLowerCase() ?? ''] || '';
+    if (!Object.values(PROOF_MIME).includes(mime)) return fail(t(ERRORS.UNSUPPORTED_TYPE, ERRORS_EN.UNSUPPORTED_TYPE));
+    if (file.size > MAX_PROOF_BYTES) return fail(t(ERRORS.TOO_LARGE, ERRORS_EN.TOO_LARGE));
+    setUploading({ loanId: loan.id, name: file.name }); setProofError(null); setError(null);
     try {
       const res = await fetch(`/api/dashboard/pisao-loans/${loan.id}/proof`, {
-        method: 'POST', headers: { 'Content-Type': file.type, 'X-File-Name': encodeURIComponent(file.name) }, body: file,
+        method: 'POST', headers: { 'Content-Type': mime, 'X-File-Name': encodeURIComponent(file.name) }, body: file,
       });
-      const body = await res.json();
-      if (!res.ok) throw new Error(ERRORS[body.error] ?? 'No se pudo enviar el comprobante.');
+      const body = await res.json().catch(() => ({} as { error?: string }));
+      if (!res.ok) {
+        const key = String(body.error ?? '');
+        const es = ERRORS[key] ?? 'No se pudo enviar el comprobante. Intenta de nuevo.';
+        return fail(en ? (ERRORS_EN[key] ?? 'We could not send your receipt. Please try again.') : es);
+      }
+      setProofDone(loan.id); setJustSigned(false); setUploading(null);
       await load();
-    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo enviar el comprobante.'); }
-    setBusy(false);
+      requestAnimationFrame(() => doneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    } catch { fail(t('Sin conexión o la subida se interrumpió. Revisa tu internet e intenta de nuevo.', 'Connection lost or the upload was interrupted. Check your internet and try again.')); }
   }
 
   const input = 'mt-1 min-h-12 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 text-white transition-colors focus:border-[#e3b653] focus:outline-none focus:ring-2 focus:ring-[#e3b653]/20';
@@ -159,10 +186,21 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
             <div className="text-sm leading-6 text-white/80">
               <p>Paga exactamente <strong>{formatCOP(Number(loan.amount_cop))}</strong> al QR de PISÁO (Bre-B @grupopisaofood) e incluye la referencia <strong>{loan.payment_reference}</strong> en el mensaje.</p>
               <p className="text-xs text-white/60">Tienes hasta {fmt(loan.expires_at)} para subir el comprobante.</p>
-              <label className="mt-3 inline-block text-sm font-semibold text-[#e3b653]">Subir comprobante (JPG, PNG, WebP o PDF, máx. 8 MB)
-                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={busy} onChange={e => void upload(loan, e.target.files?.[0])} className="mt-1 block text-xs text-white/80" /></label>
+              <p className="mt-3 text-sm font-semibold text-white">{t('Último paso: sube tu comprobante', 'Last step: upload your receipt')}</p>
+              <p className="text-xs text-white/60">{t('Al elegir el archivo se envía automáticamente; no hay otro botón que pulsar.', 'The file is sent automatically once you choose it; there is no other button to press.')}</p>
+              <label className={'mt-2 flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#e3b653] px-4 text-sm font-bold text-[#e3b653] transition-colors hover:bg-[#e3b653]/10 ' + (uploading ? 'pointer-events-none opacity-60' : '')}>
+                {uploading?.loanId === loan.id ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />{t('Enviando tu comprobante…', 'Sending your receipt…')}</> : t('Subir comprobante (JPG, PNG, WebP o PDF, máx. 8 MB)', 'Upload receipt (JPG, PNG, WebP or PDF, max 8 MB)')}
+                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={busy || Boolean(uploading)} onChange={e => void upload(loan, e.currentTarget)} className="sr-only" /></label>
+              {uploading?.loanId === loan.id && <p role="status" className="mt-2 text-xs text-white/70">{uploading.name} · {t('no cierres esta pantalla.', 'please keep this screen open.')}</p>}
+              {proofError?.loanId === loan.id && <p role="alert" className="mt-2 rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{proofError.message}</p>}
             </div></div>}
-          {loan.status === 'PAYMENT_SUBMITTED' && <p className="mt-3 rounded-xl bg-[#e3b653]/10 p-3 text-sm text-white/85">¡Recibimos tu comprobante! PISÁO lo valida contra su banco y tu inversión se activa al confirmar el recibo.</p>}
+          {loan.status === 'PAYMENT_SUBMITTED' && <div ref={proofDone === loan.id ? doneRef : undefined} role="status" className="mutuo-pop mt-3 rounded-2xl border border-[#e3b653]/50 bg-gradient-to-r from-[#e3b653]/20 to-[#e3b653]/5 p-4 text-sm text-white/85">
+            <p className="flex items-center gap-2 font-outfit text-lg font-semibold text-[#e3b653]"><Check size={20} aria-hidden="true" />{t('¡Listo! Recibimos tu comprobante', 'Done! We received your receipt')}</p>
+            <p className="mt-1">{t('Completaste todos los pasos de tu parte. Tu comprobante quedó en validación por PISÁO y CTG One; tu inversión se activa cuando se confirme el recibo del monto exacto.', 'You completed all of your steps. Your receipt is now being validated by PISÁO and CTG One; your investment activates once receipt of the exact amount is confirmed.')}</p>
+            <p className="mt-2 text-xs text-white/70">{t('Referencia', 'Reference')}: <strong>{loan.payment_reference}</strong>{loan.proof_submitted_at ? ` · ${t('Enviado el', 'Sent on')} ${fmt(loan.proof_submitted_at)}` : ''}</p>
+            <p className="mt-2 text-xs text-white/70">{t('¿Qué sigue? Te avisaremos por correo cuando PISÁO confirme, y aquí seguirás viendo el estado de tu solicitud. No necesitas volver a subir nada.', 'What happens next? We will email you when PISÁO confirms, and you can follow the status of your request here. You do not need to upload anything again.')}</p>
+            <Link href="/dashboard" prefetch={false} className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">{t('Ir a mi panel', 'Go to my dashboard')}</Link>
+          </div>}
           {loan.review_note && (loan.status === 'REJECTED') && <p className="mt-3 text-sm text-amber-200">Motivo: {loan.review_note}</p>}
           {rows.length > 0 && <table className="mt-3 w-full text-left text-xs"><caption className="sr-only">Calendario de pagos</caption>
             <thead className="text-white/60"><tr><th scope="col">Mes</th><th scope="col">Vence</th><th scope="col">Interés</th><th scope="col">Capital</th><th scope="col">Estado</th></tr></thead>
