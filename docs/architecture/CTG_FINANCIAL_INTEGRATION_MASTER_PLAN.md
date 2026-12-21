@@ -263,3 +263,43 @@ The actual grant change has NOT been applied to production.
    alerts and controlled canary. Existing financialIntegration operation
    gates stay explicitly false; catalog health alone never enables cards,
    transfers, wallet-funded mutuo or payouts.
+
+## Phase 02B.6 — tracked compatibility-cache migration and ACL portability (2026-12-21)
+
+F02B.5's first CI run failed only at the cache read contract: the clean
+Supabase bootstrap did not supply authenticated SELECT, unlike the hosted
+project. All previous ledger, reservation, settlement and statement checks
+passed. The F02B.5 candidate now explicitly grants SELECT to authenticated,
+under the existing RLS policy; its correction still requires green CI.
+
+The pinned CLI 2.111.0 generated `supabase/migrations/20261221193912_0180_wallet_cache_least_privilege.sql`.
+It converges the hosted and clean-stack ACLs: remove browser-role writes
+and maintenance plus anon reads; keep authenticated SELECT under the
+existing single wallets_select RLS policy from 0071. A precondition checks
+the expected table, RLS and policy structure and rejects test schemas.
+A postcondition detects residual effective table/column ACLs and changes
+to effective service table privileges, aborting atomically. It makes no
+balance, policy, service-role or operation-flag changes.
+
+Targeted source review examined 118 wallet/finance/investment/auth-related
+API, library and hook files. The literal wallets table call found was
+src/hooks/useWallet.ts:24 (authenticated browser SELECT of the owner);
+canonical wallet_balance_compatibility_v2 and wallet_ledger_reconciliation_v2
+are security-invoker views that also need the underlying read privilege.
+Migration 0086 contains trusted canonical server cache mutation routines.
+The CI inventory script prints matching file/line locations across tracked
+application, functions, scripts and historical SQL. It is a review aid,
+not a complete classification of dynamic/external users or historical SQL.
+Inspect its output, including external CTG Wallet integration, before
+approving application; confirm deployed wallets_select predicate matches
+0071 and effective role/column ACLs.
+
+Expected schema advances to 0180 (179 migrations). CI must prove the actual
+tracked migration establishes least privilege before fixtures, and retain
+owner/cross-owner roles, denied anonymous access and writes, the guarded
+candidate replay, canonical server debit and reconciliation. Full CI and
+consumer review are pending at creation. Keep this as a draft until F02B.5
+is merged and all migration/operational checks pass. No production migration,
+provider connection, card issuance, transfer, payout, or new payment gate
+is authorized by this phase. Run the read-only preflight before and after
+approved deployment; production schema gate prevents a runtime ahead of DB.

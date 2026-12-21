@@ -11,6 +11,7 @@
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
     "schemaMigration": "0180",
     "schemaMigrationName": "project_transparency",
+    "schemaMigrationName": "wallet_cache_least_privilege",
     "schemaMigrationCount": 179,
     "schemaCompatible": true,
     "productionReadinessVerified": false

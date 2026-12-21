@@ -8,6 +8,7 @@
   "expectedBranch": "main",
   "expectedMigration": "0180",
   "expectedMigrationName": "project_transparency",
+  "expectedMigrationName": "wallet_cache_least_privilege",
   "expectedMigrationCount": 179,
   "observed": {
     "readinessHttp": 200,
