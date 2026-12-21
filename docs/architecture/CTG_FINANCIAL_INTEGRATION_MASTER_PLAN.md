@@ -1,6 +1,6 @@
 # CTG One Financial Integration — Plan Maestro
 
-Status: Phase 01 candidate; no promotion of production capability by this document.
+Status: Phase 01 deployed; Phase 02A safety candidate — no promotion of production capability by this document.
 Review date: 2026-12-21.
 
 ## Product and authority
@@ -43,3 +43,14 @@ Deploy producer before consumer; both tolerate missing extension for backwards c
 - Keep provider secrets server-side, card PAN/CVV/PIN outside CTG app stores/logs, least privilege, audit, redaction and secure reconciliation.
 - No direct changes to production until required CI, approvals and runtime evidence are obtained. Never disable branch protection to force release.
 
+
+## Phase 02A — ledger safety preparation (2026-12-21)
+
+**Source inventory** (main 56f35bcc8242c4229de4aede8120dcbd2c33b61f, schema chain expected 0178): migration 0078 defines owner-bound accounts, intents, balanced journal headers/postings, transaction reference uniqueness and authenticated read-only RLS; 0080 is historical shadow evidence; 0086 promotes the journal, serializes existing ecosystem consumption on the legacy wallet row, reconciles the compatibility cache and restricts posting RPC execution to service_role; 0087 excludes non-authoritative posted history. The existing consumption RPC is not authorization to debit for cards, transfers or mutuo. Runtime health reported the migration chain, not a direct production inspection of SQL grants or provider custody.
+
+**New executable evidence**:
+- `scripts/lib/financial-reservation-model.mjs` is a test-only, immutable event specification, not a runtime balance or financial service. It models exact integer minor units, reserve/submit/capture/cancel/expire, full capture only, owner binding, request replay/conflict, and one external evidence ID per fixture. A submitted hold is never expired on time alone; a cancellation after submission needs definitive evidence. The model deliberately does not verify provider evidence, global event identity across owners, partial capture, disputes, or the correctness of the real database.
+- `scripts/test-financial-reservation-model.mjs` covers competing rails, conservation, terminal and stale transitions, replay, conflicting amounts, insufficient funds, expiry, and evidence requirements.
+- `scripts/test-financial-ledger-concurrency.mjs` uses an independently migrated ephemeral local Supabase DB and two real psql connections: first service-role consumption holds the wallet lock, second must actually wait, and then fail the overdraft; retry after commit returns the original posting; journal/reference/cache counts and reconciliation are checked. A committed synthetic fixture is left only inside a disposable CI runner, never in production.
+
+**Phase 02B (pending)**: design a reviewed migration with a hold registry referencing existing canonical `user_available` and `user_pending` accounts; serialize every spend and hold on the same wallet row before reading available funds; debit available/credit pending atomically and update the derived compatibility cache; release by inverse postings and capture pending into the approved clearing account, with no second debit to available. Use owner/rail/key uniqueness and an independent globally unique provider/program/event key, strict request fingerprinting and atomic state transition + posting. Recheck idempotency after acquiring the lock (existing 0086 consume checks replay before acquiring its row lock; parallel identical-key retries can encounter uniqueness contention). All rows must balance, no negative available/pending; reject frozen/closed accounts; ensure owner-only visibility, no direct API-role writes and protected server functions. Handle expiry versus submission and settlement uncertainty fail-closed; distinguish reservation events in activity/available versus settled in the UI. Cover concurrent reservation vs other rails, concurrent identical-key execution, capture/release races, provider duplicates across users, partial/late presentment, reversals, reconciliation, and real PostgreSQL role tests. No production DDL, operation gate, card provider, or money movement in 02A. Before real launch, independently verify production schema/RLS, responsible authorized financial partner, custody/liquidity, settlement and legal acceptance; do not represent CTG journal as a regulated deposit by itself.
