@@ -131,5 +131,9 @@ for (const [name, src] of [['finance', finance], ['reviewer', reviewer]]) {
   assert.match(src, /challengeAndVerify/, `${name} must still verify the second factor`);
 }
 assert.match(finance, /getAuthenticatorAssuranceLevel\(\)[\s\S]*currentLevel !== 'aal2'/, 'finance screen must confirm AAL2 after verifying');
-assert.match(finance, /enrollment\.uri/, 'finance screen must offer the otpauth link');
+assert.match(finance, /enrollingRef\.current/, 'finance screen must lock concurrent enrolments synchronously');
+assert.match(finance, /formatSecretForDisplay\(enrollment\.secret\)/);
+assert.ok(!/href=\{enrollment\.uri\}/.test(finance), 'otpauth link can add duplicate entries on desktop');
+assert.equal(lib.formatSecretForDisplay('467FIHHFFPS5ITROGLC5U2EVKP53RLXB'), '467F IHHF FPS5 ITRO GLC5 U2EV KP53 RLXB');
+assert.equal(lib.formatSecretForDisplay('abcd efgh'), 'ABCD EFGH');
 console.log('MFA enrollment invariants: PASS');

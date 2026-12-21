@@ -73,3 +73,8 @@ export function mfaVerifyErrorMessage(error: unknown): string {
   }
   return 'El código no pudo verificarse. Usa el código actual de tu autenticador e inténtalo otra vez.';
 }
+
+/** Groups the manual key in blocks of 4 so it can be read and typed without mistakes. */
+export function formatSecretForDisplay(secret: string): string {
+  return secret.replace(/\s+/g, '').toUpperCase().replace(/(.{4})/g, '$1 ').trim();
+}
