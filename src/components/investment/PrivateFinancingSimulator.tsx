@@ -20,12 +20,13 @@ export function PrivateFinancingSimulator({
   const [checking, setChecking] = useState(false);
   const [authChoice, setAuthChoice] = useState(false);
   const [error, setError] = useState('');
+  const [editing, setEditing] = useState(false);
   const amount = /^\d+$/.test(amountText) ? Number(amountText) : NaN;
   const valid = isValidFinancingAmount(amount);
   const projection = projectPrivateFinancing(amount, term);
   const shownInterest = useCountUp(projection?.totalInterest ?? 0);
   const shownTotal = useCountUp(projection?.totalReceived ?? 0);
-  const amountDisplay = /^\d+$/.test(amountText) ? new Intl.NumberFormat(es ? 'es-CO' : 'en-US', { maximumFractionDigits: 0 }).format(Number(amountText)) : amountText;
+  const amountDisplay = !editing && /^\d+$/.test(amountText) ? new Intl.NumberFormat(es ? 'es-CO' : 'en-US', { maximumFractionDigits: 0 }).format(Number(amountText)) : amountText;
   const quickAmounts = [1_000_000, 5_000_000, 10_000_000, 50_000_000];
   const idp = inPanel ? 'panel' : 'public';
   const money = (n: number) => 'COP ' + new Intl.NumberFormat(es ? 'es-CO' : 'en-US', { maximumFractionDigits: 0 }).format(n);
@@ -62,7 +63,7 @@ export function PrivateFinancingSimulator({
       <label htmlFor={idp + '-capital'} className="mt-6 block text-sm font-medium text-white/90">{es ? '¿Cuánto quieres invertir?' : 'How much do you want to invest?'}</label>
       <div className={'mt-2 flex items-center rounded-2xl border bg-[#0b1015] px-4 transition-colors focus-within:border-[#e3b653] focus-within:shadow-[0_0_0_3px_rgba(227,182,83,0.18)] ' + (valid ? 'border-white/20' : 'border-amber-300/60')}>
         <span className="pr-2 text-lg font-semibold text-[#e3b653]" aria-hidden="true">COP</span>
-        <input id={idp + '-capital'} type="text" inputMode="numeric" autoComplete="off" value={amountDisplay}
+        <input id={idp + '-capital'} type="text" inputMode="numeric" autoComplete="off" value={amountDisplay} onFocus={() => setEditing(true)} onBlur={() => setEditing(false)}
           onChange={e => { setAmountText(e.target.value.replace(/\D/g, '').slice(0, 12)); setAuthChoice(false); setError(''); }}
           aria-invalid={!valid} aria-describedby={idp + '-range'}
           className="min-h-14 w-full bg-transparent text-2xl font-semibold focus:outline-none" />
