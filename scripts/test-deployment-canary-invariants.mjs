@@ -97,7 +97,7 @@ assert.ok(
 assert.match(publicSurfaceVerifier, /process\.exit\(1\)/, 'Any public surface reliability failure must fail the production canary.');
 
 assert.match(renderConfig, /healthCheckPath:\s*\/api\/health/, 'Render must use the same authoritative health endpoint.');
-assert.match(renderConfig, /autoDeployTrigger:\s*checksPass/, 'Render must remain gated on CI checks before deployment.');
+assert.match(renderConfig, /autoDeployTrigger:\s*commit/, 'Render must not be gated on scheduled canary checks.');
 assert.match(renderConfig, /branch:\s*main/, 'Render must deploy the canonical main branch.');
 assert.match(
   renderConfig,
