@@ -9,9 +9,10 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0180",
-    "schemaMigrationName": "wallet_cache_least_privilege",
-    "schemaMigrationCount": 179,
+    "schemaMigration": "0181",
+    "schemaMigrationName": "project_transparency",
+    "schemaMigrationName": "project_transparency",
+    "schemaMigrationCount": 180,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

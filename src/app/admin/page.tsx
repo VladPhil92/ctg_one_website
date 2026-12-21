@@ -235,6 +235,7 @@ export default async function AdminOverviewPage() {
       </section>
 
       {isSuperAdmin ? <InvestmentFunnelPanel /> : null}
+      {isSuperAdmin ? <p className="text-sm"><Link href="/admin/transparencia" className="font-semibold text-[#e3b653]">Transparencia de proyectos: actualizaciones, comentarios e impacto →</Link></p> : null}
 
       {isSuperAdmin ? (
         <section>

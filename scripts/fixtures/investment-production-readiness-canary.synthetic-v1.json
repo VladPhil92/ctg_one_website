@@ -6,9 +6,10 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0180",
-  "expectedMigrationName": "wallet_cache_least_privilege",
-  "expectedMigrationCount": 179,
+  "expectedMigration": "0181",
+  "expectedMigrationName": "project_transparency",
+  "expectedMigrationName": "project_transparency",
+  "expectedMigrationCount": 180,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
