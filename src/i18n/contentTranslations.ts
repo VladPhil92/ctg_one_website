@@ -32,7 +32,7 @@ const PAIRS: Pair[] = [
   { en: 'Exchange your accumulated points for products, services, and experiences from any CTG One business unit.', es: 'Canjea tus puntos acumulados por productos, servicios y experiencias de cualquier unidad de negocio de CTG One.' },
   { en: 'As your engagement grows, you move through membership tiers that unlock additional perks and priority access to services.', es: 'A medida que aumenta tu participación, avanzas por niveles de membresía que desbloquean beneficios adicionales y acceso prioritario a servicios.' },
 
-  { en: 'CTG One Token (CTGO) is the utility token connecting all twelve business units. Part of our fintech vision and tokenization strategy — real utility, real value.', es: 'CTG One Token (CTGO) es el token de utilidad que conecta las doce unidades de negocio. Forma parte de nuestra visión fintech y estrategia de tokenización: utilidad real, valor real.' },
+  { en: 'CTG One Token (CTGO) is the utility token connecting all our business units. Part of our fintech vision and tokenization strategy — real utility, real value.', es: 'CTG One Token (CTGO) es el token de utilidad que conecta todas nuestras unidades de negocio. Forma parte de nuestra visión fintech y estrategia de tokenización: utilidad real, valor real.' },
   { en: 'Community input on ecosystem benefits and promotions', es: 'Participación de la comunidad en beneficios y promociones del ecosistema' },
   { en: 'Ecosystem Fund', es: 'Fondo del ecosistema' },
   { en: 'Team & Advisors', es: 'Equipo y asesores' },
