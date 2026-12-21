@@ -2,6 +2,7 @@
 // Never connect to a configurable URL; never run as an application runtime.
 import assert from 'node:assert/strict';
 import { syntheticSigner } from './test-financial-provider-envelope.mjs';
+import { statementSigner } from './test-financial-provider-statement.mjs';
 import { readFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -350,6 +351,110 @@ try {
   assert.equal(query("select count(*) from ctg_financial_test.provider_reconciliation where reconciliation_state='drift'"),'0');
   assert.equal(query("select count(*) from ctg_financial_test.events where provider='ctg-test-issuer'"),'4');
   console.log('CTG F02B.3 synthetic inbox, concurrent application and reconciliation: PASS');
+
+  // F02B.4: independently signed cumulative statements, bidirectional
+  // comparison, manual-attention alerts and bounded recovery.
+  const statementSetup=spawnSync('psql',[...args,'-c',"SET ctg.financial_test_target='local-ephemeral-supabase'",
+    '-f',fileURLToPath(new URL('./financial-provider-statement-candidate.sql',import.meta.url))],
+    {encoding:'utf8',timeout:20000});
+  assert.equal(statementSetup.status,0,statementSetup.error?.message??statementSetup.stderr);
+  for(const role of ['anon','authenticated','service_role']){
+    for(const fn of ['accept_test_statement(text,text,text[],jsonb,numeric,numeric)','retry_one_test_event()']){
+      assert.equal(query("select has_function_privilege('"+role+"','ctg_financial_test."+fn+"','EXECUTE')"),'f');
+    }
+    assert.equal(query("select has_table_privilege('"+role+"','ctg_financial_test.provider_statements','SELECT')"),'f');
+  }
+  const statementIssuer=statementSigner();
+  const line=e=>({eventId:e.eventId,authorizationRef:e.authorizationRef,
+    kind:e.kind,amountCents:e.amountCents,originalEventId:e.originalEventId});
+  const statement=(batch,scope,rows)=>statementIssuer.check(statementIssuer.encode(statementIssuer.make(batch,scope,rows)));
+  const acceptStatement=m=>"select ctg_financial_test.accept_test_statement("+[
+    quote(m.batchId),quote(m.bodyDigest),'array['+m.scope.map(quote).join(',')+']::text[]',
+    quote(JSON.stringify(m.records))+'::jsonb',quote(m.totals.captureCents),quote(m.totals.refundCents)
+  ].join(',')+")";
+  const recon=(batch,event)=>query("select reconciliation_state from ctg_financial_test.statement_reconciliation where batch_id="+quote(batch)+" and evidence="+quote(event));
+  const initialBalance=projected();
+  const matchedStatement=statement('batch-matched',[cap.authorizationRef],[line(cap),line(refund)]);
+  assert.equal(query(acceptStatement(matchedStatement)),'accepted');
+  assert.equal(query(acceptStatement(matchedStatement)),'replay');
+  assert.equal(recon('batch-matched',cap.eventId),'matched');
+  assert.equal(recon('batch-matched',refund.eventId),'matched');
+  assert.equal(recon('batch-matched',lateReceipt.eventId),'unlisted_review');
+  assert.equal(query("select scope_state from ctg_financial_test.statement_scope_status where batch_id='batch-matched'"),'scope_closed');
+  rejected(acceptStatement(statement('batch-matched',[cap.authorizationRef],[line(cap)])),/STATEMENT_BATCH_CONFLICT/);
+  const mismatch=statement('batch-difference',[cap.authorizationRef],[{...line(cap),amountCents:399},
+    {...line(cap),eventId:'issuer-unknown-statement',amountCents:15}]);
+  assert.equal(query(acceptStatement(mismatch)),'accepted');
+  assert.equal(recon('batch-difference',cap.eventId),'detail_mismatch');
+  assert.equal(recon('batch-difference',refund.eventId),'ledger_only');
+  assert.equal(recon('batch-difference','issuer-unknown-statement'),'statement_only');
+  const forgedTotals={...matchedStatement,batchId:'batch-invalid-total',totals:{captureCents:'401',refundCents:'100'}};
+  rejected(acceptStatement(forgedTotals),/STATEMENT_TOTAL_MISMATCH/);
+  assert.equal(query("select count(*) from ctg_financial_test.provider_statements where batch_id='batch-invalid-total'"),'0');
+  assert.equal(projected(),initialBalance,'statement ingestion is read-only financially');
+  assert.equal(query("select attention from ctg_financial_test.provider_attention where evidence='issuer-dispute-1'"),'manual_review');
+
+  // A signed receipt with an unavailable authorization remains pending;
+  // a statement alone cannot create a posting or establish ownership.
+  const recoverCard=query(reserve('card','provider-recover-card-01',100));
+  query(transition(recoverCard,'submit'));
+  const recover=receipt({eventId:'issuer-recover-1',authorizationRef:'issuer-auth-recover',amountCents:100});
+  const recoverStatement=statement('batch-recover',[recover.authorizationRef],[line(recover)]);
+  query(acceptStatement(recoverStatement));
+  assert.equal(recon('batch-recover',recover.eventId),'statement_only');
+  assert.equal(query("select scope_state from ctg_financial_test.statement_scope_status where batch_id='batch-recover'"),'scope_unbound');
+  query(accept(recover));
+  assert.equal(recon('batch-recover',recover.eventId),'receipt_pending');
+  const retryOne="select ctg_financial_test.retry_one_test_event()";
+  assert.equal(query(retryOne),recover.eventId+':pending');
+  assert.equal(query(retryOne),'idle','backoff prevents a tight retry loop');
+  query(bindAuthorization(user,recoverCard,recover.authorizationRef));
+  assert.equal(query("select scope_state from ctg_financial_test.statement_scope_status where batch_id='batch-recover'"),'scope_open');
+  // Move the disposable fixture's retry deadline into the past; no real sleep.
+  const due=id=>query("update ctg_financial_test.provider_inbox set next_retry_at=clock_timestamp()-interval '1 second' where evidence="+quote(id));
+  due(recover.eventId);
+  const retryA=client('ctg-recovery-first','BEGIN; '+retryOne+"; SELECT 'RECOVERY_LOCKED';");
+  await until(()=>retryA.state.stdout.includes('RECOVERY_LOCKED')||retryA.state.result,'recovery worker lock');
+  assert.ok(retryA.state.stdout.includes('RECOVERY_LOCKED'),retryA.state.stderr);
+  const retryB=client('ctg-recovery-second',retryOne+';');
+  retryB.p.stdin.end();
+  await until(()=>retryB.state.result,'skip locked worker exits');
+  assert.equal(retryB.state.result.code,0,retryB.state.stderr);
+  assert.equal(retryB.state.stdout.trim(),'idle');
+  retryA.p.stdin.end('COMMIT;\n');
+  await until(()=>retryA.state.result,'recovery commit');
+  assert.equal(retryA.state.result.code,0,retryA.state.stderr);
+  assert.ok(retryA.state.stdout.includes(recover.eventId+':applied'));
+  assert.equal(recon('batch-recover',recover.eventId),'matched');
+  assert.equal(query("select retry_attempts from ctg_financial_test.provider_inbox where evidence='issuer-recover-1'"),'2');
+  assert.equal(projected(),'600:0:true');
+  const recoverRefund=receipt({eventId:'issuer-recover-refund',authorizationRef:recover.authorizationRef,kind:'refund',amountCents:100,originalEventId:recover.eventId});
+  query(accept(recoverRefund));assert.equal(query(processEvent(recoverRefund.eventId)),'applied');
+  assert.equal(projected(),initialBalance);
+  assert.equal(recon('batch-recover',recoverRefund.eventId),'ledger_only','later cash event requires updated statement comparison');
+  const exhausted=receipt({eventId:'issuer-unbound-exhausted',authorizationRef:'issuer-auth-unbound',amountCents:1});
+  query(accept(exhausted));
+  for(let i=0;i<3;i++){
+    due(exhausted.eventId);
+    assert.equal(query(retryOne),exhausted.eventId+':pending');
+  }
+  due(exhausted.eventId);
+  assert.equal(query(retryOne),'idle');
+  assert.equal(query("select attention from ctg_financial_test.provider_attention where evidence='issuer-unbound-exhausted'"),'retry_exhausted');
+  assert.equal(projected(),initialBalance);
+  // Direct fixture-only journal event bypasses the inbox: do not let an
+  // empty statement hide an orphan posting even if the journal balances.
+  const orphanHold=query(reserve('card','provider-orphan-fixture',50));
+  query(transition(orphanHold,'submit'));
+  query(bindAuthorization(user,orphanHold,'issuer-auth-orphan'));
+  const orphanEvent=query(settle(orphanHold,'partial_capture',50,'issuer-orphan-cap',null,'ctg-test-issuer','test-program-01'));
+  const orphanStatement=statement('batch-orphan',['issuer-auth-orphan'],[]);
+  query(acceptStatement(orphanStatement));
+  assert.equal(recon('batch-orphan','issuer-orphan-cap'),'orphan_ledger');
+  query(settle(orphanHold,'refund',50,'issuer-orphan-refund',orphanEvent,'ctg-test-issuer','test-program-01'));
+  assert.equal(recon('batch-orphan','issuer-orphan-refund'),'orphan_ledger');
+  assert.equal(projected(),initialBalance);
+  console.log('CTG F02B.4 signed statement comparison and bounded recovery: PASS');
   const balanced = query("select not exists(select e.id from public.wallet_journal_entries_v2 e " +
     "join public.wallet_journal_postings_v2 p on p.entry_id=e.id where e.source_type='financial_test' " +
     "group by e.id having count(*)<>2 or sum(p.amount_cents)<>0)");

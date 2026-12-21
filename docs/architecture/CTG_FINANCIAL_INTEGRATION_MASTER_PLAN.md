@@ -157,3 +157,44 @@ service boundary, independently signed settlement statement reconciliation,
 dispute resolution/chargeback policy, operational alerting/recovery,
 production RLS/grants, reviewed migration and controlled acceptance must
 be completed before any activation. Keep all new real-money gates disabled.
+
+## Phase 02B.4 — independently signed settlement statements and recovery (2026-12-21)
+
+F02B.3 merged through #665 with full CI. This stage extends only the disposable
+database and synthetic protocol; it does not activate payments, provider API,
+production DDL, scheduler, operational UI or API grants.
+
+- A separate Ed25519 key and domain validates a bounded, canonical synthetic
+  statement containing its issuer/program, batch ID, currency, authorization
+  cohort, capture/refund lines, and exact independently aggregated gross
+  capture and refund totals. Duplicate event IDs, unknown fields, scope
+  violations, tampering and mismatched totals are rejected. Integer minor
+  units and BigInt totals avoid rounding or netting away discrepancies.
+- The statement candidate persists normalized scope and lines, not a raw
+  provider file or secret. A batch ID is immutable through the intake
+  routine: same scope, body digest, lines and totals replays; changes
+  conflict. An imported statement never creates a receipt, hold or journal.
+- Live bidirectional reconciliation identifies line matches, missing
+  receipts, ledger-only lines, orphan journal events, mismatched details,
+  pending/review receipts and ledger drift. Separately expose open and
+  unbound authorization cohorts. Releases and dispute notices are not cash
+  settlement lines. This is a cumulative synthetic snapshot comparison,
+  NOT a date-period close; later events can legitimately create exceptions
+  requiring a new statement. Real provider cutoffs, fees, FX and settlement
+  dates must be defined by its approved contract before live reconciliation.
+- Recovery selects one pending receipt per transaction with SKIP LOCKED,
+  a three-attempt cap and increasing delay (60/120/240s). Already applied
+  and manual-review receipts never retry. The attempt and journal commit
+  atomically; unexpected invariant faults propagate/rollback and require
+  separate operational monitoring. No automatic balance adjustment from
+  statements or dispute evidence. Attention view includes review cases,
+  overdue/exhausted pending and ledger drift. CI exercises replay, concurrent
+  workers, recovery after binding, cap/backoff, orphan and missing evidence,
+  statement mismatch, immutable totals and API-role isolation.
+
+Remaining production acceptance: agreed provider settlement format and
+  independent trust keys/rotation, time-window/sequence completeness,
+  fee/FX/dispute handling, reconciliation checkpoints and operational review,
+  monitoring/retry scheduling and durable fault evidence, verified deployed
+  grants/RLS and reviewed immutable migration, approved partner/custody and
+  isolated-to-live canary. No real settlement is represented by this candidate.
