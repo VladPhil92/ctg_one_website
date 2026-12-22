@@ -1,0 +1,62 @@
+name: Interest Email Worker
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_to:
+        description: 'Optional: send ONE test email to this address and skip the queues'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: interest-email-worker
+  cancel-in-progress: false
+
+jobs:
+  send:
+    name: Send queued status-notice emails
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      INTEREST_EMAIL_FROM: ${{ secrets.INTEREST_EMAIL_FROM }}
+      INTEREST_EMAIL_TEST_TO: ${{ inputs.test_to }}
+      ENABLED: ${{ vars.INTEREST_EMAIL_WORKER_ENABLED }}
+      EVENT: ${{ github.event_name }}
+    steps:
+      - name: Fail closed unless provisioned
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = 'schedule' ] && [ "$ENABLED" != 'true' ]; then
+            echo "::notice::Scheduled sending is off (set variable INTEREST_EMAIL_WORKER_ENABLED=true to enable)."
+            echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          for v in NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESEND_API_KEY INTEREST_EMAIL_FROM; do
+            if [ -z "${!v}" ]; then
+              echo "::notice::$v is not provisioned; worker stays disabled."
+              echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          done
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install production dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: npm ci --omit=dev --ignore-scripts
+      - name: Run worker
+        if: steps.gate.outputs.run == 'true'
+        run: node scripts/send-interest-emails.mjs

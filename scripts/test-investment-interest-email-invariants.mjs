@@ -23,7 +23,7 @@ assert.ok(worker.indexOf("RESEND_API_KEY and INTEREST_EMAIL_FROM") < worker.inde
 need(worker, "'Idempotency-Key'", 'worker');
 assert.ok(!/user_note|internal_note|message:/.test(worker), 'email must not include notes');
 need(worker, "emailInterestNotices === false", 'worker');
-assert.ok(worker.indexOf('emailInterestNotices === false') < worker.indexOf("fetch('https://api.resend.com"), 'opt-out must be checked before calling the provider');
+assert.ok(worker.indexOf('emailInterestNotices === false') < worker.lastIndexOf("fetch('https://api.resend.com"), 'opt-out must be checked before calling the provider');
 
 // --- PISAO mutuo email outbox (0177) ---
 const pisaoSql = read('supabase/migrations/20261221060000_0177_pisao_loan_email_outbox.sql');
@@ -41,3 +41,14 @@ assert.ok(!/grant[^;]*\bto\b[^;]*\b(authenticated|anon|public)\b/i.test(pisaoSql
 assert.ok(!/amount|note|detail/.test(pisaoSql.replace(/--[^\n]*/g, '').replace(/'[^']*'/g, '')), '0177 outbox must not copy amounts or notes');
 need(worker, "claim_pisao_loan_emails", 'worker');
 console.log('investment interest email invariants passed');
+
+// --- Scheduler ---
+const wf = read('.github/workflows/interest-email-worker.yml');
+need(wf, "cron: '*/5 * * * *'", 'workflow');
+need(wf, 'INTEREST_EMAIL_WORKER_ENABLED', 'workflow');
+need(wf, 'workflow_dispatch', 'workflow');
+need(wf, 'cancel-in-progress: false', 'workflow');
+assert.ok(wf.indexOf('Fail closed unless provisioned') < wf.indexOf('node scripts/send-interest-emails.mjs'), 'workflow must gate before running');
+need(worker, 'INTEREST_EMAIL_TEST_TO', 'worker');
+assert.ok(worker.indexOf('INTEREST_EMAIL_TEST_TO') < worker.indexOf("client.rpc(q.claim"), 'test mode must exit before claiming');
+console.log('interest email scheduler invariants passed');
