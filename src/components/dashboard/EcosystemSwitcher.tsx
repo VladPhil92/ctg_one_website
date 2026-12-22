@@ -21,7 +21,7 @@ export function EcosystemSwitcher() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-2">
+    <div className="fixed bottom-28 right-3 z-[70] sm:bottom-28 sm:right-5 flex flex-col items-end gap-2">
       {open ? (
         <div className="w-[min(22rem,calc(100vw-2rem))] rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl shadow-slate-950/10">
           <div className="flex items-start justify-between gap-4">
