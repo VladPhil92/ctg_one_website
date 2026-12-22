@@ -15,6 +15,8 @@ const ERROR_MESSAGES: Record<string, [number, string]> = {
   GRACE_PERIOD_ACTIVE: [409, 'El periodo de gracia aún no termina.'],
   CLOSURE_NOT_SCHEDULED: [409, 'La baja ya no está programada.'],
   CANNOT_CLOSE_SELF: [400, 'No puedes dar de baja tu propia cuenta.'],
+  INVALID_BATCH: [400, 'Selecciona entre 1 y 50 cuentas.'],
+  MESSAGE_TOO_LONG: [400, 'El mensaje supera 300 caracteres.'],
   FOLLOWUP_FORBIDDEN: [403, DENIED],
 };
 
@@ -45,6 +47,7 @@ export async function GET(request: Request) {
 
 const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('remind'), userId: z.string().uuid(), message: z.string().max(300).optional() }).strict(),
+  z.object({ action: z.literal('remind_batch'), userIds: z.array(z.string().uuid()).min(1).max(50), message: z.string().max(300).optional() }).strict(),
   z.object({ action: z.literal('schedule_closure'), userId: z.string().uuid(), reason: z.string().min(10).max(500),
     graceDays: z.number().int().min(7).max(90).optional() }).strict(),
   z.object({ action: z.literal('cancel_closure'), closureId: z.string().uuid(), reason: z.string().min(5).max(500) }).strict(),
@@ -66,6 +69,15 @@ export async function POST(request: Request) {
       p_actor: actor, p_user: input.userId, p_message: input.message ?? null,
     });
     return error ? failure(error.message) : recoveryJson({ ok: true });
+  }
+  if (input.action === 'remind_batch') {
+    const { data, error } = await admin.rpc('send_account_validation_reminders_batch_server', {
+      p_actor: actor, p_users: input.userIds, p_message: input.message ?? null,
+    });
+    if (error) return failure(error.message);
+    const rows = (data ?? []) as { outcome: string }[];
+    const count = (o: string) => rows.filter((r) => r.outcome === o).length;
+    return recoveryJson({ ok: true, queued: count('QUEUED'), inAppOnly: count('IN_APP_ONLY'), tooRecent: count('TOO_RECENT'), notEligible: count('NOT_ELIGIBLE') });
   }
   if (input.action === 'schedule_closure') {
     const { data, error } = await admin.rpc('schedule_account_closure_server', {

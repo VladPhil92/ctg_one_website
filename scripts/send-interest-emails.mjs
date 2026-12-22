@@ -53,6 +53,12 @@ const queues = [
     subject: () => 'Hay novedades en tu mutuo con PISÁO | CTG One',
     text: () => `Hola,\n\nTu mutuo con PISÁO tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/invertir\n\nCTG One`,
   },
+  {
+    name: 'account_validation', claim: 'claim_account_validation_emails', complete: 'complete_account_validation_email',
+    fail: 'fail_account_validation_email', keyPrefix: 'account-validation-email', skipIfNotPending: true,
+    subject: () => 'Completa la validación de tu cuenta | CTG One',
+    text: () => `Hola,\n\nTu cuenta de CTG One aún no tiene documento de identidad. Para completar la validación y activar todas las funciones, sube tu documento aquí:\n${siteUrl}/dashboard/kyc\n\nEl proceso toma pocos minutos. Si ya lo hiciste, ignora este mensaje.\n\nCTG One`,
+  },
 ];
 
 for (const q of queues) {
@@ -63,6 +69,11 @@ for (const q of queues) {
   let skipped = 0;
   for (const c of claims ?? []) {
     try {
+      if (q.skipIfNotPending && c.still_pending === false) {
+        await client.rpc(q.complete, { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: 'skipped:not-pending' });
+        skipped += 1;
+        continue;
+      }
       const { data: u, error: ue } = await client.auth.admin.getUserById(c.recipient_user_id);
       const to = u?.user?.email;
       if (ue || !to) throw new Error('recipient email unavailable');

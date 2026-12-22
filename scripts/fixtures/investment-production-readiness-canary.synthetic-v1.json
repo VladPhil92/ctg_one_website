@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0188",
-  "expectedMigrationName": "wallet_fund_holds_registry",
-  "expectedMigrationCount": 187,
+  "expectedMigration": "0189",
+  "expectedMigrationName": "account_validation_email_activation",
+  "expectedMigrationCount": 188,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
