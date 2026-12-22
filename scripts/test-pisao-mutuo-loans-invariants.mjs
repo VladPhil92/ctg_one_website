@@ -52,6 +52,17 @@ need(sql179, "grant execute on function public.discard_unproofed_pisao_loan_serv
 assert.ok(!/grant[^;]*\bto\b[^;]*\b(authenticated|anon|public)\b/i.test(sql179.replace(/revoke[^;]*;/gi, '')), '0179 must not grant to browser roles');
 need(read('src/app/api/admin/pisao-loans/route.ts'), "discard_unproofed_pisao_loan_server", 'discard route');
 
+// --- 0187: error paths must persist their evidence (a RAISE would roll it back) ---
+const sql187 = read('supabase/migrations/20261222160000_0187_pisao_error_paths_persist_evidence.sql');
+need(sql187, "create or replace function public.confirm_pisao_loan_payment_server(", '0187 confirm');
+need(sql187, "create or replace function public.attach_pisao_loan_proof_server(", '0187 attach');
+need(sql187, "'error', 'PISAO_AMOUNT_MISMATCH'", '0187 mismatch returned');
+need(sql187, "'error', 'PISAO_EXPIRED'", '0187 expiry returned');
+assert.ok(!/raise exception 'PISAO_AMOUNT_MISMATCH'|raise exception 'PISAO_EXPIRED'/.test(sql187), '0187 must not raise after writing evidence');
+assert.equal((sql187.match(/set status = 'ACTIVE'/g) ?? []).length, 1, '0187 keeps a single activation path');
+need(read('src/app/api/admin/pisao-loans/route.ts'), "data?.error === 'PISAO_AMOUNT_MISMATCH'", '0187 admin route handles returned error');
+need(read('src/app/api/dashboard/pisao-loans/[id]/proof/route.ts'), "data?.error === 'PISAO_EXPIRED'", '0187 proof route handles returned error');
+
 // --- Pure logic: schedule parity with the SQL, contract fail-closed ---
 const tr = (p) => ts.transpile(read(p), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
 const b64 = (js) => 'data:text/javascript;base64,' + Buffer.from(js).toString('base64');

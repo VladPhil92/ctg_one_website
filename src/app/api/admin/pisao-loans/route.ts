@@ -74,5 +74,7 @@ export async function POST(request: Request) {
     const hit = ERROR_MAP.find(([code]) => error.message.includes(code));
     return hit ? json({ error: hit[2] }, hit[1]) : json({ error: 'UNAVAILABLE' }, 503);
   }
+  // Since 0187 a mismatch is returned (not raised) so its audit row persists. Handle both shapes.
+  if (data?.error === 'PISAO_AMOUNT_MISMATCH') return json({ error: 'AMOUNT_MISMATCH' }, 409);
   return json({ ok: true, result: data });
 }
