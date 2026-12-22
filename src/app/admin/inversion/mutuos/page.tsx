@@ -17,6 +17,8 @@ const ERRORS: Record<string, string> = {
   AMOUNT_MISMATCH: 'El monto que digitaste no coincide con el solicitado. No se activó nada.', NOTE_REQUIRED: 'La nota es obligatoria (mínimo 5 caracteres).',
   STATE_INVALID: 'La solicitud ya no está en un estado válido para esa acción.', OUT_OF_ORDER: 'Marca primero las cuotas anteriores.', REASON_REQUIRED: 'Escribe el motivo (mínimo 10 caracteres).',
   CONTRACT_INCOMPLETE: 'El contrato aún tiene campos legales sin completar; no se puede habilitar.', FORBIDDEN: 'Solo SUPER_ADMIN.', UNAUTHORIZED: 'Sesión expirada.', NOT_FOUND: 'No existe.',
+  APPROVAL_REQUIRED: 'La doble aprobación está encendida: pide la aprobación en Aprobaciones, y pega aquí su ID.', APPROVAL_INVALID: 'La aprobación no sirve: ya se usó, venció, no está aprobada o no coincide con esta acción.',
+  APPROVAL_GATE_UNAVAILABLE: 'No se pudo verificar la doble aprobación; por seguridad no se ejecutó nada.',
 };
 const fmt = (v: string) => new Date(v).toLocaleString('es-CO');
 
@@ -30,6 +32,7 @@ export default function PisaoLoansAdminPage() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [received, setReceived] = useState<Record<string, string>>({});
   const [reason, setReason] = useState('');
+  const [approvalId, setApprovalId] = useState('');
 
   const load = useCallback(async () => {
     setError(null);
@@ -46,7 +49,7 @@ export default function PisaoLoansAdminPage() {
     if (!window.confirm(`${confirmText}\n\nQueda registrado en auditoría.`)) return;
     setBusy(key); setError(null);
     try {
-      const res = await fetch('/api/admin/pisao-loans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await fetch('/api/admin/pisao-loans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(approvalId.trim() ? { ...payload, approvalId: approvalId.trim() } : payload) });
       const body = await res.json();
       if (!res.ok) throw new Error(ERRORS[body.error] ?? 'No se pudo completar la acción.');
       await load();
@@ -65,6 +68,10 @@ export default function PisaoLoansAdminPage() {
   return <main className="mx-auto max-w-5xl px-4 pb-16 pt-28 text-white">
     <h1 className="font-outfit text-3xl font-semibold">Mutuos PISÁO</h1>
     <p className="mt-2 text-sm text-white/70">Valida el comprobante contra tu banco, digita el monto recibido y confirma. Solo con coincidencia exacta se activa el mutuo. No mueve Saldo CTG.</p>
+    <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-4" aria-label="Doble aprobación">
+      <label className="block text-xs text-white/60" htmlFor="pisao-approval">ID de aprobación (solo si la doble aprobación está encendida; se usa una vez)</label>
+      <input id="pisao-approval" value={approvalId} onChange={e => setApprovalId(e.target.value)} className="mt-1 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
+    </section>
     <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-4" aria-label="Habilitación">
       <p className="text-sm">Cobro de mutuos: <strong>{settings?.enabled ? 'HABILITADO' : 'APAGADO'}</strong>{settings?.approved_contract_version ? ` · contrato ${settings.approved_contract_version}` : ''}</p>
       {pending.length > 0 && <p className="mt-1 text-xs text-amber-200">Campos del contrato sin completar: {pending.join(', ')}. No se puede habilitar hasta completarlos y que el abogado apruebe el texto.</p>}

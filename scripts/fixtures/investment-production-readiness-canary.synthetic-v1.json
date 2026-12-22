@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0189",
-  "expectedMigrationName": "account_validation_email_activation",
-  "expectedMigrationCount": 188,
+  "expectedMigration": "0190",
+  "expectedMigrationName": "pqr_channel_and_dual_approval",
+  "expectedMigrationCount": 189,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

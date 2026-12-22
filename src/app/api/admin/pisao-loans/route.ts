@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
+import { PISAO_SETTINGS_TARGET, enforceDualApproval, type DualApprovalAction } from '@/lib/admin/dual-approval';
 import { adminJson as json, requireSuperAdmin } from '@/lib/investment/pisao-admin-auth';
 import { readPisaoInstallments } from '@/lib/investment/pisao-installments-read';
 import { isPisaoLoanStatus } from '@/lib/investment/pisao-loans';
@@ -56,6 +57,15 @@ export async function POST(request: Request) {
   const action = body?.action;
   const loanId = typeof body?.id === 'string' && uuid.test(body.id) ? body.id : null;
   const note = typeof body?.note === 'string' ? body.note : '';
+  // Optional second-person approval (off by default; see docs/compliance/PQR_AND_DUAL_APPROVAL.md). Checked before any write.
+  let gated: { action: DualApprovalAction; target: string; payload: Record<string, unknown> } | null = null;
+  if (action === 'confirm' && loanId && Number.isSafeInteger(body?.receivedAmountCop)) gated = { action: 'PISAO_CONFIRM_PAYMENT', target: loanId, payload: { receivedAmountCop: body?.receivedAmountCop } };
+  else if (action === 'pay_installment' && loanId && Number.isInteger(body?.monthNo)) gated = { action: 'PISAO_PAY_INSTALLMENT', target: loanId, payload: { monthNo: body?.monthNo } };
+  else if (action === 'settings' && typeof body?.enabled === 'boolean') gated = { action: 'PISAO_SETTINGS', target: PISAO_SETTINGS_TARGET, payload: { enabled: body.enabled } };
+  if (gated) {
+    const refusal = await enforceDualApproval(ctx.admin, ctx.userId, { ...gated, approvalId: body?.approvalId });
+    if (refusal) return refusal;
+  }
   let call;
   if (action === 'confirm' && loanId && typeof body?.receivedAmountCop === 'number' && Number.isSafeInteger(body.receivedAmountCop)) {
     call = ctx.admin.rpc('confirm_pisao_loan_payment_server', { p_actor_user_id: ctx.userId, p_loan_id: loanId, p_received_amount_cop: body.receivedAmountCop, p_note: note });

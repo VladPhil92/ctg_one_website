@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0189",
-    "schemaMigrationName": "account_validation_email_activation",
-    "schemaMigrationCount": 188,
+    "schemaMigration": "0190",
+    "schemaMigrationName": "pqr_channel_and_dual_approval",
+    "schemaMigrationCount": 189,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
