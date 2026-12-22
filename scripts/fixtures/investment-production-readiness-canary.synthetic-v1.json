@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0185",
-  "expectedMigrationName": "accelerate_credit_application",
-  "expectedMigrationCount": 184,
+  "expectedMigration": "0186",
+  "expectedMigrationName": "investor_ctgo_missions",
+  "expectedMigrationCount": 185,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

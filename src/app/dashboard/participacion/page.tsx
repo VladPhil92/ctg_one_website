@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Award, Eye, Gift, Sparkles, TrendingUp, UsersRound } from 'lucide-react';
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
+import { CtgoMissionsPanel } from '@/components/dashboard/CtgoMissionsPanel';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDashboardFinancial } from '@/hooks/useDashboardFinancial';
 import { computeParticipation, PARTICIPATION_RANKS } from '@/lib/participation/ranks';
@@ -89,6 +90,7 @@ export default function ParticipationPage() {
         <Link href="/dashboard/transparencia" className="mt-4 mr-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><Eye size={16} /> Ver el impacto de los proyectos</Link>
         <Link href="/dashboard/accelerate" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><Gift size={16} /> Invita y comparte tu enlace de referidos</Link>
       </section>
+      <CtgoMissionsPanel />
     </AccountSurface>
   );
 }
