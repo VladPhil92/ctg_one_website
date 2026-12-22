@@ -9,7 +9,19 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 8px 24px rgba(0,0,0,.13);
 }
 /* ── Capa visual dorada (solo presentación; no toca datos ni lógica) ── */
-.shell { position: relative; isolation: isolate; }
+.shell { position: relative; isolation: isolate; --area-rgb: 227,182,83; }
+
+/* Color por área: el usuario reconoce cada función de un vistazo (dorado = marca/inversión). */
+.shell [data-area='home'], .shell [data-area='invest'] { --area-rgb: 227,182,83; }
+.shell [data-area='money'] { --area-rgb: 63,209,160; }
+.shell [data-area='identity'] { --area-rgb: 96,165,250; }
+.shell [data-area='portfolio'] { --area-rgb: 167,139,250; }
+.shell [data-area='learn'] { --area-rgb: 240,160,70; }
+.shell [data-area='rewards'] { --area-rgb: 255,126,106; }
+.shell [data-dash-cta] { color: rgb(var(--area-rgb)); }
+.shell [data-dash-accent] { border-top: 2px solid rgba(var(--area-rgb),.7); }
+.shell [data-dash-quick] { padding-right: .75rem; }
+.shell [data-dash-quick] [data-dash-icon] { width: 2.75rem; height: 2.75rem; }
 .shell::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
@@ -35,7 +47,7 @@
 }
 .shell [data-dash-interactive]::before {
   content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #f4d486, transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--area-rgb)), transparent);
   transform: scaleX(.2); opacity: 0; transition: transform .45s cubic-bezier(.2,.7,.2,1), opacity .3s ease;
 }
 .shell [data-dash-interactive]::after {
@@ -47,8 +59,9 @@
 
 /* Iconos */
 .shell [data-dash-icon] {
-  background: linear-gradient(145deg, rgba(227,182,83,.22), rgba(227,182,83,.05));
-  border: 1px solid rgba(227,182,83,.22);
+  background: linear-gradient(145deg, rgba(var(--area-rgb),.26), rgba(var(--area-rgb),.06));
+  border: 1px solid rgba(var(--area-rgb),.32);
+  color: rgb(var(--area-rgb));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 9px rgba(0,0,0,.15);
   transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease, background .3s ease, color .3s ease;
 }
@@ -108,26 +121,32 @@
 }
 .shell [data-dash-nav]::before {
   content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 0 3px 3px 0;
-  background: linear-gradient(180deg, #f4d486, #e3b653); box-shadow: 0 0 12px rgba(227,182,83,.7);
+  background: rgb(var(--area-rgb)); box-shadow: 0 0 12px rgba(var(--area-rgb),.7);
   transform: scaleY(0); transition: transform .3s cubic-bezier(.2,.7,.2,1);
 }
 .shell [data-dash-nav] svg { flex: none; transition: transform .3s cubic-bezier(.2,.7,.2,1), color .2s ease, filter .2s ease; }
 .shell [data-dash-nav][aria-current='page'] {
-  background: linear-gradient(90deg, rgba(227,182,83,.18), rgba(227,182,83,.04) 80%);
-  box-shadow: inset 0 0 0 1px rgba(227,182,83,.16);
+  background: linear-gradient(90deg, rgba(var(--area-rgb),.18), rgba(var(--area-rgb),.04) 80%);
+  box-shadow: inset 0 0 0 1px rgba(var(--area-rgb),.2);
 }
 .shell [data-dash-nav][aria-current='page']::before { transform: scaleY(1); }
-.shell [data-dash-nav][aria-current='page'] svg { filter: drop-shadow(0 0 6px rgba(227,182,83,.55)); }
+.shell [data-dash-nav-icon] {
+  color: rgb(var(--area-rgb)); background: rgba(var(--area-rgb),.12); border: 1px solid rgba(var(--area-rgb),.22);
+  transition: background-color .25s ease, transform .3s cubic-bezier(.2,.7,.2,1);
+}
+.shell [data-dash-nav]:hover [data-dash-nav-icon], .shell [data-dash-nav][aria-current='page'] [data-dash-nav-icon] { background: rgba(var(--area-rgb),.24); }
+.shell [data-dash-nav][aria-current='page'] svg { filter: drop-shadow(0 0 6px rgba(var(--area-rgb),.6)); }
+.shell [data-dash-nav][aria-current='page'] [data-dash-nav-hint] { color: rgba(255,255,255,.7); }
 
 /* Barra inferior móvil */
 .shell [data-dash-tab] { position: relative; transition: color .2s ease, background-color .2s ease; }
 .shell [data-dash-tab]::before {
   content: ''; position: absolute; top: 0; left: 28%; right: 28%; height: 2px; border-radius: 0 0 3px 3px;
-  background: #e3b653; box-shadow: 0 0 10px rgba(227,182,83,.8);
+  background: rgb(var(--area-rgb)); box-shadow: 0 0 10px rgba(var(--area-rgb),.8);
   transform: scaleX(0); transition: transform .3s cubic-bezier(.2,.7,.2,1);
 }
 .shell [data-dash-tab][aria-current='page']::before { transform: scaleX(1); }
-.shell [data-dash-tab] svg { transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.shell [data-dash-tab] svg { color: rgb(var(--area-rgb)); transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
 .shell [data-dash-tab][aria-current='page'] svg { transform: translateY(-2px) scale(1.12); }
 .shell [data-dash-tab]:active svg { transform: scale(.9); }
 
@@ -140,14 +159,14 @@
 @media (hover: hover) and (pointer: fine) {
   .shell [data-dash-interactive]:hover {
     transform: translateY(-4px);
-    border-color: rgba(227,182,83,.5);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 16px 32px rgba(0,0,0,.32), 0 0 28px rgba(227,182,83,.10);
+    border-color: rgba(var(--area-rgb),.6);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 16px 32px rgba(0,0,0,.32), 0 0 28px rgba(var(--area-rgb),.14);
   }
   .shell [data-dash-interactive]:hover::before { transform: scaleX(1); opacity: 1; }
   .shell [data-dash-interactive]:hover::after { animation: dashSweep .9s ease-out; }
   .shell [data-dash-interactive]:hover [data-dash-icon] {
     transform: translateY(-2px) scale(1.08);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 6px 16px rgba(227,182,83,.25);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 6px 16px rgba(var(--area-rgb),.32);
   }
   .shell [data-dash-interactive]:hover [data-dash-icon] svg { transform: rotate(-8deg) scale(1.08); }
   .shell [data-dash-primary]:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 8px 24px rgba(227,182,83,.38); animation: none; }
@@ -155,7 +174,7 @@
   .shell [data-dash-primary]:hover svg:last-child { transform: translateX(4px); }
   .shell [data-dash-nav]:hover { transform: translateX(3px); }
   .shell [data-dash-nav]:hover::before { transform: scaleY(.6); }
-  .shell [data-dash-nav]:hover svg { transform: scale(1.12) rotate(-6deg); color: #f0c668; }
+  .shell [data-dash-nav]:hover svg { transform: scale(1.12) rotate(-6deg); }
   .shell [data-dash-link]:hover { background-size: 100% 1px; color: #f4d486; }
 }
 @keyframes dashSweep { from { transform: skewX(-18deg) translateX(0); opacity: 1; } to { transform: skewX(-18deg) translateX(520%); opacity: 1; } }

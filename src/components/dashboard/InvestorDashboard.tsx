@@ -20,6 +20,7 @@ import { useEducationActivationSummary } from '@/hooks/useEducationActivationSum
 import { buildAccountActivationPlan } from '@/lib/account/activation';
 import { AccountNextAction } from './AccountNextAction';
 import { DashboardShortcuts } from './DashboardShortcuts';
+import { DashboardQuickActions } from './DashboardQuickActions';
 import { DashboardMobileMenu } from './DashboardMobileMenu';
 import { DashboardNotificationInbox } from './DashboardNotificationInbox';
 import { StatusNoticesPanel } from './StatusNoticesPanel';
@@ -36,11 +37,11 @@ const InvestmentRoutes = dynamic(() => import('./InvestmentRoutes').then(module 
 });
 
 const navigation = [
-  { href: '/dashboard', label: 'Inicio', icon: Home },
-  { href: '/dashboard/invertir', label: 'Invertir', icon: Landmark },
-  { href: '/dashboard/portafolio', label: 'Mi portafolio', icon: BarChart3 },
-  { href: '/dashboard/wallet', label: 'Mi dinero', icon: WalletCards },
-  { href: '/dashboard/seguridad/mfa', label: 'Mi cuenta', icon: UserRound },
+  { href: '/dashboard', label: 'Inicio', hint: 'Tu resumen de hoy', area: 'home', icon: Home },
+  { href: '/dashboard/invertir', label: 'Invertir', hint: 'Haz crecer tu dinero', area: 'invest', icon: Landmark },
+  { href: '/dashboard/portafolio', label: 'Mi portafolio', hint: 'Lo que ya tienes', area: 'portfolio', icon: BarChart3 },
+  { href: '/dashboard/wallet', label: 'Mi dinero', hint: 'Saldo y movimientos', area: 'money', icon: WalletCards },
+  { href: '/dashboard/seguridad/mfa', label: 'Mi cuenta', hint: 'Perfil y seguridad', area: 'identity', icon: UserRound },
 ];
 
 export default function InvestorDashboard({ adminEntry = null, adminUserId = null }: {
@@ -108,11 +109,12 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
 
   const links = (
     <>
-      {navigation.map(({ href, label, icon: Icon }) => (
-        <Link data-dash-nav key={href} href={href} prefetch={false} onClick={() => setMenuOpen(false)}
+      {navigation.map(({ href, label, hint, area, icon: Icon }) => (
+        <Link data-dash-nav data-area={area} key={href} href={href} prefetch={false} onClick={() => setMenuOpen(false)}
           aria-current={href === '/dashboard' ? 'page' : undefined}
-          className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium ${href === '/dashboard' ? 'bg-[#e3b653]/10 text-[#f0c668]' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}>
-          <Icon size={19} aria-hidden="true" />{label}
+          className={`flex min-h-[52px] items-center gap-3 rounded-xl px-3 text-sm font-medium ${href === '/dashboard' ? 'text-[#f0c668]' : 'text-white/75 hover:text-white'}`}>
+          <span data-dash-nav-icon className="grid h-9 w-9 flex-none place-items-center rounded-lg"><Icon size={19} aria-hidden="true" /></span>
+          <span className="min-w-0 leading-tight"><span className="block">{label}</span><span data-dash-nav-hint className="mt-0.5 block text-[11px] font-normal text-white/50">{hint}</span></span>
         </Link>
       ))}
       <Link data-dash-nav href="/dashboard/preferencias" onClick={closeMenu} prefetch={false} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/70"><Settings2 size={19} /> Preferencias</Link>
@@ -147,6 +149,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             <h1 className="font-outfit text-4xl font-semibold tracking-tight sm:text-5xl"><span data-no-translate>{locale === 'es' ? 'Hola' : 'Hello'}, {firstName}</span><span className="text-[#e3b653]">.</span></h1>
             <p className="mt-3 max-w-md text-sm leading-6 text-white/80 sm:text-base">Tu dinero y tus oportunidades de inversión.</p>
           </section>
+          <DashboardQuickActions />
           {contextsLoading
             ? <p role="status" className="text-sm text-white/65">Sincronizando el estado de tu cuenta…</p>
             : <AccountNextAction plan={activation} dataIncomplete={hasError} onRetry={() => void retry()} retrying={retrying} />}
@@ -157,14 +160,14 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <section aria-label="Resumen financiero">
             <DashboardFinancialSync asOf={snapshot?.asOf} loading={financialStatus === 'loading'} onRefresh={() => void refreshFinancial()} />
             <div className="grid gap-3 sm:grid-cols-2">
-            <div data-dash-card data-dash-surface data-dash-financial-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
-              <p className="text-sm text-white/65">Saldo disponible</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{balance}</p>
+            <div data-dash-card data-dash-surface data-dash-financial-card data-dash-accent data-area="money" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
+              <p className="flex items-center gap-2 text-sm text-white/65"><span data-dash-icon className="grid h-8 w-8 place-items-center rounded-lg"><WalletCards size={16} aria-hidden="true" /></span>Saldo disponible</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{balance}</p>
               <Link data-dash-primary href="/dashboard/depositos" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Agregar fondos</Link>
               <CopAccountReadPanel account={snapshot?.copAccount} />
               {userId && <DashboardTopupPreview key={userId} userId={userId} />}
             </div>
-            <div data-dash-card data-dash-surface data-dash-financial-card className="rounded-2xl border border-white/10 bg-[#101315] p-5">
-              <p className="text-sm text-white/65">Capital invertido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
+            <div data-dash-card data-dash-surface data-dash-financial-card data-dash-accent data-area="invest" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
+              <p className="flex items-center gap-2 text-sm text-white/65"><span data-dash-icon className="grid h-8 w-8 place-items-center rounded-lg"><BarChart3 size={16} aria-hidden="true" /></span>Capital invertido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
               <p className="mt-2 text-xs text-white/65">Lotes: {investment ? formatCents(investment.committedCents, 'COP') : 'No disponible'} · Mutuos: {financing ? formatCents(financing.investedCents, 'COP') : 'No disponible'}</p>
               {financing && financing.positions.length > 0 && <p className="mt-2 text-xs text-white/65">PISÁO · Capital pendiente: {formatCents(financing.outstandingCents, 'COP')} · Intereses pagados: {formatCents(financing.interestPaidCents, 'COP')}</p>}
               <Link data-dash-link href="/dashboard/portafolio" prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
@@ -187,7 +190,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
         </main>
       </div>
       <nav aria-label="Navegación móvil" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/10 bg-[#101315] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {navigation.map(({ href, label, icon: Icon }) => <Link data-dash-tab key={href} href={href} prefetch={false} aria-current={href === '/dashboard' ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${href === '/dashboard' ? 'text-[#e3b653]' : 'text-white/65'}`}>
+        {navigation.map(({ href, label, area, icon: Icon }) => <Link data-dash-tab data-area={area} key={href} href={href} prefetch={false} aria-current={href === '/dashboard' ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${href === '/dashboard' ? 'text-[#e3b653]' : 'text-white/65'}`}>
           <Icon size={20} aria-hidden="true" />{label === 'Mi portafolio' ? 'Portafolio' : label === 'Mi dinero' ? 'Dinero' : label === 'Mi cuenta' ? 'Cuenta' : label}
         </Link>)}
       </nav>
