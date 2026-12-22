@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Container } from '@/components/ui';
 import { FadeInSection } from '@/components/ui/FadeInSection';
 import { Badge } from '@/components/ui/Badge';
+import { SectorsShowcase } from './SectorsShowcase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import config from '@/config/config.json';
 import {
@@ -294,21 +295,10 @@ export const AboutSection: React.FC = () => {
               <span className="text-accent">{copy.sectorsHighlight}</span>
             </h2>
           </FadeInSection>
-          <ul className="flex flex-wrap gap-3">
-            {HOLDING_SECTORS.map((sector, index) => {
-              const Icon = sectorIcons[sector.icon];
-              return (
-                <li key={sector.id}>
-                  <FadeInSection delay={0.03 + index * 0.04}>
-                    <span className="inline-flex items-center gap-2.5 rounded-full border border-accent/25 bg-accent/[0.04] px-4 py-2.5 text-sm text-white">
-                      <Icon size={16} strokeWidth={1.5} className="text-accent" aria-hidden="true" />
-                      {sector.label[lang]}
-                    </span>
-                  </FadeInSection>
-                </li>
-              );
-            })}
-          </ul>
+          <SectorsShowcase
+            ariaLabel={copy.sectorsBadge}
+            items={HOLDING_SECTORS.map((sector) => ({ id: sector.id, icon: sector.icon, label: sector.label[lang] }))}
+          />
         </Container>
       </div>
 
