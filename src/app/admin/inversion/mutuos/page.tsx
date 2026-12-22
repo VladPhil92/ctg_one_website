@@ -1,5 +1,6 @@
 'use client';
 
+import { bogotaToday, daysBetween, isInstallmentOverdue } from '@/lib/investment/pisao-overdue';
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
@@ -107,7 +108,7 @@ export default function PisaoLoansAdminPage() {
           {l.status === 'ACTIVE' && rows.length > 0 && <div className="mt-4 border-t border-white/10 pt-4">
             <table className="w-full text-left text-xs"><caption className="sr-only">Calendario</caption>
               <thead className="text-white/60"><tr><th scope="col">Mes</th><th scope="col">Vence</th><th scope="col">Interés</th><th scope="col">Capital</th><th scope="col">Estado</th></tr></thead>
-              <tbody>{rows.map(r => <tr key={r.month_no} className="border-t border-white/10"><td>{r.month_no}</td><td>{r.due_date}</td><td>{formatCOP(Number(r.interest_cop))}</td><td>{formatCOP(Number(r.principal_cop))}</td><td>{r.status === 'PAID' ? 'Pagado' : 'Pendiente'}</td></tr>)}</tbody></table>
+              <tbody>{rows.map(r => <tr key={r.month_no} className="border-t border-white/10"><td>{r.month_no}</td><td>{r.due_date}</td><td>{formatCOP(Number(r.interest_cop))}</td><td>{formatCOP(Number(r.principal_cop))}</td><td>{r.status === 'PAID' ? 'Pagado' : isInstallmentOverdue(r) ? <span className="font-semibold text-amber-200">Vencida · {daysBetween(r.due_date, bogotaToday())} d</span> : 'Pendiente'}</td></tr>)}</tbody></table>
             {nextDue && <button type="button" disabled={busy === `${l.id}-${nextDue.month_no}`} onClick={() => void act(`${l.id}-${nextDue.month_no}`, { action: 'pay_installment', id: l.id, monthNo: nextDue.month_no, note: notes[l.id] ?? '' }, `Marcar pagada la cuota ${nextDue.month_no} (interés ${formatCOP(Number(nextDue.interest_cop))}, capital ${formatCOP(Number(nextDue.principal_cop))})?`)}
               className="mt-3 min-h-11 rounded-xl border border-[#e3b653]/50 px-4 text-sm font-semibold text-[#e3b653] disabled:opacity-50">Marcar cuota {nextDue.month_no} como pagada</button>}
           </div>}

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { createAdminClient, createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
 import { bogotaTimestamp, buildLoanContract, newPaymentReference, parseLoanSelection } from '@/lib/investment/pisao-loans';
+import { readPisaoInstallments } from '@/lib/investment/pisao-installments-read';
 import { pendingContractFields } from '@/lib/investment/pisao-mutuo-contract';
 
 export const dynamic = 'force-dynamic';
@@ -34,10 +35,9 @@ export async function GET(request: Request) {
       .eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(50);
     if (error) return json({ error: 'UNAVAILABLE' }, 503);
     const ids = (loans ?? []).filter(l => l.status === 'ACTIVE' || l.status === 'COMPLETED').map(l => l.id);
-    const inst = ids.length ? await admin.from('pisao_loan_installments')
-      .select('loan_id, month_no, due_date, interest_cop, principal_cop, status, paid_at').in('loan_id', ids).order('month_no') : { data: [], error: null };
+    const inst = await readPisaoInstallments(admin, ids);
     if (inst.error) return json({ error: 'UNAVAILABLE' }, 503);
-    return json({ enabled: await isEnabled(admin), loans: loans ?? [], installments: inst.data ?? [] });
+    return json({ enabled: await isEnabled(admin), loans: loans ?? [], installments: inst.data });
   } catch { return json({ error: 'UNAVAILABLE' }, 503); }
 }
 

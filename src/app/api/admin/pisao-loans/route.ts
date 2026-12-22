@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { adminJson as json, requireSuperAdmin } from '@/lib/investment/pisao-admin-auth';
+import { readPisaoInstallments } from '@/lib/investment/pisao-installments-read';
 import { isPisaoLoanStatus } from '@/lib/investment/pisao-loans';
 import { PISAO_MUTUO_CONTRACT_VERSION, pendingContractFields } from '@/lib/investment/pisao-mutuo-contract';
 
@@ -29,14 +30,13 @@ export async function GET(request: Request) {
     for (const p of profiles ?? []) people.set(p.id, { name: p.full_name, email: p.email });
   }
   const activeIds = (loans ?? []).filter(l => l.status === 'ACTIVE').map(l => l.id);
-  const inst = activeIds.length ? await ctx.admin.from('pisao_loan_installments')
-    .select('loan_id, month_no, due_date, interest_cop, principal_cop, status, paid_at').in('loan_id', activeIds).order('month_no') : { data: [], error: null };
+  const inst = await readPisaoInstallments(ctx.admin, activeIds);
   if (inst.error) return json({ error: 'READ_FAILED' }, 503);
   return json({
     settings: settings.data ?? null,
     contract: { version: PISAO_MUTUO_CONTRACT_VERSION, pendingFields: pendingContractFields() },
     loans: (loans ?? []).map(l => ({ ...l, person: people.get(l.user_id) ?? { name: null, email: null } })),
-    installments: inst.data ?? [],
+    installments: inst.data,
   });
 }
 

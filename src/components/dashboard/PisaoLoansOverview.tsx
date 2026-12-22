@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, FileClock, Landmark, RefreshCw } from 'lucide-react';
+import { bogotaToday, daysBetween, isInstallmentOverdue } from '@/lib/investment/pisao-overdue';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
 
 // Read-only view of the user's own PISÁO mutuos (pisao_loans). It is independent from Saldo CTG balances.
@@ -74,7 +75,7 @@ export function PisaoLoansOverview() {
             <Link href="/dashboard/invertir/financiamiento" prefetch={false} className="mt-1 inline-flex min-h-11 items-center font-semibold text-[#e3b653]">Crear una nueva solicitud</Link></div>}
           {rows.length > 0 && <>
             <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-white/10 p-3"><dt className="text-xs text-white/65">Próximo pago</dt>
+              <div className="rounded-lg border border-white/10 p-3"><dt className="text-xs text-white/65">{next && isInstallmentOverdue(next) ? 'Pago vencido' : 'Próximo pago'}</dt>
                 <dd className="mt-1 text-sm font-semibold">{next ? <>{day(next.due_date)}<span className="mt-0.5 block text-xs font-normal text-white/70">Interés {pesos(next.interest_cop)}{Number(next.principal_cop) > 0 ? ` · Capital ${pesos(next.principal_cop)}` : ''}</span></> : 'Sin pagos pendientes'}</dd></div>
               <div className="rounded-lg border border-white/10 p-3"><dt className="text-xs text-white/65">Intereses pagados</dt><dd className="mt-1 text-sm font-semibold text-[#e3b653]">{pesos(interestPaid)}</dd></div>
               <div className="rounded-lg border border-white/10 p-3"><dt className="text-xs text-white/65">Intereses del plazo</dt><dd className="mt-1 text-sm font-semibold">{pesos(interestTotal)}</dd></div>
@@ -84,7 +85,7 @@ export function PisaoLoansOverview() {
             <details className="mt-3"><summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-[#e3b653]"><CalendarDays size={16} aria-hidden="true" /> Calendario de cuotas</summary>
               <div className="overflow-x-auto"><table className="mt-1 w-full min-w-[420px] text-left text-xs"><caption className="sr-only">Calendario de cuotas del mutuo {loan.payment_reference}</caption>
                 <thead className="text-white/60"><tr><th scope="col" className="py-1">Cuota</th><th scope="col">Fecha</th><th scope="col">Interés</th><th scope="col">Capital</th><th scope="col">Estado</th></tr></thead>
-                <tbody>{rows.map(r => <tr key={r.month_no} className="border-t border-white/10"><td className="py-1.5">{r.month_no}</td><td>{day(r.due_date)}</td><td>{pesos(r.interest_cop)}</td><td>{pesos(r.principal_cop)}</td><td>{r.status === 'PAID' ? 'Pagada' : 'Programada'}</td></tr>)}</tbody></table></div>
+                <tbody>{rows.map(r => <tr key={r.month_no} className="border-t border-white/10"><td className="py-1.5">{r.month_no}</td><td>{day(r.due_date)}</td><td>{pesos(r.interest_cop)}</td><td>{pesos(r.principal_cop)}</td><td>{r.status === 'PAID' ? 'Pagada' : isInstallmentOverdue(r) ? <span className="font-semibold text-amber-200">Vencida hace {daysBetween(r.due_date, bogotaToday())} {daysBetween(r.due_date, bogotaToday()) === 1 ? 'día' : 'días'}</span> : 'Programada'}</td></tr>)}</tbody></table></div>
             </details>
           </>}
         </li>;

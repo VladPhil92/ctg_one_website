@@ -1,5 +1,6 @@
 'use client';
 
+import { bogotaToday, daysBetween, isInstallmentOverdue } from '@/lib/investment/pisao-overdue';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Check, FileSignature, Loader2, PartyPopper, QrCode, ShieldCheck, Wallet } from 'lucide-react';
@@ -204,7 +205,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
           {loan.review_note && (loan.status === 'REJECTED') && <p className="mt-3 text-sm text-amber-200">Motivo: {loan.review_note}</p>}
           {rows.length > 0 && <table className="mt-3 w-full text-left text-xs"><caption className="sr-only">Calendario de pagos</caption>
             <thead className="text-white/60"><tr><th scope="col">Mes</th><th scope="col">Vence</th><th scope="col">Interés</th><th scope="col">Capital</th><th scope="col">Estado</th></tr></thead>
-            <tbody>{rows.map(r => <tr key={r.month_no} className="border-t border-white/10"><td>{r.month_no}</td><td>{r.due_date}</td><td>{formatCOP(Number(r.interest_cop))}</td><td>{formatCOP(Number(r.principal_cop))}</td><td>{r.status === 'PAID' ? `Pagado ${r.paid_at ? fmt(r.paid_at) : ''}` : 'Pendiente'}</td></tr>)}</tbody></table>}
+            <tbody>{rows.map(r => <tr key={r.month_no} className="border-t border-white/10"><td>{r.month_no}</td><td>{r.due_date}</td><td>{formatCOP(Number(r.interest_cop))}</td><td>{formatCOP(Number(r.principal_cop))}</td><td>{r.status === 'PAID' ? `Pagado ${r.paid_at ? fmt(r.paid_at) : ''}` : isInstallmentOverdue(r) ? `Vencida hace ${daysBetween(r.due_date, bogotaToday())} d` : 'Pendiente'}</td></tr>)}</tbody></table>}
           <details className="mt-3"><summary className="cursor-pointer text-xs text-[#e3b653]">Ver contrato firmado</summary>
             <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap rounded-xl bg-[#080a0c] p-3 text-xs text-white/75">{loan.contract_snapshot}</pre></details>
         </li>;
