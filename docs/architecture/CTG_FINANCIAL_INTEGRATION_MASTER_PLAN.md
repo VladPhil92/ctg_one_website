@@ -424,3 +424,15 @@ and on the partner, issuer and custody decisions listed in the gates above.
 Evidence: `scripts/financial-fund-holds-db-test.sql` and `scripts/financial-fund-holds-concurrency-test.sh` run in
 the `financial-ledger-concurrency` CI job; `scripts/test-wallet-fund-holds-invariants.mjs` runs in `npm test`.
 Release order: apply pending 0180-0182 first, then 0188, then deploy (the schema health check expects 0188).
+
+## Phase 03 — isolated wallet-funded mutuo candidate (2026-12-22)
+
+`scripts/financial-wallet-mutuo-candidate.sql` is a sandbox design, **not a migration** and not deployed. Flow:
+request with consent hash and hold (0188, rail `mutuo`) → `in_transfer` → activation only on evidence that the exact
+amount reached the named borrower → borrower receipts allocated to whole installments, which alone credit the Wallet.
+Schedule and rounding match the bank-funded mutuo (0176). It runs only on a disposable database; CI applies and
+tests it in `financial-ledger-concurrency`.
+
+The phase is **not** closed. Legal review (eligibility, contract, modality, rate) is still required and may change
+this design. Not covered: signed partner evidence, custody and real transfers, late payment, early repayment,
+reversal of a credited receipt, withholding and taxes, per-user limits, operator UI and notifications.
