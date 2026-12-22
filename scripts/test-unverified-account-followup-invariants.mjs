@@ -11,9 +11,24 @@ for (const t of ['account_validation_reminders', 'account_validation_email_outbo
   need(sql, `alter table public.${t} enable row level security;`, '0175');
   need(sql, `revoke all on public.${t} from public, anon, authenticated, service_role;`, '0175');
 }
-// Email is prepared but inactive: HELD by default and no claim/send function exists.
+// 0175 only prepared the email; 0189 activates it (checked below).
 need(sql, "default 'HELD'", '0175');
-assert.ok(!/claim_account_validation|send_account_validation_email|lease_token/.test(sql), '0175 must not activate email delivery');
+const act = read('supabase/migrations/20261222180000_0189_account_validation_email_activation.sql');
+const worker = read('scripts/send-interest-emails.mjs');
+need(act, "interval '7 days'", '0189');
+need(act, "'REMINDER_TOO_RECENT'", '0189');
+need(act, 'emailInterestNotices', '0189');
+need(act, 'cardinality(p_users) > 50', '0189');
+need(act, 'private.assert_account_followup_actor(p_actor, true)', '0189');
+need(act, "'account_validation_reminder_sent'", '0189');
+need(act, 'for update skip locked', '0189');
+assert.ok(!/delete\s+from|update public\.account_validation_email_outbox[^;]*'HELD'/i.test(act), '0189 must not release legacy HELD rows');
+assert.ok(!/to (anon|authenticated)/.test(act), '0189 functions are service_role only');
+need(worker, 'claim_account_validation_emails', 'worker');
+need(worker, 'skipped:not-pending', 'worker');
+need(worker, '/dashboard/kyc', 'worker');
+need(route, "z.literal('remind_batch')", 'route');
+need(route, '.max(50)', 'route');
 // The closure record outlives the account and stores no raw email.
 assert.ok(!/user_id uuid not null,\s*email_masked[\s\S]{0,40}references/.test(sql), 'closure user_id must not be a foreign key');
 need(sql, 'email_masked text not null', '0175');
