@@ -18,6 +18,9 @@ create function pg_temp.bal() returns bigint language sql as $$
 -- Fixture: verified user with 500,000 COP funded through the canonical ledger.
 insert into auth.users(id,email) values ('35000000-0000-0000-0000-000000000001','mutuo@example.test') on conflict do nothing;
 insert into public.profiles(id,email) values ('35000000-0000-0000-0000-000000000001','mutuo@example.test') on conflict do nothing;
+-- Synthetic identity binding required by 0165; rolled back with this test.
+insert into private.verified_identity_people(fingerprint,user_id)
+  values (repeat('5',64),'35000000-0000-0000-0000-000000000001') on conflict do nothing;
 update public.profiles set kyc_status='verified' where id='35000000-0000-0000-0000-000000000001';
 insert into public.wallets(user_id,currency,balance_cents) values ('35000000-0000-0000-0000-000000000001','COP',0) on conflict do nothing;
 insert into public.wallet_accounts_v2(user_id,account_code,account_kind,currency)

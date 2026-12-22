@@ -8,6 +8,7 @@ U=36000000-0000-0000-0000-000000000001
 C=$(printf 'a%.0s' $(seq 64))
 q "insert into auth.users(id,email) values ('$U','mutuo-conc@example.test') on conflict do nothing;
    insert into public.profiles(id,email) values ('$U','mutuo-conc@example.test') on conflict do nothing;
+   insert into private.verified_identity_people(fingerprint,user_id) values (repeat('6',64),'$U') on conflict do nothing;
    update public.profiles set kyc_status='verified' where id='$U';
    insert into public.wallets(user_id,currency,balance_cents) values ('$U','COP',0) on conflict do nothing;
    insert into public.wallet_accounts_v2(user_id,account_code,account_kind,currency) select '$U','COP_AVAILABLE','user_available','COP'
