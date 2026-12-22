@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0186",
-  "expectedMigrationName": "investor_ctgo_missions",
-  "expectedMigrationCount": 185,
+  "expectedMigration": "0187",
+  "expectedMigrationName": "pisao_error_paths_persist_evidence",
+  "expectedMigrationCount": 186,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

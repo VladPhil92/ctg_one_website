@@ -76,5 +76,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     return json({ error: 'UNAVAILABLE' }, 503);
   }
+  // Since 0187 an expired request is returned (not raised) so the EXPIRED transition persists. Handle both shapes.
+  if (data?.error === 'PISAO_EXPIRED') {
+    if (created) await admin.storage.from('payment-proofs').remove([storagePath]);
+    return json({ error: 'EXPIRED' }, 410);
+  }
   return json({ ok: true, result: data }, 202);
 }
