@@ -131,7 +131,113 @@ const Generic: React.FC = () => (
   </Frame>
 );
 
+
+/* ---- "En evolución" illustrations: one per product, original, decorative ---- */
+
+const Wallet: React.FC = () => (
+  <Frame id="wal">
+    <path d="M20 104h200" {...Stroke} strokeOpacity=".3" />
+    <g className={styles.float}>
+      <rect x="60" y="34" width="112" height="68" rx="10" fill="url(#wal-g)" fillOpacity=".55" stroke={GOLD} strokeWidth="1.6" />
+      <path d="M60 52h112" {...Stroke} strokeOpacity=".7" />
+      <rect x="72" y="66" width="20" height="15" rx="3" fill={GOLD} fillOpacity=".8" />
+      <path d="M72 73.5h20M82 66v15" stroke="#050709" strokeOpacity=".5" strokeWidth="1" />
+      <path d="M104 88h50" {...Stroke} strokeOpacity=".5" strokeWidth={1.2} />
+      <rect x="60" y="34" width="26" height="68" className={styles.sheen} fill="#fff" fillOpacity=".12" />
+    </g>
+    <path d="M172 62c14 0 18 10 30 10" {...Stroke} strokeDasharray="3 5" className={styles.flow} />
+    <g className={styles.pulse}>
+      <circle cx="206" cy="72" r="12" fill="url(#wal-g)" stroke={GOLD} strokeWidth="1.6" />
+      <path d="M206 66v12M202 69.5h6a2.5 2.5 0 010 5h-6" {...Stroke} strokeWidth={1.2} />
+    </g>
+    <circle cx="40" cy="54" r="3" fill={GOLD} className={styles.twinkle} />
+  </Frame>
+);
+
+const TokenArt: React.FC = () => (
+  <Frame id="tok">
+    <ellipse cx="120" cy="60" rx="70" ry="22" {...Stroke} strokeDasharray="2 7" strokeOpacity=".5" className={styles.flow} />
+    <g className={styles.orbit}>
+      <circle cx="190" cy="60" r="4" fill={GOLD} />
+    </g>
+    <g className={styles.coinflip}>
+      <circle cx="120" cy="60" r="32" fill="url(#tok-g)" stroke={GOLD} strokeWidth="1.8" />
+      <circle cx="120" cy="60" r="24" {...Stroke} strokeOpacity=".7" />
+      <path d="M128 50a14 14 0 100 20" {...Stroke} strokeWidth={2.2} />
+      <path d="M120 44v6M120 70v6" {...Stroke} />
+    </g>
+    <circle cx="52" cy="40" r="6" {...Stroke} strokeOpacity=".5" className={styles.bubble} />
+    <circle cx="188" cy="94" r="4" {...Stroke} strokeOpacity=".5" className={styles.bubble} style={{ animationDelay: '1.2s' }} />
+  </Frame>
+);
+
+const LearningApp: React.FC = () => (
+  <Frame id="lca">
+    <path d="M20 104h200" {...Stroke} strokeOpacity=".3" />
+    <g className={styles.float}>
+      <rect x="62" y="20" width="116" height="76" rx="9" fill="url(#lca-g)" fillOpacity=".4" stroke={GOLD} strokeWidth="1.6" />
+      <circle cx="84" cy="42" r="7" {...Stroke} />
+      <path d="M72 62q12-12 24 0" {...Stroke} strokeOpacity=".7" />
+      <path d="M108 38h54M108 48h40" {...Stroke} strokeOpacity=".55" strokeWidth={1.2} />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={108 + i * 14} y="66" width="9" height="9" rx="2" fill={GOLD} fillOpacity={i === 2 ? 0.95 : 0.25} className={i === 2 ? styles.twinkle : undefined} />
+      ))}
+      <path d="M108 84h54" {...Stroke} strokeOpacity=".35" strokeWidth={1.2} />
+    </g>
+    <g className={styles.pulse}>
+      <path d="M200 58l16 6v12c0 10-8 16-16 19-8-3-16-9-16-19V64z" fill="#050709" fillOpacity=".7" stroke={GOLD} strokeWidth="1.6" />
+      <path d="M192 78l6 6 10-12" {...Stroke} />
+    </g>
+  </Frame>
+);
+
+const RewardsArt: React.FC = () => (
+  <Frame id="rwd">
+    <circle cx="120" cy="60" r="40" {...Stroke} strokeDasharray="3 8" strokeOpacity=".55" className={styles.flow} />
+    <g className={styles.float}>
+      <path d="M120 30l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="url(#rwd-g)" stroke={GOLD} strokeWidth="1.8" strokeLinejoin="round" />
+    </g>
+    <circle cx="64" cy="92" r="3" fill={GOLD} className={styles.bubble} />
+    <circle cx="176" cy="88" r="3" fill={GOLD} className={styles.bubble} style={{ animationDelay: '1s' }} />
+    <circle cx="190" cy="40" r="2.4" fill={GOLD} className={styles.twinkle} />
+    <circle cx="52" cy="40" r="2.4" fill={GOLD} className={styles.twinkle} style={{ animationDelay: '.8s' }} />
+  </Frame>
+);
+
+const NvetArt: React.FC = () => (
+  <Frame id="nvt">
+    <g className={styles.float}>
+      <ellipse cx="120" cy="72" rx="22" ry="17" fill="url(#nvt-g)" stroke={GOLD} strokeWidth="1.6" />
+      <ellipse cx="88" cy="52" rx="8" ry="11" transform="rotate(-18 88 52)" fill="url(#nvt-g)" stroke={GOLD} strokeWidth="1.5" />
+      <ellipse cx="106" cy="38" rx="8" ry="11" transform="rotate(-6 106 38)" fill="url(#nvt-g)" stroke={GOLD} strokeWidth="1.5" />
+      <ellipse cx="134" cy="38" rx="8" ry="11" transform="rotate(6 134 38)" fill="url(#nvt-g)" stroke={GOLD} strokeWidth="1.5" />
+      <ellipse cx="152" cy="52" rx="8" ry="11" transform="rotate(18 152 52)" fill="url(#nvt-g)" stroke={GOLD} strokeWidth="1.5" />
+    </g>
+    <path d="M14 100h58l8-14 10 26 10-18 6 6h120" {...Stroke} strokeDasharray="220" className={styles.beat} strokeOpacity=".8" />
+  </Frame>
+);
+
+const WorldArt: React.FC = () => (
+  <Frame id="wmk">
+    <g className={styles.orbit}>
+      <ellipse cx="120" cy="60" rx="78" ry="20" {...Stroke} strokeOpacity=".45" transform="rotate(-14 120 60)" />
+      <circle cx="196" cy="48" r="4.5" fill={GOLD} />
+    </g>
+    <g className={styles.float}>
+      <circle cx="120" cy="60" r="34" fill="url(#wmk-g)" fillOpacity=".7" stroke={GOLD} strokeWidth="1.7" />
+      <path d="M96 52q10-12 22-6t4 14-18 6-8-14zM126 72q12-6 18 2t-4 12-14-14z" fill="#050709" fillOpacity=".5" stroke={GOLD} strokeOpacity=".7" />
+    </g>
+    <path d="M52 92q6-14 18-10-4 12-18 10z" {...Stroke} strokeOpacity=".6" className={styles.twinkle} />
+  </Frame>
+);
+
 const ART: Record<string, React.FC> = {
+  wallet: Wallet,
+  token: TokenArt,
+  'learning-center-marketplace': LearningApp,
+  rewards: RewardsArt,
+  nvet: NvetArt,
+  'world-makers': WorldArt,
   investment: Investment,
   'craft-beer': Investment,
   pisao: Pisao,

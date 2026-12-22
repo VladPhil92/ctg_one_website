@@ -1,0 +1,83 @@
+/* Closing CTA: gold orbital emblem, connected signal rail. Motion is decorative only. */
+.orbits {
+  position: absolute;
+  right: -140px;
+  top: 50%;
+  width: 640px;
+  height: 640px;
+  transform: translateY(-50%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.ring { transform-origin: 320px 320px; }
+.ringA { animation: spin 70s linear infinite; }
+.ringB { animation: spin 110s linear infinite reverse; }
+
+.rail {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding-left: 0;
+}
+.rail::before {
+  content: '';
+  position: absolute;
+  left: 41px;
+  top: 28px;
+  bottom: 28px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(214, 174, 86, 0.5), transparent);
+}
+.signal {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  padding: 14px 18px;
+  transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1), border-color 0.3s, background 0.3s;
+}
+.signal:hover {
+  transform: translateX(6px);
+  border-color: rgba(214, 174, 86, 0.4);
+  background: linear-gradient(160deg, rgba(214, 174, 86, 0.09), rgba(255, 255, 255, 0.01));
+}
+.iconWrap {
+  position: relative;
+  display: flex;
+  height: 46px;
+  width: 46px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 174, 86, 0.35);
+  background: #070a0e;
+  box-shadow: 0 0 22px -6px rgba(241, 199, 91, 0.55);
+}
+.iconWrap::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  border: 1px solid rgba(241, 199, 91, 0.3);
+  animation: ping 3.2s ease-out infinite;
+}
+.signal:nth-child(2) .iconWrap::after { animation-delay: 1s; }
+.signal:nth-child(3) .iconWrap::after { animation-delay: 2s; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ping { 0% { transform: scale(0.9); opacity: 0.8; } 100% { transform: scale(1.35); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ringA, .ringB, .iconWrap::after { animation: none; }
+  .iconWrap::after { opacity: 0; }
+  .signal { transition: none; }
+  .signal:hover { transform: none; }
+}
+@media (max-width: 1023px) {
+  .orbits { right: -260px; opacity: 0.35; }
+}
