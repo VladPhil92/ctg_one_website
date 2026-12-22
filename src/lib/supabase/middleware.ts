@@ -18,6 +18,8 @@ const routeRoles: Array<{ prefix:string; roles:InvestmentRole[] }> = [
   { prefix:'/admin/rewards', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/worldmakers', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/roles', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/pqr', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/aprobaciones', roles:['SUPER_ADMIN','FINANCE_ADMIN'] },
   { prefix:'/admin/finance/crypto-address-pool', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/finance/topup-single-operator', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/inversion/solicitudes', roles:['SUPER_ADMIN'] },

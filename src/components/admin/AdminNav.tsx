@@ -35,6 +35,8 @@ const ITEMS: Item[] = [
   { href: '/admin/finance/reinvestment', label: 'Reinvestment Rail', roles: ['SUPER_ADMIN','FINANCE_ADMIN'] },
   { href: '/admin/finance/reconciliation', label: 'Provider Reconciliation', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },
   { href: '/admin/security/mfa', label: 'MFA Seguridad', roles: ['SUPER_ADMIN','FINANCE_ADMIN'] },
+  { href: '/admin/pqr', label: 'PQR (quejas)', roles: ['SUPER_ADMIN'] },
+  { href: '/admin/aprobaciones', label: 'Aprobaciones', roles: ['SUPER_ADMIN','FINANCE_ADMIN'] },
   { href: '/admin/roles', label: 'Roles', roles: ['SUPER_ADMIN'] },
   { href: '/admin/usuarios', label: 'Usuarios', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },
   { href: '/admin/usuarios/sin-documento', label: 'Sin documento', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },

@@ -103,6 +103,7 @@ export const Footer: React.FC = () => {
             <div className="mb-4 flex min-h-8 items-center gap-2.5"><span className="h-px w-5 bg-[#248cff]/40" aria-hidden="true" /><h3 className={`${headingClass} text-text-dim`}>Legal</h3></div>
             <ul className="space-y-1">
               <li><Link href="/privacy" className={linkClass}><span>{t('Privacy Policy')}</span></Link></li>
+              <li><Link href="/pqr" className={linkClass}><span>{locale === 'es' ? 'Peticiones, quejas y reclamos' : 'Requests, complaints and claims'}</span></Link></li>
               <li><Link href="/nvetcareapp/privacidad" className={linkClass}><span>Nvets · {locale === 'es' ? 'Privacidad' : 'Privacy'}</span></Link></li>
               <li><Link href="/nvetcareapp/terminos" className={linkClass}><span>Nvets · {locale === 'es' ? 'Términos' : 'Terms'}</span></Link></li>
               <li><Link href="/nvetcareapp/cookies" className={linkClass}><span>Nvets · Cookies</span></Link></li>
