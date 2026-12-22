@@ -181,3 +181,142 @@
   .card { min-height: 0; }
   .stage { height: 112px; }
 }
+
+/* ================= "En evolución" ================= */
+.evolveGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+.evolveGrid > * { min-width: 0; }
+
+@media (min-width: 640px) {
+  .evolveGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .evolveGrid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1280px) {
+  .evolveGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .evolveGrid > * { grid-column: span 2; }
+  .evolveGrid > :last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .evolveGrid > :last-child:nth-child(3n + 2) { grid-column: span 3; }
+  .evolveGrid > :nth-last-child(2):nth-child(3n + 1) { grid-column: span 3; }
+}
+
+.cardEvolving {
+  min-height: 380px;
+  border-color: rgba(214, 174, 86, 0.14);
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(214, 174, 86, 0.07), transparent 55%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012) 60%);
+}
+
+/* animated gold hairline on top edge */
+.cardEvolving::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(241, 199, 91, 0.9), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  background-position: -60% 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cardEvolving:hover::after,
+.cardEvolving:focus-within::after {
+  opacity: 1;
+  animation: hairline 2.2s linear infinite;
+}
+
+.stageTall {
+  height: 190px;
+  background:
+    radial-gradient(circle at 50% 120%, rgba(214, 174, 86, 0.2), transparent 62%),
+    radial-gradient(circle at 20% 0%, rgba(36, 140, 255, 0.06), transparent 45%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 16px);
+}
+.stageTall .art { padding: 18px 0 22px; }
+
+/* progress track */
+.track {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  display: flex;
+  gap: 5px;
+}
+.seg {
+  position: relative;
+  display: block;
+  width: 26px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.segDone { background: linear-gradient(90deg, #d6ae56, #f1c75b); }
+.segNow { background: rgba(241, 199, 91, 0.28); }
+.segNow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #d6ae56, #f1c75b);
+  animation: fillnow 2.8s ease-in-out infinite;
+  transform-origin: left;
+}
+
+.badgeMuted::before { animation: dot 2.4s ease-in-out infinite; }
+
+.cardEvolving .cta { margin-top: auto; padding-top: 14px; }
+.cardEvolving .body p { margin-bottom: 4px; }
+
+/* wide last card: art on the left */
+@media (min-width: 1280px) {
+  .evolveGrid > :last-child:nth-child(3n + 1) .cardEvolving {
+    flex-direction: row;
+    min-height: 240px;
+  }
+  .evolveGrid > :last-child:nth-child(3n + 1) .cardEvolving .stage {
+    width: 42%;
+    height: auto;
+    border-bottom: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .evolveGrid > :last-child:nth-child(3n + 1) .cardEvolving .body { justify-content: center; }
+  .evolveGrid > :last-child:nth-child(3n + 1) .cardEvolving .cta { margin-top: 18px; }
+  .evolveGrid > :last-child:nth-child(3n + 1) .cardEvolving .body p { flex: none; max-width: 46ch; }
+}
+
+/* extra illustration motion */
+.sheen { animation: sheen 4.5s ease-in-out infinite; }
+.coinflip { transform-box: fill-box; transform-origin: center; animation: coinflip 5s ease-in-out infinite; }
+.orbit { transform-origin: 120px 60px; animation: spin 14s linear infinite; }
+.beat { animation: beat 3.4s ease-in-out infinite; }
+
+@keyframes hairline { to { background-position: 160% 0; } }
+@keyframes fillnow { 0%, 100% { transform: scaleX(0.35); } 50% { transform: scaleX(1); } }
+@keyframes dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes sheen { 0%, 55% { transform: translateX(-30px); opacity: 0; } 70% { opacity: 1; } 100% { transform: translateX(150px); opacity: 0; } }
+@keyframes coinflip { 0%, 60%, 100% { transform: scaleX(1); } 80% { transform: scaleX(0.12); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes beat { 0% { stroke-dashoffset: 220; } 60%, 100% { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheen, .coinflip, .orbit, .beat, .segNow::after, .badgeMuted::before,
+  .cardEvolving:hover::after, .cardEvolving:focus-within::after { animation: none; }
+  .segNow::after { transform: none; }
+  .cardEvolving::after { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .cardEvolving { min-height: 0; }
+  .stageTall { height: 160px; }
+}

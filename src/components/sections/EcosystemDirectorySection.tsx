@@ -25,7 +25,16 @@ import Link from 'next/link';
 import { ServiceIllustration } from './ServiceIllustration';
 import styles from './EcosystemDirectorySection.module.css';
 
-const SERVICE_ART_IDS = new Set(['investment', 'craft-beer', 'pisao', 'knowledge', 'education-jp', 'learning-center']);
+const SERVICE_ART_IDS = new Set(['investment', 'craft-beer', 'pisao', 'knowledge', 'education-jp', 'learning-center', 'wallet', 'token', 'learning-center-marketplace', 'rewards', 'nvet', 'world-makers']);
+
+/* Visual progress track (decorative): step reached per public status, out of 4. Not a measured percentage. */
+const PROGRESS_STEPS: Partial<Record<DashboardServiceStatus, number>> = {
+  ROADMAP: 1,
+  DEVELOPMENT: 2,
+  'IN DEVELOPMENT': 2,
+  CONSOLIDATION: 3,
+  PARTIAL: 3,
+};
 
 const SERVICE_ICONS: Record<string, LucideIcon> = {
   'world-makers': Gamepad2,
@@ -71,7 +80,8 @@ const AVAILABLE_STATUSES = new Set<DashboardServiceStatus>(['LIVE', 'ACCOUNT', '
 
 type EcosystemDirectoryMode = 'home' | 'full';
 
-const ServiceCard = ({ service, label, es }: { service: DashboardService; label: string; es: boolean }) => {
+const ServiceCard = ({ service, label, es, evolving = false }: { service: DashboardService; label: string; es: boolean; evolving?: boolean }) => {
+  const step = PROGRESS_STEPS[service.status] ?? 1;
   const Icon = SERVICE_ICONS[service.id] ?? BrainCircuit;
   const href = service.publicHref ?? service.href;
   const description = !es && service.descriptionEn ? service.descriptionEn : service.description;
@@ -87,8 +97,8 @@ const ServiceCard = ({ service, label, es }: { service: DashboardService; label:
   };
 
   return (
-    <article className={`group ${styles.card}`} onPointerMove={onMove}>
-      <div className={styles.stage}>
+    <article className={`group ${styles.card} ${evolving ? styles.cardEvolving : ''}`} onPointerMove={onMove}>
+      <div className={`${styles.stage} ${evolving ? styles.stageTall : ''}`}>
         {isVertice ? (
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden="false">
             <span className="flex h-12 min-w-[130px] items-center justify-center rounded-lg bg-[#F7F9FC] px-3">
@@ -100,6 +110,13 @@ const ServiceCard = ({ service, label, es }: { service: DashboardService; label:
         ) : (
           <span className="absolute inset-0 flex items-center justify-center text-[#f1c75b]">
             <Icon size={34} aria-hidden="true" />
+          </span>
+        )}
+        {evolving && (
+          <span className={styles.track} aria-hidden="true" data-step={step}>
+            {[1, 2, 3, 4].map((n) => (
+              <span key={n} className={`${styles.seg} ${n < step ? styles.segDone : ''} ${n === step ? styles.segNow : ''}`} />
+            ))}
           </span>
         )}
       </div>
@@ -200,10 +217,10 @@ export const EcosystemDirectorySection: React.FC<{ mode?: EcosystemDirectoryMode
                 {es ? 'Consultar estado técnico' : 'View technical status'} <ArrowUpRight size={13} aria-hidden="true" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className={styles.evolveGrid}>
               {evolvingServices.map((service, index) => (
                 <FadeInSection key={service.id} delay={Math.min(index * 0.09, 0.45)} className="h-full">
-                  <ServiceCard service={service} label={labels[service.status]} es={es} />
+                  <ServiceCard service={service} label={labels[service.status]} es={es} evolving />
                 </FadeInSection>
               ))}
             </div>
