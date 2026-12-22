@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0188",
-    "schemaMigrationName": "wallet_fund_holds_registry",
-    "schemaMigrationCount": 187,
+    "schemaMigration": "0189",
+    "schemaMigrationName": "account_validation_email_activation",
+    "schemaMigrationCount": 188,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
