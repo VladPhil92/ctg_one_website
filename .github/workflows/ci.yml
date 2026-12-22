@@ -355,6 +355,12 @@ jobs:
         env:
           CTG_FINANCIAL_TEST_TARGET: local-ephemeral-supabase
         run: node scripts/test-financial-ledger-concurrency.mjs
+      - name: Verify wallet fund holds (migration 0188) on real PostgreSQL
+        env:
+          PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
+        run: |
+          psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/financial-fund-holds-db-test.sql
+          PSQL_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres' bash scripts/financial-fund-holds-concurrency-test.sh
       - name: Dispose local test database
         if: always()
         run: supabase stop --no-backup

@@ -404,3 +404,23 @@ identical retry while the original is uncommitted. No application caller exists
 yet, and no grant, balance or operation gate changes.
 
 Release order: apply the pending 0180–0182 entries first, then 0184, then deploy.
+
+## Phase 02C — wallet fund-hold registry as a production migration (2026-12-22)
+
+Migration 0188 turns the CI-only candidate (`scripts/financial-reservation-candidate.sql`, phases 02B.1) into
+production DDL: `wallet_fund_holds_v2` and `wallet_fund_hold_events_v2` (owner-read RLS, no API-role writes,
+immutable facts), a dedicated `COP_FUND_HOLD_CLEARING` account and two server-only functions,
+`reserve_wallet_funds_server` and `transition_wallet_fund_hold_server` (submit / capture / cancel / expire),
+granted to `service_role` only. Each action posts a balanced canonical-ledger entry and keeps the `wallets`
+compatibility cache equal to the ledger. The wallet row is locked before any replay lookup (same serialization
+point as 0086/0184), so a hold and a spend can never double-count the same funds.
+
+**Off by default.** Reserving is blocked by `wallet_fund_hold_gate_v2.enabled = false`, which no migration turns on;
+there is no application caller, route or UI. Not included: card settlement with partial capture, remainder release
+and refunds (02B.2), provider inbox, signed statements and issuer authorization (02B.3-02B.8). Those need a chosen
+issuer / financial partner and stay in the sandbox candidates. Phase 03 and later remain blocked on legal review
+and on the partner, issuer and custody decisions listed in the gates above.
+
+Evidence: `scripts/financial-fund-holds-db-test.sql` and `scripts/financial-fund-holds-concurrency-test.sh` run in
+the `financial-ledger-concurrency` CI job; `scripts/test-wallet-fund-holds-invariants.mjs` runs in `npm test`.
+Release order: apply pending 0180-0182 first, then 0188, then deploy (the schema health check expects 0188).
