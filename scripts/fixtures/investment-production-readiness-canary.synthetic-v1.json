@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0187",
-  "expectedMigrationName": "pisao_error_paths_persist_evidence",
-  "expectedMigrationCount": 186,
+  "expectedMigration": "0188",
+  "expectedMigrationName": "wallet_fund_holds_registry",
+  "expectedMigrationCount": 187,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
