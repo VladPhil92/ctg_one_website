@@ -176,3 +176,17 @@ assert.match(financingRoute, /readPisaoPortfolio\(auth\.user\.id\)/);
 assert.match(financingRoute, /private, no-store/);
 assert.doesNotMatch(financingRoute, /request\.json\(|searchParams|createAdminClient/);
 console.log('Private financing read and ownership boundaries: PASS');
+
+// Overdue indicator for PISÁO installments (calendar dates in Bogotá; overdue only the day after the due date).
+{
+  const src = await read('src/lib/investment/pisao-overdue.ts');
+  const m = await import('data:text/javascript;base64,' + Buffer.from(ts.transpile(src, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 })).toString('base64'));
+  assert.equal(m.bogotaToday(new Date('2027-02-05T04:59:59Z')), '2027-02-04', '23:59 Bogotá is still the 4th');
+  assert.equal(m.bogotaToday(new Date('2027-02-05T05:00:00Z')), '2027-02-05');
+  assert.equal(m.isInstallmentOverdue({ due_date: '2027-02-05', status: 'PENDING' }, '2027-02-05'), false, 'due day is not overdue');
+  assert.equal(m.isInstallmentOverdue({ due_date: '2027-02-05', status: 'PENDING' }, '2027-02-06'), true);
+  assert.equal(m.isInstallmentOverdue({ due_date: '2027-02-05', status: 'PAID' }, '2027-03-01'), false);
+  assert.equal(m.isInstallmentOverdue({ due_date: 'garbage', status: 'PENDING' }, '2027-03-01'), false);
+  assert.equal(m.daysBetween('2027-02-28', '2027-03-05'), 5);
+  console.log('PISÁO overdue indicator: PASS');
+}
