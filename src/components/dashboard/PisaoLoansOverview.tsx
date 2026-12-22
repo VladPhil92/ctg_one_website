@@ -48,7 +48,7 @@ export function PisaoLoansOverview() {
       : state === 'error' ? <p role="alert" className="mt-4 text-sm text-amber-200">No pudimos cargar tus mutuos en este momento. Usa Recargar para intentarlo de nuevo.</p>
       : loans.length === 0 ? <div className="mt-4 text-sm text-white/70">
         <p>Aún no tienes mutuos registrados.</p>
-        <Link href="/dashboard/invertir/financiamiento" prefetch={false} className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#e3b653]">Conocer el mutuo con interés</Link>
+        <Link href="/dashboard/invertir/financiamiento" prefetch={false} className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#e3b653]">Conocer el crédito empresarial con PISÁO</Link>
       </div> : <ul className="mt-4 space-y-4">{loans.map(loan => {
         const rows = installments.filter(i => i.loan_id === loan.id).sort((a, b) => a.month_no - b.month_no);
         const paid = rows.filter(r => r.status === 'PAID');

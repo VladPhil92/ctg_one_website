@@ -19,8 +19,8 @@ export function PrivateFinancingSection() {
           </h2>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
             {es
-              ? 'Grupo PISÁO Food & Drinks S.A.S. propone financiar su actividad empresarial mediante un contrato de mutuo con interés. Se propone devolver el capital durante los tres últimos meses del plazo.'
-              : 'Grupo PISÁO Food & Drinks S.A.S. proposes funding its business activity through an interest-bearing loan agreement. Principal is proposed to be repaid during the final three months.'}
+              ? 'Grupo PISÁO Food & Drinks S.A.S. propone financiar su fortalecimiento y expansión económica mediante un crédito empresarial formalizado en un contrato de mutuo mercantil con interés. No es un préstamo de consumo ordinario. Se propone devolver el capital durante los tres últimos meses del plazo.'
+              : 'Grupo PISÁO Food & Drinks S.A.S. proposes funding its business activity through a business credit for economic strengthening and expansion, formalized as an interest-bearing commercial loan agreement. It is not an ordinary consumer loan. Principal is proposed to be repaid during the final three months.'}
           </p>
           <div className="mt-6 rounded-2xl border border-[#e3b653]/35 bg-[#e3b653]/[0.06] p-5">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#e3b653]">{es ? 'Interés mensual propuesto' : 'Proposed monthly interest'}</p>
