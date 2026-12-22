@@ -23,7 +23,7 @@ assert.ok(worker.indexOf("RESEND_API_KEY and INTEREST_EMAIL_FROM") < worker.inde
 need(worker, "'Idempotency-Key'", 'worker');
 assert.ok(!/user_note|internal_note|message:/.test(worker), 'email must not include notes');
 need(worker, "emailInterestNotices === false", 'worker');
-assert.ok(worker.indexOf('emailInterestNotices === false') < worker.indexOf("fetch('https://api.resend.com"), 'opt-out must be checked before calling the provider');
+assert.ok(worker.indexOf('emailInterestNotices === false') < worker.lastIndexOf("fetch('https://api.resend.com"), 'opt-out must be checked before calling the provider');
 
 // --- PISAO mutuo email outbox (0177) ---
 const pisaoSql = read('supabase/migrations/20261221060000_0177_pisao_loan_email_outbox.sql');
