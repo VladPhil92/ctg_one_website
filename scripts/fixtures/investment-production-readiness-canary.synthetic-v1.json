@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0184",
-  "expectedMigrationName": "wallet_consumption_replay_after_lock",
-  "expectedMigrationCount": 183,
+  "expectedMigration": "0185",
+  "expectedMigrationName": "accelerate_credit_application",
+  "expectedMigrationCount": 184,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

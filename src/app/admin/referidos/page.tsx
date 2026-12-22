@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { AccelerationApplicationsAdmin } from '@/components/admin/AccelerationApplicationsAdmin';
 
 type Policy = { enabled: boolean; credit_cents_per_referral: number; max_rewarded_referrals: number; version: number };
 type Event = { id: string; credit_cents: number; status: string; created_at: string; policy_version: number };
@@ -55,6 +56,7 @@ export default function AdminReferralRewardsPage() {
           </div>
         ))}
       </section>
+      <AccelerationApplicationsAdmin />
     </main>
   );
 }

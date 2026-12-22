@@ -48,6 +48,7 @@ export async function POST(request: Request) {
     const { data, error } = await ctx.admin.from('ctg_accelerate_reward_events')
       .update({ status: 'REVERSED', reversal_reason: reason, reversed_by: ctx.userId, reversed_at: new Date().toISOString() })
       .eq('id', b.id).eq('status', 'ELIGIBLE').select('id').maybeSingle();
+    if (error?.message.includes('ACCELERATE_CREDIT_ALREADY_COMMITTED')) return json({ error: 'CREDIT_ALREADY_COMMITTED' }, 409);
     if (error) return json({ error: 'WRITE_FAILED' }, 503);
     if (!data) return json({ error: 'NOT_FOUND_OR_ALREADY_REVERSED' }, 404);
     await audit('reverse_accelerate_reward_event', b.id, { reason });

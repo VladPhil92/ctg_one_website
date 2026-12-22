@@ -58,3 +58,19 @@ Model details require review against existing canonical schemas before migration
 6. Run security review, anti-abuse testing, reconciliation and gated rollout.
 
 This document is a specification, not evidence of a deployed or production-ready financial capability.
+
+## Phase 3b — applying credit to an open mutuo (migration 0185, OFF by default)
+
+Implemented behind `ctg_accelerate_application_settings.enabled = false` (budget 0) and a per-contract flag `pisao_loans.acceleration_allowed = false`. Source of truth for runtime state is the database, not this document.
+
+- **Scope:** only PISÁO mutuos that are `ACTIVE`. A SUPER_ADMIN must flag a mutuo as allowing acceleration and record the written agreement/addendum that permits prepayment (the signed contract only allows prepayment by written agreement).
+- **Consent:** the user picks a mutuo and an amount in COP pesos, reads the server-built consent text (hashed and stored with IP and time) and accepts. One open request per mutuo; requests are idempotent.
+- **Credit:** `ELIGIBLE` reward events minus `REQUESTED`/`APPLIED` applications. A reward event cannot be reversed while its credit is committed.
+- **Approval and budget:** a SUPER_ADMIN approves or rejects each request. `APPLIED` applications may not exceed `budget_cents`.
+- **Effect:** the amount reduces the outstanding principal of the pending installments from the last one backwards, and interest of pending installments is recomputed with the contract's own monthly formula. Number of installments and due dates never change. The amount must be strictly less than the outstanding principal.
+- **Reversal:** exact restore of the stored schedule snapshot, last-in-first-out, and only while none of the affected installments has been paid.
+- **No money moves:** no Saldo CTG, wallet, CTGO or investment ledger writes.
+
+Open commercial/legal points before switching on (not decided here): who economically funds the principal reduction from the marketing budget and how that is settled with PISÁO; the wording of the written addendum; and whether referral credit may be offered this way under applicable rules. Consult counsel first.
+
+Invariants: `scripts/test-accelerate-credit-application-invariants.mjs`.
