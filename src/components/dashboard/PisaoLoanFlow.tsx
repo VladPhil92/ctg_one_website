@@ -116,7 +116,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
   const input = 'mt-1 min-h-12 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 text-white transition-colors focus:border-[#e3b653] focus:outline-none focus:ring-2 focus:ring-[#e3b653]/20';
   return <section className="mt-7 rounded-3xl border border-[#e3b653]/30 bg-[#101315] p-5 sm:p-7" aria-labelledby="pisao-mutuo-title">
     <h2 id="pisao-mutuo-title" className="font-outfit text-2xl font-semibold">Da el paso: invierte con PISÁO</h2>
-    <p className="mt-2 text-sm leading-6 text-white/75">Cuatro pasos sencillos: eliges tu monto, firmas el contrato con Grupo PISÁO Food &amp; Drinks S.A.S., pagas con el QR de PISÁO y subes tu comprobante. Tu inversión se activa cuando PISÁO confirma el recibo del monto exacto. Las condiciones completas constan en el contrato.</p>
+    <p className="mt-2 text-sm leading-6 text-white/75">Cuatro pasos sencillos: eliges tu monto, firmas el contrato de crédito empresarial de fortalecimiento y expansión económica con Grupo PISÁO Food &amp; Drinks S.A.S., pagas con el QR de PISÁO y subes tu comprobante. Tu inversión se activa cuando PISÁO confirma el recibo del monto exacto. Las condiciones completas constan en el contrato.</p>
     <ol className="mt-5 grid grid-cols-4 gap-2" aria-label="Progreso de tu inversión">
       {steps.map(([label, Icon], idx) => {
         const n = idx + 1; const done = n < step; const current = n === step;

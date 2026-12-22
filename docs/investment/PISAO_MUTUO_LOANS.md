@@ -4,7 +4,9 @@ Estado: **implementado en la rama; migración 0176 pendiente de aplicar tras fus
 
 ## Qué es
 
-Flujo para que un usuario con identidad verificada preste capital a Grupo PISÁO Food & Drinks S.A.S. (NIT 902.061.027) mediante un contrato de mutuo con interés a 12, 24 o 36 meses: solo intereses hasta los últimos tres meses y capital en tres cuotas iguales al final. Reutiliza la mecánica del simulador (`private-financing.ts`, 3 % mensual sobre saldo pendiente, enteros).
+Flujo para que un usuario con identidad verificada preste capital a Grupo PISÁO Food & Drinks S.A.S. (NIT 902.061.027) mediante un contrato de mutuo mercantil con interés a 12, 24 o 36 meses: solo intereses hasta los últimos tres meses y capital en tres cuotas iguales al final. Reutiliza la mecánica del simulador (`private-financing.ts`, 3 % mensual sobre saldo pendiente, enteros).
+
+**Naturaleza declarada (guía del abogado de Pablo, 2026-12-22).** El interés del 3 % mensual se considera viable solo si el mutuo se declara siempre como crédito empresarial de fortalecimiento y expansión económica, no como préstamo de consumo ordinario. Esa declaración debe constar de forma consistente en el contrato (cláusulas 2, 3 y 13), el formulario, la home pública y las fichas. No cambiar esa redacción sin revisión jurídica.
 
 **No escribe en el libro mayor de Saldo CTG.** La posición "Inversión en PISÁO" es capital comprometido con un tercero, no saldo gastable ni retirable. Vive en `pisao_loans` / `pisao_loan_installments`.
 
