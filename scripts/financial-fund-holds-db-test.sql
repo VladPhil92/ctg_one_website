@@ -19,8 +19,9 @@ begin
 end $$;
 
 create function pg_temp.ledger_bal(u uuid) returns bigint language sql security definer as $$ select public._wallet_ledger_balance_cents(u) $$;
+create function pg_temp.cache_bal(u uuid) returns bigint language sql security definer as $$ select balance_cents from public.wallets where user_id=u $$;
 create function pg_temp.pend_bal(a uuid) returns bigint language sql security definer as $$ select public._wallet_fund_hold_pending_balance(a) $$;
-grant execute on function pg_temp.ledger_bal(uuid), pg_temp.pend_bal(uuid), pg_temp.expect_error(text,text) to service_role;
+grant execute on function pg_temp.cache_bal(uuid), pg_temp.ledger_bal(uuid), pg_temp.pend_bal(uuid), pg_temp.expect_error(text,text) to service_role;
 
 -- Fixture: one user with 100,000 COP funded through the canonical ledger.
 insert into auth.users(id,email) values ('33000000-0000-0000-0000-000000000001','holds@example.test') on conflict do nothing;
@@ -55,7 +56,7 @@ select pg_temp.expect_error($$select public.reserve_wallet_funds_server('3300000
 create temp table r as select public.reserve_wallet_funds_server('33000000-0000-0000-0000-000000000001','card','key-hold-0001',4000000,now()+interval '1 hour') j;
 do $$ begin
   if (select (j->>'idempotentReplay')::boolean from r) then raise exception 'first call must not be replay'; end if;
-  if (select balance_cents from public.wallets where user_id='33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'cache not reduced'; end if;
+  if pg_temp.cache_bal('33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'cache not reduced'; end if;
   if pg_temp.ledger_bal('33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'ledger not reduced'; end if;
 end $$;
 do $$ declare j jsonb; begin
@@ -74,7 +75,7 @@ do $$ declare hid uuid:=(select id from public.wallet_fund_holds_v2 where reques
   perform public.transition_wallet_fund_hold_server('33000000-0000-0000-0000-000000000001',hid,'submit');
   perform pg_temp.expect_error(format($q$select public.transition_wallet_fund_hold_server('33000000-0000-0000-0000-000000000001','%s','cancel')$q$,hid),'HOLD_CANCEL_EVIDENCE_INVALID');
   perform public.transition_wallet_fund_hold_server('33000000-0000-0000-0000-000000000001',hid,'capture','demo','prog','event-0001');
-  if (select balance_cents from public.wallets where user_id='33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'capture must not return funds'; end if;
+  if pg_temp.cache_bal('33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'capture must not return funds'; end if;
   if pg_temp.pend_bal((select pending_account_id from public.wallet_fund_holds_v2 where id=hid)) <> 0 then raise exception 'pending not drained'; end if;
   if (select (public.transition_wallet_fund_hold_server('33000000-0000-0000-0000-000000000001',hid,'capture','demo','prog','event-0001')->>'idempotentReplay')::boolean) is not true then raise exception 'capture replay'; end if;
   perform pg_temp.expect_error(format($q$select public.transition_wallet_fund_hold_server('33000000-0000-0000-0000-000000000001','%s','capture','demo','prog','event-0002')$q$,hid),'HOLD_REPLAY_CONFLICT');
@@ -85,9 +86,9 @@ end $$;
 do $$ declare j jsonb; hid uuid; begin
   j:=public.reserve_wallet_funds_server('33000000-0000-0000-0000-000000000001','mutuo','key-hold-0003',1000000,now()+interval '1 hour');
   hid:=(j->>'holdId')::uuid;
-  if (select balance_cents from public.wallets where user_id='33000000-0000-0000-0000-000000000001') <> 5000000 then raise exception 'reserve 3'; end if;
+  if pg_temp.cache_bal('33000000-0000-0000-0000-000000000001') <> 5000000 then raise exception 'reserve 3'; end if;
   perform public.transition_wallet_fund_hold_server('33000000-0000-0000-0000-000000000001',hid,'cancel');
-  if (select balance_cents from public.wallets where user_id='33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'cancel must release'; end if;
+  if pg_temp.cache_bal('33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'cancel must release'; end if;
   if pg_temp.ledger_bal('33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'ledger after cancel'; end if;
 end $$;
 
@@ -102,7 +103,7 @@ do $$ declare hid uuid; begin
   alter table public.wallet_fund_holds_v2 enable trigger wallet_fund_holds_v2_guard;
   set local role service_role;
   perform public.transition_wallet_fund_hold_server('33000000-0000-0000-0000-000000000001',hid,'expire');
-  if (select balance_cents from public.wallets where user_id='33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'expire must release'; end if;
+  if pg_temp.cache_bal('33000000-0000-0000-0000-000000000001') <> 6000000 then raise exception 'expire must release'; end if;
 end $$;
 reset role;
 
@@ -110,7 +111,7 @@ reset role;
 do $$ begin
   if (select count(*) from (select entry_id from public.wallet_journal_postings_v2 group by entry_id having sum(amount_cents)<>0) x)<>0 then raise exception 'unbalanced entry'; end if;
   if (select min(pg_temp.pend_bal(pending_account_id)) from public.wallet_fund_holds_v2) < 0 then raise exception 'negative pending'; end if;
-  if (select balance_cents from public.wallets where user_id='33000000-0000-0000-0000-000000000001') <> pg_temp.ledger_bal('33000000-0000-0000-0000-000000000001') then raise exception 'cache drift'; end if;
+  if pg_temp.cache_bal('33000000-0000-0000-0000-000000000001') <> pg_temp.ledger_bal('33000000-0000-0000-0000-000000000001') then raise exception 'cache drift'; end if;
 end $$;
 
 -- Immutability and privilege boundary.
