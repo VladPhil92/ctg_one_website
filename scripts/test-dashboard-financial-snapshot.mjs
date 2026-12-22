@@ -142,6 +142,16 @@ assert.equal(buildPisaoPortfolio([{...loan,received_amount_cop:1}],installments,
 assert.equal(buildPisaoPortfolio([loan],installments.slice(1),owner),null);
 assert.equal(buildPisaoPortfolio([loan],[...installments,{...installments[0],loan_id:'other'}],owner),null);
 assert.equal(buildPisaoPortfolio([],[],owner).portfolio.investedCents,0);
+// CTG Accelerate (0185) lowers scheduled principal: the portfolio must reconcile, not fail closed.
+const accelerated = installments.map(i => i.month_no === 12 ? { ...i, principal_cop: 233334 } : i);
+assert.equal(buildPisaoPortfolio([loan], accelerated, owner), null, 'a reduced schedule without its applied credit must still fail closed');
+const reducedPortfolio = buildPisaoPortfolio([loan], accelerated, owner, { [loan.id]: 100000 });
+assert.ok(reducedPortfolio);
+assert.equal(reducedPortfolio.portfolio.positions[0].principalReducedCents, 10000000);
+assert.equal(reducedPortfolio.portfolio.outstandingCents, 56666700);
+assert.ok(parsePisaoPortfolio(reducedPortfolio.portfolio, owner));
+assert.equal(buildPisaoPortfolio([loan], accelerated, owner, { [loan.id]: 99999 }), null);
+assert.equal(buildPisaoPortfolio([loan], installments, owner, { [loan.id]: -1 }), null);
 const combined = buildFinancialHistory({...rows,privateFinancing:financed.activity},owner,date);
 assert.ok(parseFinancialHistory(combined,owner));
 const financingGroups = summarizeFinancialReport(combined.items);
