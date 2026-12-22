@@ -1,4 +1,4 @@
-// On-demand worker: sends generic "your request changed" emails for visible admin
+// Worker (scheduled by .github/workflows/interest-email-worker.yml, also runnable by hand): sends generic "your request changed" emails for visible admin
 // status changes of interest requests and admin decisions on PISAO mutuos. Service-role only. Fails closed without a provider key.
 import { createClient } from '@supabase/supabase-js';
 
@@ -15,6 +15,24 @@ if (!supabaseUrl || !serviceRoleKey) {
 if (!resendKey || !from) {
   console.error('Interest email worker requires RESEND_API_KEY and INTEREST_EMAIL_FROM; nothing was claimed or sent.');
   process.exit(1);
+}
+
+// Verification mode: sends ONE test email to an explicit address and exits without
+// claiming any queued row, so no real user is ever contacted.
+const testTo = (process.env.INTEREST_EMAIL_TEST_TO ?? '').trim();
+if (testTo) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(testTo)) {
+    console.error('INTEREST_EMAIL_TEST_TO is not a valid email address.');
+    process.exit(1);
+  }
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from, to: [testTo], subject: 'Prueba de avisos | CTG One', text: `Hola,\n\nEste es un correo de prueba del sistema de avisos de CTG One. No requiere ninguna acción.\n${siteUrl}\n\nCTG One` }),
+  });
+  const body = await res.json().catch(() => ({}));
+  console.log(JSON.stringify({ event: 'interest_email_test', ok: res.ok, status: res.status, providerMessageId: body?.id ?? null }));
+  process.exit(res.ok ? 0 : 1);
 }
 
 const limit = Number.parseInt(process.env.INTEREST_EMAIL_BATCH_SIZE ?? '25', 10);
