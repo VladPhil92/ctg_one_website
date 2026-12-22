@@ -8,58 +8,177 @@
   border-color: rgba(180, 201, 211, .14);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 8px 24px rgba(0,0,0,.13);
 }
+/* ── Capa visual dorada (solo presentación; no toca datos ni lógica) ── */
+.shell { position: relative; isolation: isolate; }
+.shell::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 40% at 8% -5%, rgba(227,182,83,.10), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 100% 100%, rgba(227,182,83,.06), transparent 70%);
+  animation: dashAmbient 28s ease-in-out infinite alternate;
+}
+@keyframes dashAmbient { from { opacity: .75; transform: translate3d(0,0,0); } to { opacity: 1; transform: translate3d(-1.5%, 1.5%, 0); } }
+
+/* Entrada escalonada de secciones */
+.shell [data-dash-main] > * { animation: dashRise .65s cubic-bezier(.2,.7,.2,1) both; }
+.shell [data-dash-main] > :nth-child(2) { animation-delay: .06s; }
+.shell [data-dash-main] > :nth-child(3) { animation-delay: .12s; }
+.shell [data-dash-main] > :nth-child(4) { animation-delay: .18s; }
+.shell [data-dash-main] > :nth-child(5) { animation-delay: .24s; }
+.shell [data-dash-main] > :nth-child(n+6) { animation-delay: .30s; }
+@keyframes dashRise { from { opacity: 0; transform: translate3d(0,14px,0); } to { opacity: 1; transform: none; } }
+
+/* Tarjetas interactivas */
 .shell [data-dash-interactive] {
-  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
+  position: relative; overflow: hidden; isolation: isolate;
+  transition: transform .28s cubic-bezier(.2,.7,.2,1), border-color .28s ease, box-shadow .28s ease, background-color .28s ease;
 }
+.shell [data-dash-interactive]::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #f4d486, transparent);
+  transform: scaleX(.2); opacity: 0; transition: transform .45s cubic-bezier(.2,.7,.2,1), opacity .3s ease;
+}
+.shell [data-dash-interactive]::after {
+  content: ''; position: absolute; inset: -20% auto -20% -60%; width: 45%; pointer-events: none;
+  background: linear-gradient(105deg, transparent, rgba(255,226,150,.10), transparent);
+  transform: skewX(-18deg) translateX(0); opacity: 0;
+}
+.shell [data-dash-interactive]:focus-visible::before { transform: scaleX(1); opacity: 1; }
+
+/* Iconos */
 .shell [data-dash-icon] {
-  background: linear-gradient(145deg, rgba(227,182,83,.20), rgba(227,182,83,.045));
-  border: 1px solid rgba(227,182,83,.20);
+  background: linear-gradient(145deg, rgba(227,182,83,.22), rgba(227,182,83,.05));
+  border: 1px solid rgba(227,182,83,.22);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 9px rgba(0,0,0,.15);
-  transition: transform .22s ease, box-shadow .22s ease;
+  transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease, background .3s ease, color .3s ease;
 }
+.shell [data-dash-icon] svg { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+
+/* Botones principales */
 .shell [data-dash-primary] {
-  background: linear-gradient(120deg, #f4d486, #e3b653 65%, #d5a445);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.42), 0 4px 14px rgba(212,162,65,.16);
-  transition: transform .2s ease, box-shadow .2s ease;
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(120deg, #f4d486, #e3b653 55%, #cf9d3e);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(212,162,65,.18);
+  transition: transform .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s ease, filter .22s ease;
+  animation: dashBreath 4.2s ease-in-out infinite;
 }
-.shell [data-dash-interactive]:focus-visible,
-.shell [data-dash-primary]:focus-visible {
-  outline: 2px solid #f4d486;
-  outline-offset: 4px;
+.shell [data-dash-primary]::after {
+  content: ''; position: absolute; inset: 0 auto 0 -70%; width: 50%; pointer-events: none;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: skewX(-20deg);
 }
+.shell [data-dash-primary] svg { transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+.shell [data-dash-primary][disabled] { animation: none; filter: saturate(.6); }
+@keyframes dashBreath {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(212,162,65,.16); }
+  50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 22px rgba(227,182,83,.34); }
+}
+
+/* Enlaces secundarios con subrayado animado */
+.shell [data-dash-link] { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .3s ease, color .2s ease; }
+
 .shell [data-dash-hero] {
+  position: relative;
   box-shadow: inset 0 1px 0 rgba(255,222,151,.20), 0 12px 36px rgba(0,0,0,.24);
 }
+.shell [data-dash-hero]::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, #e3b653 40%, #f4d486 50%, #e3b653 60%, transparent 100%);
+  background-size: 200% 100%; animation: dashHeroLine 7s linear infinite; opacity: .75;
+}
+@keyframes dashHeroLine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Barra de progreso con destello */
 .shell [data-dash-progress] {
+  position: relative; overflow: hidden;
   background: linear-gradient(90deg, #ac8135, #e3b653, #f4d486);
-  transition: width .5s ease;
+  transition: width .6s cubic-bezier(.2,.7,.2,1);
 }
+.shell [data-dash-progress]::after {
+  content: ''; position: absolute; inset: 0 auto 0 -40%; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  animation: dashShimmer 2.8s ease-in-out infinite;
+}
+@keyframes dashShimmer { to { transform: translateX(400%); } }
+
+/* Menú lateral y menú móvil */
 .shell [data-dash-nav] {
-  transition: background-color .2s ease, color .2s ease, transform .2s ease;
+  position: relative; overflow: hidden;
+  transition: background-color .22s ease, color .22s ease, transform .22s ease;
 }
+.shell [data-dash-nav]::before {
+  content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #f4d486, #e3b653); box-shadow: 0 0 12px rgba(227,182,83,.7);
+  transform: scaleY(0); transition: transform .3s cubic-bezier(.2,.7,.2,1);
+}
+.shell [data-dash-nav] svg { flex: none; transition: transform .3s cubic-bezier(.2,.7,.2,1), color .2s ease, filter .2s ease; }
+.shell [data-dash-nav][aria-current='page'] {
+  background: linear-gradient(90deg, rgba(227,182,83,.18), rgba(227,182,83,.04) 80%);
+  box-shadow: inset 0 0 0 1px rgba(227,182,83,.16);
+}
+.shell [data-dash-nav][aria-current='page']::before { transform: scaleY(1); }
+.shell [data-dash-nav][aria-current='page'] svg { filter: drop-shadow(0 0 6px rgba(227,182,83,.55)); }
+
+/* Barra inferior móvil */
+.shell [data-dash-tab] { position: relative; transition: color .2s ease, background-color .2s ease; }
+.shell [data-dash-tab]::before {
+  content: ''; position: absolute; top: 0; left: 28%; right: 28%; height: 2px; border-radius: 0 0 3px 3px;
+  background: #e3b653; box-shadow: 0 0 10px rgba(227,182,83,.8);
+  transform: scaleX(0); transition: transform .3s cubic-bezier(.2,.7,.2,1);
+}
+.shell [data-dash-tab][aria-current='page']::before { transform: scaleX(1); }
+.shell [data-dash-tab] svg { transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.shell [data-dash-tab][aria-current='page'] svg { transform: translateY(-2px) scale(1.12); }
+.shell [data-dash-tab]:active svg { transform: scale(.9); }
+
+/* Foco visible, claro sobre fondo oscuro, para todo control del dashboard */
+.shell a:focus-visible, .shell button:focus-visible, .shell summary:focus-visible, .shell [data-dash-interactive]:focus-visible,
+.shell [data-dash-primary]:focus-visible {
+  outline: 2px solid #f4d486; outline-offset: 3px; box-shadow: 0 0 0 5px rgba(227,182,83,.22);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .shell [data-dash-interactive]:hover {
-    transform: translateY(-3px);
-    border-color: var(--edge);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 26px rgba(0,0,0,.24), 0 0 20px rgba(227,182,83,.05);
+    transform: translateY(-4px);
+    border-color: rgba(227,182,83,.5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 16px 32px rgba(0,0,0,.32), 0 0 28px rgba(227,182,83,.10);
   }
-  .shell [data-dash-interactive]:hover [data-dash-icon] { transform: scale(1.06); }
-  .shell [data-dash-primary]:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(227,182,83,.25); }
+  .shell [data-dash-interactive]:hover::before { transform: scaleX(1); opacity: 1; }
+  .shell [data-dash-interactive]:hover::after { animation: dashSweep .9s ease-out; }
+  .shell [data-dash-interactive]:hover [data-dash-icon] {
+    transform: translateY(-2px) scale(1.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 6px 16px rgba(227,182,83,.25);
+  }
+  .shell [data-dash-interactive]:hover [data-dash-icon] svg { transform: rotate(-8deg) scale(1.08); }
+  .shell [data-dash-primary]:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 8px 24px rgba(227,182,83,.38); animation: none; }
+  .shell [data-dash-primary]:hover::after { animation: dashSweep .8s ease-out; }
+  .shell [data-dash-primary]:hover svg:last-child { transform: translateX(4px); }
   .shell [data-dash-nav]:hover { transform: translateX(3px); }
+  .shell [data-dash-nav]:hover::before { transform: scaleY(.6); }
+  .shell [data-dash-nav]:hover svg { transform: scale(1.12) rotate(-6deg); color: #f0c668; }
+  .shell [data-dash-link]:hover { background-size: 100% 1px; color: #f4d486; }
 }
-.shell [data-dash-primary]:active { transform: scale(.98); }
+@keyframes dashSweep { from { transform: skewX(-18deg) translateX(0); opacity: 1; } to { transform: skewX(-18deg) translateX(520%); opacity: 1; } }
+.shell [data-dash-interactive]:active { transform: translateY(-1px) scale(.992); }
+.shell [data-dash-primary]:active { transform: scale(.97); }
+.shell [data-dash-nav]:active { transform: scale(.98); }
 @media (max-width: 639px) {
   .shell [data-dash-hero] { background-position: 62% center !important; }
   .shell [data-dash-primary] { justify-content: center; }
 }
+@media (forced-colors: active) {
+  .shell [data-dash-nav][aria-current='page'] { outline: 2px solid Highlight; }
+}
 @media (prefers-reduced-motion: reduce) {
   .shell *, .shell *::before, .shell *::after {
-    animation-duration: .01ms !important;
+    animation: none !important;
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
   .shell [data-dash-interactive]:hover, .shell [data-dash-primary]:hover,
-  .shell [data-dash-nav]:hover, .shell [data-dash-interactive]:hover [data-dash-icon] { transform: none; }
+  .shell [data-dash-nav]:hover, .shell [data-dash-interactive]:hover [data-dash-icon],
+  .shell [data-dash-interactive]:hover [data-dash-icon] svg, .shell [data-dash-nav]:hover svg,
+  .shell [data-dash-primary]:hover svg:last-child { transform: none; }
 }
 
 /* Account density affects presentation only. Keep interactive targets at least 44px. */

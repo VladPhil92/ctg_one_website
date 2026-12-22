@@ -19,7 +19,7 @@ export function DashboardShortcuts({ shortcuts }: { shortcuts: DashboardShortcut
           <div className="flex flex-wrap items-center justify-between gap-2"><span data-dash-icon className="grid h-11 w-11 place-items-center rounded-xl text-[#e3b653]"><Icon size={22} aria-hidden="true" /></span>{(item.key === 'wallet' || item.key === 'rewards') && <DashboardServiceMaturity service={item.key} />}</div>
           <h3 className="mt-3 font-outfit text-lg font-semibold">{item.title}</h3>
           <p className="mt-1 flex-1 break-words text-sm leading-6 text-white/70">{item.detail}</p>
-          <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#e3b653]">{item.action} <ArrowRight size={16} aria-hidden="true" /></span>
+          <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#e3b653]">{item.action} <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1.5" /></span>
         </Link>;
       })}
     </div>

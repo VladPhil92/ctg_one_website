@@ -115,10 +115,10 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <Icon size={19} aria-hidden="true" />{label}
         </Link>
       ))}
-      <Link href="/dashboard/preferencias" onClick={closeMenu} prefetch={false} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/70"><Settings2 size={19} /> Preferencias</Link>
-      <Link href="/dashboard/documentos" prefetch={false} onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/70">Mis documentos</Link>
-      <Link href="/contact" onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/65"><CircleHelp size={19} /> Ayuda</Link>
-      {adminAccess ? (<Link href="/admin" onClick={closeMenu} prefetch={false} className="flex min-h-11 items-center gap-3 px-3 text-sm text-[#e3b653]"><ShieldCheck size={19} /> {adminAccess === 'superadmin' ? 'Volver a Superadmin' : 'Volver a administración'}</Link>) : null}
+      <Link data-dash-nav href="/dashboard/preferencias" onClick={closeMenu} prefetch={false} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/70"><Settings2 size={19} /> Preferencias</Link>
+      <Link data-dash-nav href="/dashboard/documentos" prefetch={false} onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/70">Mis documentos</Link>
+      <Link data-dash-nav href="/contact" onClick={closeMenu} className="flex min-h-11 items-center gap-3 px-3 text-sm text-white/65"><CircleHelp size={19} /> Ayuda</Link>
+      {adminAccess ? (<Link data-dash-nav href="/admin" onClick={closeMenu} prefetch={false} className="flex min-h-11 items-center gap-3 px-3 text-sm text-[#e3b653]"><ShieldCheck size={19} /> {adminAccess === 'superadmin' ? 'Volver a Superadmin' : 'Volver a administración'}</Link>) : null}
       <button type="button" onClick={() => void signOut()} className="min-h-11 px-3 text-left text-sm text-white/65">Cerrar sesión</button>
     </>
   );
@@ -167,7 +167,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
               <p className="text-sm text-white/65">Capital invertido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
               <p className="mt-2 text-xs text-white/65">Lotes: {investment ? formatCents(investment.committedCents, 'COP') : 'No disponible'} · Mutuos: {financing ? formatCents(financing.investedCents, 'COP') : 'No disponible'}</p>
               {financing && financing.positions.length > 0 && <p className="mt-2 text-xs text-white/65">PISÁO · Capital pendiente: {formatCents(financing.outstandingCents, 'COP')} · Intereses pagados: {formatCents(financing.interestPaidCents, 'COP')}</p>}
-              <Link href="/dashboard/portafolio" prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
+              <Link data-dash-link href="/dashboard/portafolio" prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
             </div>
             </div>
           </section>
@@ -182,12 +182,12 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           <DashboardSecurityOverview userId={userId} />
           <InvestmentRoutes />
           <div className="flex flex-wrap gap-5 text-sm text-white/65">
-            <Link href="/dashboard/documentos" prefetch={false}>Mis documentos</Link><Link href="/dashboard/participacion">Mi participación</Link><Link href="/dashboard/transparencia">Transparencia</Link><Link href="/dashboard/accelerate">Referidos</Link><Link href="/dashboard/educacion">Educación</Link><Link href="/products">Productos y servicios</Link>
+            <Link data-dash-link href="/dashboard/documentos" prefetch={false}>Mis documentos</Link><Link data-dash-link href="/dashboard/participacion">Mi participación</Link><Link data-dash-link href="/dashboard/transparencia">Transparencia</Link><Link data-dash-link href="/dashboard/accelerate">Referidos</Link><Link data-dash-link href="/dashboard/educacion">Educación</Link><Link data-dash-link href="/products">Productos y servicios</Link>
           </div>
         </main>
       </div>
       <nav aria-label="Navegación móvil" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/10 bg-[#101315] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {navigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} prefetch={false} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${href === '/dashboard' ? 'text-[#e3b653]' : 'text-white/65'}`}>
+        {navigation.map(({ href, label, icon: Icon }) => <Link data-dash-tab key={href} href={href} prefetch={false} aria-current={href === '/dashboard' ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${href === '/dashboard' ? 'text-[#e3b653]' : 'text-white/65'}`}>
           <Icon size={20} aria-hidden="true" />{label === 'Mi portafolio' ? 'Portafolio' : label === 'Mi dinero' ? 'Dinero' : label === 'Mi cuenta' ? 'Cuenta' : label}
         </Link>)}
       </nav>
