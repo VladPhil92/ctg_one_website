@@ -21,6 +21,15 @@ export async function readPisaoPortfolio(ownerId: string) {
       if (rows.error || !rows.data || rows.count !== rows.data.length || rows.data.length > 720) return null;
       installments.push(...rows.data);
     }
-    return buildPisaoPortfolio(loans.data, installments, ownerId);
+    // Applied CTG Accelerate credit (migration 0185) reduces scheduled principal; read it so the schedule still reconciles.
+    const reductions: Record<string, number> = {};
+    for (let offset=0; offset<loans.data.length; offset+=20) {
+      const ids = loans.data.slice(offset,offset+20).map(l => l.id);
+      const applied = await db.from('ctg_accelerate_credit_applications')
+        .select('loan_id,amount_cop,user_id').in('loan_id', ids).eq('status', 'APPLIED').limit(1000);
+      if (applied.error || !applied.data || applied.data.length >= 1000 || applied.data.some(a => a.user_id !== ownerId)) return null;
+      for (const a of applied.data) reductions[a.loan_id] = (reductions[a.loan_id] ?? 0) + Number(a.amount_cop);
+    }
+    return buildPisaoPortfolio(loans.data, installments, ownerId, reductions);
   } catch { return null; }
 }

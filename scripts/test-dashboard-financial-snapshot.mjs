@@ -142,6 +142,16 @@ assert.equal(buildPisaoPortfolio([{...loan,received_amount_cop:1}],installments,
 assert.equal(buildPisaoPortfolio([loan],installments.slice(1),owner),null);
 assert.equal(buildPisaoPortfolio([loan],[...installments,{...installments[0],loan_id:'other'}],owner),null);
 assert.equal(buildPisaoPortfolio([],[],owner).portfolio.investedCents,0);
+// CTG Accelerate (0185) lowers scheduled principal: the portfolio must reconcile, not fail closed.
+const accelerated = installments.map(i => i.month_no === 12 ? { ...i, principal_cop: 233334 } : i);
+assert.equal(buildPisaoPortfolio([loan], accelerated, owner), null, 'a reduced schedule without its applied credit must still fail closed');
+const reducedPortfolio = buildPisaoPortfolio([loan], accelerated, owner, { [loan.id]: 100000 });
+assert.ok(reducedPortfolio);
+assert.equal(reducedPortfolio.portfolio.positions[0].principalReducedCents, 10000000);
+assert.equal(reducedPortfolio.portfolio.outstandingCents, 56666700);
+assert.ok(parsePisaoPortfolio(reducedPortfolio.portfolio, owner));
+assert.equal(buildPisaoPortfolio([loan], accelerated, owner, { [loan.id]: 99999 }), null);
+assert.equal(buildPisaoPortfolio([loan], installments, owner, { [loan.id]: -1 }), null);
 const combined = buildFinancialHistory({...rows,privateFinancing:financed.activity},owner,date);
 assert.ok(parseFinancialHistory(combined,owner));
 const financingGroups = summarizeFinancialReport(combined.items);
@@ -166,3 +176,17 @@ assert.match(financingRoute, /readPisaoPortfolio\(auth\.user\.id\)/);
 assert.match(financingRoute, /private, no-store/);
 assert.doesNotMatch(financingRoute, /request\.json\(|searchParams|createAdminClient/);
 console.log('Private financing read and ownership boundaries: PASS');
+
+// Overdue indicator for PISÁO installments (calendar dates in Bogotá; overdue only the day after the due date).
+{
+  const src = await read('src/lib/investment/pisao-overdue.ts');
+  const m = await import('data:text/javascript;base64,' + Buffer.from(ts.transpile(src, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 })).toString('base64'));
+  assert.equal(m.bogotaToday(new Date('2027-02-05T04:59:59Z')), '2027-02-04', '23:59 Bogotá is still the 4th');
+  assert.equal(m.bogotaToday(new Date('2027-02-05T05:00:00Z')), '2027-02-05');
+  assert.equal(m.isInstallmentOverdue({ due_date: '2027-02-05', status: 'PENDING' }, '2027-02-05'), false, 'due day is not overdue');
+  assert.equal(m.isInstallmentOverdue({ due_date: '2027-02-05', status: 'PENDING' }, '2027-02-06'), true);
+  assert.equal(m.isInstallmentOverdue({ due_date: '2027-02-05', status: 'PAID' }, '2027-03-01'), false);
+  assert.equal(m.isInstallmentOverdue({ due_date: 'garbage', status: 'PENDING' }, '2027-03-01'), false);
+  assert.equal(m.daysBetween('2027-02-28', '2027-03-05'), 5);
+  console.log('PISÁO overdue indicator: PASS');
+}

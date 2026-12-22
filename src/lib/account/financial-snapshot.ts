@@ -232,6 +232,8 @@ export function serializeFinancialReportCsv(items: DashboardFinancialActivity[],
 export type PisaoPosition = {
   id: string; reference: string; status: 'ACTIVE' | 'COMPLETED'; term: number;
   investedCents: number; outstandingCents: number; principalReturnedCents: number;
+  /** Principal reduced by applied CTG Accelerate credit (0185); not a bank payment. */
+  principalReducedCents?: number;
   interestPaidCents: number; interestRemainingCents: number; paidCount: number;
   nextDue: { date: string; interestCents: number; principalCents: number } | null;
 };
@@ -249,7 +251,7 @@ const positionTotals = (positions: PisaoPosition[]) => {
   return totals as Record<typeof keys[number], number>;
 };
 /** Only confirmed bank receipts and marked-paid installments contribute; no wallet mutation. */
-export function buildPisaoPortfolio(loans: PisaoLoanRow[], installments: PisaoInstallmentRow[], ownerId: string): { portfolio: PisaoPortfolio; activity: DashboardFinancialActivity[] } | null {
+export function buildPisaoPortfolio(loans: PisaoLoanRow[], installments: PisaoInstallmentRow[], ownerId: string, appliedReductionsCop: Readonly<Record<string, unknown>> = {}): { portfolio: PisaoPortfolio; activity: DashboardFinancialActivity[] } | null {
   if (!ownerId || loans.length > 500 || installments.length > 18000) return null;
   const ids = new Set(loans.map(l => l.id));
   if (ids.size !== loans.length || installments.some(i => !ids.has(i.loan_id))) return null;
@@ -262,6 +264,9 @@ export function buildPisaoPortfolio(loans: PisaoLoanRow[], installments: PisaoIn
         !Number.isFinite(Date.parse(l.confirmed_at))) return null;
     const rows = installments.filter(i => i.loan_id === l.id).sort((a,b) => a.month_no - b.month_no);
     if (rows.length !== l.term_months) return null;
+    // Applied acceleration credit lowers the scheduled principal; the original amount must still reconcile.
+    const reduced = copCents(appliedReductionsCop[l.id] ?? 0);
+    if (reduced === null) return null;
     let principal = 0, principalPaid = 0, interestPaid = 0, interestRemaining = 0, paidCount = 0;
     let nextDue: PisaoPosition['nextDue'] = null;
     const event = (id: string, title: string, amountCents: number, date: string, direction: DashboardFinancialActivity['direction']) =>
@@ -284,9 +289,9 @@ export function buildPisaoPortfolio(loans: PisaoLoanRow[], installments: PisaoIn
       }
       if (![principal,principalPaid,interestPaid,interestRemaining].every(Number.isSafeInteger)) return null;
     }
-    if (principal !== amount || principalPaid > amount || (l.status === 'COMPLETED') !== (paidCount === l.term_months)) return null;
+    if (principal + reduced !== amount || principalPaid + reduced > amount || (l.status === 'COMPLETED') !== (paidCount === l.term_months)) return null;
     positions.push({ id:l.id, reference:l.payment_reference, status:l.status, term:l.term_months, investedCents:amount,
-      outstandingCents:amount-principalPaid, principalReturnedCents:principalPaid, interestPaidCents:interestPaid, interestRemainingCents:interestRemaining, paidCount,nextDue });
+      outstandingCents:amount-principalPaid-reduced, principalReturnedCents:principalPaid, principalReducedCents:reduced, interestPaidCents:interestPaid, interestRemainingCents:interestRemaining, paidCount,nextDue });
   }
   const totals = positionTotals(positions);
   return totals ? { portfolio: { ownerId, positions, ...totals }, activity } : null;
@@ -298,8 +303,8 @@ export function parsePisaoPortfolio(value: unknown, ownerId: string): PisaoPortf
   if (p.ownerId !== ownerId || !Array.isArray(p.positions) || p.positions.length > 500 ||
       !p.positions.every(i => i && typeof i.id === 'string' && /^PISAO-[A-Z0-9]{8}$/.test(i.reference) &&
         ['ACTIVE','COMPLETED'].includes(i.status) && [12,24,36].includes(i.term) &&
-        [i.investedCents,i.outstandingCents,i.principalReturnedCents,i.interestPaidCents,i.interestRemainingCents,i.paidCount].every(cents) &&
-        i.paidCount <= i.term && i.outstandingCents === i.investedCents - i.principalReturnedCents &&
+        [i.investedCents,i.outstandingCents,i.principalReturnedCents,i.principalReducedCents ?? 0,i.interestPaidCents,i.interestRemainingCents,i.paidCount].every(cents) &&
+        i.paidCount <= i.term && i.outstandingCents === i.investedCents - i.principalReturnedCents - (i.principalReducedCents ?? 0) &&
         (i.status === 'COMPLETED' ? i.paidCount === i.term && i.outstandingCents === 0 && i.nextDue === null :
           i.paidCount < i.term && !!i.nextDue && typeof i.nextDue.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(i.nextDue.date) &&
           cents(i.nextDue.interestCents) && cents(i.nextDue.principalCents))) ||
