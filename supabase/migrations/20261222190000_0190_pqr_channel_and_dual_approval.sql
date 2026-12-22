@@ -1,4 +1,4 @@
--- 0189: PQR channel (peticiones, quejas, reclamos y sugerencias) + optional dual approval for sensitive admin actions.
+-- 0190: PQR channel (peticiones, quejas, reclamos y sugerencias) + optional dual approval for sensitive admin actions.
 --
 -- Part A, PQR: a public intake with a radicado (case number), an access code only the requester receives, a status
 -- history that is append-only, and a SUPER_ADMIN handling function. The channel is always available; it is a

@@ -1,6 +1,6 @@
 # Canal PQR y doble aprobación
 
-Estado: construido, sin evidencia de producción. Migración 0189 pendiente de aprobación de Pablo antes de aplicarla.
+Estado: construido, sin evidencia de producción. Migración 0190 pendiente de aprobación de Pablo antes de aplicarla.
 
 ## Canal PQR (peticiones, quejas, reclamos y sugerencias)
 
@@ -33,6 +33,6 @@ Estado: construido, sin evidencia de producción. Migración 0189 pendiente de a
 
 ## Para encender la doble aprobación
 
-1. Aplicar la migración 0189 con aprobación de Pablo.
+1. Aplicar la migración 0190 con aprobación de Pablo.
 2. Asignar un segundo SUPER_ADMIN o un FINANCE_ADMIN en Roles.
 3. En `/admin/aprobaciones` encender con un motivo. Probar con una operación de bajo riesgo antes de usarla en dinero real.

@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0189",
+    "schemaMigration": "0190",
     "schemaMigrationName": "pqr_channel_and_dual_approval",
-    "schemaMigrationCount": 188,
+    "schemaMigrationCount": 189,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

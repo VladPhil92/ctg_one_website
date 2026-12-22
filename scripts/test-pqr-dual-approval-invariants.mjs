@@ -3,14 +3,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(p, 'utf8');
 const dir = 'supabase/migrations';
-const file = readdirSync(dir).find((f) => f.endsWith('_0189_pqr_channel_and_dual_approval.sql'));
-assert.ok(file, '0189 migration missing');
+const file = readdirSync(dir).find((f) => f.endsWith('_0190_pqr_channel_and_dual_approval.sql'));
+assert.ok(file, '0190 migration missing');
 const sql = read(`${dir}/${file}`);
 const has = (src, frag, label) => assert.ok(src.includes(frag), `missing: ${label ?? frag}`);
 
 // Schema version identity
 const sv = read('src/lib/observability/schema-version.ts');
-has(sv, "EXPECTED_DATABASE_MIGRATION = '0189'", 'schema-version 0189');
+has(sv, "EXPECTED_DATABASE_MIGRATION = '0190'", 'schema-version 0190');
 
 // --- PQR ---
 has(sql, 'create table public.pqr_cases', 'pqr_cases');
@@ -61,6 +61,6 @@ const approvals = read('src/app/api/admin/approvals/route.ts');
 has(approvals, 'requireApprover()', 'approvals API guarded');
 has(approvals, 'sameOrigin(request)', 'approvals API origin check');
 
-// Never downgrade the schema expectation below 0189 and keep the SQL non-empty of obvious mistakes.
+// Never downgrade the schema expectation below 0190 and keep the SQL non-empty of obvious mistakes.
 assert.ok(!/\bfloat\b|\bdouble precision\b/i.test(sql), 'no floating point');
 console.log('PQR channel and dual-approval invariants: OK');
