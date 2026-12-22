@@ -19,7 +19,7 @@ export function InvestmentRoutes() {
         {investmentRoutes.map(({ id, title, description, action, icon: Icon }) => {
           const Illustration = investmentIllustrations[id];
           return (
-            <Link data-dash-card data-dash-interactive key={id} href={id === 'lotes' ? '/inversion/lotes' : `/dashboard/invertir/${id}`}
+            <Link data-dash-card data-dash-interactive data-area={({ acciones: 'invest', franquicias: 'rewards', financiamiento: 'money', lotes: 'learn' } as Record<string, string>)[id]} key={id} href={id === 'lotes' ? '/inversion/lotes' : `/dashboard/invertir/${id}`}
               className="inv-card group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101315] transition duration-300 hover:-translate-y-1 hover:border-[#e3b653]/60 hover:shadow-[0_18px_40px_-18px_rgba(227,182,83,0.45)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3b653] active:translate-y-0">
               <div className="inv-art relative h-32 w-full border-b border-white/5 bg-gradient-to-b from-[#16130b] to-[#101315] sm:h-36">
                 <Illustration />
