@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/share-image';
 
 export const metadata: Metadata = {
   title: 'CTG One Wallet | Web Wallet y App',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     canonical: 'https://ctgone.com/wallet',
   },
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'CTG One Wallet',
     description: 'Una cuenta CTG One, una identidad Wallet canónica y acceso desde web o app.',
     url: 'https://ctgone.com/wallet',
