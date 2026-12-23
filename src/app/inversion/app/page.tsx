@@ -85,7 +85,7 @@ export default function InvestmentAppPage() {
     <div className="investment-console min-h-screen bg-[#050505] text-white overflow-hidden">
       <div className="fixed inset-0 pointer-events-none investment-grid" />
       <div className="fixed top-[-14rem] right-[-12rem] w-[42rem] h-[42rem] rounded-full pointer-events-none investment-glow" />
-      <section className="relative py-12 sm:py-16">
+      <main id="investment-main" className="relative py-12 sm:py-16">
         <Container>
           <div className="investment-panel rounded-[28px] p-6 sm:p-9 mb-5 relative overflow-hidden">
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
@@ -200,7 +200,7 @@ export default function InvestmentAppPage() {
             </div>
           )}
         </Container>
-      </section>
+      </main>
       <style jsx global>{`
         .investment-grid{background-image:linear-gradient(rgba(201,169,98,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(201,169,98,.025) 1px,transparent 1px);background-size:52px 52px}.investment-glow{background:radial-gradient(circle,rgba(201,169,98,.09),transparent 68%)}.investment-panel{background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.016));border:1px solid rgba(255,255,255,.085);box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 24px 65px rgba(0,0,0,.26);backdrop-filter:blur(18px)}.investment-card{transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}.investment-card:hover{transform:translateY(-4px);border-color:rgba(201,169,98,.24);box-shadow:0 28px 70px rgba(0,0,0,.32)}.micro-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim);font-weight:600}.radar-node,.radar-node-lg{border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent);border:1px solid rgba(201,169,98,.24);background:radial-gradient(circle,rgba(201,169,98,.11),rgba(201,169,98,.02));box-shadow:inset 0 0 20px rgba(201,169,98,.04)}.radar-node{width:38px;height:38px}.radar-node-lg{width:56px;height:56px}@media(prefers-reduced-motion:reduce){.investment-card{transition:none}.investment-card:hover{transform:none}}@media(max-width:640px){.investment-panel{backdrop-filter:blur(10px)}}
       `}</style>
@@ -209,7 +209,7 @@ export default function InvestmentAppPage() {
 }
 
 function Metric({ code, icon, label, value }: { code: string; icon: React.ReactNode; label: string; value: string }) {
-  return <div className="investment-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden"><span className="absolute top-3 right-3 text-[8px] font-mono text-white/15">{code}</span><div className="flex items-center gap-2 text-accent mb-5">{icon}<span className="micro-label">{label}</span></div><p className="text-base sm:text-lg text-white font-semibold truncate">{value}</p></div>;
+  return <div className="investment-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden"><span aria-hidden="true" className="absolute top-3 right-3 text-[8px] font-mono text-white/15">{code}</span><div className="flex items-center gap-2 text-accent mb-5">{icon}<span className="micro-label">{label}</span></div><p className="text-base sm:text-lg text-white font-semibold truncate">{value}</p></div>;
 }
 
 function Mini({ label, value }: { label: string; value: string }) {
