@@ -30,9 +30,20 @@ const expectations = {
   'src/app/dashboard/invertir/solicitudes/page.tsx': 'data-area="invest"',
   'src/app/dashboard/educacion/page.tsx': 'data-area="learn"',
   'src/app/dashboard/preferencias/page.tsx': 'data-area="identity"',
+  'src/app/dashboard/documentos/page.tsx': 'data-area="identity"',
+  'src/app/dashboard/historial/page.tsx': 'data-area="money"',
+  'src/app/dashboard/seguridad/cuenta/page.tsx': 'data-area="identity"',
+  'src/app/dashboard/educacion/instructor/page.tsx': 'data-area="learn"',
+  'src/app/dashboard/educacion/operaciones/page.tsx': 'data-area="learn"',
+  'src/app/dashboard/educacion/operaciones/ciclo/page.tsx': 'data-area="learn"',
+  'src/app/dashboard/educacion/operaciones/servicios/page.tsx': 'data-area="learn"',
+  'src/app/dashboard/educacion/servicios/page.tsx': 'data-area="learn"',
 };
 for (const [file, needle] of Object.entries(expectations)) assert.ok((await read(file)).includes(needle), `${file} declara ${needle}`);
 
 // Solo presentación: el módulo CSS no contiene promesas ni texto de negocio.
 assert.doesNotMatch(css, /rentabilidad|garantiz|content:\s*'[A-Za-z]/i, 'CSS sin texto de negocio');
+// Transición entre áreas: template con animación que se desactiva con reduced-motion.
+assert.match(await read('src/app/dashboard/template.tsx'), /styles\.enter/, 'template del dashboard anima la entrada');
+assert.match(css, /\.enter \{ animation: none; \}/, 'transición entre áreas respeta reduced-motion');
 console.log('Area pages invariants OK');

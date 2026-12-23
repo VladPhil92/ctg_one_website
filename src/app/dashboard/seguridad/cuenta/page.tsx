@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { strongPasswordError } from '@/lib/auth/client-policy';
 import { AuthInput } from '@/components/auth/AuthInput';
 import { Button } from '@/components/ui/Button';
+import styles from '@/components/dashboard/AreaPage.module.css';
 
 export default function AccountSecurityPage() {
   const [current, setCurrent] = useState('');
@@ -50,7 +51,7 @@ export default function AccountSecurityPage() {
     } catch { setMessage('No se pudo completar la solicitud.'); } finally { setBusy(false); }
   }
 
-  return <main className="min-h-screen bg-[#0b1015] px-4 py-10 text-white">
+  return <main data-area="identity" className={`${styles.page} min-h-screen bg-[#0b1015] px-4 py-10 text-white`}>
     <div className="mx-auto max-w-xl space-y-6">
       <Link href="/dashboard/seguridad/mfa" className="text-sm text-[#e3b653]">← Seguridad de la cuenta</Link>
       <h1 className="font-outfit text-3xl font-semibold">Seguridad y privacidad</h1>

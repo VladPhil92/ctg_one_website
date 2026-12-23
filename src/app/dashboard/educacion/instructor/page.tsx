@@ -18,6 +18,7 @@ import { Navbar } from '@/components/Navbar';
 import { Container } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
+import styles from '@/components/dashboard/AreaPage.module.css';
 
 type LifecycleStatus = 'draft' | 'published' | 'archived';
 type Course = { id: string; slug: string; title: string; summary: string; status: LifecycleStatus; estimated_minutes: number };
@@ -180,7 +181,7 @@ export default function EducationInstructorStudioPage() {
   return (
     <div className="min-h-screen bg-[#050505] text-white">
       <Navbar />
-      <main className="pb-20 pt-24">
+      <main data-area="learn" className={`${styles.page} pb-20 pt-24`}>
         <Container>
           <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-white/[.055] to-white/[.015] p-6 sm:p-8">
             <Link href="/dashboard/educacion" className="inline-flex min-h-11 items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-accent"><ArrowLeft className="h-4 w-4" /> Education OS</Link>
@@ -244,5 +245,5 @@ function FieldsCourse() {
 }
 
 function Restricted() {
-  return <div className="min-h-screen bg-[#050505] text-white"><Navbar /><main className="pb-20 pt-24"><Container><section className="rounded-3xl border border-white/10 bg-white/[.025] p-8"><ShieldCheck className="h-6 w-6 text-accent" /><h1 className="mt-5 font-outfit text-3xl font-semibold">Instructor Studio restringido</h1><p className="mt-4 text-sm text-white/50">Esta superficie de autoría está disponible únicamente para administradores educativos autorizados.</p></section></Container></main></div>;
+  return <div className="min-h-screen bg-[#050505] text-white"><Navbar /><main data-area="learn" className={`${styles.page} pb-20 pt-24`}><Container><section className="rounded-3xl border border-white/10 bg-white/[.025] p-8"><ShieldCheck className="h-6 w-6 text-accent" /><h1 className="mt-5 font-outfit text-3xl font-semibold">Instructor Studio restringido</h1><p className="mt-4 text-sm text-white/50">Esta superficie de autoría está disponible únicamente para administradores educativos autorizados.</p></section></Container></main></div>;
 }
