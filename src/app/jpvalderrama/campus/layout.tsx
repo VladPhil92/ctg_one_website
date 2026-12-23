@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/share-image';
 
 export const metadata: Metadata = {
   title: 'Campus | JP Valderrama · CTG One',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
     canonical: 'https://ctgone.com/jpvalderrama/campus',
   },
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: 'Campus | JP Valderrama · CTG One',
     description: 'Tu biblioteca educativa de JP Valderrama conectada con tu cuenta CTG One.',
     url: 'https://ctgone.com/jpvalderrama/campus',

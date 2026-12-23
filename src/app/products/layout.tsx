@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { PRODUCT_CATALOG } from '@/data/products-catalog';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/share-image';
 
 const TITLE = 'CTG One Products and Services | By Sector and Brand';
 const DESCRIPTION =
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: 'https://ctgone.com/products' },
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     title: TITLE,
     description: DESCRIPTION,
     url: 'https://ctgone.com/products',
