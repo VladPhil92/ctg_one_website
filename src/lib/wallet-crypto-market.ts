@@ -1,17 +1,20 @@
 import 'server-only';
 
+import { assessPriceFreshness } from '@/lib/wallet-crypto-price-freshness';
 import {
   WALLET_CRYPTO_MARKET_CACHE_SECONDS,
+  WALLET_CRYPTO_MARKET_MAX_PRICE_AGE_SECONDS,
   type WalletCryptoAsset,
   getWalletCryptoDestination,
 } from '@/lib/wallet-crypto-topups';
 
-type CoinGeckoSimplePrice = Record<string, { cop?: number; usd?: number }>;
+type CoinGeckoSimplePrice = Record<string, { cop?: number; usd?: number; last_updated_at?: number }>;
 
 type MarketQuote = {
   asset: WalletCryptoAsset;
   priceCop: number;
   priceUsd: number;
+  // When the provider says the price was last updated (not when we fetched it).
   fetchedAt: string;
   provider: 'coingecko';
 };
@@ -33,7 +36,13 @@ export async function getWalletCryptoMarketQuote(asset: WalletCryptoAsset): Prom
 
   const now = Date.now();
   const cached = cache.get(asset);
-  if (cached && cached.expiresAtMs > now) return cached.quote;
+  if (cached && cached.expiresAtMs > now) {
+    // A cached price must still be fresh by the provider's own timestamp.
+    const stillFresh = assessPriceFreshness(
+      Math.floor(Date.parse(cached.quote.fetchedAt) / 1000), now, WALLET_CRYPTO_MARKET_MAX_PRICE_AGE_SECONDS,
+    );
+    if (stillFresh.ok) return cached.quote;
+  }
 
   const apiKey = process.env.COINGECKO_API_KEY?.trim();
   if (!apiKey) throw new Error('CRYPTO_MARKET_PROVIDER_NOT_CONFIGURED');
@@ -59,11 +68,14 @@ export async function getWalletCryptoMarketQuote(asset: WalletCryptoAsset): Prom
     throw new Error('CRYPTO_MARKET_PRICE_INVALID');
   }
 
+  const freshness = assessPriceFreshness(row.last_updated_at, now, WALLET_CRYPTO_MARKET_MAX_PRICE_AGE_SECONDS);
+  if (!freshness.ok) throw new Error(freshness.code);
+
   const quote: MarketQuote = {
     asset,
     priceCop: row.cop,
     priceUsd: row.usd,
-    fetchedAt: new Date().toISOString(),
+    fetchedAt: freshness.priceUpdatedAt,
     provider: 'coingecko',
   };
 

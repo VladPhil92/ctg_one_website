@@ -97,4 +97,8 @@ export function isWalletCryptoAsset(value: string): value is WalletCryptoAsset {
 }
 
 export const WALLET_CRYPTO_QUOTE_TTL_SECONDS = 15 * 60;
-export const WALLET_CRYPTO_MARKET_CACHE_SECONDS = 60 * 60;
+// Server-side cache of the provider price. Kept short: the price is locked into a
+// quote, so a long cache would let a stale price reach users.
+export const WALLET_CRYPTO_MARKET_CACHE_SECONDS = 2 * 60;
+// Oldest provider price (by the provider's own timestamp) a quote may use.
+export const WALLET_CRYPTO_MARKET_MAX_PRICE_AGE_SECONDS = 15 * 60;
