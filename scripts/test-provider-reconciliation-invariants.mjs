@@ -9,7 +9,7 @@ const queueHardening = await read('supabase/migrations/0040_provider_reconciliat
 const importApi = await read('src/app/api/investment/admin/finance/events/import/route.ts');
 const page = await read('src/app/admin/finance/reconciliation/page.tsx');
 const adapter = await read('src/lib/investment/provider-adapter.ts');
-const nav = await read('src/components/admin/AdminNav.tsx');
+const nav = (await read('src/components/admin/AdminNav.tsx')) + (await read('src/lib/admin/sections.ts'));
 const schemaVersion = await read('src/lib/observability/schema-version.ts');
 
 assert.ok(migration.includes('create table public.investment_financial_provider_events'), 'Provider events require a dedicated normalized event store.');

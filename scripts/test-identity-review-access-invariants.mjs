@@ -7,7 +7,7 @@ const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const [policy, middleware, nav, approve, reject] = await Promise.all([
   read('src/lib/auth/identity-review-access.ts'),
   read('src/lib/supabase/middleware.ts'),
-  read('src/components/admin/AdminNav.tsx'),
+  read('src/components/admin/AdminNav.tsx').then(async nav => nav + await read('src/lib/admin/sections.ts')),
   read('src/app/api/admin/kyc/[id]/approve/route.ts'),
   read('src/app/api/admin/kyc/[id]/reject/route.ts'),
 ]);

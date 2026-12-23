@@ -33,7 +33,7 @@ if (/default true/.test(sql.replace('singleton boolean primary key default true'
 const route = fs.readFileSync('src/app/api/admin/wallet/topup-single-operator/route.ts', 'utf8');
 const page = fs.readFileSync('src/app/admin/finance/topup-single-operator/page.tsx', 'utf8');
 const middleware = fs.readFileSync('src/lib/supabase/middleware.ts', 'utf8');
-const nav = fs.readFileSync('src/components/admin/AdminNav.tsx', 'utf8');
+const nav = (fs.readFileSync('src/components/admin/AdminNav.tsx', 'utf8') + fs.readFileSync('src/lib/admin/sections.ts', 'utf8'));
 const must = (src, fragment, label) => { if (!src.includes(fragment)) throw new Error(`single-operator admin surface missing: ${label}`); };
 must(route, "investment_role !== 'SUPER_ADMIN'", 'SUPER_ADMIN guard');
 must(route, "set_wallet_topup_single_operator_mode_server", 'server RPC');
