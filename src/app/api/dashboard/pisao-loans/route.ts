@@ -23,6 +23,12 @@ async function isEnabled(admin: ReturnType<typeof createAdminClient>) {
   return Boolean(data?.enabled) && pendingContractFields().length === 0;
 }
 
+// The offer is closed: only lenders a SUPER_ADMIN invited may open a new request (the SQL re-checks).
+async function isInvited(admin: ReturnType<typeof createAdminClient>, userId: string) {
+  const { data } = await admin.from('pisao_loan_invitations').select('user_id').eq('user_id', userId).is('revoked_at', null).maybeSingle();
+  return Boolean(data);
+}
+
 // Own loans only; every query is scoped to the authenticated user id.
 export async function GET(request: Request) {
   try {
@@ -37,7 +43,7 @@ export async function GET(request: Request) {
     const ids = (loans ?? []).filter(l => l.status === 'ACTIVE' || l.status === 'COMPLETED').map(l => l.id);
     const inst = await readPisaoInstallments(admin, ids);
     if (inst.error) return json({ error: 'UNAVAILABLE' }, 503);
-    return json({ enabled: await isEnabled(admin), loans: loans ?? [], installments: inst.data });
+    return json({ enabled: await isEnabled(admin), invited: await isInvited(admin, auth.user.id), loans: loans ?? [], installments: inst.data });
   } catch { return json({ error: 'UNAVAILABLE' }, 503); }
 }
 
@@ -58,6 +64,8 @@ export async function POST(request: Request) {
     const { data: profile } = await admin.from('profiles').select('full_name, email, kyc_status').eq('id', auth.user.id).maybeSingle();
     if (!profile || profile.kyc_status !== 'verified') return json({ error: 'KYC_REQUIRED' }, 403);
 
+    if (!(await isInvited(admin, auth.user.id))) return json({ error: 'INVITATION_REQUIRED' }, 403);
+
     // Contract preview: returns the exact text the user will accept; nothing is stored.
     const acceptedAt = new Date();
     const reference = newPaymentReference();
@@ -77,7 +85,9 @@ export async function POST(request: Request) {
       p_payment_reference: reference, p_accepted_at: acceptedAt.toISOString(),
     });
     if (error) {
-      for (const [code, status, key] of [['PISAO_OPEN_LIMIT', 409, 'OPEN_LIMIT'], ['PISAO_LOANS_DISABLED', 409, 'DISABLED'], ['PISAO_KYC_REQUIRED', 403, 'KYC_REQUIRED']] as const) {
+      for (const [code, status, key] of [['PISAO_OPEN_LIMIT', 409, 'OPEN_LIMIT'], ['PISAO_LOANS_DISABLED', 409, 'DISABLED'], ['PISAO_KYC_REQUIRED', 403, 'KYC_REQUIRED'],
+        ['PISAO_INVITATION_REQUIRED', 403, 'INVITATION_REQUIRED'], ['PISAO_OFFER_LIMIT', 409, 'OFFER_LIMIT'],
+        ['PISAO_RATE_UNCERTIFIED', 409, 'RATE_UNAVAILABLE'], ['PISAO_RATE_ABOVE_LIMIT', 409, 'RATE_UNAVAILABLE']] as const) {
         if (error.message.includes(code)) return json({ error: key }, status);
       }
       return json({ error: 'UNAVAILABLE' }, 503);

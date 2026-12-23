@@ -3,6 +3,7 @@
 import { bogotaToday, daysBetween, isInstallmentOverdue } from '@/lib/investment/pisao-overdue';
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { PisaoOfferControls } from '@/components/admin/PisaoOfferControls';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
 import { formatCOP, groupCopDigits, parseAmountDigits } from '@/lib/investment/interest-format';
 
@@ -80,6 +81,7 @@ export default function PisaoLoansAdminPage() {
       <button type="button" disabled={busy === 'settings'} onClick={() => void act('settings', { action: 'settings', enabled: !settings?.enabled, note: reason }, settings?.enabled ? 'Apagar el cobro de mutuos?' : 'Habilitar el cobro de mutuos con el texto de contrato actual?')}
         className="mt-3 min-h-11 rounded-xl border border-[#e3b653]/50 px-4 text-sm font-semibold text-[#e3b653] disabled:opacity-50">{settings?.enabled ? 'Apagar' : 'Habilitar'}</button>
     </section>
+    <PisaoOfferControls />
     <button type="button" onClick={() => void load()} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>
     {error && <p role="alert" className="mt-3 rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{error}</p>}
     {loans.length === 0 && !error && <p className="mt-4 text-white/65">No hay solicitudes abiertas.</p>}

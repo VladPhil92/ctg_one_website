@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0190",
-  "expectedMigrationName": "pqr_channel_and_dual_approval",
-  "expectedMigrationCount": 189,
+  "expectedMigration": "0191",
+  "expectedMigrationName": "pisao_closed_offer_and_rate_ceiling",
+  "expectedMigrationCount": 190,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

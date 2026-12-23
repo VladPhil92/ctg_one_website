@@ -10,7 +10,8 @@ const has = (src, frag, label) => assert.ok(src.includes(frag), `missing: ${labe
 
 // Schema version identity
 const sv = read('src/lib/observability/schema-version.ts');
-has(sv, "EXPECTED_DATABASE_MIGRATION = '0190'", 'schema-version 0190');
+// Later migrations move the expected version forward; it must never fall behind this one.
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/.exec(sv)?.[1]) >= 190, 'schema-version must include 0190');
 
 // --- PQR ---
 has(sql, 'create table public.pqr_cases', 'pqr_cases');

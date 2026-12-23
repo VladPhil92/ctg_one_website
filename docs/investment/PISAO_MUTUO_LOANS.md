@@ -43,3 +43,14 @@ Cuando el SUPER_ADMIN confirma el pago, rechaza o marca una cuota como pagada, u
 - Se distingue capital histórico, capital pendiente, capital devuelto, interés registrado como pagado e interés pendiente de calendario. Los pagos administrativos aparecen en actividad e informe CSV como conceptos separados, sin inferir créditos de Wallet.
 - Un calendario incompleto o datos incoherentes devuelven estado no disponible, no un saldo cero. Límite de seguridad de 500 posiciones por usuario.
 - Validación pendiente en producción con mutuo confirmado de prueba, incluida reconciliación de pago real y evidencias.
+
+## Closed offer and rate ceiling (0191)
+
+New requests require all of: collection enabled, a current rate certification whose ceiling for the amount band covers
+42.58 % E.A., an active invitation for the lender, and room under the aggregate limits (18 lenders, 45 outstanding
+obligations). A SUPER_ADMIN manages invitations and records the monthly certification at `/admin/inversion/mutuos`,
+copying the figures from the official resolution; the migration seeds none, so it blocks new requests until then.
+
+Not covered: the ceiling is checked when the request is signed, not at later installments, and existing schedules are
+not recalculated. The bands assume urban productive credit. Also pending from the legal opinion: contract wording and
+disclosure, 7 % withholding, signature reinforcements and the registrations with third parties.
