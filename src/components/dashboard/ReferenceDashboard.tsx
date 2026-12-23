@@ -263,7 +263,7 @@ export default function ReferenceDashboard() {
           </span>
         </Link>
 
-        <div className="mt-auto flex flex-col border-t border-white/[0.08] px-3.5 pt-[18px] text-white/35">
+        <div className="mt-auto flex flex-col border-t border-white/[0.08] px-3.5 pt-[18px] text-white/55">
           <span className="text-[10px]">CTG One</span>
           <small className="mt-1 text-[8px]">Technology for a better tomorrow.</small>
         </div>
@@ -282,7 +282,7 @@ export default function ReferenceDashboard() {
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Buscar productos, servicios o ayuda..."
               aria-label="Buscar en CTG One"
-              className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/40"
+              className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/55"
             />
             <kbd className="rounded-md border border-white/[0.08] bg-white/[0.06] px-1.5 py-0.5 text-[9px] text-white/50">⌘K</kbd>
           </form>
@@ -303,10 +303,10 @@ export default function ReferenceDashboard() {
               <span className="grid h-[38px] w-[38px] place-items-center rounded-full bg-[#f4f4f4] text-xs font-bold text-[#171717]">{firstName.slice(0, 1).toUpperCase()}</span>
               <span className="hidden min-w-0 flex-col sm:flex">
                 <strong className="max-w-[135px] truncate text-xs font-medium">{displayName}</strong>
-                <small className="mt-0.5 text-[9px] text-white/40">{profile?.kyc_status === 'verified' ? 'Usuario verificado' : 'Cuenta CTG One'}</small>
+                <small className="mt-0.5 text-[9px] text-white/55">{profile?.kyc_status === 'verified' ? 'Usuario verificado' : 'Cuenta CTG One'}</small>
               </span>
             </div>
-            <button className="grid h-[34px] w-[34px] place-items-center rounded-lg text-white/45 transition hover:bg-white/5 hover:text-white" type="button" onClick={signOut} aria-label="Cerrar sesión" title="Cerrar sesión">
+            <button className="grid h-[34px] w-[34px] place-items-center rounded-lg text-white/55 transition hover:bg-white/5 hover:text-white" type="button" onClick={signOut} aria-label="Cerrar sesión" title="Cerrar sesión">
               <LogOut size={17} />
             </button>
           </div>
@@ -318,7 +318,7 @@ export default function ReferenceDashboard() {
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Buscar en CTG One..."
-            className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/40"
+            className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/55"
           />
         </form>
 
@@ -378,25 +378,25 @@ export default function ReferenceDashboard() {
               <section className="grid gap-3.5 2xl:grid-cols-[minmax(0,1.45fr)_minmax(245px,.72fr)]">
                 <div className="min-w-0 overflow-hidden rounded-[14px] border border-white/10 bg-[linear-gradient(145deg,#111416,#0c0f11)] shadow-[inset_0_1px_rgba(255,255,255,.025)]">
                   <div className="flex items-center justify-between gap-3 border-b border-white/[0.075] px-4 py-3.5">
-                    <div><h2 className="text-[15px] font-semibold">Actividad reciente</h2><p className="mt-0.5 text-[9px] text-white/40">Tus últimas acciones en la plataforma.</p></div>
+                    <div><h2 className="text-[15px] font-semibold">Actividad reciente</h2><p className="mt-0.5 text-[9px] text-white/55">Tus últimas acciones en la plataforma.</p></div>
                     <Link href="/dashboard/wallet" className="inline-flex items-center gap-1.5 text-[9px] text-white/65 transition hover:text-[#e3b653]">Ver todas <ArrowRight size={13} /></Link>
                   </div>
 
                   {transactionsLoading ? (
-                    <div className="px-5 py-10 text-center text-[10px] text-white/40" aria-live="polite">Actualizando tu actividad...</div>
+                    <div className="px-5 py-10 text-center text-[10px] text-white/55" aria-live="polite">Actualizando tu actividad...</div>
                   ) : derivedActivities.length > 0 ? (
                     <div className="px-3.5 pb-2">
                       {derivedActivities.slice(0, 5).map((item) => (
                         <div key={item.id} className="grid min-h-[47px] grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-white/[0.055] last:border-0 sm:grid-cols-[34px_minmax(0,1fr)_88px_auto]">
                           <span className="grid h-[30px] w-[30px] place-items-center rounded-full border border-[#e3b653]/20 bg-[#e3b653]/[0.06] text-[#e3b653]">{item.icon === 'identity' ? <BadgeCheck size={17} /> : <Activity size={17} />}</span>
-                          <div className="min-w-0"><strong className="block truncate text-[9.5px] font-medium">{item.title}</strong><small className="mt-0.5 block text-[8px] text-white/40">{item.meta}</small></div>
-                          <span className="hidden text-[8px] text-white/45 sm:block">{formatActivityDate(item.date)}</span>
+                          <div className="min-w-0"><strong className="block truncate text-[9.5px] font-medium">{item.title}</strong><small className="mt-0.5 block text-[8px] text-white/55">{item.meta}</small></div>
+                          <span className="hidden text-[8px] text-white/55 sm:block">{formatActivityDate(item.date)}</span>
                           <TransactionStatusBadge status={item.status} amount={item.amount} />
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="px-5 py-10 text-center text-[10px] text-white/40"><Sparkles size={23} className="mx-auto mb-2 text-[#e3b653]" /><strong className="block text-[11px] text-white/70">Tu actividad aparecerá aquí.</strong><p className="mt-1">Explora el ecosistema para empezar.</p></div>
+                    <div className="px-5 py-10 text-center text-[10px] text-white/55"><Sparkles size={23} className="mx-auto mb-2 text-[#e3b653]" /><strong className="block text-[11px] text-white/70">Tu actividad aparecerá aquí.</strong><p className="mt-1">Explora el ecosistema para empezar.</p></div>
                   )}
                 </div>
 
@@ -410,11 +410,11 @@ export default function ReferenceDashboard() {
 
             <aside className="grid min-w-0 gap-3 md:grid-cols-3 xl:flex xl:flex-col">
               <section className="rounded-[14px] border border-white/10 bg-[linear-gradient(145deg,#111416,#0c0f11)] p-[15px] shadow-[inset_0_1px_rgba(255,255,255,.025)]" aria-labelledby="progress-title">
-                <div className="flex items-end justify-between gap-3"><div><h2 id="progress-title" className="text-sm font-semibold">Tu progreso</h2><p className="mt-1 text-[9px] text-white/45">{onboardingLoading ? 'Actualizando...' : `${completedSteps} de ${progressSteps.length} completados`}</p></div><strong className="text-[11px] font-medium">{progressPercent === null ? '—' : `${progressPercent}%`}</strong></div>
+                <div className="flex items-end justify-between gap-3"><div><h2 id="progress-title" className="text-sm font-semibold">Tu progreso</h2><p className="mt-1 text-[9px] text-white/55">{onboardingLoading ? 'Actualizando...' : `${completedSteps} de ${progressSteps.length} completados`}</p></div><strong className="text-[11px] font-medium">{progressPercent === null ? '—' : `${progressPercent}%`}</strong></div>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[0.07]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent ?? undefined}><span className="block h-full rounded-full bg-[linear-gradient(90deg,#e1b24d,#f0c76a)]" style={{ width: `${progressPercent ?? 0}%` }} /></div>
                 <div className="mt-3">
                   {progressSteps.map((step) => (
-                    <div key={step.label} className="flex min-h-[27px] items-center gap-2.5 text-[9px] text-white/55"><span className={`grid h-[17px] w-[17px] place-items-center rounded-full border ${step.complete ? 'border-[#e3b653] bg-[#e3b653] text-[#151006]' : 'border-white/30 text-white/40'}`}>{step.complete ? <Check size={12} /> : <Circle size={12} />}</span><p>{step.label}</p></div>
+                    <div key={step.label} className="flex min-h-[27px] items-center gap-2.5 text-[9px] text-white/55"><span className={`grid h-[17px] w-[17px] place-items-center rounded-full border ${step.complete ? 'border-[#e3b653] bg-[#e3b653] text-[#151006]' : 'border-white/30 text-white/55'}`}>{step.complete ? <Check size={12} /> : <Circle size={12} />}</span><p>{step.label}</p></div>
                   ))}
                 </div>
                 {nextProgressAction ? <Link href={nextProgressAction.href} className="mt-3 flex min-h-[38px] items-center justify-center gap-2 rounded-lg bg-[linear-gradient(180deg,#efc96b,#ddb054)] text-[9px] font-bold text-[#171006]">Continuar <ArrowRight size={14} /></Link> : <div className="mt-3 flex min-h-[38px] items-center justify-center rounded-lg bg-[#e3b653]/50 text-[9px] text-[#171006]">Actualizando...</div>}
@@ -424,16 +424,16 @@ export default function ReferenceDashboard() {
                 <div className="flex items-center justify-between gap-3"><h2 id="notifications-title" className="text-sm font-semibold">Notificaciones</h2><span className="grid h-[19px] min-w-[19px] place-items-center rounded-full bg-[#e3b653]/10 px-1 text-[8px] text-[#e3b653]">{notifications.length}</span></div>
                 <div className="mt-2">
                   {notifications.map((notification) => (
-                    <Link href={notification.href} key={notification.title} className="grid grid-cols-[8px_minmax(0,1fr)_auto] items-start gap-2 border-b border-white/[0.055] py-2.5 last:border-0"><span className={`mt-1 h-[7px] w-[7px] rounded-full ${notification.tone === 'blue' ? 'bg-[#4f8dff]' : 'bg-[#e3b653]'}`} /><div><strong className="block text-[8.5px] font-semibold">{notification.title}</strong><p className="mt-1 text-[7.5px] leading-snug text-white/40">{notification.body}</p></div><ArrowUpRight size={12} className="text-white/30" /></Link>
+                    <Link href={notification.href} key={notification.title} className="grid grid-cols-[8px_minmax(0,1fr)_auto] items-start gap-2 border-b border-white/[0.055] py-2.5 last:border-0"><span className={`mt-1 h-[7px] w-[7px] rounded-full ${notification.tone === 'blue' ? 'bg-[#4f8dff]' : 'bg-[#e3b653]'}`} /><div><strong className="block text-[8.5px] font-semibold">{notification.title}</strong><p className="mt-1 text-[7.5px] leading-snug text-white/55">{notification.body}</p></div><ArrowUpRight size={12} className="text-white/55" /></Link>
                   ))}
                 </div>
               </section>
 
               <section className="grid grid-cols-[34px_1fr] items-center gap-2.5 rounded-[14px] border border-white/10 bg-[linear-gradient(145deg,#111416,#0c0f11)] p-[15px] shadow-[inset_0_1px_rgba(255,255,255,.025)]">
-                <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-[#e3b653]/[0.07] text-[#e3b653]"><Headphones size={20} /></span><div><strong className="text-[9px]">¿Necesitas ayuda?</strong><p className="mt-0.5 text-[7.5px] text-white/40">Estamos aquí para apoyarte.</p></div><Link href="/contact" className="col-start-2 flex items-center justify-center gap-1.5 rounded-lg border border-[#e3b653]/25 px-2 py-2 text-[8px] text-[#e3b653]">Contactar <ArrowRight size={12} /></Link>
+                <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-[#e3b653]/[0.07] text-[#e3b653]"><Headphones size={20} /></span><div><strong className="text-[9px]">¿Necesitas ayuda?</strong><p className="mt-0.5 text-[7.5px] text-white/55">Estamos aquí para apoyarte.</p></div><Link href="/contact" className="col-start-2 flex items-center justify-center gap-1.5 rounded-lg border border-[#e3b653]/25 px-2 py-2 text-[8px] text-[#e3b653]">Contactar <ArrowRight size={12} /></Link>
               </section>
 
-              {admin ? <Link href="/admin" className="flex items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#e3b653]/20 px-2 py-2 text-[8px] text-white/45 transition hover:border-[#e3b653]/40 hover:text-[#e3b653]"><Settings size={15} /> Administración <ArrowUpRight size={13} /></Link> : null}
+              {admin ? <Link href="/admin" className="flex items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#e3b653]/20 px-2 py-2 text-[8px] text-white/55 transition hover:border-[#e3b653]/40 hover:text-[#e3b653]"><Settings size={15} /> Administración <ArrowUpRight size={13} /></Link> : null}
             </aside>
           </div>
         </main>
@@ -445,19 +445,19 @@ export default function ReferenceDashboard() {
 function SidebarItem({ href, icon, label, active = false, badge, chevron = false }: { href: string; icon: ReactNode; label: string; active?: boolean; badge?: number; chevron?: boolean }) {
   return (
     <Link href={href} className={`relative flex min-h-[43px] items-center gap-[13px] rounded-[11px] border px-3.5 text-[13px] font-normal transition hover:translate-x-px hover:bg-white/[0.035] hover:text-white ${active ? 'border-[#e3b653]/40 bg-[linear-gradient(90deg,rgba(227,182,83,.12),rgba(227,182,83,.035))] text-white shadow-[inset_2px_0_#e3b653]' : 'border-transparent text-white/70'}`} aria-current={active ? 'page' : undefined}>
-      <span className={active ? 'text-white' : 'text-white/80'}>{icon}</span><span>{label}</span>{badge ? <span className="ml-auto grid h-[21px] min-w-[21px] place-items-center rounded-full bg-[#e3b653] px-1 text-[10px] font-extrabold text-[#171006]">{badge}</span> : null}{chevron ? <ArrowRight size={13} className="ml-auto text-white/35" /> : null}
+      <span className={active ? 'text-white' : 'text-white/80'}>{icon}</span><span>{label}</span>{badge ? <span className="ml-auto grid h-[21px] min-w-[21px] place-items-center rounded-full bg-[#e3b653] px-1 text-[10px] font-extrabold text-[#171006]">{badge}</span> : null}{chevron ? <ArrowRight size={13} className="ml-auto text-white/55" /> : null}
     </Link>
   );
 }
 
 function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) {
-  return <div><h2 className="text-base font-semibold tracking-[-.02em]">{title}</h2><p className="mt-0.5 text-[10px] text-white/45">{subtitle}</p></div>;
+  return <div><h2 className="text-base font-semibold tracking-[-.02em]">{title}</h2><p className="mt-0.5 text-[10px] text-white/55">{subtitle}</p></div>;
 }
 
 function ActionCard({ href, icon, title, subtitle }: { href: string; icon: ReactNode; title: string; subtitle: string }) {
   return (
     <Link href={href} className="group flex min-h-[92px] min-w-0 items-center gap-3 rounded-[13px] border border-white/10 bg-[linear-gradient(145deg,#111416,#0c0f11)] px-3.5 py-3 transition hover:-translate-y-0.5 hover:border-[#e3b653]/30 hover:bg-[#131618]">
-      <span className="grid h-12 w-12 flex-none place-items-center rounded-xl text-[#e3b653]">{icon}</span><span className="flex min-w-0 flex-col"><strong className="text-xs font-medium">{title}</strong><small className="mt-1 truncate text-[8.5px] text-white/40">{subtitle}</small></span><span className="ml-auto grid h-7 w-7 flex-none place-items-center rounded-full bg-white/[0.055] text-white/60"><ArrowRight size={13} /></span>
+      <span className="grid h-12 w-12 flex-none place-items-center rounded-xl text-[#e3b653]">{icon}</span><span className="flex min-w-0 flex-col"><strong className="text-xs font-medium">{title}</strong><small className="mt-1 truncate text-[8.5px] text-white/55">{subtitle}</small></span><span className="ml-auto grid h-7 w-7 flex-none place-items-center rounded-full bg-white/[0.055] text-white/60"><ArrowRight size={13} /></span>
     </Link>
   );
 }
@@ -465,7 +465,7 @@ function ActionCard({ href, icon, title, subtitle }: { href: string; icon: React
 function SummaryCard({ href, icon, label, value, helper, tone, featured = false }: { href: string; icon: ReactNode; label: string; value: string; helper: string; tone?: string; featured?: boolean }) {
   return (
     <Link href={href} className={`grid min-h-[108px] grid-cols-[auto_1fr_auto] grid-rows-[auto_auto_auto] gap-x-2.5 rounded-[13px] border p-4 transition hover:-translate-y-0.5 hover:border-[#e3b653]/30 ${featured ? 'border-[#e3b653]/25 bg-[linear-gradient(135deg,rgba(227,182,83,.1),#101214_48%)]' : 'border-white/10 bg-[linear-gradient(145deg,#111416,#0c0f11)]'}`} aria-label={`${label}: ${value}`}>
-      <span className="row-span-3 pt-1 text-[#e3b653]">{icon}</span><span className="self-end text-[9px] text-white/45">{label}</span><strong className="text-xl font-semibold leading-tight" style={{ color: tone ?? '#fff' }}>{value}</strong><small className="text-[8px] text-white/35">{helper}</small><ArrowRight size={12} className="col-start-3 row-span-3 row-start-1 self-end pb-0.5 text-white/45" />
+      <span className="row-span-3 pt-1 text-[#e3b653]">{icon}</span><span className="self-end text-[9px] text-white/55">{label}</span><strong className="text-xl font-semibold leading-tight" style={{ color: tone ?? '#fff' }}>{value}</strong><small className="text-[8px] text-white/55">{helper}</small><ArrowRight size={12} className="col-start-3 row-span-3 row-start-1 self-end pb-0.5 text-white/55" />
     </Link>
   );
 }

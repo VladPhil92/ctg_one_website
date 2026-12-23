@@ -66,4 +66,34 @@ assert.match(await read('src/components/dashboard/InvestorDashboard.tsx'), /<Act
 for (const f of ['src/app/dashboard/actividad/page.tsx', 'src/app/dashboard/actividad/loading.tsx']) await access(new URL('../' + f, import.meta.url));
 assert.match(await read('src/app/dashboard/actividad/page.tsx'), /redirect\('\/iniciar-sesion\?next=\/dashboard\/actividad'\)/);
 
+// --- «Leído» entre dispositivos (migración 0193): marca monotónica, solo del dueño, con respaldo local ---
+assert.equal(lib.parseSeenThrough('2026-12-01T10:00:00Z'), '2026-12-01T10:00:00.000Z');
+assert.equal(lib.parseSeenThrough('basura'), null);
+assert.equal(lib.parseSeenThrough(null), null);
+assert.equal(lib.latestSeenThrough('2026-12-02T00:00:00Z', '2026-12-01T00:00:00Z'), '2026-12-02T00:00:00.000Z', 'gana la más reciente (local)');
+assert.equal(lib.latestSeenThrough('2026-12-01T00:00:00Z', '2026-12-03T00:00:00Z'), '2026-12-03T00:00:00.000Z', 'gana la más reciente (servidor)');
+assert.equal(lib.latestSeenThrough(null, '2026-12-03T00:00:00Z'), '2026-12-03T00:00:00.000Z');
+assert.equal(lib.latestSeenThrough('2026-12-03T00:00:00Z', 'x'), '2026-12-03T00:00:00.000Z', 'un valor remoto inválido no borra lo local');
+assert.equal(lib.latestSeenThrough(null, null), null);
+
+const migration = await read('supabase/migrations/20261223200000_0193_activity_center_read_state.sql');
+for (const must of ['enable row level security', 'force row level security', 'using (user_id = (select auth.uid()))', 'greatest(s.seen_through, excluded.seen_through)',
+  "least(p_seen_through, now() + interval '5 minutes')", 'set search_path = \'\'']) assert.ok(migration.includes(must), '0193 debe incluir: ' + must);
+assert.match(migration, /revoke all on public\.activity_center_read_state from public, anon, authenticated, service_role/);
+assert.doesNotMatch(migration.replace(/revoke[^;]*;/gi, ''), /grant (insert|update|delete|all)[^;]*activity_center_read_state/i, 'sin escritura directa desde el navegador');
+assert.doesNotMatch(migration, /\bdelete from\b|\bdrop table\b|\btruncate\b/i, 'no borra datos');
+assert.doesNotMatch(migration, /user_id uuid[^,]*,\s*--.*param|p_user_id/, 'ninguna función acepta el id de usuario');
+const seenRoute = await read('src/app/api/dashboard/activity-center/seen/route.ts');
+assert.match(seenRoute, /transport !== 'cookie'/);
+assert.match(seenRoute, /sameOrigin\(request\)/, 'la escritura valida el origen');
+assert.match(seenRoute, /rpc\('mark_activity_center_seen', \{ p_seen_through/);
+assert.doesNotMatch(seenRoute, /createAdminClient|user_id|userId/, 'el usuario sale de la sesión, no del cuerpo');
+const hook = await read('src/components/dashboard/useActivityFeed.ts');
+assert.match(hook, /latestSeenThrough/);
+assert.match(hook, /localStorage\.setItem/, 'el «visto» local sigue funcionando sin servidor');
+assert.match(hook, /\/api\/dashboard\/activity-center\/seen/);
+const schema = await read('src/lib/observability/schema-version.ts');
+assert.match(schema, /EXPECTED_DATABASE_MIGRATION = '0193'/);
+assert.match(await read('.github/workflows/ci.yml'), /scripts\/activity-center-read-state-db-test\.sql/);
+
 console.log('Activity center invariants: PASS');

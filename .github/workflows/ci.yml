@@ -114,6 +114,12 @@ jobs:
             -v ON_ERROR_STOP=1 \
             -f scripts/dashboard-notification-inbox-smoke.sql
 
+      - name: Activity center read state PostgreSQL contract (migration 0193)
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -v ON_ERROR_STOP=1 \
+            -f scripts/activity-center-read-state-db-test.sql
+
       - name: Golden Path PostgreSQL contract
         run: |
           psql --version
