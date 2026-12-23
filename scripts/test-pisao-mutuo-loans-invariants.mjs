@@ -85,14 +85,15 @@ const contract = tr('src/lib/investment/pisao-mutuo-contract.ts')
   .replace("from './interest-format'", `from '${b64(tr('src/lib/investment/interest-format.ts'))}'`)
   .replace("from './pisao-compliance'", `from '${b64(tr('src/lib/investment/pisao-compliance.ts'))}'`);
 const c = await import(b64(contract));
-assert.deepEqual(c.pendingContractFields(), ['platformCompensation'], 'only the platform compensation fact is pending (concepto Fase 03, punto 14)');
-const LOADED = { ...c.PISAO_MUTUO_TERMS, platformCompensation: 'ninguna comisión ni tarifa al Mutuante (texto de prueba)' };
+assert.deepEqual(c.pendingContractFields(), [], 'all contract facts are loaded');
+const LOADED = c.PISAO_MUTUO_TERMS;
+assert.match(LOADED.platformCompensation, /2 %/, 'platform commission disclosed: 2 % paid by PISÁO');
 assert.ok(c.pendingContractFields({ ...LOADED, platformOperator: null }).length > 0, 'a missing fact must block rendering');
 const classification = { band: 'LARGER_UP_TO_120', bandLabel: 'crédito productivo de mayor monto (más de 25 y hasta 120 SMMLV)', smmlvCop: 1_750_905, ceilingBp: 4373, resolution: 'Resolución de prueba', validTo: '2026-12-31' };
 const base = { classification, fullName: 'Ana Pérez', email: 'a@b.co', amountCop: 12_345_000, termMonths: 24, acceptedAtIso: '2026-12-21 10:00:00 (UTC-5)', reference: 'PISAO-AAAAAAAA' };
 assert.equal(c.renderPisaoMutuoContract(base, { ...LOADED, mutuarioNoticeEmail: null }), null, 'fails closed when a fact is missing');
 const filled = LOADED;
-assert.equal(c.renderPisaoMutuoContract(base), null, 'sin la comisión de la plataforma el contrato no se genera');
+assert.equal(c.renderPisaoMutuoContract(base, { ...LOADED, platformCompensation: null }), null, 'sin la comisión de la plataforma el contrato no se genera');
 assert.deepEqual(c.pendingContractFields(filled), []);
 const text = c.renderPisaoMutuoContract(base, filled);
 assert.ok(text && !/\[|\bnull\b|undefined/.test(text), 'rendered contract has no placeholders');
