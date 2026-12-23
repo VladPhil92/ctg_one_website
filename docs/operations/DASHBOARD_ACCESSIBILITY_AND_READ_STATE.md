@@ -16,7 +16,7 @@ Correcciones (sin cambiar el diseño aprobado):
 
 - contraste: texto `text-white/20…/48` pasa a `/55` en las páginas y componentes del dashboard; el CSS embebido de `AccountSurface` sube sus tintas de texto a ≥ 0,5; sin ese cambio había 3,1–4,4:1;
 - el botón primario sólido de las áreas (`AreaPage.module.css`) quedaba con texto oscuro sobre una tinta translúcida (1,36:1, p. ej. «Guardar contraseña»); ahora usa el color sólido del área;
-- landmark `main` en `/inversion/app` y `h1` (solo lectores de pantalla) en `/dashboard/notificaciones`;
+- landmark `main` en `/inversion/app` y `h1` en `/dashboard/notificaciones` (el título del buzón pasa a h1 cuando ocupa la página);
 - el código decorativo de las tarjetas de `/inversion/app` se oculta a lectores de pantalla.
 
 Resultado: axe sin hallazgos en el contenido propio de las páginas; Lighthouse accesibilidad 100 en `/dashboard`, `/dashboard/documentos` y `/dashboard/wallet`. Orden de tabulación coherente y foco visible en todas las paradas.

@@ -58,12 +58,13 @@ export function DashboardNotificationInbox({ userId, expanded = false }: { userI
   const inbox = data?.ownerId === userId ? data : null;
   const filtered = filterNotifications(inbox?.items ?? [], readFilter, kindFilter);
   const visible = expanded ? filtered : filtered.slice(0, 3);
+  const Heading = expanded ? 'h1' : 'h2';
   return <section data-dash-surface aria-labelledby="notification-inbox-title" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="notification-inbox-title" className={expanded ? "flex items-center gap-2 font-outfit text-2xl font-semibold" : "flex items-center gap-2 font-outfit text-xl font-semibold"}>
+      <Heading id="notification-inbox-title" className={expanded ? "flex items-center gap-2 font-outfit text-2xl font-semibold" : "flex items-center gap-2 font-outfit text-xl font-semibold"}>
         <Bell size={20} className="text-[#e3b653]" aria-hidden="true" /> Notificaciones
         {inbox && inbox.unread > 0 && <span className="rounded-full bg-[#e3b653]/15 px-2 py-1 text-xs text-[#e3b653]">{inbox.unread} sin leer</span>}
-      </h2>
+      </Heading>
       <button type="button" onClick={refresh} disabled={busy} className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]">
         <RefreshCw size={16} aria-hidden="true" /> Actualizar
       </button>
