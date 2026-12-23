@@ -32,9 +32,12 @@ export interface WalletTopupReviewRow {
 export function WalletTopupReviewQueue({
   claims,
   currentAdminId,
+  canSelfReconcile = false,
 }: {
   claims: WalletTopupReviewRow[];
   currentAdminId: string;
+  // True only when single-operator mode is active and the viewer is SUPER_ADMIN (the database enforces both).
+  canSelfReconcile?: boolean;
 }) {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -73,13 +76,16 @@ export function WalletTopupReviewQueue({
   };
 
   const reconcile = async (claim: WalletTopupReviewRow) => {
-    if (claim.verified_by === currentAdminId) {
+    const selfReconcile = claim.verified_by === currentAdminId;
+    if (selfReconcile && !canSelfReconcile) {
       setError('La persona que verificó el pago no puede conciliar la misma recarga. Se requiere un segundo administrador.');
       return;
     }
 
     const confirmed = window.confirm(
-      `Esta acción acreditará ${formatCents(claim.amount_cents)} al Saldo CTG del usuario. ¿Confirmas la conciliación?`,
+      selfReconcile
+        ? `Modo operador único ACTIVO: tú verificaste y ahora concilias esta recarga. Quedará marcada como auto-conciliada en auditoría.\n\nEsta acción acreditará ${formatCents(claim.amount_cents)} al Saldo CTG del usuario. ¿Confirmas la conciliación?`
+        : `Esta acción acreditará ${formatCents(claim.amount_cents)} al Saldo CTG del usuario. ¿Confirmas la conciliación?`,
     );
     if (!confirmed) return;
 
@@ -101,7 +107,7 @@ export function WalletTopupReviewQueue({
       {error && <p className="text-sm" style={{ color: 'var(--error)' }} role="alert">{error}</p>}
 
       {claims.map((claim) => {
-        const waitingForSecondAdmin = claim.state === 'verified' && claim.verified_by === currentAdminId;
+        const waitingForSecondAdmin = claim.state === 'verified' && claim.verified_by === currentAdminId && !canSelfReconcile;
 
         return (
           <div
