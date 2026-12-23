@@ -148,6 +148,7 @@ export default function MfaSecurityPage() {
 
   return (
     <AccountSurface
+      area="identity"
       code="SEC-05C"
       eyebrow="Identity Assurance"
       title="Autenticación multifactor"

@@ -23,6 +23,7 @@ import { Navbar } from '@/components/Navbar';
 import { Container } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
+import styles from '@/components/dashboard/AreaPage.module.css';
 
 type EducationOffering = {
   id: string;
@@ -214,9 +215,10 @@ export default function EducationDashboardPage() {
   return (
     <div className="min-h-screen bg-[#050505] text-white">
       <Navbar />
-      <main className="pb-20 pt-24">
+      <main data-area="learn" className={`${styles.page} pb-20 pt-24`}>
         <Container>
-          <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[.055] to-white/[.015] p-6 sm:p-8">
+          <section className={`${styles.hero} ${styles.rise} p-6 sm:p-8`}>
+            <svg className={styles.heroArt} viewBox="0 0 160 110" fill="none" aria-hidden="true" focusable="false"><g className={styles.float}><path d="M26 34c18-8 36-8 54 0v52c-18-8-36-8-54 0z" fill="rgba(var(--area-rgb),.14)" stroke="rgb(var(--area-rgb))" strokeWidth="2" strokeLinejoin="round" /><path d="M80 34c18-8 36-8 54 0v52c-18-8-36-8-54 0z" fill="rgba(var(--area-rgb),.08)" stroke="rgb(var(--area-rgb))" strokeOpacity=".7" strokeWidth="2" strokeLinejoin="round" /></g></svg>
             <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-accent"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Dashboard</Link>
             <div className="mt-5 grid gap-7 lg:grid-cols-[1fr_auto] lg:items-end">
               <div>
@@ -250,18 +252,18 @@ export default function EducationDashboardPage() {
               <Link href="/jpvalderrama/ideas#oferta" className="inline-flex min-h-10 items-center gap-2 text-[10px] font-bold uppercase tracking-[.13em] text-accent">Descubrir cursos <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
             </div>
 
-            {state === 'loading' ? <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 text-sm text-white/35">Sincronizando progreso…</div> : null}
+            {state === 'loading' ? <div className={`${styles.card} p-6 text-sm text-white/35`}>Sincronizando progreso…</div> : null}
             {state === 'ready' && learning.length === 0 ? (
-              <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 sm:p-7"><p className="text-sm leading-7 text-white/45">Aún no tienes matrículas activas. Puedes activar un curso gratuito o adquirir una experiencia formativa desde el Campus.</p><Link href="/jpvalderrama/campus#catalogo" className="mt-4 inline-flex min-h-10 items-center gap-2 text-[10px] font-bold uppercase tracking-[.13em] text-accent">Ver oferta publicada <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link></div>
+              <div className={`${styles.card} p-6 sm:p-7`}><p className="text-sm leading-7 text-white/45">Aún no tienes matrículas activas. Puedes activar un curso gratuito o adquirir una experiencia formativa desde el Campus.</p><Link href="/jpvalderrama/campus#catalogo" className="mt-4 inline-flex min-h-10 items-center gap-2 text-[10px] font-bold uppercase tracking-[.13em] text-accent">Ver oferta publicada <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link></div>
             ) : null}
             <div className="grid gap-4 xl:grid-cols-2">
               {learning.map((item) => (
-                <article key={item.enrollmentId} className="rounded-2xl border border-white/10 bg-white/[.025] p-5 sm:p-6">
+                <article key={item.enrollmentId} className={`${styles.card} p-5 sm:p-6`}>
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="max-w-xl"><p className="text-[9px] font-semibold uppercase tracking-[.2em] text-accent">{progressLabel(item)}</p><h3 className="mt-2 font-outfit text-xl font-semibold text-white/90">{item.course.title}</h3><p className="mt-2 text-xs leading-6 text-white/40">{item.course.summary}</p></div>
                     <span className="font-mono text-sm font-semibold text-accent">{item.progressPercent}%</span>
                   </div>
-                  <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/[.07]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.progressPercent} aria-label={`Progreso de ${item.course.title}`}><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${item.progressPercent}%` }} /></div>
+                  <div className={`${styles.track} mt-5`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.progressPercent} aria-label={`Progreso de ${item.course.title}`}><div className={styles.fill} style={{ width: `${item.progressPercent}%` }} /></div>
                   <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[10px] text-white/35"><span>{item.completedLessons}/{item.totalLessons} lecciones completadas</span>{item.course.estimatedMinutes ? <span>{item.course.estimatedMinutes} min estimados</span> : null}<span>Actividad: {formatDate(item.lastActivityAt)}</span></div>
                   <a href={item.continuePath} className="mt-5 inline-flex min-h-10 items-center gap-2 text-[10px] font-bold uppercase tracking-[.13em] text-accent">{item.progressPercent > 0 ? 'Continuar curso' : 'Comenzar curso'} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></a>
                 </article>
@@ -273,7 +275,7 @@ export default function EducationDashboardPage() {
             <div className="mb-4"><p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/35">Explorar por eje</p><h2 className="mt-2 font-outfit text-2xl font-semibold">JP Valderrama Education</h2></div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {axes.map(({ title, text, href, icon: Icon }) => (
-                <a key={title} href={href} className="group rounded-2xl border border-white/10 bg-white/[.025] p-5 transition hover:border-accent/30 hover:bg-accent/[.04]"><div className="flex items-center justify-between"><Icon className="h-4 w-4 text-accent" aria-hidden="true" /><ArrowRight className="h-4 w-4 text-white/25 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" /></div><h3 className="mt-5 font-outfit text-lg font-semibold">{title}</h3><p className="mt-2 text-xs leading-5 text-white/40">{text}</p></a>
+                <a key={title} href={href} className={`${styles.card} group p-5`}><div className="flex items-center justify-between"><Icon className="h-4 w-4 text-accent" aria-hidden="true" /><ArrowRight className="h-4 w-4 text-white/25 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" /></div><h3 className="mt-5 font-outfit text-lg font-semibold">{title}</h3><p className="mt-2 text-xs leading-5 text-white/40">{text}</p></a>
               ))}
             </div>
           </section>
@@ -289,7 +291,7 @@ export default function EducationDashboardPage() {
                 const Icon = meta.icon;
                 const items = grouped[type];
                 return (
-                  <article key={type} className="rounded-2xl border border-white/10 bg-white/[.025] p-5 sm:p-6">
+                  <article key={type} className={`${styles.card} p-5 sm:p-6`}>
                     <header className="flex items-center justify-between gap-4 border-b border-white/[.07] pb-4">
                       <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-full border border-accent/25 text-accent"><Icon className="h-4 w-4" aria-hidden="true" /></span><h3 className="font-outfit text-lg font-semibold">{meta.label}</h3></div>
                       <span className="font-mono text-[10px] text-white/30">{items.length}</span>
@@ -314,7 +316,7 @@ export default function EducationDashboardPage() {
           </section>
 
           <section className="mt-8 grid gap-4 xl:grid-cols-2">
-            <article className="rounded-2xl border border-white/10 bg-white/[.025] p-5 sm:p-6">
+            <article className={`${styles.card} p-5 sm:p-6`}>
               <header className="flex items-center gap-3 border-b border-white/[.07] pb-4"><ShieldCheck className="h-5 w-5 text-accent" aria-hidden="true" /><div><p className="text-[9px] font-semibold uppercase tracking-[.2em] text-white/30">Compras</p><h2 className="mt-1 font-outfit text-xl font-semibold">Mis órdenes educativas</h2></div></header>
               <p className="mt-4 text-xs leading-6 text-white/40">Aquí ves intención transaccional y verificación. Solo las órdenes pagadas y verificadas pueden originar el acceso correspondiente.</p>
               <div className="mt-4 space-y-3">
@@ -324,7 +326,7 @@ export default function EducationDashboardPage() {
               </div>
             </article>
 
-            <article className="rounded-2xl border border-white/10 bg-white/[.025] p-5 sm:p-6">
+            <article className={`${styles.card} p-5 sm:p-6`}>
               <header className="flex items-center gap-3 border-b border-white/[.07] pb-4"><Building2 className="h-5 w-5 text-accent" aria-hidden="true" /><div><p className="text-[9px] font-semibold uppercase tracking-[.2em] text-white/30">Servicios a medida</p><h2 className="mt-1 font-outfit text-xl font-semibold">Mis solicitudes</h2></div></header>
               <p className="mt-4 text-xs leading-6 text-white/40">Tutorías, charlas privadas, proyectos y asesorías institucionales se siguen como solicitudes porque su alcance debe definirse antes de contratar.</p>
               <div className="mt-4 space-y-3">
@@ -341,5 +343,5 @@ export default function EducationDashboardPage() {
 }
 
 function Metric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
-  return <div className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><div className="flex items-center justify-between text-accent">{icon}<span className="font-mono text-lg font-semibold text-white/90">{value}</span></div><p className="mt-3 text-[9px] font-semibold uppercase tracking-[.16em] text-white/35">{label}</p></div>;
+  return <div className={`${styles.card} p-5`}><div className="flex items-center justify-between text-accent">{icon}<span className="font-mono text-lg font-semibold text-white/90">{value}</span></div><p className="mt-3 text-[9px] font-semibold uppercase tracking-[.16em] text-white/35">{label}</p></div>;
 }

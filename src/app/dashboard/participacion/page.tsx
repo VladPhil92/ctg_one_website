@@ -59,7 +59,7 @@ export default function ParticipationPage() {
   ];
 
   return (
-    <AccountSurface code="ACC-13" eyebrow="CTG One · Participación" title="Tu participación en CTG One"
+    <AccountSurface area="invest" code="ACC-13" eyebrow="CTG One · Participación" title="Tu participación en CTG One"
       description="Cada paso que das con CTG One cuenta. Aquí ves tu rango y lo que te falta para el siguiente."
       icon={<Award size={21} aria-hidden="true" />}>
       <section className="accountPanel">
