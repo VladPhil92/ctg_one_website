@@ -50,7 +50,7 @@ export function BrandLogo({
       <span className="flex min-w-0 flex-col justify-center leading-none">
         <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.02em] sm:text-[17px]">
           <span className={primaryText}>CTG </span>
-          <span className="text-[#e8bf58]">One</span>
+          <span className="text-[#e8bf58]">One</span>{' '}
         </span>
         {!compact && (
           <span className={`mt-1 whitespace-nowrap text-[8px] font-medium uppercase tracking-[0.28em] sm:text-[9px] ${descriptorText}`}>
