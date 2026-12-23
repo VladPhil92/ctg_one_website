@@ -4,6 +4,7 @@ import { EducationFamilyServiceRequest } from '@/components/jpvalderrama/Educati
 import { EducationInstantPurchaseOffers } from '@/components/jpvalderrama/EducationInstantPurchaseOffers';
 import { JPValderramaFooter, JPValderramaHeader } from '@/components/jpvalderrama/JPValderramaShell';
 import Link from 'next/link';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/share-image';
 
 const title = 'Valderrama Learning Center | Tutorías privadas | CTG One';
 const description = 'Tutorías privadas, refuerzo, preparación de exámenes y acompañamiento académico en modalidad virtual o a domicilio para estudiantes y familias.';
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: 'https://ctgone.com/jpvalderrama/learningcenter' },
-  openGraph: { title, description, url: 'https://ctgone.com/jpvalderrama/learningcenter', siteName: 'CTG One', type: 'website' },
+  openGraph: { images: DEFAULT_OG_IMAGES, title, description, url: 'https://ctgone.com/jpvalderrama/learningcenter', siteName: 'CTG One', type: 'website' },
   twitter: { card: 'summary', title, description },
 };
 
