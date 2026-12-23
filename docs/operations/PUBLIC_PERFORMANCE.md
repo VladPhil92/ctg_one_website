@@ -23,14 +23,14 @@ Corrida local sobre build de producción, throttling simulado por defecto de Lig
 
 | Ruta | Perfil | Puntaje | JS sin usar | Peso transferido |
 |---|---|---|---|---|
-| Inicio | móvil | 75 → 78 | 133* → 109 KiB | 2552 → 985 KiB |
+| Inicio | móvil | 75 → 78 | 124* → 109 KiB | 2552 → 985 KiB |
 | Inicio | escritorio | 99 → 99 | 133 → 109 KiB | 2605 → 1045 KiB |
 | /about | móvil | 87 → 88 | 161 → 27 KiB | 552 → 412 KiB |
 | /about | escritorio | 100 → 100 | 190 → 113 KiB | 633 → 564 KiB |
 | /products | móvil | 73 → 80 | 161 → 27 KiB | 564 → 423 KiB |
 | /products | escritorio | 99 → 99 | 191 → 113 KiB | 672 → 604 KiB |
 
-\* El inicio móvil de la línea base falló una vez (NO_NAVSTART) y se repitió; el JS sin usar móvil se tomó de la corrida de escritorio equivalente.
+\* La corrida móvil local de la línea base del inicio falló una vez (NO_NAVSTART) y se repitió; los 124 KiB son la medición de producción previa.
 
 CLS se mantiene en 0 (móvil) y ≤ 0.012 (escritorio). TBT móvil del inicio: 380 → 250 ms; /products: 510 → 350 ms.
 
