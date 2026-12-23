@@ -240,7 +240,7 @@ export default function PrivacidadPage() {
             </ul>
             <p className="text-text-muted mt-4">
               Para ejercer cualquiera de estos derechos, puede contactarnos a través de{' '}
-              <a href="mailto:direccion@ctgone.com" className="text-white hover:underline" style={{ color: 'var(--accent)' }}>
+              <a href="mailto:direccion@ctgone.com" className="text-white underline underline-offset-2" style={{ color: 'var(--accent)' }}>
                 direccion@ctgone.com
               </a>.
             </p>

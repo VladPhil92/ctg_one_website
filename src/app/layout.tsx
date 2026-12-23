@@ -4,6 +4,7 @@ import './globals.css';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -50,7 +51,10 @@ export const metadata: Metadata = {
   creator: 'CTG One Technology',
   publisher: 'CTG One Technology',
   alternates: { canonical: 'https://ctgone.com' },
-  icons: { icon: '/favicon.ico', apple: '/apple-touch-icon.png' },
+  manifest: '/manifest.webmanifest',
+  applicationName: 'CTG One',
+  appleWebApp: { capable: true, title: 'CTG One', statusBarStyle: 'black-translucent' },
+  icons: { icon: [{ url: '/favicon.ico' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }], apple: '/apple-touch-icon.png' },
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -134,6 +138,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <AuthProvider>{children}</AuthProvider>
           </LanguageProvider>
         </ErrorBoundary>
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );

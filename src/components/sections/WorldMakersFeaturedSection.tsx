@@ -89,7 +89,6 @@ export const WorldMakersFeaturedSection: React.FC = () => {
               <a
                 href={WORLD_MAKERS_URL}
                 className="group relative min-h-[320px] overflow-hidden border-t border-white/[0.06] bg-[#0b1117] sm:min-h-[420px] lg:min-h-[560px] lg:border-l lg:border-t-0"
-                aria-label={es ? 'Abrir World Makers' : 'Open World Makers'}
               >
                 <img
                   src={WORLD_MAKERS_IMAGE}

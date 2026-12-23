@@ -173,7 +173,7 @@ export const Navbar: React.FC = () => {
         </div>
       </nav>
 
-      <div id={AFTER_PRIMARY_NAVIGATION_ID} tabIndex={-1} className="h-0 w-full overflow-hidden"><span className="sr-only">{contentStartLabel}</span></div>
+      <div id={AFTER_PRIMARY_NAVIGATION_ID} tabIndex={-1} role="region" aria-label={contentStartLabel} className="h-0 w-full overflow-hidden" />
 
       {isOpen && (
         <>
