@@ -103,10 +103,10 @@ export const RewardsSection: React.FC = () => {
             <Badge variant="accent" className="mb-6 sm:mb-8">
               {copy.badge}
             </Badge>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-outfit font-semibold mb-4 sm:mb-5 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-outfit font-semibold mb-4 sm:mb-5 tracking-tight">
               {copy.title}{' '}
               <span className="text-accent">{copy.highlight}</span>
-            </h2>
+            </h1>
             <p className="text-[13px] sm:text-sm md:text-base text-text-muted leading-relaxed">
               {copy.description}
             </p>
@@ -120,10 +120,10 @@ export const RewardsSection: React.FC = () => {
                 <span className="text-accent mb-4 sm:mb-5 md:mb-6 block">
                   {iconMap[feature.icon]}
                 </span>
-                <p className="mb-2 text-[9px] font-semibold uppercase tracking-[.16em] text-white/35">{feature.status}</p>
-                <h3 className="text-[13px] sm:text-sm md:text-base font-outfit font-medium text-white mb-2 sm:mb-3">
+                <p className="mb-2 text-[9px] font-semibold uppercase tracking-[.16em] text-white/65">{feature.status}</p>
+                <h2 className="text-[13px] sm:text-sm md:text-base font-outfit font-medium text-white mb-2 sm:mb-3">
                   {feature.title}
-                </h3>
+                </h2>
                 <p className="text-[12px] sm:text-[13px] md:text-sm text-text-muted leading-relaxed">
                   {feature.description}
                 </p>
