@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { isSupabaseConfigured } from '@/lib/supabase/configured';
 import type { Profile } from '@/types/domain';
 
 interface AuthContextType {
@@ -18,6 +18,10 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const SIGNOUT_STORAGE_EVENT = 'ctg-one:signout';
 
+// The Supabase SDK is loaded on demand (after hydration) so public marketing
+// pages do not ship it in their critical JavaScript.
+const loadSupabaseClient = () => import('@/lib/supabase/client').then((m) => m.createClient());
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
@@ -29,7 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchProfile = useCallback(async (uid: string) => {
     if (!isSupabaseConfigured) return null;
-    const supabase = createClient();
+    const supabase = await loadSupabaseClient();
     const { data, error } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle();
     if (error) return null;
     return (data as Profile | null) ?? null;
@@ -49,8 +53,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const supabase = createClient();
     let mounted = true;
+    let unsubscribe: (() => void) | undefined;
 
     const onOtherTabSignOut = (event: StorageEvent) => {
       if (event.key !== SIGNOUT_STORAGE_EVENT || !event.newValue) return;
@@ -60,53 +64,66 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener('storage', onOtherTabSignOut);
 
-    const bootstrapValidatedIdentity = async () => {
-      // getUser() validates the access token with Supabase Auth. Do not use the
-      // locally cached session as the initial source of authenticated identity.
-      const { data, error } = await supabase.auth.getUser();
+    const start = async () => {
+      const supabase = await loadSupabaseClient();
       if (!mounted) return;
 
-      if (error || !data.user) {
-        clearIdentity();
+      const bootstrapValidatedIdentity = async () => {
+        // getUser() validates the access token with Supabase Auth. Do not use the
+        // locally cached session as the initial source of authenticated identity.
+        const { data, error } = await supabase.auth.getUser();
+        if (!mounted) return;
+
+        if (error || !data.user) {
+          clearIdentity();
+          setIsLoading(false);
+          return;
+        }
+
+        setUserId(data.user.id);
+        setEmail(data.user.email ?? null);
+        const nextProfile = await fetchProfile(data.user.id);
+        if (!mounted) return;
+        setProfile(nextProfile);
         setIsLoading(false);
-        return;
-      }
+      };
 
-      setUserId(data.user.id);
-      setEmail(data.user.email ?? null);
-      const nextProfile = await fetchProfile(data.user.id);
-      if (!mounted) return;
-      setProfile(nextProfile);
-      setIsLoading(false);
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((event, session) => {
+        if (!mounted) return;
+
+        if (event === 'SIGNED_OUT' || !session?.user) {
+          clearIdentity();
+          setIsLoading(false);
+          return;
+        }
+
+        // Auth events are emitted by the Supabase client after a session change.
+        // Use them for responsive client UI, while protected server routes and the
+        // initial bootstrap continue to validate identity independently.
+        setUserId(session.user.id);
+        setEmail(session.user.email ?? null);
+        setIsLoading(false);
+        void fetchProfile(session.user.id).then((nextProfile) => {
+          if (mounted) setProfile(nextProfile);
+        });
+      });
+      unsubscribe = () => subscription.unsubscribe();
+
+      void bootstrapValidatedIdentity();
     };
 
-    void bootstrapValidatedIdentity();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!mounted) return;
-
-      if (event === 'SIGNED_OUT' || !session?.user) {
+    void start().catch(() => {
+      if (mounted) {
         clearIdentity();
         setIsLoading(false);
-        return;
       }
-
-      // Auth events are emitted by the Supabase client after a session change.
-      // Use them for responsive client UI, while protected server routes and the
-      // initial bootstrap continue to validate identity independently.
-      setUserId(session.user.id);
-      setEmail(session.user.email ?? null);
-      setIsLoading(false);
-      void fetchProfile(session.user.id).then((nextProfile) => {
-        if (mounted) setProfile(nextProfile);
-      });
     });
 
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      unsubscribe?.();
       window.removeEventListener('storage', onOtherTabSignOut);
     };
   }, [clearIdentity, fetchProfile]);
