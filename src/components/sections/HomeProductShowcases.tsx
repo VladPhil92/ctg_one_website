@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
+import { LazyMotionProvider } from '@/components/ui/LazyMotionProvider';
 import { ArrowUpRight, Beer, PawPrint, TrendingUp } from 'lucide-react';
 
 import { Container } from '@/components/ui';
@@ -71,10 +72,11 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
       };
 
   return (
+    <LazyMotionProvider>
     <Wrapper className={technology ? "relative overflow-hidden bg-[#05080d] pb-16 sm:pb-20" : "relative overflow-hidden bg-[#030507] py-16 sm:py-20"} aria-labelledby={technology ? undefined : "featured-products-title"}>
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_14%_12%,rgba(214,174,86,.09),transparent_28%),radial-gradient(circle_at_88%_64%,rgba(74,144,226,.08),transparent_30%)]" aria-hidden="true" />
       <Container size="large" className="relative z-10">
-        {!technology && <motion.div {...reveal} className="mb-10 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
+        {!technology && <m.div {...reveal} className="mb-10 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl">
             <h2 id="featured-products-title" className="font-outfit text-3xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
               {business ? (es ? 'Productos y servicios' : 'Products and services') : (es ? 'Una cuenta que conecta experiencias distintas.' : 'One account connecting different experiences.')}
@@ -85,10 +87,10 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
               ? 'Productos reales. Experiencias distintas: cerveza artesanal, tecnología cívica y salud veterinaria conectadas por un mismo ecosistema digital.'
               : 'Real products. Distinct experiences: craft beer, civic technology and veterinary care connected by one digital ecosystem.'}
           </p>}
-        </motion.div>}
+        </m.div>}
 
         <div className="grid gap-5 lg:grid-cols-12">
-          {!business && <motion.article
+          {!business && <m.article
             {...reveal}
             whileHover={reduceMotion ? undefined : { y: -5 }}
             data-technology-project="vertice"
@@ -128,7 +130,7 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
               </div>
 
               <div className="relative aspect-[8/5] overflow-hidden bg-[#101e2e] lg:aspect-auto lg:min-h-full">
-                <motion.div
+                <m.div
                   className="absolute inset-0"
                   whileHover={reduceMotion ? undefined : { scale: 1.025 }}
                   transition={{ duration: 0.55, ease: 'easeOut' }}
@@ -141,18 +143,18 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
                     sizes="(min-width: 1024px) 56vw, 100vw"
                     className="object-contain object-center"
                   />
-                </motion.div>
+                </m.div>
               </div>
             </div>
-          </motion.article>}
+          </m.article>}
 
-          {!technology && <motion.article
+          {!technology && <m.article
             {...reveal}
             whileHover={reduceMotion ? undefined : { y: -5 }}
             className={`group overflow-hidden rounded-[30px] border border-[#d6ae56]/18 bg-[#090805] ${business ? "lg:col-span-12 lg:grid lg:grid-cols-2 lg:items-center" : "lg:col-span-6"}`}
           >
             <div className="relative aspect-[16/10] overflow-hidden border-b border-white/[0.06] bg-[#050403]">
-              <motion.div
+              <m.div
                 className="absolute inset-0 grid grid-cols-2 gap-3 p-5 sm:p-7"
                 whileHover={reduceMotion ? undefined : { scale: 1.02 }}
                 transition={{ duration: 0.55, ease: 'easeOut' }}
@@ -163,7 +165,7 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
                 <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-black/20">
                   <Image src="/images/inversion/ctg-craft-beer-porter.webp" alt="CTG Craft Beer Porter" fill unoptimized sizes="(min-width: 1024px) 25vw, 45vw" className="object-contain p-3" />
                 </div>
-              </motion.div>
+              </m.div>
             </div>
             <div className="p-7 sm:p-9">
               <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#f1c75b]">
@@ -180,16 +182,16 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
                 <LinkButton href="/inversion" accent="outline"><TrendingUp size={14} aria-hidden="true" />{es ? 'Ver inversión' : 'View investment'}</LinkButton>
               </div>
             </div>
-          </motion.article>}
+          </m.article>}
 
-          {!business && <motion.article
+          {!business && <m.article
             {...reveal}
             whileHover={reduceMotion ? undefined : { y: -5 }}
             data-technology-project="nvet"
             className={`group overflow-hidden rounded-[30px] border border-[#54c895]/20 bg-[#091c1c] text-[#e8f5f0] ${technology ? "lg:col-span-12 lg:grid lg:grid-cols-[1.05fr_.95fr] lg:items-stretch" : "lg:col-span-6"}`}
           >
             <div className={`relative aspect-[16/10] overflow-hidden bg-[#061524] ${technology ? "lg:aspect-auto lg:min-h-[420px]" : ""}`}>
-              <motion.div
+              <m.div
                 className="absolute inset-0"
                 whileHover={reduceMotion ? undefined : { scale: 1.025 }}
                 transition={{ duration: 0.55, ease: 'easeOut' }}
@@ -202,7 +204,7 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
                   sizes="(min-width: 1024px) 50vw, 100vw"
                   className="object-contain object-center p-3 sm:p-5"
                 />
-              </motion.div>
+              </m.div>
             </div>
             <div className={`flex flex-col justify-center bg-gradient-to-br from-[#102b29] to-[#091c1c] p-7 sm:p-9 ${technology ? "lg:p-14" : ""}`}>
               <div aria-label={nvetStatusLabel} className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#83d8b0]">
@@ -219,10 +221,10 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
                 <LinkButton href="/nvetcareapp" accent="green">{es ? 'Explorar New Vets Care App' : 'Explore New Vets Care App'}</LinkButton>
               </div>
             </div>
-          </motion.article>}
+          </m.article>}
         </div>
 
-        {!business && <motion.aside
+        {!business && <m.aside
           {...reveal}
           data-technology-project="ctgo"
           className="mt-5 overflow-hidden rounded-[26px] border border-[#d6ae56]/20 bg-gradient-to-br from-[#171309] to-[#0b0d10] p-6 sm:p-8 lg:grid lg:grid-cols-[auto_1fr] lg:gap-9"
@@ -277,8 +279,9 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
               <LinkButton href="/ctgotoken" accent="outline">{es ? 'Ver CTGO' : 'View CTGO'}</LinkButton>
             </div>
           </div>
-        </motion.aside>}
+        </m.aside>}
       </Container>
     </Wrapper>
+    </LazyMotionProvider>
   );
 };

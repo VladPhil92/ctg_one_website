@@ -40,7 +40,7 @@ assert.match(k.PISAO_AFFILIATION_DISCLOSURE, /mismo grupo empresarial/);
 assert.match(k.PISAO_AFFILIATION_DISCLOSURE, /conflicto de interés/);
 const contractSrc = read('src/lib/investment/pisao-mutuo-contract.ts');
 need(contractSrc, 'PISAO_AFFILIATION_DISCLOSURE', 'contract discloses the affiliation');
-need(contractSrc, 'platformCompensation: null as string | null', 'compensation fact stays pending until the administrator confirms it');
+need(contractSrc, "platformCompensation: 'una comisión del 2 % del monto de cada mutuo, pagada por PISÁO a la plataforma'", 'commission confirmed by the administrator is disclosed');
 assert.ok(!/actúa únicamente como medio tecnológico|independiente/i.test(contractSrc.replace(/\/\/.*$/gm, '')), 'clause 1 must not suggest independence');
 need(contractSrc, 'input.classification.bandLabel', 'contract records the productive-credit classification');
 need(contractSrc, 'retención en la fuente', 'contract mentions withholding');
