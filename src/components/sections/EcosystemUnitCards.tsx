@@ -14,7 +14,7 @@ import styles from './EcosystemEvolution.module.css';
 const LOGOS: Record<string, { src: string; w: number; h: number }> = {
   valderrama: { src: '/images/logo/valderrama-icon.png', w: 31, h: 36 },
   bechara: { src: '/images/logo/bechara-icon.png', w: 26, h: 36 },
-  ctgone: { src: '/images/logo/ctg-one-coin-icon.png', w: 32, h: 32 },
+  ctgone: { src: '/images/logo/ctg-one-coin-icon-192.webp', w: 32, h: 32 },
   nvetcare: { src: '/images/logo/nvet-care-icon.png', w: 40, h: 31 },
   pisao: { src: '/images/logo/pisao-gastrobar-icon.png', w: 40, h: 31 },
   craftbeer: { src: '/images/logo/ctg-craft-beer-icon.png', w: 32, h: 34 },
