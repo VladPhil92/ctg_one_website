@@ -64,7 +64,19 @@ const bell = await read('src/components/dashboard/ActivityBell.tsx');
 for (const needle of [/aria-expanded/, /aria-controls/, /role="dialog"/, /Escape/, /aria-label=\{label\}/, /aria-live="polite"/]) assert.match(bell, needle);
 assert.match(await read('src/components/dashboard/InvestorDashboard.tsx'), /<ActivityBell /);
 for (const f of ['src/app/dashboard/actividad/page.tsx', 'src/app/dashboard/actividad/loading.tsx']) await access(new URL('../' + f, import.meta.url));
-assert.match(await read('src/app/dashboard/actividad/page.tsx'), /redirect\('\/iniciar-sesion\?next=\/dashboard\/actividad'\)/);
+const actPage = await read('src/app/dashboard/actividad/page.tsx');
+assert.match(actPage, /redirect\(`\/iniciar-sesion\?next=\$\{encodeURIComponent\(nextPath\)\}`\)/, 'el inicio de sesión conserva el destino del enlace del correo');
+assert.match(actPage, /parseActivityAreaParam\(params\.area\)/);
+
+// Correos de avisos -> centro de actividad: el enlace lleva solo un área conocida y nunca datos.
+assert.equal(lib.parseActivityAreaParam('invest'), 'invest');
+assert.equal(lib.parseActivityAreaParam(['portfolio', 'money']), 'portfolio');
+for (const bad of ['all', '__proto__', '<script>', '', undefined, null, 5, ['x']]) assert.equal(lib.parseActivityAreaParam(bad), null, `área inválida ignorada: ${String(bad)}`);
+const emailWorker = await read('scripts/send-interest-emails.mjs');
+assert.match(emailWorker, /\/dashboard\/actividad\?origen=correo&area=\$\{area\}/);
+assert.match(emailWorker, /activityUrl\('invest'\)/);
+assert.match(emailWorker, /activityUrl\('portfolio'\)/);
+assert.match(emailWorker, /\/dashboard\/kyc/, 'el aviso de validación sigue yendo directo a subir el documento');
 
 // --- «Leído» entre dispositivos (migración 0193): marca monotónica, solo del dueño, con respaldo local ---
 assert.equal(lib.parseSeenThrough('2026-12-01T10:00:00Z'), '2026-12-01T10:00:00.000Z');
