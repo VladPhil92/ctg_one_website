@@ -85,7 +85,13 @@ export function DirectCryptoTopupCard({ kycVerified }: { kycVerified: boolean })
         body: JSON.stringify({ asset, amountCop: numericAmount, displayCurrency }),
       });
       const payload = await response.json() as Quote & { error?: string };
-      if (!response.ok) throw new Error(payload.error ?? 'No se pudo obtener la cotización');
+      if (!response.ok) {
+        // Market-data failures are fail-closed on purpose (stale or missing price): never show a raw code.
+        if (payload.error?.startsWith('CRYPTO_MARKET_')) {
+          throw new Error('El precio de mercado no está disponible o está desactualizado. Intenta de nuevo en unos minutos.');
+        }
+        throw new Error(payload.error ?? 'No se pudo obtener la cotización');
+      }
       setQuote(payload);
     } catch (err) { setError(err instanceof Error ? err.message : 'No se pudo obtener la cotización'); }
     finally { setBusy(false); }
