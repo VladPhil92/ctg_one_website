@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { DashboardErrorState } from '@/components/dashboard/DashboardErrorState';
 
 export default function DashboardError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
@@ -24,4 +24,6 @@ export default function DashboardError({ reset }: { error: Error & { digest?: st
       </div>
     </div>
   );
+export default function DashboardError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  return <DashboardErrorState error={error} reset={reset} />;
 }
