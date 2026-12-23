@@ -61,7 +61,7 @@ const queues = [
   },
   {
     name: 'wallet_topup', claim: 'claim_wallet_topup_emails', complete: 'complete_wallet_topup_email',
-    fail: 'fail_wallet_topup_email', keyPrefix: 'wallet-topup-email',
+    fail: 'fail_wallet_topup_email', keyPrefix: 'wallet-topup-email', optionalUntilMigrated: true,
     subject: () => 'Hay novedades en tu recarga | CTG One',
     text: () => `Hola,\n\nTu recarga de saldo tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/actividad\n\nCTG One`,
   },
@@ -69,7 +69,14 @@ const queues = [
 
 for (const q of queues) {
   const { data: claims, error } = await client.rpc(q.claim, { p_limit: limit, p_lease_seconds: 120 });
-  if (error) throw error;
+  if (error) {
+    // Migration 0194 may not be applied yet: skip only this queue, never the others.
+    if (q.optionalUntilMigrated && ['PGRST202', '42883'].includes(error.code)) {
+      console.log(JSON.stringify({ event: `${q.name}_email_run`, skipped: 'queue_not_migrated' }));
+      continue;
+    }
+    throw error;
+  }
   let sent = 0;
   let failed = 0;
   let skipped = 0;
