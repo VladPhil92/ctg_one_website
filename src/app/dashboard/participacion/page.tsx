@@ -15,7 +15,7 @@ import { formatCents } from '@/lib/format';
 const number = new Intl.NumberFormat('es-CO');
 
 function Stars({ level }: { level: number }) {
-  return <span aria-label={`Nivel ${level} de 3`} className="tracking-widest text-[#e3b653]">{'★'.repeat(level)}<span className="text-white/20">{'★'.repeat(3 - level)}</span></span>;
+  return <span aria-label={`Nivel ${level} de 3`} className="tracking-widest text-[#e3b653]">{'★'.repeat(level)}<span className="text-white/55">{'★'.repeat(3 - level)}</span></span>;
 }
 
 export default function ParticipationPage() {

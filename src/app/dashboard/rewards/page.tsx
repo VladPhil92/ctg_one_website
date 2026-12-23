@@ -100,19 +100,19 @@ export default function RewardsDashboardPage() {
               <strong className="mt-3 block font-outfit text-3xl font-semibold text-white">
                 {summary.state === 'loading' ? '—' : `${formatPoints(summary.account?.pointsBalance ?? 0)} pts`}
               </strong>
-              <p className="mt-2 text-[11px] leading-5 text-white/40">Puntos de fidelización no monetarios.</p>
+              <p className="mt-2 text-[11px] leading-5 text-white/55">Puntos de fidelización no monetarios.</p>
             </article>
             <article className="rounded-2xl border border-[rgba(var(--area-rgb),.18)] bg-[linear-gradient(145deg,rgba(var(--area-rgb),.07),rgba(255,255,255,.015))] p-5 transition-colors hover:border-[rgba(var(--area-rgb),.4)]">
               <p className="accountMicro">Histórico positivo</p>
               <strong className="mt-3 block font-outfit text-3xl font-semibold text-white">
                 {summary.state === 'loading' ? '—' : `${formatPoints(summary.account?.lifetimeEarned ?? 0)} pts`}
               </strong>
-              <p className="mt-2 text-[11px] leading-5 text-white/40">Solo refleja entradas registradas en el ledger.</p>
+              <p className="mt-2 text-[11px] leading-5 text-white/55">Solo refleja entradas registradas en el ledger.</p>
             </article>
             <article className="rounded-2xl border border-[rgba(var(--area-rgb),.18)] bg-[linear-gradient(145deg,rgba(var(--area-rgb),.07),rgba(255,255,255,.015))] p-5 transition-colors hover:border-[rgba(var(--area-rgb),.4)]">
               <p className="accountMicro">Programa comercial</p>
               <strong className="mt-3 block font-outfit text-xl font-semibold text-[rgb(var(--area-rgb))]">No activo</strong>
-              <p className="mt-2 text-[11px] leading-5 text-white/40">Acumulación y redención permanecen deshabilitadas.</p>
+              <p className="mt-2 text-[11px] leading-5 text-white/55">Acumulación y redención permanecen deshabilitadas.</p>
             </article>
           </div>
         ) : null}
@@ -174,20 +174,20 @@ export default function RewardsDashboardPage() {
               <article key={entry.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <strong className="text-xs font-medium text-white">{entry.description || entryLabel(entry)}</strong>
-                  <p className="mt-1 text-[10px] text-white/38">{entry.source_domain} · {formatDate(entry.created_at)}</p>
+                  <p className="mt-1 text-[10px] text-white/55">{entry.source_domain} · {formatDate(entry.created_at)}</p>
                 </div>
                 <div className="sm:text-right">
                   <strong className={entry.points_delta > 0 ? 'text-sm text-emerald-300' : 'text-sm text-rose-300'}>
                     {entry.points_delta > 0 ? '+' : ''}{formatPoints(entry.points_delta)} pts
                   </strong>
-                  <p className="mt-1 text-[10px] text-white/35">Saldo: {formatPoints(entry.balance_after)} pts</p>
+                  <p className="mt-1 text-[10px] text-white/55">Saldo: {formatPoints(entry.balance_after)} pts</p>
                 </div>
               </article>
             ))}
           </div>
         ) : null}
 
-        <div className="mt-5 border-t border-white/[.06] pt-4 text-[11px] text-white/40">
+        <div className="mt-5 border-t border-white/[.06] pt-4 text-[11px] text-white/55">
           <Link href="/rewards" className="text-[rgb(var(--area-rgb))] hover:underline">Ver estado público y alcance de CTG Rewards</Link>
         </div>
       </section>

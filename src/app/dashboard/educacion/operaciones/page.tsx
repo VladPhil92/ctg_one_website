@@ -198,7 +198,7 @@ export default function EducationSettlementOperationsPage() {
             <Link href="/dashboard/educacion" className="inline-flex min-h-11 items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-accent"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Biblioteca educativa</Link>
             <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/35">CTG One / Education Settlement Operations</p>
+                <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/55">CTG One / Education Settlement Operations</p>
                 <h1 className="mt-3 font-outfit text-4xl font-semibold tracking-[-.045em] sm:text-5xl">Conciliación de pagos educativos</h1>
                 <p className="mt-4 max-w-3xl text-sm leading-7 text-white/55">Revisa órdenes pendientes y confirma únicamente pagos que ya hayan sido verificados externamente. El importe y la moneda no son editables aquí: provienen de la orden canónica.</p>
               </div>
@@ -217,13 +217,13 @@ export default function EducationSettlementOperationsPage() {
 
           <section className="mt-8">
             <div className="mb-4">
-              <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/35">Cola operativa</p>
+              <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/55">Cola operativa</p>
               <h2 className="mt-2 font-outfit text-2xl font-semibold">Órdenes manual-assisted pendientes</h2>
             </div>
 
             <div className="space-y-4">
-              {state === 'loading' ? <p className="text-sm text-white/35">Sincronizando órdenes…</p> : null}
-              {state === 'ready' && queue.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 text-sm leading-7 text-white/40">No hay órdenes pendientes de conciliación.</div> : null}
+              {state === 'loading' ? <p className="text-sm text-white/55">Sincronizando órdenes…</p> : null}
+              {state === 'ready' && queue.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 text-sm leading-7 text-white/55">No hay órdenes pendientes de conciliación.</div> : null}
               {queue.map((order) => {
                 const draft = drafts[order.id] ?? { reference: '', note: '' };
                 return (
@@ -232,24 +232,24 @@ export default function EducationSettlementOperationsPage() {
                       <div>
                         <div className="flex flex-wrap items-start justify-between gap-4">
                           <div>
-                            <p className="font-mono text-[10px] uppercase tracking-[.12em] text-white/40">Orden {shortId(order.id)}</p>
-                            <p className="mt-2 break-all font-mono text-[10px] text-white/25">{order.id}</p>
+                            <p className="font-mono text-[10px] uppercase tracking-[.12em] text-white/55">Orden {shortId(order.id)}</p>
+                            <p className="mt-2 break-all font-mono text-[10px] text-white/55">{order.id}</p>
                           </div>
                           <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-amber-200">{order.status}</span>
                         </div>
                         <p className="mt-5 font-outfit text-3xl font-semibold">{formatAmount(order.total_amount, order.currency)}</p>
-                        <p className="mt-2 text-xs text-white/35">Creada {new Date(order.created_at).toLocaleString('es-CO')} · {order.payment_provider ?? 'sin proveedor'}</p>
+                        <p className="mt-2 text-xs text-white/55">Creada {new Date(order.created_at).toLocaleString('es-CO')} · {order.payment_provider ?? 'sin proveedor'}</p>
                         <div className="mt-5 space-y-2 border-t border-white/[.07] pt-4">
-                          {order.items.map((item, index) => <div key={`${order.id}-${item.offeringId}-${index}`} className="flex items-start justify-between gap-4 text-sm"><span className="text-white/65">{item.offering?.title ?? item.offeringId}</span><span className="shrink-0 text-white/35">{item.quantity} × {formatAmount(item.unitAmount, order.currency)}</span></div>)}
+                          {order.items.map((item, index) => <div key={`${order.id}-${item.offeringId}-${index}`} className="flex items-start justify-between gap-4 text-sm"><span className="text-white/65">{item.offering?.title ?? item.offeringId}</span><span className="shrink-0 text-white/55">{item.quantity} × {formatAmount(item.unitAmount, order.currency)}</span></div>)}
                         </div>
                       </div>
 
                       <div className="rounded-xl border border-white/[.07] bg-black/20 p-4 sm:p-5">
-                        <label className="block text-[9px] font-bold uppercase tracking-[.16em] text-white/40" htmlFor={`reference-${order.id}`}>Referencia externa verificada</label>
+                        <label className="block text-[9px] font-bold uppercase tracking-[.16em] text-white/55" htmlFor={`reference-${order.id}`}>Referencia externa verificada</label>
                         <input id={`reference-${order.id}`} value={draft.reference} onChange={(event) => updateDraft(order.id, 'reference', event.target.value)} maxLength={240} autoComplete="off" className="mt-2 min-h-11 w-full rounded-lg border border-white/10 bg-black/30 px-3 text-sm text-white outline-none focus:border-accent/50" placeholder="Ej. comprobante o referencia bancaria" />
-                        <label className="mt-4 block text-[9px] font-bold uppercase tracking-[.16em] text-white/40" htmlFor={`note-${order.id}`}>Nota operativa opcional</label>
+                        <label className="mt-4 block text-[9px] font-bold uppercase tracking-[.16em] text-white/55" htmlFor={`note-${order.id}`}>Nota operativa opcional</label>
                         <textarea id={`note-${order.id}`} value={draft.note} onChange={(event) => updateDraft(order.id, 'note', event.target.value)} maxLength={2000} rows={3} className="mt-2 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-accent/50" placeholder="Evidencia o contexto de la verificación" />
-                        <p className="mt-3 text-[11px] leading-5 text-white/35">Al confirmar, PostgreSQL vuelve a validar rol, estado, proveedor y suma de ítems. Después marca la orden como pagada y concede el entitlement en una sola transacción.</p>
+                        <p className="mt-3 text-[11px] leading-5 text-white/55">Al confirmar, PostgreSQL vuelve a validar rol, estado, proveedor y suma de ítems. Después marca la orden como pagada y concede el entitlement en una sola transacción.</p>
                         <button type="button" onClick={() => void settle(order)} disabled={!draft.reference.trim() || settlingId !== null} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-[10px] font-bold uppercase tracking-[.13em] text-black disabled:cursor-not-allowed disabled:opacity-40"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> {settlingId === order.id ? 'Conciliando…' : 'Confirmar pago y conceder acceso'}</button>
                       </div>
                     </div>
@@ -261,12 +261,12 @@ export default function EducationSettlementOperationsPage() {
 
           <section className="mt-10">
             <div className="mb-4">
-              <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/35">Auditoría</p>
+              <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/55">Auditoría</p>
               <h2 className="mt-2 font-outfit text-2xl font-semibold">Conciliaciones recientes</h2>
             </div>
             <div className="grid gap-3 xl:grid-cols-2">
-              {history.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 text-sm text-white/40">Todavía no existen conciliaciones educativas.</div> : null}
-              {history.map((settlement) => <article key={settlement.id} className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><div className="flex items-start justify-between gap-4"><div className="flex items-start gap-3"><ReceiptText className="mt-0.5 h-4 w-4 text-accent" aria-hidden="true" /><div><p className="font-mono text-[10px] text-white/45">Orden {shortId(settlement.order_id)}</p><p className="mt-2 text-sm font-semibold text-white/80">{formatAmount(settlement.total_amount, settlement.currency)}</p></div></div><span className="text-[9px] font-bold uppercase tracking-[.12em] text-emerald-300">Verificada</span></div><p className="mt-4 break-all text-xs text-white/40">Ref. {settlement.provider_reference}</p><p className="mt-2 text-[10px] text-white/30">{new Date(settlement.settled_at).toLocaleString('es-CO')}</p>{settlement.operator_note ? <p className="mt-3 text-xs leading-5 text-white/40">{settlement.operator_note}</p> : null}</article>)}
+              {history.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 text-sm text-white/55">Todavía no existen conciliaciones educativas.</div> : null}
+              {history.map((settlement) => <article key={settlement.id} className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><div className="flex items-start justify-between gap-4"><div className="flex items-start gap-3"><ReceiptText className="mt-0.5 h-4 w-4 text-accent" aria-hidden="true" /><div><p className="font-mono text-[10px] text-white/55">Orden {shortId(settlement.order_id)}</p><p className="mt-2 text-sm font-semibold text-white/80">{formatAmount(settlement.total_amount, settlement.currency)}</p></div></div><span className="text-[9px] font-bold uppercase tracking-[.12em] text-emerald-300">Verificada</span></div><p className="mt-4 break-all text-xs text-white/55">Ref. {settlement.provider_reference}</p><p className="mt-2 text-[10px] text-white/55">{new Date(settlement.settled_at).toLocaleString('es-CO')}</p>{settlement.operator_note ? <p className="mt-3 text-xs leading-5 text-white/55">{settlement.operator_note}</p> : null}</article>)}
             </div>
           </section>
         </Container>
@@ -276,5 +276,5 @@ export default function EducationSettlementOperationsPage() {
 }
 
 function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return <div className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><div className="flex items-center justify-between text-accent">{icon}<span className="font-mono text-lg font-semibold text-white">{value}</span></div><p className="mt-3 text-[9px] font-semibold uppercase tracking-[.16em] text-white/35">{label}</p></div>;
+  return <div className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><div className="flex items-center justify-between text-accent">{icon}<span className="font-mono text-lg font-semibold text-white">{value}</span></div><p className="mt-3 text-[9px] font-semibold uppercase tracking-[.16em] text-white/55">{label}</p></div>;
 }
