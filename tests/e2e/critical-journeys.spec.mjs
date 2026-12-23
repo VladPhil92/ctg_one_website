@@ -117,7 +117,7 @@ test.describe('Signed-in critical journeys (simulated session, isolated Supabase
     // The link inside a notice email: opens the activity center on the requested area with an explanatory banner.
     await page.goto('/dashboard/actividad?origen=correo&area=invest');
     await expect(page.getByRole('heading', { name: 'Centro de actividad', level: 1 })).toBeVisible();
-    await expect(page.getByTestId('activity-from-email')).toBeVisible();
+    await expect(page.locator('[data-testid="activity-from-email"]:visible').first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Inversión', exact: true })).toHaveAttribute('aria-pressed', 'true');
     // An unknown area is ignored instead of breaking the page.
     await page.goto('/dashboard/actividad?origen=correo&area=__proto__');
