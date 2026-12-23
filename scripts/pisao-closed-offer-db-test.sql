@@ -26,6 +26,8 @@ insert into private.verified_identity_people(fingerprint, user_id)
   select lpad(to_hex(1000 + n), 64, '0'), pg_temp.uid(n) from generate_series(1, 20) n;
 update public.profiles set kyc_status = 'verified' where id in (select pg_temp.uid(n) from generate_series(1, 20) n);
 update public.profiles set role = 'admin' where id = pg_temp.uid(0);
+-- 0161 binds SUPER_ADMIN to one owner; a fresh disposable database has none, so bind the synthetic one (rolled back).
+insert into private.ctg_superadmin_owner(singleton, user_id) values (true, pg_temp.uid(0));
 insert into public.investment_participant_profiles(user_id, investment_role) values (pg_temp.uid(0), 'SUPER_ADMIN')
   on conflict (user_id) do update set investment_role = 'SUPER_ADMIN';
 update public.pisao_loan_settings set enabled = true, approved_contract_version = 'vtest', reason = 'disposable database test';
