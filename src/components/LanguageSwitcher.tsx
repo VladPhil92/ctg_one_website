@@ -24,7 +24,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
             key={item}
             type="button"
             onClick={() => setLocale(item)}
-            aria-label={label}
+            aria-label={`${item.toUpperCase()}, ${label}`}
             aria-pressed={locale === item}
             className={`flex h-11 min-w-11 items-center justify-center rounded-full px-2.5 text-xs font-bold tracking-[0.1em] transition-colors duration-200 ${
               locale === item

@@ -269,11 +269,11 @@ export const AboutSection: React.FC = () => {
                         )}
                         <span className="min-h-5 flex-1" aria-hidden="true" />
                         {(company.legalName || company.website) && (
-                          <dl className="relative border-t border-accent/15 pt-3 text-[11px] leading-relaxed text-text-dim">
-                            {company.legalName && <dd className="text-text-muted">{company.legalName}</dd>}
-                            {company.nit && <dd className="tabular-nums">{copy.legalNit} {company.nit}</dd>}
-                            {company.website && <dd className="text-accent/80">{company.website}</dd>}
-                          </dl>
+                          <div className="relative border-t border-accent/15 pt-3 text-[11px] leading-relaxed text-text-dim">
+                            {company.legalName && <p className="text-text-muted">{company.legalName}</p>}
+                            {company.nit && <p className="tabular-nums">{copy.legalNit} {company.nit}</p>}
+                            {company.website && <p className="text-accent/80">{company.website}</p>}
+                          </div>
                         )}
                       </div>
                     </FadeInSection>
