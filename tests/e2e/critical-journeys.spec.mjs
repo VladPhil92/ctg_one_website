@@ -110,7 +110,7 @@ test.describe('Signed-in critical journeys (simulated session, isolated Supabase
     await expect(page).toHaveURL(/\/dashboard\/wallet$/);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await expect(page.getByText('No fue posible cargar')).toHaveCount(0);
-    await page.getByRole('link', { name: /Volver al Personal OS/ }).click();
+    await page.getByRole('button', { name: /Volver al Personal OS/ }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible();
 
