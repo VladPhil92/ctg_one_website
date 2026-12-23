@@ -52,9 +52,9 @@ assert.match(page, /\/api\/admin\/wallet\/crypto-topups/);
 assert.match(page, /Un pago incompleto nunca se acredita/);
 
 // Migration metadata and the disposable-database proof are wired.
-assert.match(schema, /EXPECTED_DATABASE_MIGRATION = '0192'/);
-assert.match(schema, /EXPECTED_DATABASE_MIGRATION_NAME = 'wallet_crypto_topup_ledger_reconciliation'/);
-assert.match(schema, /EXPECTED_DATABASE_MIGRATION_COUNT = 191/);
+assert.match(schema, /EXPECTED_DATABASE_MIGRATION = '0193'/);
+assert.match(schema, /EXPECTED_DATABASE_MIGRATION_NAME = 'activity_center_read_state'/);
+assert.match(schema, /EXPECTED_DATABASE_MIGRATION_COUNT = 192/);
 assert.match(ci, /scripts\/wallet-crypto-topup-reconcile-db-test\.sql/);
 
 console.log('wallet crypto top-up reconciliation invariants passed');
