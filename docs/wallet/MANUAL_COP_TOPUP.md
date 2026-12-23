@@ -56,3 +56,7 @@ For a real-money canary, confirm production migrations through 0083, Supabase/st
 ## Single-operator mode and the review screen
 
 With one administrator the two-person rule cannot be met. Migration 0172 adds an opt-in mode (off by default, SUPER_ADMIN only, reason required, audited) that lets the SUPER_ADMIN reconcile a claim they verified themselves; the claim and the audit row are marked `auto_reconciled`. The review screen at `/admin/depositos` follows the same two conditions: it offers self-reconciliation only while the mode is active and the viewer is SUPER_ADMIN, and warns before crediting. The database still decides: without both conditions it raises `WALLET_TOPUP_INDEPENDENT_RECONCILER_REQUIRED`.
+
+## MFA on the two money-attesting steps
+
+Verifying a bank movement and reconciling a claim into Saldo CTG require an administrator whose session completed MFA (aal2), checked server-side by `authorizeWalletTopupMutation` through the same evaluator used for roles and crypto reconciliation. Rejecting a claim does not credit balance and does not require a fresh challenge. A session without MFA gets `403 MFA_REQUIRED` with a message that says whether to enroll or sign in again with the authenticator code.

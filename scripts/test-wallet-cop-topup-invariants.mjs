@@ -15,6 +15,7 @@ const files = {
   adminPage: path.join(root, 'src/app/admin/depositos/page.tsx'),
   adminQueue: path.join(root, 'src/components/admin/WalletTopupReviewQueue.tsx'),
   adminVerifyRoute: path.join(root, 'src/app/api/admin/wallet-topups/[id]/verify/route.ts'),
+  adminTopupGuard: path.join(root, 'src/lib/security/wallet-topup-admin-guard.ts'),
   adminReconcileRoute: path.join(root, 'src/app/api/admin/wallet-topups/[id]/reconcile/route.ts'),
   adminRejectRoute: path.join(root, 'src/app/api/admin/wallet-topups/[id]/reject/route.ts'),
   rateLimit: path.join(root, 'src/lib/security/api-rate-limit.ts'),
@@ -157,21 +158,28 @@ if (source.adminQueue.includes('/api/admin/deposits/')) {
   throw new Error('wallet top-up admin queue regressed to the legacy deposit approval route');
 }
 
+// Verifying and reconciling attest or credit money: the shared guard owns the admin check and requires MFA (aal2).
 requireFragments(source.adminVerifyRoute, 'wallet top-up verification route', [
-  "rpc('is_admin')",
+  'authorizeWalletTopupMutation(request)',
   'createAdminClient()',
   ".rpc('verify_wallet_topup_claim_server'",
-  'p_actor_user_id: user.id',
+  'p_actor_user_id: auth.userId',
   'p_claim_id: id',
   'p_verification_notes:',
 ]);
+// Verifying and reconciling attest or credit money: the shared guard owns the admin check and requires MFA (aal2).
 requireFragments(source.adminReconcileRoute, 'wallet top-up reconciliation route', [
-  "rpc('is_admin')",
+  'authorizeWalletTopupMutation(request)',
   'createAdminClient()',
   ".rpc('reconcile_wallet_topup_claim_server'",
-  'p_actor_user_id: user.id',
+  'p_actor_user_id: auth.userId',
   'p_claim_id: id',
   'p_admin_notes:',
+]);
+requireFragments(source.adminTopupGuard, 'wallet top-up admin guard', [
+  "rpc('is_admin')",
+  'evaluateFinancialAuthAssurance(context)',
+  'MFA_REQUIRED',
 ]);
 requireFragments(source.adminRejectRoute, 'wallet top-up rejection route', [
   "rpc('is_admin')",

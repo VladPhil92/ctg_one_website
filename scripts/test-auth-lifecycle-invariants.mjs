@@ -182,13 +182,20 @@ for (const [name, source, rpc] of [
     assert.match(account, /auth\.getUser\(\)/, 'Reviewer must establish the canonical actor.');
     assert.match(reviewer, /rpc\('is_admin'\)/, 'Reviewer must check admin role.');
     assert.match(reviewer, /currentLevel !== 'aal2'/, 'Reviewer must require AAL2.');
+  } else if (name === 'wallet top-up verify' || name === 'wallet top-up reconcile') {
+    // These two steps attest or credit money: the shared guard establishes the actor, checks is_admin and requires MFA (aal2).
+    assert.match(source, /authorizeWalletTopupMutation\(request\)/, `${name} must use the MFA-enforcing admin guard.`);
+    const guard = await readFile('src/lib/security/wallet-topup-admin-guard.ts', 'utf8');
+    assert.match(guard, /createAuthenticatedRequestContext\(request\)/, 'Guard must establish the canonical authenticated actor.');
+    assert.match(guard, /rpc\('is_admin'\)/, 'Guard must check admin role before privileged execution.');
+    assert.match(guard, /evaluateFinancialAuthAssurance\(context\)/, 'Guard must require MFA assurance.');
   } else {
   assert.match(source, /auth\.getUser\(\)/, `${name} must establish the canonical authenticated actor.`);
   assert.match(source, /rpc\('is_admin'\)/, `${name} must fail before privileged execution when the user is not an admin.`);
   }
   assert.match(source, /createAdminClient\(\)/, `${name} must execute the mutation through the server-only client.`);
   assert.ok(source.includes(`rpc('${rpc}'`), `${name} must call ${rpc}.`);
-  assert.match(source, /p_actor(?:_user_id)?:\s*user\.id/, `${name} must bind the server mutation to the authenticated actor id.`);
+  assert.match(source, /p_actor(?:_user_id)?:\s*(?:user\.id|auth\.userId)/, `${name} must bind the server mutation to the authenticated actor id.`);
   assert.doesNotMatch(source, /error:\s*error\.message/, `${name} must not expose raw database errors to the browser.`);
 }
 
