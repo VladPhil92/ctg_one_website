@@ -48,9 +48,9 @@ export const ContactSection: React.FC = () => {
           <FadeInSection>
             <div className="text-center mb-16 md:mb-20">
               <Badge variant="accent" className="mb-8">{copy.badge}</Badge>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-outfit font-semibold mb-5 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-outfit font-semibold mb-5 tracking-tight">
                 {copy.title}{' '}<span className="text-accent">{copy.titleHighlight}</span>
-              </h2>
+              </h1>
               <p className="text-sm md:text-base text-text-muted leading-relaxed max-w-md mx-auto px-4">{copy.description}</p>
             </div>
           </FadeInSection>
@@ -59,17 +59,17 @@ export const ContactSection: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6 mb-16 md:mb-20 py-10 md:py-12" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.04)', borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
               <div className="flex flex-col items-center text-center">
                 <Mail size={20} className="text-accent mb-4" strokeWidth={1.5} />
-                <h3 className="text-[11px] uppercase tracking-[0.15em] text-text-dim mb-3 font-medium">{copy.emailLabel}</h3>
+                <h2 className="text-[11px] uppercase tracking-[0.15em] text-text-dim mb-3 font-medium">{copy.emailLabel}</h2>
                 <a href={`mailto:${CONTACT.email}`} className="text-[13px] md:text-sm text-text-secondary hover:text-white transition-colors duration-500 break-all">{CONTACT.email}</a>
               </div>
               <div className="flex flex-col items-center text-center">
                 <Phone size={20} className="text-accent mb-4" strokeWidth={1.5} />
-                <h3 className="text-[11px] uppercase tracking-[0.15em] text-text-dim mb-3 font-medium">{copy.phoneLabel}</h3>
+                <h2 className="text-[11px] uppercase tracking-[0.15em] text-text-dim mb-3 font-medium">{copy.phoneLabel}</h2>
                 <a href={`tel:${CONTACT.phone.replace(/[^+\d]/g, "")}`} className="text-[13px] md:text-sm text-text-secondary hover:text-white transition-colors duration-500">{CONTACT.phone}</a>
               </div>
               <div className="flex flex-col items-center text-center">
                 <MapPin size={20} className="text-accent mb-4" strokeWidth={1.5} />
-                <h3 className="text-[11px] uppercase tracking-[0.15em] text-text-dim mb-3 font-medium">{copy.locationLabel}</h3>
+                <h2 className="text-[11px] uppercase tracking-[0.15em] text-text-dim mb-3 font-medium">{copy.locationLabel}</h2>
                 <div className="space-y-3 text-[13px] text-text-secondary md:text-sm">
                   {CONTACT.offices.map(office => (
                     <p key={office.city}>
@@ -85,7 +85,7 @@ export const ContactSection: React.FC = () => {
 
           <FadeInSection delay={0.2}>
             <div className="text-center mb-12 md:mb-16">
-              <h3 className="text-sm md:text-base font-outfit font-medium text-white mb-3">{copy.ctaTitle}</h3>
+              <h2 className="text-sm md:text-base font-outfit font-medium text-white mb-3">{copy.ctaTitle}</h2>
               <p className="text-[13px] md:text-sm text-text-muted mb-8 px-4">{copy.ctaText}</p>
               <Button href={`mailto:${CONTACT.email}`} variant="primary" size="md">{copy.ctaButton}</Button>
             </div>
