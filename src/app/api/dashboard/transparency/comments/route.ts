@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient, createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
 import { authorLabel, cleanText, isUuid, MAX_COMMENTS_PER_DAY } from '@/lib/transparency/model';
+import { sameOrigin } from '@/lib/auth/account-security';
 
 export const dynamic = 'force-dynamic';
 const json = (body: unknown, status = 200) => NextResponse.json(body, {
@@ -13,8 +14,7 @@ export async function POST(request: Request) {
   try {
     const auth = await createAuthenticatedRequestContext(request);
     if (!auth || auth.transport !== 'cookie') return json({ error: 'UNAUTHENTICATED' }, 401);
-    const origin = request.headers.get('origin');
-    if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: 'FORBIDDEN_ORIGIN' }, 403);
+    if (!sameOrigin(request)) return json({ error: 'FORBIDDEN_ORIGIN' }, 403);
     const input = await request.json().catch(() => null) as { updateId?: unknown; body?: unknown } | null;
     const body = cleanText(input?.body, 2, 500);
     if (!input || !isUuid(input.updateId) || !body) return json({ error: 'INVALID_INPUT' }, 400);
