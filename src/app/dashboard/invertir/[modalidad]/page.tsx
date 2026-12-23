@@ -9,6 +9,7 @@ import { PrivateFinancingSimulator } from '@/components/investment/PrivateFinanc
 import { ShareOfferingCatalog } from '@/components/dashboard/ShareOfferingCatalog';
 import { InterestRequestForm } from '@/components/dashboard/InterestRequestForm';
 import { PisaoLoanFlow } from '@/components/dashboard/PisaoLoanFlow';
+import styles from '@/components/dashboard/AreaPage.module.css';
 import { FinancingInterestRequest } from '@/components/dashboard/FinancingInterestRequest';
 
 export const dynamic = 'force-dynamic';
@@ -30,20 +31,20 @@ export default async function CommercialFichePage({ params, searchParams }: { pa
     return `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
   return (
-    <main className="min-h-screen bg-[#080a0c] px-4 py-8 text-white sm:px-8">
+    <main data-area="invest" className={`${styles.page} min-h-screen bg-[#080a0c] px-4 py-8 text-white sm:px-8`}>
       <div className="mx-auto max-w-3xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/dashboard/invertir" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]"><ArrowLeft size={18} /> Todas las modalidades</Link>
           <Link href="/dashboard/invertir/solicitudes" prefetch={false} className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]">Mis solicitudes</Link>
         </div>
-        <h1 className="mt-5 font-outfit text-3xl font-semibold sm:text-4xl">{fiche.title}</h1>
-        <p className="mt-3 text-base leading-7 text-white/70">{fiche.summary}</p>
+        <header className={`${styles.hero} ${styles.rise} mt-5 p-6 sm:p-8`}><h1 className="font-outfit text-3xl font-semibold sm:text-4xl">{fiche.title}</h1>
+        <p className="mt-3 text-base leading-7 text-white/70">{fiche.summary}</p></header>
         {modalidad === 'financiamiento' && <div className="mt-7"><PrivateFinancingSimulator inPanel initialAmount={initial?.amount} initialTerm={initial?.term} /></div>}
         {modalidad === 'financiamiento' && <PisaoLoanFlow initialAmount={initial?.amount} initialTerm={initial?.term} />}
         {modalidad === 'acciones' ? <>
           <ShareOfferingCatalog email={CONTACT.email} />
           <p className="mt-4 text-sm leading-6 text-white/60">Los porcentajes máximos corresponden a la oferta anunciada. La disponibilidad restante y las condiciones se confirman antes de contratar. Registrar una solicitud no realiza un cobro ni una reserva; puedes seguirla en Mis solicitudes.</p>
-        </> : modalidad !== 'financiamiento' && <section className="mt-7 rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
+        </> : modalidad !== 'financiamiento' && <section className={`${styles.card} mt-7 p-5 sm:p-6`}>
           <h2 className="font-outfit text-xl font-semibold">{modalidad === 'franquicias' ? 'Marcas' : 'Sectores'}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {fiche.options.map((option) => (
@@ -55,7 +56,7 @@ export default async function CommercialFichePage({ params, searchParams }: { pa
             ))}
           </div>
         </section>}
-        <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
+        <section className={`${styles.card} mt-5 p-5 sm:p-6`}>
           <h2 className="flex items-center gap-2 font-outfit text-xl font-semibold"><ShieldCheck size={20} className="text-[#e3b653]" /> Condiciones del mutuo</h2>
           <p className="mt-3 text-sm leading-6 text-white/70">{fiche.details}</p>
           {modalidad === 'financiamiento' && <p className="mt-3 text-sm leading-6 text-white/70">Los fondos del mutuo se pagan directamente a Grupo PISÁO; la plataforma no los recibe ni administra. Las condiciones y riesgos completos constan en el contrato que leerás antes de firmar.</p>}

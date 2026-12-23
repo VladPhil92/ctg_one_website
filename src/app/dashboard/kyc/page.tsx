@@ -137,6 +137,7 @@ export default function KycUploadPage() {
 
   return (
     <AccountSurface
+      area="identity"
       code="ID-04"
       eyebrow="Identity Layer"
       title="Verificación de identidad"

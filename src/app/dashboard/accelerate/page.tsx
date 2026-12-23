@@ -117,6 +117,7 @@ export default function AccelerateDashboardPage() {
 
   return (
     <AccountSurface
+      area="rewards"
       code="ACC-12"
       eyebrow="CTG One · CTG Accelerate"
       title="Referidos y aceleración"

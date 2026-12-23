@@ -77,7 +77,7 @@ export default function DepositosPage() {
   const kycVerified = profile?.kyc_status === 'verified';
 
   return (
-    <AccountSurface code="FIN-02" eyebrow="CTG One Wallet" title="Recargar Saldo CTG" description="Añade saldo por transferencia/Bre-B o paga directamente con criptomonedas sin utilizar CTG Wallet. Toda acreditación termina en el mismo ledger COP de tu cuenta." icon={<WalletCards size={20} />}>
+    <AccountSurface area="money" code="FIN-02" eyebrow="CTG One Wallet" title="Recargar Saldo CTG" description="Añade saldo por transferencia/Bre-B o paga directamente con criptomonedas sin utilizar CTG Wallet. Toda acreditación termina en el mismo ledger COP de tu cuenta." icon={<WalletCards size={20} />}>
       <WalletAccountContext />
 
       <div className="accountNotice">

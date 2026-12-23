@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Settings2 } from 'lucide-react';
+import styles from '@/components/dashboard/AreaPage.module.css';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useDashboardPreferences } from '@/contexts/DashboardPreferencesContext';
@@ -26,14 +27,14 @@ export default function PreferencesPage() {
     try { setMessage(await save(draft) ? 'saved' : 'error'); } finally { setSaving(false); }
   }
   if (isLoading || !isAuthenticated) return null;
-  return <main data-no-translate className="min-h-screen bg-[#080a0c] px-4 py-10 text-white sm:px-8">
+  return <main data-no-translate data-area="identity" className={`${styles.page} min-h-screen bg-[#080a0c] px-4 py-10 text-white sm:px-8`}>
     <div className="mx-auto max-w-2xl">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e3b653]"><ArrowLeft size={16} />{t('Volver al panel', 'Back to dashboard')}</Link>
-      <header className="my-6"><Settings2 className="mb-3 text-[#e3b653]" /><h1 className="font-outfit text-3xl font-semibold">{t('Preferencias del panel', 'Dashboard preferences')}</h1>
+      <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-sm text-[rgb(var(--area-rgb))]"><ArrowLeft size={16} />{t('Volver al panel', 'Back to dashboard')}</Link>
+      <header className={`${styles.hero} ${styles.rise} my-6 p-6`}><span className={`${styles.heroBadge} mb-3`}><Settings2 size={22} aria-hidden="true" /></span><h1 className="font-outfit text-3xl font-semibold">{t('Preferencias del panel', 'Dashboard preferences')}</h1>
         <p className="mt-2 text-white/65">{t('Personaliza la presentación de tu espacio de cuenta.', 'Customize how your account dashboard is displayed.')}</p></header>
       {status === 'loading' && <p role="status">{t('Cargando preferencias…', 'Loading preferences…')}</p>}
       {status === 'error' && <div role="alert" className="rounded-xl border border-amber-400/30 p-4">{t('No se pudieron cargar las preferencias.', 'Preferences could not be loaded.')} <button onClick={retry} className="underline">{t('Reintentar', 'Retry')}</button></div>}
-      {status === 'ready' && <form onSubmit={submit} className="space-y-6 rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-8">
+      {status === 'ready' && <form onSubmit={submit} className={`${styles.card} ${styles.rise} space-y-6 p-5 sm:p-8`}>
         <label className="block text-sm font-medium">{t('Idioma', 'Language')}
           <select value={draft.locale ?? 'system'} onChange={e => { setMessage(null); setDraft({ ...draft, locale: e.target.value === 'system' ? null : e.target.value as 'es' | 'en' }); }} className="mt-2 block min-h-11 w-full rounded-xl border border-white/15 bg-[#191c20] px-3">
             <option value="system">{t('Según el dispositivo', 'Device language')}</option><option value="es">Español</option><option value="en">English</option>
@@ -45,9 +46,9 @@ export default function PreferencesPage() {
           </select>
           <span className="mt-2 block text-xs font-normal text-white/60">{t("Compacto reduce los márgenes, el relleno de las tarjetas y los encabezados del panel.", "Compact reduces spacing, card padding and dashboard heading sizes.")}</span>
         </label>
-        <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={draft.notificationPreview} onChange={e => { setMessage(null); setDraft({ ...draft, notificationPreview: e.target.checked }); }} className="h-5 w-5 accent-[#e3b653]" />{t('Mostrar vista previa de notificaciones', 'Show notification preview')}</label>
-        <label className="flex min-h-11 items-start gap-3 text-sm"><input type="checkbox" checked={draft.emailInterestNotices} onChange={e => { setMessage(null); setDraft({ ...draft, emailInterestNotices: e.target.checked }); }} className="mt-0.5 h-5 w-5 accent-[#e3b653]" /><span>{t('Recibir un correo cuando mi solicitud de inversión tenga novedades', 'Email me when my investment request has updates')}<span className="mt-1 block text-xs text-white/60">{t('El correo solo avisa que hay novedades; los detalles se ven dentro de tu cuenta.', 'The email only says there are updates; details stay inside your account.')}</span></span></label>
-        <button disabled={saving} className="min-h-11 rounded-xl bg-[#e3b653] px-5 font-semibold text-[#171207] disabled:opacity-60">{saving ? t('Guardando…', 'Saving…') : t('Guardar preferencias', 'Save preferences')}</button>
+        <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={draft.notificationPreview} onChange={e => { setMessage(null); setDraft({ ...draft, notificationPreview: e.target.checked }); }} className="h-5 w-5 accent-[rgb(var(--area-rgb))]" />{t('Mostrar vista previa de notificaciones', 'Show notification preview')}</label>
+        <label className="flex min-h-11 items-start gap-3 text-sm"><input type="checkbox" checked={draft.emailInterestNotices} onChange={e => { setMessage(null); setDraft({ ...draft, emailInterestNotices: e.target.checked }); }} className="mt-0.5 h-5 w-5 accent-[rgb(var(--area-rgb))]" /><span>{t('Recibir un correo cuando mi solicitud de inversión tenga novedades', 'Email me when my investment request has updates')}<span className="mt-1 block text-xs text-white/60">{t('El correo solo avisa que hay novedades; los detalles se ven dentro de tu cuenta.', 'The email only says there are updates; details stay inside your account.')}</span></span></label>
+        <button disabled={saving} className={`${styles.cta} min-h-11 rounded-xl bg-[rgb(var(--area-rgb))] px-5 font-semibold text-[#08111f] disabled:opacity-60`}>{saving ? t('Guardando…', 'Saving…') : t('Guardar preferencias', 'Save preferences')}</button>
         {message && <p role={message === 'error' ? 'alert' : 'status'} className={message === 'error' ? 'text-amber-300' : 'text-emerald-300'}>{message === 'saved' ? t('Preferencias guardadas.', 'Preferences saved.') : t('No se pudieron guardar. Intenta de nuevo.', 'Could not save. Please retry.')}</p>}
       </form>}
     </div>

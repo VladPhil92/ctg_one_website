@@ -1,0 +1,98 @@
+/* Capa visual por área para páginas internas del dashboard (Invertir, Rewards,
+   Aprender, Cuenta). Solo presentación: sin datos, lógica ni textos legales. */
+.page { --area-rgb: 227,182,83; position: relative; isolation: isolate; }
+.page[data-area='invest'] { --area-rgb: 227,182,83; }
+.page[data-area='rewards'] { --area-rgb: 255,126,106; }
+.page[data-area='learn'] { --area-rgb: 240,160,70; }
+.page[data-area='identity'] { --area-rgb: 96,165,250; }
+.page[data-area='money'] { --area-rgb: 63,209,160; }
+.page[data-area='portfolio'] { --area-rgb: 167,139,250; }
+/* Los controles que usan el acento de marca (text-accent, bordes, enlaces) toman el color del área. */
+.page { --accent: rgb(var(--area-rgb)); }
+.page :global(.text-accent) { color: rgb(var(--area-rgb)); }
+.page :global([class*='border-accent']) { border-color: rgba(var(--area-rgb),.32); }
+.page :global([class*='bg-accent']) { background-color: rgba(var(--area-rgb),.1); }
+
+.page::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 38% at 6% -4%, rgba(var(--area-rgb),.12), transparent 70%),
+    radial-gradient(ellipse 40% 32% at 100% 100%, rgba(var(--area-rgb),.07), transparent 70%);
+}
+
+/* Entrada escalonada de bloques directos */
+.rise { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+.rise:nth-child(2) { animation-delay: .06s; }
+.rise:nth-child(3) { animation-delay: .12s; }
+.rise:nth-child(4) { animation-delay: .18s; }
+.rise:nth-child(n+5) { animation-delay: .24s; }
+@keyframes rise { from { opacity: 0; transform: translate3d(0,14px,0); } to { opacity: 1; transform: none; } }
+
+/* Encabezado de área */
+.hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  border: 1px solid rgba(var(--area-rgb),.32); border-radius: 1.5rem;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(var(--area-rgb),.18), transparent 60%),
+    linear-gradient(145deg, #182126, #0e1114);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 48px rgba(0,0,0,.3);
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--area-rgb)), transparent);
+}
+.heroArt { position: absolute; right: -1rem; bottom: -1.25rem; width: 11rem; height: auto; opacity: .55; pointer-events: none; }
+.heroBadge {
+  display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .9rem;
+  color: rgb(var(--area-rgb)); border: 1px solid rgba(var(--area-rgb),.35);
+  background: linear-gradient(145deg, rgba(var(--area-rgb),.26), rgba(var(--area-rgb),.06));
+}
+.tint { color: rgb(var(--area-rgb)); }
+
+/* Tarjetas */
+.card {
+  position: relative; overflow: hidden; isolation: isolate;
+  border: 1px solid rgba(180,201,211,.14); border-radius: 1rem;
+  background: linear-gradient(145deg, #182126 0%, #111619 55%, #101315 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 8px 24px rgba(0,0,0,.13);
+  transition: transform .28s cubic-bezier(.2,.7,.2,1), border-color .28s ease, box-shadow .28s ease;
+}
+.card::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--area-rgb)), transparent);
+  opacity: .5; transform: scaleX(.35); transition: transform .45s cubic-bezier(.2,.7,.2,1), opacity .3s ease;
+}
+.card:focus-within::before { transform: scaleX(1); opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transform: translateY(-3px); border-color: rgba(var(--area-rgb),.5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 16px 32px rgba(0,0,0,.3), 0 0 26px rgba(var(--area-rgb),.12); }
+  .card:hover::before { transform: scaleX(1); opacity: 1; }
+}
+
+/* Botón principal y secundarios con respuesta táctil */
+.cta {
+  transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, filter .2s ease, border-color .2s ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.cta:focus-visible { outline: 2px solid rgb(var(--area-rgb)); outline-offset: 3px; }
+.cta:active:not(:disabled) { transform: scale(.96); }
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover:not(:disabled) { box-shadow: 0 6px 18px rgba(var(--area-rgb),.22); filter: brightness(1.06); }
+}
+
+/* Estado vacío / ilustración flotante */
+.float { animation: float 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* Barra de progreso */
+.track { height: .5rem; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+.fill { height: 100%; border-radius: 999px; transform-origin: left;
+  background: linear-gradient(90deg, rgba(var(--area-rgb),.5), rgb(var(--area-rgb))); animation: growX .8s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (max-width: 639px) { .heroArt { width: 7.5rem; opacity: .4; } .hero { border-radius: 1.25rem; } }
+@media (forced-colors: active) { .card, .hero { border-color: CanvasText; } .fill { background: Highlight; } }
+@media (prefers-reduced-motion: reduce) {
+  .page *, .page *::before, .page *::after { animation: none !important; transition-duration: .01ms !important; }
+  .card:hover, .cta:active:not(:disabled) { transform: none; }
+}
