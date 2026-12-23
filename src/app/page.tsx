@@ -1,18 +1,23 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { HeroSection } from '@/components/sections/HeroSection';
-import { ShareOfferingsSection } from '@/components/sections/ShareOfferingsSection';
-import { AccountValueSection } from '@/components/sections/AccountValueSection';
-import { PrivateFinancingSection } from '@/components/sections/PrivateFinancingSection';
-import { WalletCardsSection } from '@/components/sections/WalletCardsSection';
-import { TechnologyDevelopmentIntro } from '@/components/sections/TechnologyDevelopmentIntro';
-import { WorldMakersFeaturedSection } from '@/components/sections/WorldMakersFeaturedSection';
-import { HomeProductShowcases } from '@/components/sections/HomeProductShowcases';
-import { EcosystemDirectorySection } from '@/components/sections/EcosystemDirectorySection';
-import { AccountCtaSection } from '@/components/sections/AccountCtaSection';
+
+// Sections below the first viewport are code-split: they stay in the
+// server-rendered HTML (SEO and no-JS intact) but their JavaScript is fetched
+// in separate chunks instead of the initial bundle.
+const ShareOfferingsSection = dynamic(() => import('@/components/sections/ShareOfferingsSection').then((m) => m.ShareOfferingsSection));
+const AccountValueSection = dynamic(() => import('@/components/sections/AccountValueSection').then((m) => m.AccountValueSection));
+const PrivateFinancingSection = dynamic(() => import('@/components/sections/PrivateFinancingSection').then((m) => m.PrivateFinancingSection));
+const WalletCardsSection = dynamic(() => import('@/components/sections/WalletCardsSection').then((m) => m.WalletCardsSection));
+const TechnologyDevelopmentIntro = dynamic(() => import('@/components/sections/TechnologyDevelopmentIntro').then((m) => m.TechnologyDevelopmentIntro));
+const WorldMakersFeaturedSection = dynamic(() => import('@/components/sections/WorldMakersFeaturedSection').then((m) => m.WorldMakersFeaturedSection));
+const HomeProductShowcases = dynamic(() => import('@/components/sections/HomeProductShowcases').then((m) => m.HomeProductShowcases));
+const EcosystemDirectorySection = dynamic(() => import('@/components/sections/EcosystemDirectorySection').then((m) => m.EcosystemDirectorySection));
+const AccountCtaSection = dynamic(() => import('@/components/sections/AccountCtaSection').then((m) => m.AccountCtaSection));
 
 export default function Home() {
   return (
