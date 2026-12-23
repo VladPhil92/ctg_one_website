@@ -62,3 +62,13 @@ Before enabling automatic assignment for any rail:
 Address Pool Operations V1 is logical migration `0158`, production remote version `20260930135346`, following `0157_public_read_model_browser_execution_revocation` (`20260930134358`).
 
 Operational hardening V1.1 is logical migration `0159`, production remote version `20260930151850`. The repository-wide runtime authority is therefore `0159` with `158` database migrations, matching Supabase production.
+
+## Operator reconciliation of `manual_review` claims
+
+A crypto top-up that cannot be settled automatically (shared receiving address, unconfigured RPC or token contract, data mismatch) is parked in `manual_review`. It is never credited by waiting: the operator resolves it at `/admin/finance/crypto-topups` (SUPER_ADMIN only).
+
+- **Reconcile:** open the transaction in the block explorer, confirm it reached the operator's own address with the right asset and amount, type the amount actually received (decimal string, never a JavaScript number) and a written reason (at least 10 characters). The database refuses an amount below the quoted one: an underpayment is never credited.
+- **Reject:** reason required; nothing is credited.
+- **Controls:** MFA (aal2) for every write, same-origin and body-size checks, service-role-only RPCs, an audit row per action, one balanced `ledger.topup` journal entry per claim, and a unique `blockchain/tx_hash` reference so one on-chain transaction can back only one credit. The legacy wallet cache is updated in the same transaction and must equal the canonical ledger before and after.
+- **Automatic path unchanged in behaviour:** claims bound to a claimant-specific address still settle automatically, now through the same ledger posting routine.
+- **Open weaknesses (not changed here):** single price provider without a freshness check, floating-point conversion when quoting, and validation that advances only when the user polls the claim.
