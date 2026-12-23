@@ -11,7 +11,9 @@
 .page { --accent: rgb(var(--area-rgb)); }
 .page :global(.text-accent) { color: rgb(var(--area-rgb)); }
 .page :global([class*='border-accent']) { border-color: rgba(var(--area-rgb),.32); }
-.page :global([class*='bg-accent']) { background-color: rgba(var(--area-rgb),.1); }
+.page :global([class*='bg-accent']:not([class*='text-bg-primary']):not([class*='text-black'])) { background-color: rgba(var(--area-rgb),.1); }
+/* Botones primarios sólidos: conservan texto oscuro, así que el fondo debe ser el color del área y no una tinta translúcida (contraste). */
+.page :global([class*='bg-accent'][class*='text-bg-primary']), .page :global([class*='bg-accent'][class*='text-black']) { background-color: rgb(var(--area-rgb)); }
 
 .page::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;

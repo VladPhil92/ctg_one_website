@@ -65,13 +65,13 @@ function ServiceCard({ service }: { service: (typeof DASHBOARD_SERVICES)[number]
         <span className="flex h-10 w-10 items-center justify-center rounded-full border border-accent/25 bg-accent/[.07] text-accent">
           <Icon size={18} aria-hidden="true" />
         </span>
-        <span className={`font-mono text-[8px] uppercase tracking-[.14em] ${muted ? 'text-white/30' : 'text-accent'}`}>
+        <span className={`font-mono text-[8px] uppercase tracking-[.14em] ${muted ? 'text-white/55' : 'text-accent'}`}>
           {service.code} · {STATUS_LABELS[service.status]}
         </span>
       </div>
 
       <h3 className="mt-5 font-outfit text-lg font-semibold">{service.title}</h3>
-      <p className="mt-2 flex-1 text-[12px] leading-6 text-white/42">{service.description}</p>
+      <p className="mt-2 flex-1 text-[12px] leading-6 text-white/55">{service.description}</p>
 
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
         <Link
@@ -79,7 +79,7 @@ function ServiceCard({ service }: { service: (typeof DASHBOARD_SERVICES)[number]
           prefetch={!muted}
           data-service-key={service.serviceKey}
           className={`inline-flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[.13em] transition-colors ${
-            muted ? 'text-white/45 hover:text-white/70' : 'text-accent'
+            muted ? 'text-white/55 hover:text-white/70' : 'text-accent'
           }`}
         >
           {service.cta}
@@ -94,7 +94,7 @@ function ServiceCard({ service }: { service: (typeof DASHBOARD_SERVICES)[number]
           <Link
             href={service.secondaryAction.href}
             data-service-key={service.serviceKey}
-            className="text-[9px] font-semibold uppercase tracking-[.12em] text-white/35 transition-colors hover:text-white/65"
+            className="text-[9px] font-semibold uppercase tracking-[.12em] text-white/55 transition-colors hover:text-white/65"
           >
             {service.secondaryAction.label}
           </Link>
@@ -110,11 +110,11 @@ export function DashboardServiceHub() {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <p className="text-[9px] font-semibold uppercase tracking-[.25em] text-white/35">CTG ONE / ECOSYSTEM OS</p>
+            <p className="text-[9px] font-semibold uppercase tracking-[.25em] text-white/55">CTG ONE / ECOSYSTEM OS</p>
             <h2 id="ctg-services-title" className="mt-2 font-outfit text-2xl font-semibold tracking-[-.03em] sm:text-3xl">
               Un acceso para todo el ecosistema
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-white/45">
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-white/55">
               Wallet, inversión, Craft Beer, New Vets Care App, VÉRTICE OS, Token, conocimiento y educación organizados desde un único centro de servicios.
             </p>
           </div>
@@ -146,7 +146,7 @@ export function DashboardServiceHub() {
                   <h3 id={`dashboard-group-${group.id}`} className="font-outfit text-lg font-semibold tracking-[-.02em]">
                     {group.label}
                   </h3>
-                  <p className="max-w-2xl text-[11px] leading-5 text-white/35 sm:text-right">{group.description}</p>
+                  <p className="max-w-2xl text-[11px] leading-5 text-white/55 sm:text-right">{group.description}</p>
                 </div>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {services.map((service) => (
@@ -158,7 +158,7 @@ export function DashboardServiceHub() {
           })}
         </div>
 
-        <div className="mt-8 flex items-start gap-3 rounded-2xl border border-accent/15 bg-accent/[.035] px-5 py-4 text-xs leading-5 text-white/45">
+        <div className="mt-8 flex items-start gap-3 rounded-2xl border border-accent/15 bg-accent/[.035] px-5 py-4 text-xs leading-5 text-white/55">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
           <span>
             Las capacidades financieras conservan sus controles de identidad, permisos y reconciliación. El dashboard centraliza acceso y estado; no sustituye las reglas de autorización de cada producto.
