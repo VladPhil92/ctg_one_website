@@ -28,6 +28,24 @@
 .rise:nth-child(n+5) { animation-delay: .24s; }
 @keyframes rise { from { opacity: 0; transform: translate3d(0,14px,0); } to { opacity: 1; transform: none; } }
 
+/* Transición entre áreas (template del dashboard): solo opacidad, sin desplazamiento del layout */
+.enter { animation: enter .32s ease-out both; }
+@keyframes enter { from { opacity: 0; } to { opacity: 1; } }
+
+/* Microinteracciones coherentes en superficies existentes (Seguridad, Documentos, Historial, Educación) */
+.page :global(section[class*='rounded-3xl']), .page :global(form[class*='rounded-2xl']), .page :global(article[class*='rounded']) {
+  transition: border-color .28s ease, box-shadow .28s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .page :global(section[class*='rounded-3xl']):hover, .page :global(form[class*='rounded-2xl']):hover {
+    border-color: rgba(var(--area-rgb),.38);
+  }
+}
+.page :global(a):focus-visible, .page :global(button):focus-visible, .page :global(input):focus-visible {
+  outline: 2px solid rgb(var(--area-rgb)); outline-offset: 2px;
+}
+.page :global(button:not(:disabled)):active { transform: scale(.98); }
+
 /* Encabezado de área */
 .hero {
   position: relative; overflow: hidden; isolation: isolate;
@@ -94,5 +112,6 @@
 @media (forced-colors: active) { .card, .hero { border-color: CanvasText; } .fill { background: Highlight; } }
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::before, .page *::after { animation: none !important; transition-duration: .01ms !important; }
-  .card:hover, .cta:active:not(:disabled) { transform: none; }
+  .card:hover, .cta:active:not(:disabled), .page :global(button:not(:disabled)):active { transform: none; }
+  .enter { animation: none; }
 }

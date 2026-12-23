@@ -16,6 +16,7 @@ import { Navbar } from '@/components/Navbar';
 import { Container } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
+import styles from '@/components/dashboard/AreaPage.module.css';
 
 type Offering = {
   id: string;
@@ -250,7 +251,7 @@ export default function EducationAccessLifecyclePage() {
     return (
       <div className="min-h-screen bg-[#050505] text-white">
         <Navbar />
-        <main className="pb-20 pt-24">
+        <main data-area="learn" className={`${styles.page} pb-20 pt-24`}>
           <Container>
             <section className="rounded-3xl border border-white/10 bg-white/[.025] p-8">
               <ShieldCheck className="h-6 w-6 text-accent" aria-hidden="true" />
@@ -267,7 +268,7 @@ export default function EducationAccessLifecyclePage() {
   return (
     <div className="min-h-screen bg-[#050505] text-white">
       <Navbar />
-      <main className="pb-24 pt-24">
+      <main data-area="learn" className={`${styles.page} pb-24 pt-24`}>
         <Container>
           <section className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[.055] to-white/[.015] p-6 sm:p-8">
             <Link href="/dashboard/educacion/operaciones" className="inline-flex min-h-11 items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-accent"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Conciliación</Link>
