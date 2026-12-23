@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { isFinancingTerm, isValidFinancingAmount, type FinancingTerm } from './private-financing';
+import { classifyProductiveLoan, type RateCertification } from './pisao-compliance';
 import { renderPisaoMutuoContract, contractSha256, pendingContractFields, PISAO_MUTUO_CONTRACT_VERSION } from './pisao-mutuo-contract';
 
 export const PISAO_LOAN_STATUS_LABEL = {
@@ -33,11 +34,13 @@ export function parseLoanSelection(body: unknown): { amount: number; term: Finan
   return isValidFinancingAmount(amount) && isFinancingTerm(term) ? { amount, term } : null;
 }
 
-export function buildLoanContract(args: { fullName: string; email: string; amount: number; term: FinancingTerm; reference: string; acceptedAt: Date }) {
+export function buildLoanContract(args: { fullName: string; email: string; amount: number; term: FinancingTerm; reference: string; acceptedAt: Date; certification: RateCertification | null }) {
   if (pendingContractFields().length > 0) return null;
+  const classification = classifyProductiveLoan(args.amount, args.certification);
+  if (!classification) return null;
   const text = renderPisaoMutuoContract({
     fullName: args.fullName, email: args.email, amountCop: args.amount, termMonths: args.term,
-    acceptedAtIso: bogotaTimestamp(args.acceptedAt), reference: args.reference,
+    acceptedAtIso: bogotaTimestamp(args.acceptedAt), reference: args.reference, classification,
   });
   return text ? { version: PISAO_MUTUO_CONTRACT_VERSION, text, sha256: contractSha256(text) } : null;
 }

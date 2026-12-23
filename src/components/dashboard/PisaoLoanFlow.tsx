@@ -7,6 +7,7 @@ import { Check, FileSignature, Loader2, PartyPopper, QrCode, ShieldCheck, Wallet
 import { useLanguage } from '@/contexts/LanguageContext';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
 import { formatCOP, groupCopDigits, parseAmountDigits } from '@/lib/investment/interest-format';
+import { PISAO_AFFILIATION_DISCLOSURE, PISAO_RISK_WARNINGS_ES } from '@/lib/investment/pisao-compliance';
 import { isFinancingTerm, isValidFinancingAmount, projectPrivateFinancing } from '@/lib/investment/private-financing';
 
 type Loan = {
@@ -32,6 +33,14 @@ const ERRORS_EN: Record<string, string> = {
 const PROOF_MIME: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf' };
 const MAX_PROOF_BYTES = 8 * 1024 * 1024;
 const fmt = (v: string) => new Date(v).toLocaleString('es-CO');
+
+function ComplianceNotice() {
+  return <aside aria-label="Aviso de vinculación y riesgos" className="mt-4 rounded-2xl border border-amber-400/40 bg-amber-400/5 p-4 text-sm leading-6 text-white/85">
+    <p className="font-semibold text-amber-200">Antes de continuar, léelo con calma</p>
+    <p className="mt-1" data-testid="pisao-affiliation-disclosure">{PISAO_AFFILIATION_DISCLOSURE}</p>
+    <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-white/75">{PISAO_RISK_WARNINGS_ES.map(w => <li key={w}>{w}</li>)}</ul>
+  </aside>;
+}
 
 export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: number; initialTerm?: number }) {
   const { locale } = useLanguage();
@@ -142,6 +151,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
       <p className="flex items-center gap-2 font-outfit text-xl font-semibold text-[#e3b653]"><PartyPopper size={22} aria-hidden="true" /> ¡Felicitaciones, firmaste tu contrato!</p>
       <p className="mt-1 text-sm text-white/85">Diste el paso más importante. Ahora paga con el QR de PISÁO y sube tu comprobante: en cuanto PISÁO confirme el recibo, tu inversión empieza a trabajar para ti.</p>
     </div>}
+    {enabled && invited && !contract && <ComplianceNotice />}
     {enabled && invited && !contract && <div className="mt-5">
       <p className="text-sm font-semibold text-white/90">Paso 1 · Elige tu monto y plazo</p>
       <div className="mt-2 grid gap-3 sm:grid-cols-3">
@@ -165,6 +175,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
       </div>}
       <button type="button" disabled={busy || !selectionValid} onClick={() => void post(false)} className="mt-4 min-h-12 w-full rounded-xl bg-[#e3b653] px-5 text-base font-bold text-[#171207] transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#e3b653]/20 disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto">{busy ? 'Preparando tu contrato…' : 'Continuar al contrato'}</button>
     </div>}
+    {contract && <ComplianceNotice />}
     {contract && <div className="mutuo-rise mt-5">
       <p className="text-sm font-semibold">Paso 2 · Lee y firma tu contrato por {formatCOP(value)} a {term} meses</p>
       <p className="mt-1 text-xs text-white/65">Léelo completo: al llegar al final se habilita la firma.</p>
@@ -172,7 +183,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
       {!readAll && <p className="mt-2 text-xs text-[#e3b653]">Desplázate hasta el final del contrato para habilitar la firma.</p>}
       <label className={'mt-3 flex items-start gap-2 rounded-xl border p-3 text-sm transition-colors ' + (readAll ? 'border-[#e3b653]/50 bg-[#e3b653]/5' : 'border-white/10 opacity-60')}><input type="checkbox" checked={accepted} disabled={busy || !readAll}
         onChange={e => { setAccepted(e.target.checked); if (e.target.checked) void post(true); }} className="mt-1 h-5 w-5" />
-        <span><strong>Acepto y firmo electrónicamente este contrato.</strong> Al marcar esta casilla firmo con la fecha y hora de hoy, y paso a ver el QR de pago. Leí el contrato completo y sus riesgos.</span></label>
+        <span><strong>Acepto y firmo electrónicamente este contrato.</strong> Al marcar esta casilla firmo con la fecha y hora de hoy, y paso a ver el QR de pago. Leí el contrato completo, el aviso de vinculación entre PISÁO y CTG One y los riesgos.</span></label>
       <div className="mt-3 flex gap-3">
         <button type="button" disabled={busy} onClick={() => { setContract(null); setAccepted(false); }} className="min-h-11 rounded-xl border border-white/20 px-5 text-sm transition-colors hover:border-[#e3b653]">Volver</button>
       </div>
