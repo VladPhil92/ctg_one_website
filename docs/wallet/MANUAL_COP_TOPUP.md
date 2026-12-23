@@ -52,3 +52,7 @@ The admin queue at `/admin/depositos` works directly from `wallet_topup_claims`:
 - `reconciled` and `rejected` leave the active queue but remain in the database/audit history.
 
 For a real-money canary, confirm production migrations through 0083, Supabase/storage configuration, KYC, admin permissions, the QR scan destination, and successful CI before sending funds.
+
+## MFA on the two money-attesting steps
+
+Verifying a bank movement and reconciling a claim into Saldo CTG require an administrator whose session completed MFA (aal2), checked server-side by `authorizeWalletTopupMutation` through the same evaluator used for roles and crypto reconciliation. Rejecting a claim does not credit balance and does not require a fresh challenge. A session without MFA gets `403 MFA_REQUIRED` with a message that says whether to enroll or sign in again with the authenticator code.
