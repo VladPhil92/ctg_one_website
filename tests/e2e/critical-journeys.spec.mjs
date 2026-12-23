@@ -59,6 +59,8 @@ test.describe('Signed-in critical journeys (simulated session, isolated Supabase
     await page.getByLabel('Contraseña').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
+    // Wait for the authenticated shell so the session cookie is persisted.
+    await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible();
 
     const journeys = [
       { path: '/dashboard/invertir', heading: 'Invertir' },
