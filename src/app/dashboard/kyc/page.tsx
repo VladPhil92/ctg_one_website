@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
+import { KycUnlockGuide } from '@/components/dashboard/KycUnlockGuide';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLatestKycSubmission } from '@/hooks/useLatestKycSubmission';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
@@ -159,6 +160,8 @@ export default function KycUploadPage() {
           {submission.rejection_reason}
         </StatusNotice>
       )}
+
+      {showForm && <KycUnlockGuide />}
 
       {showForm && (
         <section className="accountPanel">
