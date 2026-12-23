@@ -53,7 +53,7 @@ assert.match(network, /styles\.ecosystemNodeReceive/, 'Outer nodes must visibly 
 assert.ok(/<nav\b/.test(network) || /role="navigation"/.test(network), 'Interactive ecosystem graphic must expose navigation semantics.');
 assert.match(network, /data-ecosystem-process-link=/, 'Each orbital node must expose a process-navigation contract.');
 
-assert.match(network, /href="\/images\/logo\/ctg-one-coin-icon\.png"/, 'Ecosystem core must use the approved compact CTG One mark.');
+assert.match(network, /href="\/images\/logo\/ctg-one-coin-icon-192\.webp"/, 'Ecosystem core must use the approved compact CTG One mark (optimized 192px derivative of the approved coin).');
 assert.match(brandLogo, /src="\/images\/logo\/ctg-one-coin-icon\.png"/, 'Brand lockup must use the María Mulata mark.');
 assert.match(brandLogo, />CTG <\//, 'Brand lockup must render CTG as text, not inside a banner image.');
 assert.match(brandLogo, />One<\//, 'Brand lockup must render One as text, not inside a banner image.');

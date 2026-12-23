@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useRef, ReactNode } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { m, useInView, useReducedMotion } from 'framer-motion';
+import { LazyMotionProvider } from './LazyMotionProvider';
 
 const CTG_EASE = [0.33, 1, 0.68, 1] as const;
 
@@ -40,16 +41,18 @@ export const FadeInSection: React.FC<FadeInSectionProps> = ({
   // add a subtle entrance only after IntersectionObserver confirms visibility.
   // No content is ever parked at opacity:0 waiting for a client-side callback.
   return (
-    <motion.div
-      ref={ref}
-      data-reveal
-      initial={false}
-      animate={!reduceMotion && isInView ? entry : { opacity: 1, x: 0, y: 0 }}
-      transition={reduceMotion ? { duration: 0 } : { duration, delay, ease: CTG_EASE }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <LazyMotionProvider>
+      <m.div
+        ref={ref}
+        data-reveal
+        initial={false}
+        animate={!reduceMotion && isInView ? entry : { opacity: 1, x: 0, y: 0 }}
+        transition={reduceMotion ? { duration: 0 } : { duration, delay, ease: CTG_EASE }}
+        className={className}
+      >
+        {children}
+      </m.div>
+    </LazyMotionProvider>
   );
 };
 
@@ -71,21 +74,23 @@ export const StaggeredContainer: React.FC<StaggeredContainerProps> = ({
   const reduceMotion = useReducedMotion();
 
   return (
-    <motion.div
-      ref={ref}
-      data-reveal
-      initial={false}
-      animate="visible"
-      variants={{
-        visible: {
-          opacity: 1,
-          transition: reduceMotion || !isInView ? { duration: 0 } : { delay, staggerChildren: staggerDelay },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <LazyMotionProvider>
+      <m.div
+        ref={ref}
+        data-reveal
+        initial={false}
+        animate="visible"
+        variants={{
+          visible: {
+            opacity: 1,
+            transition: reduceMotion || !isInView ? { duration: 0 } : { delay, staggerChildren: staggerDelay },
+          },
+        }}
+        className={className}
+      >
+        {children}
+      </m.div>
+    </LazyMotionProvider>
   );
 };
 
@@ -97,17 +102,19 @@ interface StaggeredItemProps {
 export const StaggeredItem: React.FC<StaggeredItemProps> = ({ children, className = '' }) => {
   const reduceMotion = useReducedMotion();
   return (
-    <motion.div
-      data-reveal
-      initial={false}
-      variants={{
-        visible: reduceMotion
-          ? { opacity: 1, y: 0 }
-          : { opacity: [0.9, 1], y: [8, 0], transition: { duration: 0.55, ease: CTG_EASE } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <LazyMotionProvider>
+      <m.div
+        data-reveal
+        initial={false}
+        variants={{
+          visible: reduceMotion
+            ? { opacity: 1, y: 0 }
+            : { opacity: [0.9, 1], y: [8, 0], transition: { duration: 0.55, ease: CTG_EASE } },
+        }}
+        className={className}
+      >
+        {children}
+      </m.div>
+    </LazyMotionProvider>
   );
 };
