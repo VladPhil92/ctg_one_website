@@ -11,11 +11,13 @@ import {
 import { mainnet } from 'viem/chains';
 import { bsc } from 'viem/chains';
 import type { WalletCryptoAsset } from '@/lib/wallet-crypto-topups';
+import { receivedCoversExpected, unitsToDecimalString } from '@/lib/wallet-crypto-amounts';
 
 export type CryptoValidationResult = {
   state: 'confirmed' | 'confirming' | 'manual_review' | 'rejected';
   confirmations: number;
-  receivedAmount: number | null;
+  // Exact decimal text; compared and stored without floating point.
+  receivedAmount: string | null;
   reason?: string;
   details: Record<string, unknown>;
 };
@@ -25,7 +27,8 @@ type ClaimInput = {
   network: string;
   destinationAddress: string;
   txHash: string;
-  expectedAmount: number;
+  // Exact decimal text of wallet_crypto_topup_claims.crypto_amount_expected.
+  expectedAmount: string;
 };
 
 const MIN_CONFIRMATIONS: Record<WalletCryptoAsset, number> = {
@@ -35,23 +38,6 @@ const MIN_CONFIRMATIONS: Record<WalletCryptoAsset, number> = {
   USDT: Number(process.env.WALLET_USDT_MIN_CONFIRMATIONS ?? 15),
   USDC: Number(process.env.WALLET_USDC_MIN_CONFIRMATIONS ?? 15),
 };
-
-function toDecimalString(value: bigint, decimals: number) {
-  const zero = BigInt(0);
-  const negative = value < zero;
-  const absolute = negative ? -value : value;
-  const divisor = BigInt(10) ** BigInt(decimals);
-  const whole = absolute / divisor;
-  const fraction = (absolute % divisor).toString().padStart(decimals, '0').replace(/0+$/, '');
-  return `${negative ? '-' : ''}${whole}${fraction ? `.${fraction}` : ''}`;
-}
-
-function amountAtLeast(received: number, expected: number) {
-  // Numerical comparison is acceptable here only after exact integer on-chain
-  // units have been converted for the UI/RPC boundary. A 1e-9 relative epsilon
-  // absorbs JS decimal serialization, never a payment shortfall.
-  return received + Math.max(expected * 1e-9, 1e-12) >= expected;
-}
 
 async function validateBitcoin(input: ClaimInput): Promise<CryptoValidationResult> {
   const txId = input.txHash.trim().toLowerCase();
@@ -74,18 +60,21 @@ async function validateBitcoin(input: ClaimInput): Promise<CryptoValidationResul
     status?: { confirmed?: boolean; block_height?: number };
   };
   const tip = Number(await tipResponse.text());
-  const sats = (tx.vout ?? [])
-    .filter((output) => output.scriptpubkey_address === input.destinationAddress)
-    .reduce((sum, output) => sum + Number(output.value ?? 0), 0);
-  const received = sats / 100_000_000;
+  let sats = BigInt(0);
+  for (const output of tx.vout ?? []) {
+    if (output.scriptpubkey_address !== input.destinationAddress) continue;
+    if (!Number.isSafeInteger(output.value) || (output.value as number) < 0) throw new Error('BTC_VALIDATOR_INVALID_OUTPUT');
+    sats += BigInt(output.value as number);
+  }
+  const received = unitsToDecimalString(sats, 8);
   const confirmations = tx.status?.confirmed && Number.isInteger(tx.status.block_height) && Number.isInteger(tip)
     ? Math.max(0, tip - Number(tx.status!.block_height) + 1)
     : 0;
 
-  if (sats <= 0) {
-    return { state: 'rejected', confirmations, receivedAmount: 0, reason: 'destination address not found in BTC outputs', details: { provider: base } };
+  if (sats <= BigInt(0)) {
+    return { state: 'rejected', confirmations, receivedAmount: '0', reason: 'destination address not found in BTC outputs', details: { provider: base } };
   }
-  if (!amountAtLeast(received, input.expectedAmount)) {
+  if (!receivedCoversExpected(sats, 8, input.expectedAmount)) {
     return { state: 'manual_review', confirmations, receivedAmount: received, reason: 'received BTC amount is below quoted amount', details: { provider: base } };
   }
   if (confirmations < MIN_CONFIRMATIONS.BTC) {
@@ -158,14 +147,15 @@ async function validateEvm(input: ClaimInput): Promise<CryptoValidationResult> {
   const one = BigInt(1);
   const zero = BigInt(0);
   const confirmations = Number(currentBlock >= receipt.blockNumber ? currentBlock - receipt.blockNumber + one : zero);
-  let received = 0;
+  let receivedUnits = BigInt(0);
+  let receivedScale = 18;
 
   if (input.asset === 'ETH' || input.asset === 'BNB') {
     const tx = await client.getTransaction({ hash });
     if (!tx.to || tx.to.toLowerCase() !== input.destinationAddress.toLowerCase()) {
-      return { state: 'rejected', confirmations, receivedAmount: 0, reason: 'transaction recipient does not match configured destination', details: { blockNumber: receipt.blockNumber.toString() } };
+      return { state: 'rejected', confirmations, receivedAmount: '0', reason: 'transaction recipient does not match configured destination', details: { blockNumber: receipt.blockNumber.toString() } };
     }
-    received = Number(toDecimalString(tx.value, 18));
+    receivedUnits = tx.value;
   } else {
     const contract = config.tokenContract as Address;
     const decimals = await client.readContract({ address: contract, abi: erc20Abi, functionName: 'decimals' });
@@ -178,13 +168,18 @@ async function validateEvm(input: ClaimInput): Promise<CryptoValidationResult> {
         units += args.value;
       }
     }
-    received = Number(toDecimalString(units, Number(decimals)));
-    if (received <= 0) {
-      return { state: 'rejected', confirmations, receivedAmount: 0, reason: 'configured token transfer to destination was not found', details: { tokenContract: contract, blockNumber: receipt.blockNumber.toString() } };
+    receivedUnits = units;
+    receivedScale = Number(decimals);
+    if (!Number.isInteger(receivedScale) || receivedScale < 0 || receivedScale > 18) {
+      return { state: 'manual_review', confirmations, receivedAmount: null, reason: 'token decimals are not supported for automated validation', details: { tokenContract: contract } };
+    }
+    if (receivedUnits <= BigInt(0)) {
+      return { state: 'rejected', confirmations, receivedAmount: '0', reason: 'configured token transfer to destination was not found', details: { tokenContract: contract, blockNumber: receipt.blockNumber.toString() } };
     }
   }
 
-  if (!amountAtLeast(received, input.expectedAmount)) {
+  const received = unitsToDecimalString(receivedUnits, receivedScale);
+  if (!receivedCoversExpected(receivedUnits, receivedScale, input.expectedAmount)) {
     return { state: 'manual_review', confirmations, receivedAmount: received, reason: 'received crypto amount is below quoted amount', details: { blockNumber: receipt.blockNumber.toString() } };
   }
   if (confirmations < config.requiredConfirmations) {

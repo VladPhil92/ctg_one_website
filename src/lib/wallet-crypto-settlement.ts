@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createAdminClient } from '@/lib/supabase/server';
+import { numericColumnToText } from '@/lib/wallet-crypto-amounts';
 import { validateWalletCryptoTopup } from '@/lib/wallet-crypto-onchain';
 import { type WalletCryptoAsset } from '@/lib/wallet-crypto-topups';
 
@@ -23,15 +24,18 @@ export async function validateAndPersistWalletCryptoTopup(
       network: claim.network,
       destinationAddress: claim.destination_address,
       txHash: claim.tx_hash,
-      expectedAmount: Number(claim.crypto_amount_expected),
+      expectedAmount: numericColumnToText(claim.crypto_amount_expected),
     });
   } catch (validationError) {
+    const reason = validationError instanceof Error ? validationError.message : 'CHAIN_VALIDATION_UNAVAILABLE';
+    // An amount that cannot be represented exactly will never validate by retrying: hand it to the operator.
+    const amountProblem = /^CRYPTO_(EXPECTED_)?AMOUNT_/.test(reason);
     validation = {
-      state: 'confirming' as const,
+      state: amountProblem ? 'manual_review' as const : 'confirming' as const,
       confirmations: 0,
       receivedAmount: null,
-      reason: validationError instanceof Error ? validationError.message : 'CHAIN_VALIDATION_UNAVAILABLE',
-      details: { validatorUnavailable: true, retryable: true },
+      reason,
+      details: amountProblem ? { amountUnrepresentable: true } : { validatorUnavailable: true, retryable: true },
     };
   }
 
