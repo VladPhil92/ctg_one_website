@@ -17,8 +17,9 @@ type Quote = {
   autoSettlementEligible: boolean;
   amountCop: number;
   amountUsd: number;
-  cryptoAmount: number;
-  priceCop: number;
+  // Exact decimal text: this is the amount the user must send.
+  cryptoAmount: string;
+  priceCop: string;
   priceUsd: number;
   displayCurrency: 'COP' | 'USD';
   marketFetchedAt: string;

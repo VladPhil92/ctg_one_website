@@ -2,6 +2,13 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { consumeAuthenticatedRateLimit } from '@/lib/security/api-rate-limit';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
+import {
+  copToCents,
+  cryptoUnitsForCop,
+  normalizePrice,
+  unitsToDecimalString,
+  usdCentsForUnits,
+} from '@/lib/wallet-crypto-amounts';
 import { getWalletCryptoMarketQuote } from '@/lib/wallet-crypto-market';
 import {
   WALLET_CRYPTO_QUOTE_TTL_SECONDS,
@@ -25,10 +32,6 @@ type QuoteAllocation = {
   settlementBinding?: SettlementBinding;
   depositAddressId?: string | null;
 };
-
-function roundCryptoAmount(value: number, decimals: number) {
-  return Number(value.toFixed(decimals));
-}
 
 export async function POST(request: NextRequest) {
   if (!isSupabaseConfigured || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -59,26 +62,37 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json().catch(() => null) as {
     asset?: string;
-    amountCop?: number;
+    amountCop?: number | string;
     displayCurrency?: string;
   } | null;
   const asset = body?.asset?.trim().toUpperCase() ?? '';
   const destination = getWalletCryptoDestination(asset);
   if (!destination) return NextResponse.json({ error: 'crypto asset is not configured' }, { status: 400 });
 
-  const amountCents = Math.round(Number(body?.amountCop) * 100);
-  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
+  // COP arrives as a JSON number or string; it becomes integer cents without floating-point rounding.
+  let amountCents: bigint;
+  try {
+    amountCents = copToCents(body?.amountCop as number | string);
+  } catch {
+    return NextResponse.json({ error: 'invalid COP amount' }, { status: 400 });
+  }
+  if (amountCents <= BigInt(0) || amountCents > BigInt(Number.MAX_SAFE_INTEGER)) {
     return NextResponse.json({ error: 'invalid COP amount' }, { status: 400 });
   }
   const displayCurrency = body?.displayCurrency === 'USD' ? 'USD' : 'COP';
 
   try {
     const market = await getWalletCryptoMarketQuote(destination.asset);
-    const amountCop = amountCents / 100;
-    const cryptoAmount = roundCryptoAmount(amountCop / market.priceCop, DECIMALS[destination.asset]);
-    if (!Number.isFinite(cryptoAmount) || cryptoAmount <= 0) {
+    // Exact integer math; the stored price is the one the amount was computed from.
+    const priceCop = normalizePrice(market.priceCop);
+    const priceUsd = normalizePrice(market.priceUsd);
+    const decimals = DECIMALS[destination.asset];
+    const cryptoUnits = cryptoUnitsForCop(amountCents, priceCop.scaled, decimals);
+    if (cryptoUnits <= BigInt(0)) {
       return NextResponse.json({ error: 'calculated crypto amount is invalid' }, { status: 422 });
     }
+    const cryptoAmountText = unitsToDecimalString(cryptoUnits, decimals);
+    const amountCop = Number(amountCents) / 100;
 
     const expiresAt = new Date(Date.now() + WALLET_CRYPTO_QUOTE_TTL_SECONDS * 1_000);
     const admin = createAdminClient();
@@ -87,10 +101,10 @@ export async function POST(request: NextRequest) {
       p_asset: destination.asset,
       p_network: destination.network,
       p_shared_destination_address: destination.address,
-      p_amount_cents: amountCents,
-      p_price_cop: market.priceCop,
-      p_price_usd: market.priceUsd,
-      p_crypto_amount: cryptoAmount,
+      p_amount_cents: Number(amountCents),
+      p_price_cop: priceCop.text,
+      p_price_usd: priceUsd.text,
+      p_crypto_amount: cryptoAmountText,
       p_display_currency: displayCurrency,
       p_market_provider: market.provider,
       p_market_fetched_at: market.fetchedAt,
@@ -103,7 +117,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'crypto quote allocation is incomplete' }, { status: 500 });
     }
 
-    const amountUsd = cryptoAmount * market.priceUsd;
+    const amountUsd = Number(usdCentsForUnits(cryptoUnits, priceUsd.scaled, decimals)) / 100;
     return NextResponse.json({
       quoteId: allocation.quoteId,
       asset: destination.asset,
@@ -112,10 +126,10 @@ export async function POST(request: NextRequest) {
       settlementBinding: allocation.settlementBinding,
       autoSettlementEligible: allocation.settlementBinding === 'claimant-specific-address',
       amountCop,
-      amountUsd: Number(amountUsd.toFixed(2)),
-      cryptoAmount,
-      priceCop: market.priceCop,
-      priceUsd: market.priceUsd,
+      amountUsd,
+      cryptoAmount: cryptoAmountText,
+      priceCop: priceCop.text,
+      priceUsd: priceUsd.text,
       displayCurrency,
       marketProvider: market.provider,
       marketFetchedAt: market.fetchedAt,
@@ -123,6 +137,8 @@ export async function POST(request: NextRequest) {
     }, { headers: { 'X-RateLimit-Remaining': String(rateLimit.remaining) } });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'CRYPTO_MARKET_UNAVAILABLE';
+    // A provider price we cannot represent exactly is a market-data failure, not a user error.
+    if (/^CRYPTO_(AMOUNT|PRICE)_/.test(message)) return NextResponse.json({ error: 'CRYPTO_MARKET_PRICE_INVALID' }, { status: 503 });
     return NextResponse.json({ error: message }, { status: 503 });
   }
 }
