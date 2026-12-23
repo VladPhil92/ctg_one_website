@@ -23,6 +23,7 @@ import { DashboardQuickActions } from './DashboardQuickActions';
 import { DashboardMobileMenu } from './DashboardMobileMenu';
 import { DashboardNotificationInbox } from './DashboardNotificationInbox';
 import { StatusNoticesPanel } from './StatusNoticesPanel';
+import { ActivityBell } from './ActivityBell';
 import { DashboardTopupPreview } from './DashboardTopupPreview';
 import { DashboardInterestPreview } from './DashboardInterestPreview';
 import { DashboardAttentionPanel } from './DashboardAttentionPanel';
@@ -146,7 +147,10 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             <BrandLogo compact />
           </div>
           <span className="hidden text-sm text-white/55 lg:block">Mi espacio</span>
-          <Link href="/dashboard/seguridad/mfa" className="flex min-h-11 items-center gap-2 text-sm text-white/75"><UserRound size={18} /> {firstName}</Link>
+          <div className="flex items-center gap-1">
+            {userId && <ActivityBell key={`bell-${userId}`} userId={userId} />}
+            <Link href="/dashboard/seguridad/mfa" className="flex min-h-11 items-center gap-2 text-sm text-white/75"><UserRound size={18} /> {firstName}</Link>
+          </div>
         </header>
         {menuOpen && <DashboardMobileMenu onClose={closeMenu} trigger={menuTrigger}>{links}</DashboardMobileMenu>}
         <main data-dash-main id="dashboard-main" tabIndex={-1} className={`mx-auto max-w-[1200px] px-4 py-7 sm:px-8 sm:py-10 ${preferences.density === "compact" ? "space-y-4" : "space-y-8"}`}>

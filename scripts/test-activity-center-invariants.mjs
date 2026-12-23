@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { readFile, access } from 'node:fs/promises';
+import ts from 'typescript';
+
+const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+// --- Lógica pura (se transpila quitando imports y con stubs de los textos compartidos) ---
+const source = (await read('src/lib/account/activity-center.ts')).replace(/^import .*$/gm, '');
+const stubs = `const notificationCopy = { 'investment.payment.reconciled': { title: 'Pago conciliado', detail: 'd1' }, 'investment.payout.confirmed': { title: 'Retiro confirmado', detail: 'd2' } };
+const topupStateCopy = s => ({ label: s === 'reconciled' ? 'Acreditada' : 'En verificación', detail: 'x' });\n`;
+const js = ts.transpile(stubs + source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+const lib = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
+
+assert.equal(lib.formatActivityAmount(123456789, 'COP'), 'COP 1.234.567', 'sin coma flotante, descarta fracciones');
+assert.equal(lib.formatActivityAmount(99, 'COP'), 'COP 0');
+
+const ev = (id, at, extra = {}) => ({ id, area: 'money', tone: 'info', title: id, detail: '', at, href: '/dashboard/wallet', ...extra });
+const merged = lib.mergeActivity([[ev('a', '2026-12-01T10:00:00Z'), ev('b', '2026-12-03T10:00:00Z')], [ev('a', '2026-12-09T10:00:00Z'), ev('bad', 'nope')]]);
+assert.deepEqual(merged.map(e => e.id), ['b', 'a'], 'dedupe por id, descarta fechas inválidas, más reciente primero');
+assert.equal(merged.find(e => e.id === 'a').at, '2026-12-01T10:00:00Z', 'gana la primera fuente');
+assert.equal(lib.mergeActivity([[ev('old', '2026-01-01T00:00:00Z'), ev('p', '2025-01-01T00:00:00Z', { pending: true })]])[0].id, 'p', 'los pendientes van primero');
+assert.equal(lib.mergeActivity([Array.from({ length: 80 }, (_, i) => ev('e' + i, new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString()))]).length, lib.ACTIVITY_LIMIT);
+
+assert.equal(lib.countUnseenActivity([ev('a', '2026-12-01T10:00:00Z'), ev('b', '2026-12-03T10:00:00Z')], null), 2);
+assert.equal(lib.countUnseenActivity([ev('a', '2026-12-01T10:00:00Z'), ev('b', '2026-12-03T10:00:00Z')], '2026-12-02T00:00:00Z'), 1);
+assert.equal(lib.countUnseenActivity([ev('p', '2020-01-01T00:00:00Z', { pending: true })], '2030-01-01T00:00:00Z'), 1, 'lo pendiente no se apaga con "visto"');
+assert.equal(lib.countUnseenActivity([ev('a', '2026-12-01T10:00:00Z')], 'basura'), 1);
+
+// Agrupación por día de Bogotá: 2026-12-02T03:00Z sigue siendo 1 de diciembre allá (UTC-5).
+const groups = lib.groupActivityByDay([ev('x', '2026-12-02T03:00:00Z'), ev('y', '2026-12-02T01:00:00Z'), ev('z', '2026-12-01T10:00:00Z')]);
+assert.equal(groups.length, 1);
+assert.equal(groups[0].day, '2026-12-01');
+
+assert.deepEqual(lib.eventsFromDocumentReminder({ needsDocument: false }, '2026-12-23T00:00:00Z'), []);
+assert.equal(lib.eventsFromDocumentReminder({ needsDocument: true, closureGraceEndsAt: '2026-12-30T12:00:00Z' }, '2026-12-23T00:00:00Z')[0].pending, true);
+assert.equal(lib.eventsFromDocumentReminder({ needsDocument: true }, '2026-12-23T00:00:00Z').length, 0, 'sin recordatorio ni cierre no hay aviso');
+
+const topups = lib.eventsFromTopups([{ id: 't1', rail: 'bank_transfer', amountCents: 5000000, reference: 'r', state: 'reconciled', rejectionReason: null, createdAt: '2026-12-01T00:00:00Z', resolvedAt: '2026-12-02T00:00:00Z' }]);
+assert.equal(topups[0].at, '2026-12-02T00:00:00Z');
+assert.match(topups[0].detail, /COP 50\.000/);
+
+const ok = { ownerId: 'u1', asOf: '2026-12-23T00:00:00Z', partial: false, events: [ev('a', '2026-12-01T10:00:00Z')] };
+assert.equal(lib.isActivityFeed(ok, 'u1'), true);
+assert.equal(lib.isActivityFeed(ok, 'u2'), false, 'otro dueño se rechaza');
+assert.equal(lib.isActivityFeed({ ...ok, events: [ev('a', '2026-12-01T10:00:00Z', { href: '//evil.example' })] }, 'u1'), false, 'sin redirecciones abiertas');
+assert.equal(lib.isActivityFeed({ ...ok, events: [ev('a', '2026-12-01T10:00:00Z', { area: 'x' })] }, 'u1'), false);
+
+// --- Fronteras del servidor y de la interfaz ---
+const route = await read('src/app/api/dashboard/activity-center/route.ts');
+assert.match(route, /createAuthenticatedRequestContext/);
+assert.match(route, /transport !== 'cookie'/, 'solo sesión por cookie');
+assert.doesNotMatch(route, /\.(insert|update|upsert|delete)\(|export async function (POST|PATCH|PUT|DELETE)/, 'solo lectura');
+assert.doesNotMatch(route, /createAdminClient/, 'el servicio con rol de servicio vive en el lector acotado al usuario');
+assert.match(route, /\.eq\('user_id', user\.id\)/);
+const notices = await read('src/lib/investment/status-notices-server.ts');
+assert.equal((notices.match(/\.eq\('user_id', userId\)/g) ?? []).length, 3, 'cada consulta con rol de servicio se limita al usuario');
+assert.match(await read('src/app/api/dashboard/status-notices/route.ts'), /readStatusNotices/);
+
+const css = await read('src/components/dashboard/ActivityCenter.module.css');
+assert.match(css, /prefers-reduced-motion: no-preference/, 'animaciones solo con movimiento permitido');
+assert.match(css, /forced-colors: active/);
+assert.doesNotMatch(css, /animation:[^;]*infinite/, 'sin animaciones infinitas');
+const bell = await read('src/components/dashboard/ActivityBell.tsx');
+for (const needle of [/aria-expanded/, /aria-controls/, /role="dialog"/, /Escape/, /aria-label=\{label\}/, /aria-live="polite"/]) assert.match(bell, needle);
+assert.match(await read('src/components/dashboard/InvestorDashboard.tsx'), /<ActivityBell /);
+for (const f of ['src/app/dashboard/actividad/page.tsx', 'src/app/dashboard/actividad/loading.tsx']) await access(new URL('../' + f, import.meta.url));
+assert.match(await read('src/app/dashboard/actividad/page.tsx'), /redirect\('\/iniciar-sesion\?next=\/dashboard\/actividad'\)/);
+
+console.log('Activity center invariants: PASS');

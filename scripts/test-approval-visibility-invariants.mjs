@@ -41,7 +41,9 @@ assert.equal(metrics.formatDuration(null), 'Sin datos aún');
 
 // Boundaries: server-side scoping and SUPER_ADMIN gate; no migration needed.
 const userApi = read('src/app/api/dashboard/status-notices/route.ts');
-assert.ok(userApi.includes(".eq('user_id', auth.user.id)") && userApi.includes("auth.transport !== 'cookie'"), 'notices scoped to authenticated owner');
+const noticesReader = read('src/lib/investment/status-notices-server.ts');
+assert.ok(userApi.includes('readStatusNotices(auth.user.id)') && userApi.includes("auth.transport !== 'cookie'"), 'notices read for authenticated owner only');
+assert.equal((noticesReader.match(/\.eq\('user_id', userId\)/g) ?? []).length, 3, 'every service-role notices query is scoped to the owner');
 assert.ok(!/POST|PATCH|DELETE|rpc\(/.test(userApi), 'notices endpoint is read-only');
 assert.ok(read('src/app/api/admin/investment/funnel/route.ts').includes('requireSuperAdmin()'), 'funnel is SUPER_ADMIN only');
 assert.ok(read('src/app/admin/page.tsx').includes('<InvestmentFunnelPanel />'), 'funnel visible in superadmin home');
