@@ -57,6 +57,7 @@ export default function RewardsDashboardPage() {
 
   return (
     <AccountSurface
+      area="rewards"
       code="RWD-11"
       eyebrow="CTG Rewards · Foundation v1"
       title="Rewards"
@@ -94,23 +95,23 @@ export default function RewardsDashboardPage() {
 
         {summary.state !== 'error' ? (
           <div className="grid gap-3 sm:grid-cols-3">
-            <article className="rounded-2xl border border-white/[.08] bg-white/[.025] p-5">
+            <article className="rounded-2xl border border-[rgba(var(--area-rgb),.18)] bg-[linear-gradient(145deg,rgba(var(--area-rgb),.07),rgba(255,255,255,.015))] p-5 transition-colors hover:border-[rgba(var(--area-rgb),.4)]">
               <p className="accountMicro">Saldo registrado</p>
               <strong className="mt-3 block font-outfit text-3xl font-semibold text-white">
                 {summary.state === 'loading' ? '—' : `${formatPoints(summary.account?.pointsBalance ?? 0)} pts`}
               </strong>
               <p className="mt-2 text-[11px] leading-5 text-white/40">Puntos de fidelización no monetarios.</p>
             </article>
-            <article className="rounded-2xl border border-white/[.08] bg-white/[.025] p-5">
+            <article className="rounded-2xl border border-[rgba(var(--area-rgb),.18)] bg-[linear-gradient(145deg,rgba(var(--area-rgb),.07),rgba(255,255,255,.015))] p-5 transition-colors hover:border-[rgba(var(--area-rgb),.4)]">
               <p className="accountMicro">Histórico positivo</p>
               <strong className="mt-3 block font-outfit text-3xl font-semibold text-white">
                 {summary.state === 'loading' ? '—' : `${formatPoints(summary.account?.lifetimeEarned ?? 0)} pts`}
               </strong>
               <p className="mt-2 text-[11px] leading-5 text-white/40">Solo refleja entradas registradas en el ledger.</p>
             </article>
-            <article className="rounded-2xl border border-white/[.08] bg-white/[.025] p-5">
+            <article className="rounded-2xl border border-[rgba(var(--area-rgb),.18)] bg-[linear-gradient(145deg,rgba(var(--area-rgb),.07),rgba(255,255,255,.015))] p-5 transition-colors hover:border-[rgba(var(--area-rgb),.4)]">
               <p className="accountMicro">Programa comercial</p>
-              <strong className="mt-3 block font-outfit text-xl font-semibold text-[#e3b653]">No activo</strong>
+              <strong className="mt-3 block font-outfit text-xl font-semibold text-[rgb(var(--area-rgb))]">No activo</strong>
               <p className="mt-2 text-[11px] leading-5 text-white/40">Acumulación y redención permanecen deshabilitadas.</p>
             </article>
           </div>
@@ -187,7 +188,7 @@ export default function RewardsDashboardPage() {
         ) : null}
 
         <div className="mt-5 border-t border-white/[.06] pt-4 text-[11px] text-white/40">
-          <Link href="/rewards" className="text-[#e3b653] hover:underline">Ver estado público y alcance de CTG Rewards</Link>
+          <Link href="/rewards" className="text-[rgb(var(--area-rgb))] hover:underline">Ver estado público y alcance de CTG Rewards</Link>
         </div>
       </section>
     </AccountSurface>

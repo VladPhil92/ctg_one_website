@@ -73,7 +73,7 @@ export default function TransparencyPage() {
   if (isLoading || !isAuthenticated) return null;
 
   return (
-    <AccountSurface code="ACC-14" eyebrow="CTG One · Transparencia" title="Transparencia de proyectos"
+    <AccountSurface area="invest" code="ACC-14" eyebrow="CTG One · Transparencia" title="Transparencia de proyectos"
       description="Mira los avances de los proyectos, el impacto que se está logrando y cuéntanos qué piensas. Tu voz ayuda a mejorar."
       icon={<Eye size={21} aria-hidden="true" />}>
       <section className="accountPanel">
