@@ -332,7 +332,7 @@ test.describe('Dashboard D-01E authenticated validation', () => {
       capabilities: { copBalanceRead: true, walletIdentityRead: true, activityRead: true, journalPosting: true, moneyMovement: false, blockchainBalances: false, investmentPositions: false },
     } }));
     await page.goto('/dashboard/wallet');
-    await expect(page.getByText(/98[.\s]765/)).toBeVisible();
+    await expect(page.getByText(/98[.\s]765/).first()).toBeVisible();
     await expect(page.getByText(/USDC/)).toBeVisible();
     await expect(page.getByText(/USDT/)).toBeVisible();
     foreignWallet = true;
@@ -341,6 +341,6 @@ test.describe('Dashboard D-01E authenticated validation', () => {
     await expect(page.getByText(/98[.\s]765/)).toHaveCount(0);
     foreignWallet = false;
     await page.getByRole('button', { name: 'Sincronizar' }).click();
-    await expect(page.getByText(/98[.\s]765/)).toBeVisible();
+    await expect(page.getByText(/98[.\s]765/).first()).toBeVisible();
   });
 });
