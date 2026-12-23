@@ -15,6 +15,7 @@ create table public.pisao_loan_invitations (
 
 create table public.pisao_rate_certifications (
   seq bigint generated always as identity primary key,
+  id uuid not null unique default gen_random_uuid(),
   valid_from date not null,
   valid_to date not null,
   resolution text not null check (length(btrim(resolution)) between 3 and 120),
@@ -71,7 +72,7 @@ create function public.record_pisao_rate_certification_server(
   p_actor_user_id uuid, p_valid_from date, p_valid_to date, p_resolution text, p_smmlv_cop bigint,
   p_ceiling_up_to_6_bp integer, p_ceiling_up_to_25_bp integer, p_ceiling_up_to_120_bp integer, p_reason text
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare v_seq bigint;
+declare v_seq bigint; v_id uuid;
 begin
   perform public._pisao_assert_super_admin(p_actor_user_id);
   if length(btrim(coalesce(p_reason, ''))) not between 10 and 500 then raise exception 'PISAO_SETTINGS_REASON_REQUIRED'; end if;
@@ -79,9 +80,9 @@ begin
     ceiling_up_to_6_bp, ceiling_up_to_25_bp, ceiling_up_to_120_bp, reason, recorded_by)
   values (p_valid_from, p_valid_to, btrim(p_resolution), p_smmlv_cop,
     p_ceiling_up_to_6_bp, p_ceiling_up_to_25_bp, p_ceiling_up_to_120_bp, btrim(p_reason), p_actor_user_id)
-  returning seq into v_seq;
+  returning seq, id into v_seq, v_id;
   insert into public.admin_audit_log(admin_id, action, target_table, target_id, details)
-  values (p_actor_user_id, 'record_pisao_rate_certification', 'pisao_rate_certifications', null,
+  values (p_actor_user_id, 'record_pisao_rate_certification', 'pisao_rate_certifications', v_id,
           jsonb_build_object('seq', v_seq, 'valid_from', p_valid_from, 'valid_to', p_valid_to, 'resolution', btrim(p_resolution),
                              'ceilings_bp', jsonb_build_array(p_ceiling_up_to_6_bp, p_ceiling_up_to_25_bp, p_ceiling_up_to_120_bp)));
   return jsonb_build_object('seq', v_seq);
