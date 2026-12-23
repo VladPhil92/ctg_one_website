@@ -11,9 +11,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useDashboardPreferences } from '@/contexts/DashboardPreferencesContext';
 import { useAuth } from '@/contexts/AuthContext';
 import type { DashboardAdminEntry } from '@/lib/auth/dashboard-access';
-import { DashboardFinancialActivity } from './DashboardFinancialActivity';
 import { DashboardFinancialSync } from './DashboardFinancialSync';
-import { DashboardSecurityOverview } from './DashboardSecurityOverview';
+import { DashboardSectionPlaceholder } from './DashboardSkeleton';
 import { DASHBOARD_HERO_IMAGE } from '@/data/dashboardHeroImage';
 import { useDashboardFinancial } from '@/hooks/useDashboardFinancial';
 import { useEducationActivationSummary } from '@/hooks/useEducationActivationSummary';
@@ -34,6 +33,14 @@ import visual from './DashboardVisual.module.css';
 
 const InvestmentRoutes = dynamic(() => import('./InvestmentRoutes').then(module => module.InvestmentRoutes), {
   loading: () => <section aria-label="Oportunidades de inversión"><Link href="/dashboard/invertir" prefetch={false}>Explorar oportunidades de inversión</Link></section>,
+});
+
+// Below-the-fold panels load after the first paint; placeholders reserve height to avoid layout shift.
+const DashboardFinancialActivity = dynamic(() => import('./DashboardFinancialActivity').then(module => module.DashboardFinancialActivity), {
+  loading: () => <DashboardSectionPlaceholder label="Cargando actividad reciente" minHeight={220} />,
+});
+const DashboardSecurityOverview = dynamic(() => import('./DashboardSecurityOverview').then(module => module.DashboardSecurityOverview), {
+  loading: () => <DashboardSectionPlaceholder label="Cargando seguridad de la cuenta" minHeight={140} />,
 });
 
 const navigation = [
@@ -110,7 +117,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const links = (
     <>
       {navigation.map(({ href, label, hint, area, icon: Icon }) => (
-        <Link data-dash-nav data-area={area} key={href} href={href} prefetch={false} onClick={() => setMenuOpen(false)}
+        <Link data-dash-nav data-area={area} key={href} href={href} onClick={() => setMenuOpen(false)}
           aria-current={href === '/dashboard' ? 'page' : undefined}
           className={`flex min-h-[52px] items-center gap-3 rounded-xl px-3 text-sm font-medium ${href === '/dashboard' ? 'text-[#f0c668]' : 'text-white/75 hover:text-white'}`}>
           <span data-dash-nav-icon className="grid h-9 w-9 flex-none place-items-center rounded-lg"><Icon size={19} aria-hidden="true" /></span>
@@ -190,7 +197,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
         </main>
       </div>
       <nav aria-label="Navegación móvil" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/10 bg-[#101315] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {navigation.map(({ href, label, area, icon: Icon }) => <Link data-dash-tab data-area={area} key={href} href={href} prefetch={false} aria-current={href === '/dashboard' ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${href === '/dashboard' ? 'text-[#e3b653]' : 'text-white/65'}`}>
+        {navigation.map(({ href, label, area, icon: Icon }) => <Link data-dash-tab data-area={area} key={href} href={href} aria-current={href === '/dashboard' ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${href === '/dashboard' ? 'text-[#e3b653]' : 'text-white/65'}`}>
           <Icon size={20} aria-hidden="true" />{label === 'Mi portafolio' ? 'Portafolio' : label === 'Mi dinero' ? 'Dinero' : label === 'Mi cuenta' ? 'Cuenta' : label}
         </Link>)}
       </nav>
