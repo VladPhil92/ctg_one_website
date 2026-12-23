@@ -18,6 +18,8 @@ import { useDashboardFinancial } from '@/hooks/useDashboardFinancial';
 import { useEducationActivationSummary } from '@/hooks/useEducationActivationSummary';
 import { buildAccountActivationPlan } from '@/lib/account/activation';
 import { AccountNextAction } from './AccountNextAction';
+import { AccountGuide } from './AccountGuide';
+import { buildAccountGuide } from '@/lib/account/account-guide';
 import { DashboardShortcuts } from './DashboardShortcuts';
 import { DashboardQuickActions } from './DashboardQuickActions';
 import { DashboardMobileMenu } from './DashboardMobileMenu';
@@ -99,6 +101,14 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
     education,
   });
 
+  const accountGuide = buildAccountGuide({
+    hasCompleteProfile: Boolean(profile?.full_name?.trim() && profile?.email),
+    kycStatus: profile?.kyc_status ?? 'not_submitted',
+    walletState, walletReady: Boolean(wallet),
+    transactionState, transactionCount: activity.filter(item => item.category === 'wallet').length,
+    investmentState, investmentCount: (investment?.allocationCount ?? 0) + (financing?.positions.length ?? 0),
+  });
+
   const attention = buildDashboardAttention({
     kyc: profile?.kyc_status ?? null, education,
     financialState: [walletState, investmentState, transactionState].includes('error') ? 'error' : financialStatus,
@@ -164,6 +174,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           {contextsLoading
             ? <p role="status" className="text-sm text-white/65">Sincronizando el estado de tu cuenta…</p>
             : <AccountNextAction plan={activation} dataIncomplete={hasError} onRetry={() => void retry()} retrying={retrying} />}
+          {!contextsLoading && <AccountGuide guide={accountGuide} />}
           {hasError && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/30 p-4 text-sm text-amber-200">
             <AlertTriangle size={18} /> No pudimos cargar todos los datos de tu cuenta.
             <button type="button" onClick={() => void retry()} disabled={retrying} className="inline-flex items-center gap-2 font-semibold"><RefreshCw size={15} /> {retrying ? 'Reintentando…' : 'Reintentar'}</button>
