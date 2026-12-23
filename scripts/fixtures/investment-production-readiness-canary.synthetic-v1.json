@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0192",
-  "expectedMigrationName": "wallet_crypto_topup_ledger_reconciliation",
-  "expectedMigrationCount": 191,
+  "expectedMigration": "0193",
+  "expectedMigrationName": "activity_center_read_state",
+  "expectedMigrationCount": 192,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

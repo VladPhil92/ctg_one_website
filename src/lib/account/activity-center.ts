@@ -92,6 +92,21 @@ export function countUnseenActivity(events: readonly ActivityEvent[], seenAtIso:
   return events.filter(e => e.pending || Date.parse(e.at) > floor).length;
 }
 
+/** ISO válido y normalizado, o null. */
+export function parseSeenThrough(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const t = Date.parse(value);
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+}
+
+/** La marca "visto" efectiva es la más reciente entre este navegador y el servidor: nunca retrocede. */
+export function latestSeenThrough(local: string | null, remote: string | null): string | null {
+  const l = parseSeenThrough(local), r = parseSeenThrough(remote);
+  if (!l) return r;
+  if (!r) return l;
+  return Date.parse(r) > Date.parse(l) ? r : l;
+}
+
 export const activityDayKey = (iso: string): string =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
 

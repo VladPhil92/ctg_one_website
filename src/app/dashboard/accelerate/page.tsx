@@ -151,12 +151,12 @@ export default function AccelerateDashboardPage() {
               <article className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
                 <p className="accountMicro">Cuentas registradas</p>
                 <strong className="mt-3 block font-outfit text-3xl text-white">{summary.counts.registered}</strong>
-                <p className="mt-2 text-xs text-white/45">Cuentas nuevas atribuidas a tu invitación.</p>
+                <p className="mt-2 text-xs text-white/55">Cuentas nuevas atribuidas a tu invitación.</p>
               </article>
               <article className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
                 <p className="accountMicro">Candidatos verificados</p>
                 <strong className="mt-3 block font-outfit text-3xl text-[#e3b653]">{summary.counts.qualified}</strong>
-                <p className="mt-2 text-xs text-white/45">Con KYC de inversión aprobado y asignación financiada. No significa bonificación aprobada.</p>
+                <p className="mt-2 text-xs text-white/55">Con KYC de inversión aprobado y asignación financiada. No significa bonificación aprobada.</p>
               </article>
             </div>
             <div className="mt-5 rounded-2xl border border-[#e3b653]/20 bg-[#e3b653]/[.045] p-4">

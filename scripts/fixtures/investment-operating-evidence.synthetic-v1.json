@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0192",
-    "schemaMigrationName": "wallet_crypto_topup_ledger_reconciliation",
-    "schemaMigrationCount": 191,
+    "schemaMigration": "0193",
+    "schemaMigrationName": "activity_center_read_state",
+    "schemaMigrationCount": 192,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

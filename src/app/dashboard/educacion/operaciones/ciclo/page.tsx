@@ -274,7 +274,7 @@ export default function EducationAccessLifecyclePage() {
             <Link href="/dashboard/educacion/operaciones" className="inline-flex min-h-11 items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-accent"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Conciliación</Link>
             <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/35">CTG One / Education Access Lifecycle</p>
+                <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/55">CTG One / Education Access Lifecycle</p>
                 <h1 className="mt-3 font-outfit text-4xl font-semibold tracking-[-.045em] sm:text-5xl">Ciclo de vida de órdenes y accesos</h1>
                 <p className="mt-4 max-w-3xl text-sm leading-7 text-white/55">Cancela órdenes aún no pagadas o registra un reembolso verificado. Un reembolso sólo revoca accesos que continúan vinculados a esa misma orden; una concesión posterior permanece intacta.</p>
               </div>
@@ -317,7 +317,7 @@ export default function EducationAccessLifecyclePage() {
           />
 
           <nav aria-label="Paginación de órdenes educativas" className="mt-8 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-white/40">Mostrando {firstVisible}–{lastVisible} de {pagination.total} órdenes · página {pagination.page} de {pagination.totalPages}</p>
+            <p className="text-xs text-white/55">Mostrando {firstVisible}–{lastVisible} de {pagination.total} órdenes · página {pagination.page} de {pagination.totalPages}</p>
             <div className="flex gap-2">
               <button type="button" onClick={() => void load(Math.max(1, page - 1))} disabled={!pagination.hasPreviousPage || state === 'loading' || busyId !== null} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-[9px] font-bold uppercase tracking-[.13em] text-white/60 disabled:cursor-not-allowed disabled:opacity-35"><ChevronLeft className="h-4 w-4" aria-hidden="true" /> Anterior</button>
               <button type="button" onClick={() => void load(page + 1)} disabled={!pagination.hasNextPage || state === 'loading' || busyId !== null} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 text-[9px] font-bold uppercase tracking-[.13em] text-white/60 disabled:cursor-not-allowed disabled:opacity-35">Siguiente <ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
@@ -326,23 +326,23 @@ export default function EducationAccessLifecyclePage() {
 
           <section className="mt-10">
             <div className="mb-4">
-              <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/35">Ledger administrativo</p>
+              <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/55">Ledger administrativo</p>
               <h2 className="mt-2 font-outfit text-2xl font-semibold">Eventos de ciclo de vida</h2>
             </div>
             <div className="grid gap-3 xl:grid-cols-2">
-              {history.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 text-sm text-white/40">Todavía no existen cancelaciones o reembolsos registrados.</div> : null}
+              {history.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 text-sm text-white/55">Todavía no existen cancelaciones o reembolsos registrados.</div> : null}
               {history.map((event) => (
                 <article key={event.id} className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="font-mono text-[10px] text-white/45">Orden {shortId(event.order_id)}</p>
+                      <p className="font-mono text-[10px] text-white/55">Orden {shortId(event.order_id)}</p>
                       <p className="mt-2 text-sm font-semibold text-white/80">{event.previous_status} → {event.new_status}</p>
                     </div>
-                    <span className={event.event_type === 'refunded' ? 'text-[9px] font-bold uppercase tracking-[.12em] text-amber-200' : 'text-[9px] font-bold uppercase tracking-[.12em] text-white/45'}>{event.event_type}</span>
+                    <span className={event.event_type === 'refunded' ? 'text-[9px] font-bold uppercase tracking-[.12em] text-amber-200' : 'text-[9px] font-bold uppercase tracking-[.12em] text-white/55'}>{event.event_type}</span>
                   </div>
                   <p className="mt-4 text-xs leading-6 text-white/50">{event.reason}</p>
-                  {event.provider_reference ? <p className="mt-2 break-all text-xs text-white/35">Ref. {event.provider_reference}</p> : null}
-                  <p className="mt-3 text-[10px] text-white/30">{new Date(event.created_at).toLocaleString('es-CO')} · accesos afectados {event.affected_entitlements}</p>
+                  {event.provider_reference ? <p className="mt-2 break-all text-xs text-white/55">Ref. {event.provider_reference}</p> : null}
+                  <p className="mt-3 text-[10px] text-white/55">{new Date(event.created_at).toLocaleString('es-CO')} · accesos afectados {event.affected_entitlements}</p>
                 </article>
               ))}
             </div>
@@ -377,11 +377,11 @@ function LifecycleSection({
   return (
     <section className="mt-10">
       <div className="mb-4">
-        <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/35">{eyebrow}</p>
+        <p className="text-[9px] font-semibold uppercase tracking-[.24em] text-white/55">{eyebrow}</p>
         <h2 className="mt-2 font-outfit text-2xl font-semibold">{title}</h2>
       </div>
       <div className="space-y-4">
-        {orders.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 text-sm leading-7 text-white/40">{empty}</div> : null}
+        {orders.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/[.025] p-6 text-sm leading-7 text-white/55">{empty}</div> : null}
         {orders.map((order) => {
           const draft = drafts[order.id] ?? { reason: '', reference: '' };
           const canSubmit = draft.reason.trim().length >= 3 && (action === 'cancel' || draft.reference.trim().length > 0);
@@ -391,28 +391,28 @@ function LifecycleSection({
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[.12em] text-white/40">Orden {shortId(order.id)}</p>
-                      <p className="mt-2 break-all font-mono text-[10px] text-white/25">{order.id}</p>
+                      <p className="font-mono text-[10px] uppercase tracking-[.12em] text-white/55">Orden {shortId(order.id)}</p>
+                      <p className="mt-2 break-all font-mono text-[10px] text-white/55">{order.id}</p>
                     </div>
                     <span className={order.status === 'paid' ? 'rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-emerald-300' : 'rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-amber-200'}>{order.status}</span>
                   </div>
                   <p className="mt-5 font-outfit text-3xl font-semibold">{formatAmount(order.total_amount, order.currency)}</p>
-                  <p className="mt-2 text-xs text-white/35">{new Date(order.created_at).toLocaleString('es-CO')} · {order.payment_provider ?? 'sin proveedor'}</p>
+                  <p className="mt-2 text-xs text-white/55">{new Date(order.created_at).toLocaleString('es-CO')} · {order.payment_provider ?? 'sin proveedor'}</p>
                   <div className="mt-5 space-y-2 border-t border-white/[.07] pt-4">
-                    {order.items.map((item, index) => <div key={`${order.id}-${item.offeringId}-${index}`} className="flex items-start justify-between gap-4 text-sm"><span className="text-white/65">{item.offering?.title ?? item.offeringId}</span><span className="shrink-0 text-white/35">{item.quantity} × {formatAmount(item.unitAmount, order.currency)}</span></div>)}
+                    {order.items.map((item, index) => <div key={`${order.id}-${item.offeringId}-${index}`} className="flex items-start justify-between gap-4 text-sm"><span className="text-white/65">{item.offering?.title ?? item.offeringId}</span><span className="shrink-0 text-white/55">{item.quantity} × {formatAmount(item.unitAmount, order.currency)}</span></div>)}
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-white/[.07] bg-black/20 p-4 sm:p-5">
                   {action === 'refund' ? (
                     <>
-                      <label className="block text-[9px] font-bold uppercase tracking-[.16em] text-white/40" htmlFor={`refund-reference-${order.id}`}>Referencia externa del reembolso</label>
+                      <label className="block text-[9px] font-bold uppercase tracking-[.16em] text-white/55" htmlFor={`refund-reference-${order.id}`}>Referencia externa del reembolso</label>
                       <input id={`refund-reference-${order.id}`} value={draft.reference} onChange={(event) => updateDraft(order.id, 'reference', event.target.value)} maxLength={240} autoComplete="off" className="mt-2 min-h-11 w-full rounded-lg border border-white/10 bg-black/30 px-3 text-sm text-white outline-none focus:border-accent/50" placeholder="Referencia de devolución verificada" />
                     </>
                   ) : null}
-                  <label className={action === 'refund' ? 'mt-4 block text-[9px] font-bold uppercase tracking-[.16em] text-white/40' : 'block text-[9px] font-bold uppercase tracking-[.16em] text-white/40'} htmlFor={`reason-${order.id}`}>Motivo obligatorio</label>
+                  <label className={action === 'refund' ? 'mt-4 block text-[9px] font-bold uppercase tracking-[.16em] text-white/55' : 'block text-[9px] font-bold uppercase tracking-[.16em] text-white/55'} htmlFor={`reason-${order.id}`}>Motivo obligatorio</label>
                   <textarea id={`reason-${order.id}`} value={draft.reason} onChange={(event) => updateDraft(order.id, 'reason', event.target.value)} maxLength={2000} rows={3} className="mt-2 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-accent/50" placeholder={action === 'refund' ? 'Motivo y evidencia del reembolso' : 'Motivo de cancelación'} />
-                  <p className="mt-3 text-[11px] leading-5 text-white/35">{action === 'refund' ? 'PostgreSQL exige una orden pagada y revoca sólo los accesos activos que todavía señalan a esta orden como fuente.' : 'Sólo las órdenes iniciadas o pendientes pueden cancelarse. Una orden pagada debe pasar por el flujo de reembolso.'}</p>
+                  <p className="mt-3 text-[11px] leading-5 text-white/55">{action === 'refund' ? 'PostgreSQL exige una orden pagada y revoca sólo los accesos activos que todavía señalan a esta orden como fuente.' : 'Sólo las órdenes iniciadas o pendientes pueden cancelarse. Una orden pagada debe pasar por el flujo de reembolso.'}</p>
                   <button type="button" onClick={() => void transition(order, action)} disabled={!canSubmit || busyId !== null} className={action === 'refund' ? 'mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 text-[10px] font-bold uppercase tracking-[.13em] text-amber-100 disabled:cursor-not-allowed disabled:opacity-40' : 'mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[.04] px-4 text-[10px] font-bold uppercase tracking-[.13em] text-white/75 disabled:cursor-not-allowed disabled:opacity-40'}>{action === 'refund' ? <RotateCcw className="h-4 w-4" aria-hidden="true" /> : <Ban className="h-4 w-4" aria-hidden="true" />} {busyId === order.id ? 'Procesando…' : action === 'refund' ? 'Registrar reembolso y revocar acceso' : 'Cancelar orden'}</button>
                 </div>
               </div>
@@ -425,5 +425,5 @@ function LifecycleSection({
 }
 
 function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return <div className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><div className="flex items-center justify-between text-accent">{icon}<span className="font-mono text-[9px] uppercase tracking-[.14em] text-white/30">{label}</span></div><p className="mt-4 font-outfit text-3xl font-semibold">{value}</p></div>;
+  return <div className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><div className="flex items-center justify-between text-accent">{icon}<span className="font-mono text-[9px] uppercase tracking-[.14em] text-white/55">{label}</span></div><p className="mt-4 font-outfit text-3xl font-semibold">{value}</p></div>;
 }

@@ -9,9 +9,9 @@ export default function DashboardError({ reset }: { error: Error & { digest?: st
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/25 bg-amber-300/[.06] text-amber-200">
           <AlertTriangle size={20} aria-hidden="true" />
         </span>
-        <p className="mt-5 text-[9px] font-semibold uppercase tracking-[.2em] text-white/35">CTG ONE / PERSONAL OS</p>
+        <p className="mt-5 text-[9px] font-semibold uppercase tracking-[.2em] text-white/55">CTG ONE / PERSONAL OS</p>
         <h2 className="mt-2 font-outfit text-2xl font-semibold tracking-[-.03em]">No fue posible cargar el dashboard</h2>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-white/45">
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-white/55">
           La sesión permanece protegida. Puedes reintentar la carga sin repetir la navegación ni abandonar tu cuenta.
         </p>
         <button

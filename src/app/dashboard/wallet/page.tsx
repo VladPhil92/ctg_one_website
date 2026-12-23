@@ -98,7 +98,7 @@ export default function WalletDashboardPage() {
               </TapButton>
               <div className="flex flex-wrap items-center gap-2"><p className={`${visual.tint} text-[10px] tracking-[.24em] font-semibold`}>CTG ONE / CANONICAL WALLET</p><DashboardServiceMaturity service="wallet" /></div>
               <h1 className="font-semibold tracking-[-.04em] text-4xl sm:text-5xl mt-2">Tu cuenta CTG One</h1>
-              <p className="text-sm text-white/45 max-w-3xl mt-3 leading-6">
+              <p className="text-sm text-white/55 max-w-3xl mt-3 leading-6">
                 Consulta tu saldo, inversiones y tarjetas desde una misma cuenta. Los activos digitales y el capital invertido no forman parte del saldo disponible.
               </p>
             </div>
@@ -121,34 +121,34 @@ export default function WalletDashboardPage() {
             <article className={`${visual.card} ${visual.hero} p-5`}>
               <div className="flex items-center justify-between">
                 <WalletCards size={18} className={visual.tint} />
-                <span className="text-[9px] tracking-[.18em] text-white/25">CTG LEDGER</span>
+                <span className="text-[9px] tracking-[.18em] text-white/55">CTG LEDGER</span>
               </div>
-              <p className="text-[10px] tracking-[.16em] text-white/35 uppercase mt-7">Saldo disponible</p>
+              <p className="text-[10px] tracking-[.16em] text-white/55 uppercase mt-7">Saldo disponible</p>
               <p className={`${visual.amount} text-3xl font-semibold tracking-[-.035em] mt-2`}>
                 {overview ? <AnimatedAmount cents={overview.balance.availableBalanceCents} currency={overview.balance.currency} /> : '—'}
               </p>
-              <p className="text-[10px] text-white/30 mt-3">Autoridad: {overview?.balance.authority ?? 'sin confirmar'}</p>
+              <p className="text-[10px] text-white/55 mt-3">Autoridad: {overview?.balance.authority ?? 'sin confirmar'}</p>
               <CopAccountReadPanel account={overview?.copAccount} />
             </article>
 
             <article className={`${visual.card} p-5`}>
               <div className="flex items-center justify-between">
                 <CircleDollarSign size={18} className={visual.tint} />
-                <span className="text-[9px] tracking-[.18em] text-white/25">POLYGON / 137</span>
+                <span className="text-[9px] tracking-[.18em] text-white/55">POLYGON / 137</span>
               </div>
-              <p className="text-[10px] tracking-[.16em] text-white/35 uppercase mt-7">Activos on-chain</p>
+              <p className="text-[10px] tracking-[.16em] text-white/55 uppercase mt-7">Activos on-chain</p>
               <p className={`${visual.amount} text-3xl font-semibold tracking-[-.035em] mt-2`}>{overview ? <AnimatedCount value={polygonPositions.length} /> : '—'}</p>
-              <p className="text-[10px] text-white/30 mt-3">Estado: {overview ? overview.blockchain?.status ?? 'sin enlace verificado' : 'sin confirmar'}</p>
+              <p className="text-[10px] text-white/55 mt-3">Estado: {overview ? overview.blockchain?.status ?? 'sin enlace verificado' : 'sin confirmar'}</p>
             </article>
 
             <article className={`${visual.card} p-5`}>
               <div className="flex items-center justify-between">
                 <Link2 size={18} className={visual.tint} />
-                <span className="text-[9px] tracking-[.18em] text-white/25">IDENTITY LINK</span>
+                <span className="text-[9px] tracking-[.18em] text-white/55">IDENTITY LINK</span>
               </div>
-              <p className="text-[10px] tracking-[.16em] text-white/35 uppercase mt-7">Wallet EVM primaria</p>
+              <p className="text-[10px] tracking-[.16em] text-white/55 uppercase mt-7">Wallet EVM primaria</p>
               <p className="font-mono text-sm mt-3 break-all text-white/75">{overview ? primaryEvm?.address ?? 'Aún no vinculada' : 'Estado sin confirmar'}</p>
-              <p className="text-[10px] text-white/30 mt-3">Privy: {overview ? overview.identity?.status ?? 'sin vínculo canónico' : 'sin confirmar'}</p>
+              <p className="text-[10px] text-white/55 mt-3">Privy: {overview ? overview.identity?.status ?? 'sin vínculo canónico' : 'sin confirmar'}</p>
             </article>
           </section>
 
@@ -179,13 +179,13 @@ export default function WalletDashboardPage() {
             <article className={`${visual.card} overflow-hidden`}>
               <header className="p-5 border-b border-white/[.07] flex items-center justify-between">
                 <div>
-                  <p className="text-[9px] tracking-[.2em] text-white/30">DIGITAL ASSETS</p>
+                  <p className="text-[9px] tracking-[.2em] text-white/55">DIGITAL ASSETS</p>
                   <h2 className="text-xl font-semibold mt-1">Portfolio Polygon</h2>
                 </div>
                 <ShieldCheck size={18} className={visual.tint} />
               </header>
               <div className="p-5">
-                {state.status === 'loading' && <p className="text-sm text-white/35">Leyendo cadena...</p>}
+                {state.status === 'loading' && <p className="text-sm text-white/55">Leyendo cadena...</p>}
                 {overview && polygonPositions.length === 0 && (
                   <EmptyState kind="chain" title="No hay posiciones disponibles o la lectura blockchain está degradada." />
                 )}
@@ -194,7 +194,7 @@ export default function WalletDashboardPage() {
                     <div key={`${position.assetKind}:${position.assetAddress ?? 'native'}`} className="flex items-center justify-between gap-4 rounded-xl border border-white/[.07] px-4 py-3">
                       <div>
                         <p className="font-medium">{position.symbol}</p>
-                        <p className="text-[10px] text-white/30 mt-1">Autoridad: blockchain · Polygon</p>
+                        <p className="text-[10px] text-white/55 mt-1">Autoridad: blockchain · Polygon</p>
                       </div>
                       <p className={`${visual.tint} font-mono text-sm`}>{position.formattedBalance}</p>
                     </div>
@@ -206,13 +206,13 @@ export default function WalletDashboardPage() {
             <article className={`${visual.card} overflow-hidden`}>
               <header className="p-5 border-b border-white/[.07] flex items-center justify-between">
                 <div>
-                  <p className="text-[9px] tracking-[.2em] text-white/30">UNIFIED HISTORY</p>
+                  <p className="text-[9px] tracking-[.2em] text-white/55">UNIFIED HISTORY</p>
                   <h2 className="text-xl font-semibold mt-1">Actividad canónica</h2>
                 </div>
                 <Activity size={18} className={visual.tint} />
               </header>
               <div className="p-5">
-                {state.status === 'loading' && <p className="text-sm text-white/35">Sincronizando actividad...</p>}
+                {state.status === 'loading' && <p className="text-sm text-white/55">Sincronizando actividad...</p>}
                 {overview && overview.activity.length === 0 && <EmptyState kind="activity" title="Aún no hay movimientos normalizados." />}
                 {overview && <WalletActivityChart items={overview.activity} />}
                 <div className="space-y-1">
@@ -220,7 +220,7 @@ export default function WalletDashboardPage() {
                     <div key={`${item.source}:${item.id}`} className="grid grid-cols-[1fr_auto] gap-4 py-3 border-b border-white/[.06] last:border-0">
                       <div>
                         <p className="text-sm capitalize">{activityLabel(item)}</p>
-                        <p className="text-[10px] text-white/30 mt-1">
+                        <p className="text-[10px] text-white/55 mt-1">
                           {item.source} · {item.rail ?? 'internal'} · {item.currency} · {item.status} · {new Date(item.occurredAt).toLocaleString('es-CO')}
                         </p>
                       </div>
@@ -235,22 +235,22 @@ export default function WalletDashboardPage() {
           <section className={`${visual.rise} grid sm:grid-cols-3 gap-3`}>
             <Link href="/dashboard/depositos" className={`${visual.card} ${visual.tap} p-4 block`}>
               <p className="text-sm font-medium">Añadir fondos</p>
-              <p className="text-xs text-white/35 mt-1">Canales COP reconciliados</p>
+              <p className="text-xs text-white/55 mt-1">Canales COP reconciliados</p>
               <ArrowRight size={14} className={`${visual.tint} mt-4`} />
             </Link>
             <Link href="/dashboard/inversion" className={`${visual.card} ${visual.tap} p-4 block`}>
               <p className="text-sm font-medium">Inversiones</p>
-              <p className="text-xs text-white/35 mt-1">Ledger contractual independiente</p>
+              <p className="text-xs text-white/55 mt-1">Ledger contractual independiente</p>
               <ArrowRight size={14} className={`${visual.tint} mt-4`} />
             </Link>
             <Link href="/dashboard/kyc" className={`${visual.card} ${visual.tap} p-4 block`}>
               <p className="text-sm font-medium">Identidad</p>
-              <p className="text-xs text-white/35 mt-1">KYC y vínculo de wallet</p>
+              <p className="text-xs text-white/55 mt-1">KYC y vínculo de wallet</p>
               <ExternalLink size={14} className={`${visual.tint} mt-4`} />
             </Link>
           </section>
 
-          <p className="text-[10px] text-white/25 mt-6 leading-5">
+          <p className="text-[10px] text-white/55 mt-6 leading-5">
             Esta fase es de lectura. CTG One Wallet no habilita envío, swap, retiro automático ni postings de journal desde esta pantalla. Las capacidades de movimiento permanecen fail-closed hasta su fase de intención, firma y reconciliación.
           </p>
         </Container>
