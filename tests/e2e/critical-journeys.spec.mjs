@@ -78,4 +78,50 @@ test.describe('Signed-in critical journeys (simulated session, isolated Supabase
     }
     expect(serverErrors).toEqual([]);
   });
+
+  test('Wallet journey by internal navigation, and the notice-email link opens the activity center', async ({ page, request }) => {
+    test.setTimeout(120_000);
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
+    expect(url).toBeTruthy();
+    expect(key).toBeTruthy();
+    const email = `e2e-wallet-${Date.now()}-${Math.random().toString(16).slice(2)}@example.com`;
+    const password = 'E2E-Safe-Password!123';
+    const created = await request.post(`${url}/auth/v1/admin/users`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      data: { email, password, email_confirm: true, user_metadata: { full_name: 'Wallet E2E' } },
+    });
+    expect(created.ok(), await created.text()).toBeTruthy();
+
+    const serverErrors = [];
+    page.on('response', (response) => {
+      if (response.request().resourceType() === 'document' && response.status() >= 500) serverErrors.push(`${response.status()} ${response.url()}`);
+    });
+
+    await page.goto('/iniciar-sesion?next=/dashboard');
+    await page.getByLabel('Correo electrónico').fill(email);
+    await page.getByLabel('Contraseña').fill(password);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible();
+
+    // Internal navigation (client-side links), not page.goto: dashboard -> Wallet -> back to the Personal OS.
+    await page.locator('a[href="/dashboard/wallet"]:visible').first().click();
+    await expect(page).toHaveURL(/\/dashboard\/wallet$/);
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await expect(page.getByText('No fue posible cargar')).toHaveCount(0);
+    await page.getByRole('link', { name: /Volver al Personal OS/ }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible();
+
+    // The link inside a notice email: opens the activity center on the requested area with an explanatory banner.
+    await page.goto('/dashboard/actividad?origen=correo&area=invest');
+    await expect(page.getByRole('heading', { name: 'Centro de actividad', level: 1 })).toBeVisible();
+    await expect(page.getByTestId('activity-from-email')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Inversión', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    // An unknown area is ignored instead of breaking the page.
+    await page.goto('/dashboard/actividad?origen=correo&area=__proto__');
+    await expect(page.getByRole('button', { name: 'Todo', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    expect(serverErrors).toEqual([]);
+  });
 });
