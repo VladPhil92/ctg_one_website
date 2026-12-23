@@ -13,4 +13,4 @@ Estado: implementado, **reporte apagado por defecto**. Sin migración.
 
 ## Pruebas
 - `scripts/test-client-error-resilience-invariants.mjs` (en `npm test`).
-- `tests/e2e/critical-journeys.spec.mjs`: registro, recorridos con sesión simulada en Supabase local aislado del CI (wallet, invertir, solicitudes, portafolio, KYC, actividad) y reintento tras fallo. No toca datos reales.
+- `tests/e2e/critical-journeys.spec.mjs`: registro, recorridos con sesión simulada en Supabase local aislado del CI (invertir, solicitudes, portafolio, KYC, actividad); el reintento ya lo cubre dashboard-validation. Wallet es página de cliente y queda pendiente de cubrir con navegación interna. No toca datos reales.

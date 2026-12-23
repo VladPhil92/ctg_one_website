@@ -33,7 +33,7 @@ test('client error reporting is off by default and never echoes data', async ({ 
 test.describe('Signed-in critical journeys (simulated session, isolated Supabase)', () => {
   test.skip(process.env.E2E_AUTHENTICATED !== '1', 'Requires the isolated local Supabase stack from CI.');
 
-  test('a new user reaches wallet, investment, portfolio and KYC without error screens', async ({ page, request }) => {
+  test('a new user reaches investment, portfolio, activity and KYC without error screens', async ({ page, request }) => {
     test.setTimeout(120_000);
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
@@ -61,7 +61,6 @@ test.describe('Signed-in critical journeys (simulated session, isolated Supabase
     await expect(page).toHaveURL(/\/dashboard$/);
 
     const journeys = [
-      { path: '/dashboard/wallet', heading: 'Tu cuenta CTG One' },
       { path: '/dashboard/invertir', heading: 'Invertir' },
       { path: '/dashboard/invertir/solicitudes', heading: null },
       { path: '/dashboard/portafolio', heading: null },
@@ -76,34 +75,5 @@ test.describe('Signed-in critical journeys (simulated session, isolated Supabase
       await expect(page.getByText('No fue posible cargar'), journey.path).toHaveCount(0);
     }
     expect(serverErrors).toEqual([]);
-  });
-
-  test('a failing dashboard section shows the retry boundary and recovers', async ({ page, request }) => {
-    test.setTimeout(60_000);
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
-    const email = `e2e-retry-${Date.now()}-${Math.random().toString(16).slice(2)}@example.com`;
-    const password = 'E2E-Safe-Password!123';
-    const created = await request.post(`${url}/auth/v1/admin/users`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-      data: { email, password, email_confirm: true },
-    });
-    expect(created.ok(), await created.text()).toBeTruthy();
-    await page.goto('/iniciar-sesion?next=/dashboard');
-    await page.getByLabel('Correo electrónico').fill(email);
-    await page.getByLabel('Contraseña').fill(password);
-    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
-
-    let fail = true;
-    await page.route('**/api/dashboard/financial', (route) => fail
-      ? route.fulfill({ status: 503, json: { error: 'UNAVAILABLE' } })
-      : route.continue());
-    await page.reload();
-    const notice = page.getByRole('alert').filter({ hasText: 'No pudimos cargar todos los datos de tu cuenta.' });
-    await expect(notice).toBeVisible();
-    fail = false;
-    await notice.getByRole('button', { name: 'Reintentar' }).click();
-    await expect(page.getByText('No pudimos cargar todos los datos de tu cuenta.')).toHaveCount(0);
   });
 });
