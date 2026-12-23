@@ -393,7 +393,7 @@ export const BlockchainNetwork: React.FC<BlockchainNetworkProps> = memo(function
             strokeWidth="0.7"
           />
           <image
-            href="/images/logo/ctg-one-coin-icon.png"
+            href="/images/logo/ctg-one-coin-icon-192.webp"
             x="219"
             y="219"
             width="82"
