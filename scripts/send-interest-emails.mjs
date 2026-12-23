@@ -40,18 +40,22 @@ if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('INTER
 
 const client = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
+// Every notice email lands on the activity center (read-only timeline), pre-filtered to the area of the notice.
+// `origen=correo` only drives a small explanatory banner; it grants nothing and carries no data.
+const activityUrl = (area) => `${siteUrl}/dashboard/actividad?origen=correo&area=${area}`;
+
 const queues = [
   {
     name: 'interest', claim: 'claim_investment_interest_emails', complete: 'complete_investment_interest_email',
     fail: 'fail_investment_interest_email', keyPrefix: 'interest-email',
     subject: () => 'Hay novedades en tu solicitud de inversión | CTG One',
-    text: () => `Hola,\n\nTu solicitud de inversión tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/invertir\n\nCTG One`,
+    text: () => `Hola,\n\nTu solicitud de inversión tiene novedades. Ingresa a tu centro de actividad para verlas:\n${activityUrl('invest')}\n\nCTG One`,
   },
   {
     name: 'pisao', claim: 'claim_pisao_loan_emails', complete: 'complete_pisao_loan_email',
     fail: 'fail_pisao_loan_email', keyPrefix: 'pisao-email',
     subject: () => 'Hay novedades en tu mutuo con PISÁO | CTG One',
-    text: () => `Hola,\n\nTu mutuo con PISÁO tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/invertir\n\nCTG One`,
+    text: () => `Hola,\n\nTu mutuo con PISÁO tiene novedades. Ingresa a tu centro de actividad para verlas:\n${activityUrl('portfolio')}\n\nCTG One`,
   },
   {
     name: 'account_validation', claim: 'claim_account_validation_emails', complete: 'complete_account_validation_email',
