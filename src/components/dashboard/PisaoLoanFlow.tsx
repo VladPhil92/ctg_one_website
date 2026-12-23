@@ -15,12 +15,16 @@ type Loan = {
 };
 type Installment = { loan_id: string; month_no: number; due_date: string; interest_cop: number; principal_cop: number; status: string; paid_at: string | null };
 const ERRORS: Record<string, string> = {
+  INVITATION_REQUIRED: 'Las nuevas inversiones son solo por invitación.', OFFER_LIMIT: 'La convocatoria está completa: no se reciben nuevas solicitudes.',
+  RATE_UNAVAILABLE: 'Por ahora no se pueden firmar contratos nuevos. Intenta más adelante.',
   DISABLED: 'El mutuo no está habilitado por ahora.', KYC_REQUIRED: 'Necesitas la identidad verificada para continuar.',
   OPEN_LIMIT: 'Ya tienes 3 solicitudes abiertas. Complétalas o espera su vencimiento.', INVALID_REQUEST: 'Revisa el monto ($100.000 a $100.000.000) y el plazo.',
   PROOF_DUPLICATE: 'Ese comprobante ya fue usado en otra solicitud.', EXPIRED: 'La solicitud venció. Crea una nueva.', STATE_INVALID: 'La solicitud ya no admite comprobante.',
   TYPE_MISMATCH: 'El archivo no coincide con su tipo (JPG, PNG, WebP o PDF).', UNSUPPORTED_TYPE: 'Usa JPG, PNG, WebP o PDF.', TOO_LARGE: 'El archivo supera 8 MB.', RATE_LIMITED: 'Demasiados intentos. Espera un momento.',
 };
 const ERRORS_EN: Record<string, string> = {
+  INVITATION_REQUIRED: 'New investments are by invitation only.', OFFER_LIMIT: 'This offer is full: no new requests are accepted.',
+  RATE_UNAVAILABLE: 'New contracts cannot be signed right now. Please try later.',
   PROOF_DUPLICATE: 'That receipt was already used in another request.', EXPIRED: 'This request expired. Please create a new one.', STATE_INVALID: 'This request no longer accepts a receipt.',
   TYPE_MISMATCH: 'The file does not match its type (JPG, PNG, WebP or PDF).', UNSUPPORTED_TYPE: 'Use JPG, PNG, WebP or PDF.', TOO_LARGE: 'The file is larger than 8 MB.', TOO_LARGE_OR_EMPTY: 'The file is empty or larger than 8 MB.',
   RATE_LIMITED: 'Too many attempts. Please wait a moment.', UNAUTHENTICATED: 'Your session expired. Sign in again.', UPLOAD_FAILED: 'We could not store the file. Try again.', UNAVAILABLE: 'The service is unavailable right now. Try again in a few minutes.',
@@ -34,6 +38,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
   const en = locale !== 'es';
   const t = (es: string, enText: string) => en ? enText : es;
   const [enabled, setEnabled] = useState(false);
+  const [invited, setInvited] = useState(false);
   const [loans, setLoans] = useState<Loan[]>([]);
   const [installments, setInstallments] = useState<Installment[]>([]);
   const [amount, setAmount] = useState(initialAmount ? groupCopDigits(String(initialAmount)) : '');
@@ -56,7 +61,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
       const res = await fetch('/api/dashboard/pisao-loans', { cache: 'no-store' });
       if (!res.ok) return;
       const body = await res.json();
-      setEnabled(Boolean(body.enabled)); setLoans(body.loans ?? []); setInstallments(body.installments ?? []);
+      setEnabled(Boolean(body.enabled)); setInvited(Boolean(body.invited)); setLoans(body.loans ?? []); setInstallments(body.installments ?? []);
     } catch { /* the section stays hidden if the read fails */ }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -130,13 +135,14 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
       })}
     </ol>
     {!enabled && loans.length === 0 && <p className="mt-4 rounded-xl border border-white/10 p-3 text-sm text-white/70">La inversión en línea con contrato digital aún no está habilitada. Mientras tanto puedes consultar las condiciones por correo.</p>}
+    {enabled && !invited && <p className="mt-4 rounded-xl border border-white/10 p-3 text-sm text-white/70">{t('Las nuevas inversiones son solo por invitación.', 'New investments are by invitation only.')}</p>}
     {error && <p role="alert" className="mutuo-rise mt-4 rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{error}</p>}
     {justSigned && <div className="mutuo-pop relative mt-4 overflow-hidden rounded-2xl border border-[#e3b653]/50 bg-gradient-to-r from-[#e3b653]/20 to-[#e3b653]/5 p-5" role="status">
       {[8, 18, 28, 38, 48, 58, 68, 78, 88].map((left, idx) => <span key={left} aria-hidden="true" className="mutuo-confetti" style={{ left: left + '%', background: idx % 2 ? '#e3b653' : '#fff3cf', animationDelay: (idx * 0.12) + 's', ['--mutuo-dx' as string]: (idx % 2 ? 24 : -24) + 'px' }} />)}
       <p className="flex items-center gap-2 font-outfit text-xl font-semibold text-[#e3b653]"><PartyPopper size={22} aria-hidden="true" /> ¡Felicitaciones, firmaste tu contrato!</p>
       <p className="mt-1 text-sm text-white/85">Diste el paso más importante. Ahora paga con el QR de PISÁO y sube tu comprobante: en cuanto PISÁO confirme el recibo, tu inversión empieza a trabajar para ti.</p>
     </div>}
-    {enabled && !contract && <div className="mt-5">
+    {enabled && invited && !contract && <div className="mt-5">
       <p className="text-sm font-semibold text-white/90">Paso 1 · Elige tu monto y plazo</p>
       <div className="mt-2 grid gap-3 sm:grid-cols-3">
         <label className="text-sm text-white/70">Monto (COP)

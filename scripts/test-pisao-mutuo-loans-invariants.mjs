@@ -152,3 +152,21 @@ console.log('PISÁO mutuo loans invariants: PASS');
   for (const [i, o] of Object.entries(cases)) if (pesos(Number(i)) !== o) throw new Error(`pesos(${i}) = ${pesos(Number(i))}, esperado ${o}`);
   console.log('Vista de mutuos en el portafolio verificada.');
 }
+
+// --- 0191: closed offer, aggregate limits and usury ceiling ---
+{
+  const sql191 = read('supabase/migrations/20261222200000_0191_pisao_closed_offer_and_rate_ceiling.sql');
+  for (const must of ["raise exception 'PISAO_INVITATION_REQUIRED'", "raise exception 'PISAO_RATE_UNCERTIFIED'", "v_ceiling < 4258",
+    "v_obligations >= 45", "v_lenders >= 18", "hashtextextended('pisao_loan:offer', 0)", 'PISAO_RATE_CERTIFICATIONS_APPEND_ONLY']) need(sql191, must, '0191');
+  for (const t of ['pisao_loan_invitations', 'pisao_rate_certifications']) {
+    need(sql191, `alter table public.${t} enable row level security;`, '0191');
+    need(sql191, `revoke all on public.${t} from public, anon, authenticated, service_role;`, '0191');
+  }
+  assert.ok(!/insert into public\.pisao_rate_certifications[^;]*values \(\s*'20/i.test(sql191), '0191 seeds no rate figures');
+  assert.ok(!/grant[^;]*\bto\b[^;]*\b(authenticated|anon|public)\b/i.test(sql191.replace(/revoke[^;]*;/gi, '')), '0191 must not grant to browser roles');
+  need(read('src/app/api/dashboard/pisao-loans/route.ts'), "isInvited(admin, auth.user.id)", 'user route invitation');
+  const controls = read('src/app/api/admin/pisao-loans/controls/route.ts');
+  need(controls, 'requireSuperAdmin()', 'controls route');
+  need(controls, 'sameOrigin(request)', 'controls route');
+  console.log('PISÁO closed offer and rate ceiling invariants: PASS');
+}

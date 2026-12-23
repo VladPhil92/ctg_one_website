@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0190",
-    "schemaMigrationName": "pqr_channel_and_dual_approval",
-    "schemaMigrationCount": 189,
+    "schemaMigration": "0191",
+    "schemaMigrationName": "pisao_closed_offer_and_rate_ceiling",
+    "schemaMigrationCount": 190,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
