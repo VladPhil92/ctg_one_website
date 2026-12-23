@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0191",
-  "expectedMigrationName": "pisao_closed_offer_and_rate_ceiling",
-  "expectedMigrationCount": 190,
+  "expectedMigration": "0192",
+  "expectedMigrationName": "wallet_crypto_topup_ledger_reconciliation",
+  "expectedMigrationCount": 191,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

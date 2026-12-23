@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0191",
-    "schemaMigrationName": "pisao_closed_offer_and_rate_ceiling",
-    "schemaMigrationCount": 190,
+    "schemaMigration": "0192",
+    "schemaMigrationName": "wallet_crypto_topup_ledger_reconciliation",
+    "schemaMigrationCount": 191,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
