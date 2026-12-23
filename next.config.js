@@ -101,6 +101,16 @@ const nextConfig = {
           { key: 'Cache-Control', value: 'private, no-store, max-age=0, must-revalidate' },
         ],
       },
+      // The offline-fallback service worker must always be revalidated so a
+      // new release can replace it, and it is confined to the site root.
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+        ],
+      },
       // This read-only identity proof binds the canonical CTG user, Privy
       // principal and embedded EVM wallet. Keep its referrer surface stricter
       // than ordinary site navigation. This rule intentionally follows the

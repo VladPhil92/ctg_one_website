@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="robots" content="noindex">
+<title>Sin conexión | CTG One</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:#050505;color:#e5e5e5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;
+    background:radial-gradient(ellipse at 50% 0%,rgba(201,169,98,.14),transparent 60%),#050505}
+  main{max-width:26rem;text-align:center;padding:2rem 1.5rem;border:1px solid rgba(201,169,98,.22);border-radius:16px;background:rgba(18,18,18,.7)}
+  img{width:88px;height:88px;border-radius:50%;margin-bottom:1.25rem}
+  h1{font-size:1.5rem;margin:0 0 .75rem;color:#fff}
+  p{margin:0 0 1.5rem;line-height:1.6;color:#b0b0b0}
+  button{min-height:44px;padding:.7rem 1.5rem;border:0;border-radius:8px;background:linear-gradient(135deg,#c9a962,#a68b4b);color:#050505;font-weight:700;font-size:1rem;cursor:pointer}
+  button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  small{display:block;margin-top:1.25rem;color:#9a9a9a;font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+  <img src="/icons/icon-192.png" alt="" width="88" height="88">
+  <h1>Sin conexión</h1>
+  <p>No pudimos conectar con CTG One. Revisa tu internet e inténtalo de nuevo. Por tu seguridad, no guardamos datos de tu cuenta ni de tu billetera en este dispositivo.</p>
+  <button type="button" onclick="location.reload()">Reintentar</button>
+  <small>You're offline. Check your connection and try again.</small>
+</main>
+</body>
+</html>
