@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { certificationHealth } from '@/lib/investment/pisao-compliance';
+import { bogotaToday } from '@/lib/investment/pisao-overdue';
 
-type Cert = { seq: number; valid_from: string; valid_to: string; resolution: string; ceiling_up_to_6_bp: number; ceiling_up_to_25_bp: number; ceiling_up_to_120_bp: number };
+type Cert = { seq: number; smmlv_cop: number; valid_from: string; valid_to: string; resolution: string; ceiling_up_to_6_bp: number; ceiling_up_to_25_bp: number; ceiling_up_to_120_bp: number };
 type Data = {
   invitations: { userId: string; email: string | null }[]; certifications: Cert[];
   usage: { obligations: number; maxObligations: number; lenders: number; maxLenders: number };
@@ -46,8 +48,16 @@ export function PisaoOfferControls() {
   }
 
   const current = data?.certifications[0];
+  const health = data ? certificationHealth(current ?? null, bogotaToday()) : null;
+  const HEALTH_TEXT: Record<string, string> = {
+    MISSING: 'Falta la certificación mensual de usura: no se admiten contratos nuevos.',
+    EXPIRED: 'La última certificación ya no está vigente: registra la del mes. No se admiten contratos nuevos.',
+    EXPIRING_SOON: 'La certificación vence en pocos días: registra la del próximo periodo.',
+    BELOW_AGREED_RATE: 'Algún tope certificado quedó por debajo de 42,58 % E.A.: esos rangos de monto no admiten contratos nuevos.',
+  };
   return <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-4" aria-label="Oferta cerrada y tope de tasa">
     <h2 className="font-outfit text-lg font-semibold">Oferta cerrada y tope de tasa</h2>
+    {health && HEALTH_TEXT[health.health] && <p role="alert" className="mt-2 rounded-xl border border-amber-400/40 p-3 text-sm text-amber-200">{HEALTH_TEXT[health.health]}</p>}
     {data && <p className="mt-1 text-sm text-white/70">Acreedores: <strong>{data.usage.lenders} de {data.usage.maxLenders}</strong> · Obligaciones: <strong>{data.usage.obligations} de {data.usage.maxObligations}</strong></p>}
     <p className="mt-1 text-xs text-white/60">{current
       ? `Última certificación: ${current.resolution}, del ${current.valid_from} al ${current.valid_to}. Topes: ${pct(current.ceiling_up_to_6_bp)} · ${pct(current.ceiling_up_to_25_bp)} · ${pct(current.ceiling_up_to_120_bp)}.`

@@ -1,11 +1,15 @@
 import { createHash } from 'node:crypto';
 import { formatCOP } from './interest-format';
+import { PISAO_AFFILIATION_DISCLOSURE, formatBp, type ProductiveClassification } from './pisao-compliance';
 
 // Contrato de mutuo mercantil con interés entre el usuario (Mutuante) y Grupo PISÁO Food & Drinks S.A.S.
 // (Mutuario). El texto jurídico está redactado aquí; solo los DATOS DE HECHO que el código no puede conocer
 // quedan en null. Mientras alguno siga en null el contrato no se genera y el cobro no puede habilitarse
 // (fail closed). Monto, tasa, plazo, fechas, referencia y calendario los fija la plataforma, nunca el navegador.
-export const PISAO_MUTUO_CONTRACT_VERSION = 'v1.1';
+// v1.2 (BORRADOR para revisión del abogado, concepto Fase 03 del 22-dic-2026): revela la vinculación societaria,
+// quita la redacción de independencia de la cláusula 1 y registra la clasificación de crédito productivo urbano.
+// Mientras no se apruebe, el interruptor de producción queda en la versión aprobada anterior y no admite solicitudes.
+export const PISAO_MUTUO_CONTRACT_VERSION = 'v1.2';
 
 export const PISAO_MUTUO_TERMS = {
   mutuarioName: 'GRUPO PISÁO FOOD & DRINKS S.A.S.',
@@ -16,6 +20,9 @@ export const PISAO_MUTUO_TERMS = {
   mutuarioDomicile: 'Floridablanca, Santander (Cra 21 # 35-109)' as string | null,
   mutuarioNoticeEmail: 'cerveceriacartagena@gmail.com' as string | null,
   platformOperator: 'CTG One Technology S.A.S.' as string | null,
+  // Comisión, tarifa o beneficio que percibe la plataforma por este mutuo (concepto, punto 14). Dato de hecho que solo
+  // Pablo puede confirmar: mientras sea null el contrato no se genera. Ej.: 'ninguna comisión ni tarifa al Mutuante'.
+  platformCompensation: null as string | null,
 } as const;
 
 export type PisaoContractTerms = { [K in keyof typeof PISAO_MUTUO_TERMS]: string | null };
@@ -27,6 +34,8 @@ export type MutuoContractInput = {
   termMonths: 12 | 24 | 36;
   acceptedAtIso: string;
   reference: string;
+  // Clasificación de crédito productivo urbano fijada por el servidor con la certificación vigente.
+  classification: ProductiveClassification;
 };
 
 export function pendingContractFields(terms: PisaoContractTerms = PISAO_MUTUO_TERMS): string[] {
@@ -42,15 +51,15 @@ export function renderPisaoMutuoContract(input: MutuoContractInput, terms: Pisao
     `CONTRATO DE MUTUO MERCANTIL CON INTERÉS — CRÉDITO EMPRESARIAL DE FORTALECIMIENTO Y EXPANSIÓN ECONÓMICA`,
     `Referencia ${input.reference} · Versión ${PISAO_MUTUO_CONTRACT_VERSION} · Aceptación electrónica: ${input.acceptedAtIso}`,
 
-    `CLÁUSULA 1. PARTES. MUTUARIO: ${t.mutuarioName}, sociedad comercial identificada con NIT ${t.mutuarioNit}, con domicilio en ${t.mutuarioDomicile}, representada legalmente por ${t.representativeName}, identificado con documento ${t.representativeId} (en adelante, "PISÁO"). MUTUANTE: ${input.fullName}, usuario de la plataforma ctgone.com con correo ${input.email}, cuya identidad fue verificada por la plataforma (en adelante, "el Mutuante"). PLATAFORMA: ctgone.com, operada por ${t.platformOperator}, actúa únicamente como medio tecnológico para la aceptación electrónica, el registro y el seguimiento; no es parte del mutuo, no garantiza su pago, no recibe ni administra los fondos y no capta recursos del público.`,
+    `CLÁUSULA 1. PARTES Y VINCULACIÓN SOCIETARIA. MUTUARIO: ${t.mutuarioName}, sociedad comercial identificada con NIT ${t.mutuarioNit}, con domicilio en ${t.mutuarioDomicile}, representada legalmente por ${t.representativeName}, identificado con documento ${t.representativeId} (en adelante, "PISÁO"). MUTUANTE: ${input.fullName}, usuario de la plataforma ctgone.com con correo ${input.email}, cuya identidad fue verificada por la plataforma (en adelante, "el Mutuante"). PLATAFORMA: ctgone.com, operada por ${t.platformOperator}, que actúa como medio tecnológico para la aceptación electrónica, el registro y el seguimiento; no es parte del mutuo, no garantiza su pago y no capta recursos del público. REVELACIÓN DE CONFLICTO DE INTERÉS: ${PISAO_AFFILIATION_DISCLOSURE} Comisión, tarifa o beneficio económico que percibe la plataforma por este mutuo: ${t.platformCompensation}.`,
 
     `CLÁUSULA 2. NATURALEZA DE LA OPERACIÓN. Este contrato es un mutuo mercantil con interés (Código de Comercio, art. 884; Código Civil, arts. 2221 y ss.) y las partes declaran expresamente que constituye un crédito empresarial de fortalecimiento y expansión económica de PISÁO, celebrado entre un particular y una sociedad comercial para financiar su actividad empresarial. No es un préstamo de consumo ordinario, no es crédito de consumo, no es microcrédito, no es crédito de vivienda ni una operación de captación de ahorro, y PISÁO no actúa como entidad financiera. Las partes lo celebran con fines de fortalecimiento, desarrollo económico y expansión comercial del Mutuario.`,
 
-    `CLÁUSULA 3. OBJETO Y DESTINO DE LOS FONDOS. El Mutuante entrega a PISÁO, a título de mutuo mercantil (crédito empresarial de fortalecimiento y expansión económica), la suma de ${amount} pesos colombianos (el "Capital"), y PISÁO se obliga a restituirla con los intereses pactados. PISÁO se obliga a destinar el Capital exclusivamente a fortalecer y expandir su operación: capital de trabajo, inventarios, adecuaciones, apertura y expansión de sedes y demás necesidades de la operación comercial de su objeto social, y no a fines de consumo ni a actividades ilícitas.`,
+    `CLÁUSULA 3. OBJETO Y DESTINO DE LOS FONDOS. El Mutuante entrega a PISÁO, a título de mutuo mercantil (crédito empresarial de fortalecimiento y expansión económica), la suma de ${amount} pesos colombianos (el "Capital"), y PISÁO se obliga a restituirla con los intereses pactados. PISÁO se obliga a destinar el Capital exclusivamente a fortalecer y expandir su operación: capital de trabajo, inventarios, adecuaciones, apertura y expansión de sedes y demás necesidades de la operación comercial de su objeto social, y no a fines de consumo ni a actividades ilícitas. CLASIFICACIÓN: PISÁO declara que la actividad financiada es productiva, de carácter urbano (domicilio en ${t.mutuarioDomicile}), y la plataforma la registra como ${input.classification.bandLabel}, con salario mínimo mensual de ${formatCOP(input.classification.smmlvCop)} aplicado a la fecha de aceptación.`,
 
     `CLÁUSULA 4. MONTO, TASA Y PLAZO FIJADOS POR LA PLATAFORMA. Monto: ${amount}. Plazo: ${input.termMonths} meses contados desde la Fecha de Desembolso. Interés remuneratorio: tres por ciento (3 %) mensual vencido, equivalente a 42,58 % efectivo anual, sobre el saldo de capital pendiente al inicio de cada periodo mensual. Estos valores los calcula y fija la plataforma al momento de la aceptación a partir de la solicitud del Mutuante y no pueden modificarse de forma unilateral. Los cálculos se hacen en pesos enteros, con redondeo al peso más cercano (mitad hacia arriba).`,
 
-    `CLÁUSULA 5. LÍMITE LEGAL DE INTERESES. Las partes declaran que la tasa pactada no excede el límite legal certificado por la Superintendencia Financiera de Colombia para esta clase de operación a la fecha de aceptación. Si en cualquier momento resultara superior al límite legal, se entenderá reducida de pleno derecho a ese límite, y lo cobrado en exceso se imputará a capital o se restituirá (Código de Comercio, art. 884; Ley 45 de 1990).`,
+    `CLÁUSULA 5. LÍMITE LEGAL DE INTERESES. Las partes declaran que la tasa pactada no excede el límite legal certificado por la Superintendencia Financiera de Colombia para esta clase de operación a la fecha de aceptación. A la aceptación, el tope certificado para esta clasificación es de ${formatBp(input.classification.ceilingBp)} efectivo anual (${input.classification.resolution}, vigente hasta el ${input.classification.validTo}); la tasa pactada de 42,58 % efectivo anual no lo excede. La plataforma verifica cada certificación mensual y no admite contratos nuevos si el tope queda por debajo de la tasa. Si en cualquier momento resultara superior al límite legal, se entenderá reducida de pleno derecho a ese límite, y lo cobrado en exceso se imputará a capital o se restituirá (Código de Comercio, art. 884; Ley 45 de 1990).`,
 
     `CLÁUSULA 6. DESEMBOLSO. El Mutuante pagará el Capital, en una sola transferencia, mediante el código QR de pago de PISÁO que muestra la plataforma, incluyendo en el mensaje la referencia ${input.reference}. Subirá en la plataforma el comprobante dentro de las 48 horas siguientes a la aceptación; vencido ese plazo sin comprobante la solicitud caduca sin efecto ni costo para ninguna parte. El comprobante es solo evidencia aportada por el Mutuante. La Fecha de Desembolso es aquella en que PISÁO verifica en su cuenta bancaria que recibió exactamente ${amount} y lo confirma en la plataforma. Si el valor recibido no coincide con el pactado, el contrato no se desembolsa y los fondos recibidos se devolverán al Mutuante sin descuento por la vía por la cual llegaron.`,
 
@@ -58,13 +67,13 @@ export function renderPisaoMutuoContract(input: MutuoContractInput, terms: Pisao
 
     `CLÁUSULA 8. PAGO DEL CAPITAL. El Capital se restituirá en los tres (3) últimos meses del plazo (meses ${capitalStart} a ${input.termMonths}) en tres cuotas mensuales iguales, junto con los intereses del respectivo periodo calculados sobre el saldo pendiente; cualquier fracción de peso se ajusta en la última cuota. El calendario exacto de cuotas, con fecha y valor, lo genera la plataforma en la Fecha de Desembolso, se pone a disposición del Mutuante y hace parte de este contrato como Anexo 1. El prepago total o parcial requiere acuerdo escrito de las partes.`,
 
-    `CLÁUSULA 9. LUGAR Y FORMA DE PAGO; CONSTANCIA. PISÁO pagará a la cuenta bancaria que el Mutuante tenga registrada en la plataforma y registrará en ella cada pago realizado; la plataforma lo mostrará al Mutuante con fecha, valor y concepto. El Mutuante podrá objetar un registro dentro de los quince (15) días calendario siguientes a su publicación. Los pagos se imputan en este orden: gastos, intereses de mora, intereses remuneratorios y capital.`,
+    `CLÁUSULA 9. LUGAR Y FORMA DE PAGO; CONSTANCIA. PISÁO pagará a la cuenta bancaria que el Mutuante tenga registrada en la plataforma y registrará en ella cada pago realizado; la plataforma lo mostrará al Mutuante con fecha, valor y concepto. El Mutuante podrá objetar un registro dentro de los quince (15) días calendario siguientes a su publicación. Los pagos se imputan en este orden: gastos, intereses de mora, intereses remuneratorios y capital. Los intereses están sujetos a la retención en la fuente que corresponda según la ley tributaria; PISÁO, como agente retenedor, practicará la retención y expedirá cada año el certificado respectivo al Mutuante.`,
 
     `CLÁUSULA 10. MORA Y VENCIMIENTO ANTICIPADO. Si PISÁO no paga una cuota en su fecha, incurre en mora y debe intereses moratorios a la tasa máxima legal permitida, sin exceder el límite de la Cláusula 5. Si la mora supera diez (10) días calendario, o si PISÁO es admitido a un proceso de insolvencia o liquidación, o destina el Capital a un fin distinto del pactado, el Mutuante podrá declarar vencido el plazo y exigir el saldo de capital, intereses causados y de mora, previo aviso escrito al correo ${t.mutuarioNoticeEmail}, otorgando cinco (5) días hábiles para subsanar.`,
 
     `CLÁUSULA 11. GARANTÍAS. La obligación no cuenta con garantía real ni personal; se respalda con el patrimonio general de PISÁO como deudor.`,
 
-    `CLÁUSULA 12. RIESGOS QUE EL MUTUANTE DECLARA CONOCER. (a) Existe riesgo de incumplimiento de PISÁO en el pago de intereses y capital. (b) El Capital queda comprometido y no es líquido durante todo el plazo. (c) Esta operación no es un depósito, no cuenta con seguro de depósitos ni garantía del Estado, ni de FOGAFÍN, de la plataforma o de CTG One. (d) La plataforma no garantiza rentabilidad ni la devolución del Capital. (e) El mutuo no es un valor ni otorga participación en la sociedad. (f) Los cálculos mostrados son los pactados y no una promesa de resultados del negocio.`,
+    `CLÁUSULA 12. RIESGOS QUE EL MUTUANTE DECLARA CONOCER. (a) Existe riesgo de incumplimiento de PISÁO en el pago de intereses y capital. (b) El Capital queda comprometido y no es líquido durante todo el plazo. (c) Esta operación no es un depósito, no cuenta con seguro de depósitos ni garantía del Estado, ni de FOGAFÍN, de la plataforma o de CTG One. (d) La plataforma no garantiza rentabilidad ni la devolución del Capital. (e) El mutuo no es un valor ni otorga participación en la sociedad. (f) Los cálculos mostrados son los pactados y no una promesa de resultados del negocio. (g) PISÁO y la plataforma están vinculadas societariamente (Cláusula 1). (h) El Mutuante solo tiene un derecho de crédito sin garantía real ni personal, que sigue las reglas de insolvencia de la Ley 1116 de 2006.`,
 
     `CLÁUSULA 13. DECLARACIONES DEL MUTUANTE. El Mutuante declara que es mayor de edad y legalmente capaz; que actúa por su propia cuenta y no como intermediario; que los recursos provienen de actividades lícitas y no están relacionados con lavado de activos ni financiación del terrorismo; que autoriza las verificaciones de identidad y de riesgo exigidas por la ley; que leyó este contrato completo, incluidos los riesgos; y que el mutuo es un crédito empresarial de fortalecimiento y expansión económica que se destina a financiar la actividad comercial de PISÁO, no a consumo. PISÁO declara que existe legalmente, que su representante tiene facultades suficientes para obligarla y que cumplirá la normativa de prevención de lavado de activos que le sea aplicable.`,
 

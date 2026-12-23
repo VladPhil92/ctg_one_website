@@ -3,6 +3,7 @@ import { sameOrigin } from '@/lib/auth/account-security';
 import { createAdminClient, createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
 import { bogotaTimestamp, buildLoanContract, newPaymentReference, parseLoanSelection } from '@/lib/investment/pisao-loans';
 import { readPisaoInstallments } from '@/lib/investment/pisao-installments-read';
+import { bogotaToday } from '@/lib/investment/pisao-overdue';
 import { pendingContractFields } from '@/lib/investment/pisao-mutuo-contract';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +28,15 @@ async function isEnabled(admin: ReturnType<typeof createAdminClient>) {
 async function isInvited(admin: ReturnType<typeof createAdminClient>, userId: string) {
   const { data } = await admin.from('pisao_loan_invitations').select('user_id').eq('user_id', userId).is('revoked_at', null).maybeSingle();
   return Boolean(data);
+}
+
+// Same selection as the SQL (today in Bogota, latest record): the contract states the classification it signs under.
+async function currentCertification(admin: ReturnType<typeof createAdminClient>) {
+  const today = bogotaToday();
+  const { data } = await admin.from('pisao_rate_certifications')
+    .select('valid_from, valid_to, resolution, smmlv_cop, ceiling_up_to_6_bp, ceiling_up_to_25_bp, ceiling_up_to_120_bp')
+    .lte('valid_from', today).gte('valid_to', today).order('seq', { ascending: false }).limit(1).maybeSingle();
+  return data ?? null;
 }
 
 // Own loans only; every query is scoped to the authenticated user id.
@@ -69,11 +79,13 @@ export async function POST(request: Request) {
     // Contract preview: returns the exact text the user will accept; nothing is stored.
     const acceptedAt = new Date();
     const reference = newPaymentReference();
+    const certification = await currentCertification(admin);
     const contract = buildLoanContract({
       fullName: profile.full_name?.trim() || profile.email, email: profile.email,
       amount: selection.amount, term: selection.term, reference, acceptedAt,
+      certification,
     });
-    if (!contract) return json({ error: 'DISABLED' }, 409);
+    if (!contract) return json({ error: certification ? 'DISABLED' : 'RATE_UNAVAILABLE' }, 409);
     if (body?.accept !== true) return json({ ok: true, preview: true, contractText: contract.text.replace(reference, 'PISAO-(se asigna al firmar)').replace(bogotaTimestamp(acceptedAt), '(se fija al firmar)') });
 
     // Idempotent replay is resolved by the RPC from (user, key) before anything else is written.
