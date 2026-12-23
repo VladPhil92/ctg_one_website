@@ -20,9 +20,9 @@ export const PISAO_MUTUO_TERMS = {
   mutuarioDomicile: 'Floridablanca, Santander (Cra 21 # 35-109)' as string | null,
   mutuarioNoticeEmail: 'cerveceriacartagena@gmail.com' as string | null,
   platformOperator: 'CTG One Technology S.A.S.' as string | null,
-  // Comisión, tarifa o beneficio que percibe la plataforma por este mutuo (concepto, punto 14). Dato de hecho que solo
-  // Pablo puede confirmar: mientras sea null el contrato no se genera. Ej.: 'ninguna comisión ni tarifa al Mutuante'.
-  platformCompensation: null as string | null,
+  // Comisión que percibe la plataforma por el mutuo (concepto, punto 14). Confirmada por el administrador el 2026-12-23:
+  // CTG One cobra a PISÁO el 2 % de cada mutuo. Si vuelve a null el contrato no se genera.
+  platformCompensation: 'una comisión del 2 % del monto de cada mutuo, pagada por PISÁO a la plataforma' as string | null,
 } as const;
 
 export type PisaoContractTerms = { [K in keyof typeof PISAO_MUTUO_TERMS]: string | null };
