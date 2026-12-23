@@ -1,6 +1,6 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import {
   WalletTopupReviewQueue,
   type WalletTopupReviewRow,
@@ -51,6 +51,16 @@ export default async function AdminDepositsPage() {
     })
   );
 
+  // The database is the authority (reconcile_wallet_topup_claim); this only decides what the screen offers.
+  // Single-operator mode is opt-in and SUPER_ADMIN-only, and the table is not readable by browser roles.
+  const [{ data: investmentProfile }, singleOperator] = await Promise.all([
+    supabase.from('investment_participant_profiles').select('investment_role').eq('user_id', user.id).maybeSingle(),
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? createAdminClient().from('wallet_topup_single_operator_mode').select('enabled').eq('singleton', true).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const canSelfReconcile = investmentProfile?.investment_role === 'SUPER_ADMIN' && singleOperator.data?.enabled === true;
+
   const submittedCount = reviewRows.filter((claim) => claim.state === 'submitted').length;
   const verifiedCount = reviewRows.filter((claim) => claim.state === 'verified').length;
 
@@ -58,13 +68,13 @@ export default async function AdminDepositsPage() {
     <div>
       <h1 className="text-3xl font-outfit font-bold text-white mb-3">Recargas de Saldo CTG</h1>
       <p className="mb-6" style={{ color: 'var(--text-muted)' }}>
-        Verifica que cada comprobante corresponda a un ingreso real en Bancolombia/Bre-B. La verificación no acredita saldo: una segunda cuenta administradora debe conciliar el claim.
+        Verifica que cada comprobante corresponda a un ingreso real en Bancolombia/Bre-B. La verificación no acredita saldo: {canSelfReconcile ? 'el modo operador único está ACTIVO, así que como SUPER_ADMIN puedes conciliar lo que tú verificaste (queda marcado como auto-conciliado en auditoría).' : 'una segunda cuenta administradora debe conciliar el claim.'}
       </p>
       <div className="flex gap-3 flex-wrap mb-6 text-sm" style={{ color: 'var(--text-muted)' }}>
         <span>Por verificar: <strong className="text-white">{submittedCount}</strong></span>
         <span>Por conciliar: <strong className="text-white">{verifiedCount}</strong></span>
       </div>
-      <WalletTopupReviewQueue claims={reviewRows} currentAdminId={user.id} />
+      <WalletTopupReviewQueue claims={reviewRows} currentAdminId={user.id} canSelfReconcile={canSelfReconcile} />
     </div>
   );
 }

@@ -52,3 +52,7 @@ The admin queue at `/admin/depositos` works directly from `wallet_topup_claims`:
 - `reconciled` and `rejected` leave the active queue but remain in the database/audit history.
 
 For a real-money canary, confirm production migrations through 0083, Supabase/storage configuration, KYC, admin permissions, the QR scan destination, and successful CI before sending funds.
+
+## Single-operator mode and the review screen
+
+With one administrator the two-person rule cannot be met. Migration 0172 adds an opt-in mode (off by default, SUPER_ADMIN only, reason required, audited) that lets the SUPER_ADMIN reconcile a claim they verified themselves; the claim and the audit row are marked `auto_reconciled`. The review screen at `/admin/depositos` follows the same two conditions: it offers self-reconciliation only while the mode is active and the viewer is SUPER_ADMIN, and warns before crediting. The database still decides: without both conditions it raises `WALLET_TOPUP_INDEPENDENT_RECONCILER_REQUIRED`.
