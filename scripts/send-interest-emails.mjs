@@ -59,6 +59,12 @@ const queues = [
     subject: () => 'Completa la validación de tu cuenta | CTG One',
     text: () => `Hola,\n\nTu cuenta de CTG One aún no tiene documento de identidad. Para completar la validación y activar todas las funciones, sube tu documento aquí:\n${siteUrl}/dashboard/kyc\n\nEl proceso toma pocos minutos. Si ya lo hiciste, ignora este mensaje.\n\nCTG One`,
   },
+  {
+    name: 'wallet_topup', claim: 'claim_wallet_topup_emails', complete: 'complete_wallet_topup_email',
+    fail: 'fail_wallet_topup_email', keyPrefix: 'wallet-topup-email',
+    subject: () => 'Hay novedades en tu recarga | CTG One',
+    text: () => `Hola,\n\nTu recarga de saldo tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/actividad\n\nCTG One`,
+  },
 ];
 
 for (const q of queues) {

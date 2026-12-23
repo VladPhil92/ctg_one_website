@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0193",
-    "schemaMigrationName": "activity_center_read_state",
-    "schemaMigrationCount": 192,
+    "schemaMigration": "0194",
+    "schemaMigrationName": "wallet_topup_email_outbox",
+    "schemaMigrationCount": 193,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

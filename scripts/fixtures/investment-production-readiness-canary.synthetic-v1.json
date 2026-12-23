@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0193",
-  "expectedMigrationName": "activity_center_read_state",
-  "expectedMigrationCount": 192,
+  "expectedMigration": "0194",
+  "expectedMigrationName": "wallet_topup_email_outbox",
+  "expectedMigrationCount": 193,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
