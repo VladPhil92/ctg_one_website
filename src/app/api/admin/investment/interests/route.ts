@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { isInterestStatus, summarizeInterestFunnel } from '@/lib/investment/interest-requests';
+import { ADMIN_MFA_REQUIRED_BODY, sessionHasMfa } from '@/lib/auth/admin-mfa';
 
 export const dynamic = 'force-dynamic';
 const MAX_BODY_BYTES = 4 * 1024;
@@ -22,6 +23,7 @@ async function requireSuperAdmin(): Promise<{ userId: string; admin: ReturnType<
     supabase.from('investment_participant_profiles').select('investment_role').eq('user_id', user.id).maybeSingle(),
   ]);
   if (profile?.role !== 'admin' || investmentProfile?.investment_role !== 'SUPER_ADMIN') return json({ error: 'FORBIDDEN' }, 403);
+  if (!(await sessionHasMfa(supabase))) return json(ADMIN_MFA_REQUIRED_BODY, 403);
   return { userId: user.id, admin: createAdminClient() };
 }
 

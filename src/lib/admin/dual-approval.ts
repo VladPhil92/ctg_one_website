@@ -2,6 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { adminJson as json } from '@/lib/investment/pisao-admin-auth';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { ADMIN_MFA_REQUIRED_BODY, sessionHasMfa } from '@/lib/auth/admin-mfa';
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -45,5 +46,6 @@ export async function requireApprover(): Promise<{ userId: string; role: 'SUPER_
   ]);
   const role = ip?.investment_role;
   if (profile?.role !== 'admin' || (role !== 'SUPER_ADMIN' && role !== 'FINANCE_ADMIN')) return json({ error: 'FORBIDDEN' }, 403);
+  if (!(await sessionHasMfa(supabase))) return json(ADMIN_MFA_REQUIRED_BODY, 403);
   return { userId: user.id, role, admin: createAdminClient() };
 }

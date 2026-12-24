@@ -8,6 +8,7 @@ import {
   setNvetSessionCookies,
 } from '@/lib/nvetcareapp/session';
 
+import { ADMIN_MFA_ENROLLMENT_PATH, ADMIN_MFA_REQUIRED_BODY, adminMfaSurface, sessionHasMfa } from '@/lib/auth/admin-mfa';
 import { IDENTITY_REVIEW_ROLES, IDENTITY_REVIEW_ROUTE_PREFIXES } from '@/lib/auth/identity-review-access';
 
 type InvestmentRole = 'SUPER_ADMIN'|'FINANCE_ADMIN'|'PRODUCTION_MANAGER'|'INVENTORY_MANAGER'|'SALES_MANAGER'|'AUDITOR'|'PARTICIPANT';
@@ -135,6 +136,30 @@ export async function updateSession(request: NextRequest) {
         url.pathname = '/admin';
         return NextResponse.redirect(url);
       }
+    }
+  }
+
+  const mfaSurface = adminMfaSurface(pathname);
+  if (mfaSurface === 'page' && user && !(await sessionHasMfa(supabase))) {
+    const url = request.nextUrl.clone();
+    url.pathname = ADMIN_MFA_ENROLLMENT_PATH;
+    url.search = '';
+    url.searchParams.set('next', pathname + request.nextUrl.search);
+    return NextResponse.redirect(url);
+  }
+
+  if (mfaSurface === 'api') {
+    // Every credential presented must carry AAL2: routes differ in whether they
+    // read the cookie session or a bearer token, so neither may be skipped.
+    // Requests with no valid credential fall through to the route's own 401.
+    let blocked = !!user && !(await sessionHasMfa(supabase));
+    const bearer = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization')?.trim() ?? '')?.[1];
+    if (!blocked && bearer) {
+      const { data } = await supabase.auth.getUser(bearer);
+      blocked = !!data.user && !(await sessionHasMfa(supabase, bearer));
+    }
+    if (blocked) {
+      return NextResponse.json(ADMIN_MFA_REQUIRED_BODY, { status: 403, headers: { 'Cache-Control': 'private, no-store' } });
     }
   }
 

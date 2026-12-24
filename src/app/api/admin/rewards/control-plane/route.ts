@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { calculateRewardPreview, type RewardPilotCalculationType } from '@/lib/rewards/pilot-simulation';
+import { ADMIN_MFA_REQUIRED_BODY, sessionHasMfa } from '@/lib/auth/admin-mfa';
 
 export const dynamic = 'force-dynamic';
 
@@ -106,6 +107,7 @@ async function requireSuperAdmin(): Promise<AdminContext | NextResponse> {
     return json({ error: 'FORBIDDEN' }, 403);
   }
 
+  if (!(await sessionHasMfa(supabase))) return json(ADMIN_MFA_REQUIRED_BODY, 403);
   return { userId: user.id, admin: createAdminClient() };
 }
 

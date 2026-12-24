@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0196",
-    "schemaMigrationName": "pisao_usury_installment_review",
-    "schemaMigrationCount": 195,
+    "schemaMigration": "0197",
+    "schemaMigrationName": "admin_mfa_assurance",
+    "schemaMigrationCount": 196,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

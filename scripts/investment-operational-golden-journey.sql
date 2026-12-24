@@ -1,4 +1,6 @@
 \set ON_ERROR_STOP on
+-- Administrative fixtures act with a completed second factor (migration 0197).
+select set_config('request.jwt.claims', '{"aal":"aal2"}', false);
 
 -- CTG Craft Beer Investment — Operational Golden Journey
 -- Ephemeral CI evidence only. The whole scenario rolls back.
