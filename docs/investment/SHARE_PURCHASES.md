@@ -36,3 +36,10 @@ Que el abogado defina vendedor y modalidad (emisión nueva o cesión), complete 
 
 ## Fase D1: "Mis acciones" en el portafolio (sin migración)
 `SharePortfolioPanel` (en `/dashboard/portafolio`) lee `/api/dashboard/share-purchases` y suma **solo compras CONFIRMADAS** por oferta (décimas de porcentaje y pesos enteros). Las reservas abiertas se listan aparte como "aún no son participación"; rechazadas, vencidas y revertidas no cuentan. La respuesta trae `ownerId` y el cliente descarta datos de otro usuario. Si no hay compras ni reservas, el panel no se muestra.
+
+## Fase D2: fichas informativas administrables (migración 0198, sin dinero)
+- `/admin/acciones` → "Fichas informativas por empresa": razón social, estado (en operación / en desarrollo), documentos (solo enlaces `https://`), valoración (pesos enteros, base y fecha), ventas (solo en operación) y proyecciones (solo en desarrollo). Primero se guarda un **borrador**; solo "Guardar y publicar" lo muestra a los inversores.
+- Tablas `share_offering_profiles` (borrador, publicado, versión) y `share_offering_profile_versions` (historial append-only de lo publicado). RLS sin acceso desde navegadores; escritura solo por RPC de superadmin con auditoría.
+- La validación se hace tres veces: formulario, servidor (`parseOfferingProfile`) y base (`_share_profile_is_valid`). Una ficha publicada inválida se ignora y la página vuelve a "Pendiente de publicar".
+- La página del inversor nunca lee el borrador. Retirar la publicación exige motivo.
+- No toca inventario, compras, constancia ni wallet.

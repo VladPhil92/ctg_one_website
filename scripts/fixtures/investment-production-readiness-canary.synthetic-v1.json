@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0197",
-  "expectedMigrationName": "share_purchase_contract",
-  "expectedMigrationCount": 196,
+  "expectedMigration": "0198",
+  "expectedMigrationName": "share_offering_profiles",
+  "expectedMigrationCount": 197,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

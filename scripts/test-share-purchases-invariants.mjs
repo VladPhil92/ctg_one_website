@@ -110,3 +110,37 @@ assert.match(portfolioPanel, /Reservas en curso \(aún no son participación\)/,
 assert.match(portfolioPanel, /no reemplaza el libro oficial de accionistas/);
 assert.match(dashPortfolio, /<SharePortfolioPanel owner=\{owner\} \/>/);
 console.log('Share portfolio (phase D1) invariants passed.');
+
+// ---- Fase D2: fichas informativas administrables (migración 0198) ----
+const phaseD = (await readdir(dir)).find(f => f.includes('_0198_share_offering_profiles'));
+assert.ok(phaseD, 'migration 0198 exists');
+const [sqlD, profileRoute, editor, infoPage, infoLib] = await Promise.all([
+  readFile(new URL(phaseD, dir), 'utf8'),
+  read('src/app/api/admin/share-profiles/route.ts'),
+  read('src/components/admin/ShareProfileEditor.tsx'),
+  read('src/app/dashboard/invertir/[modalidad]/[id]/page.tsx'),
+  read('src/lib/investment/share-offering-info.ts'),
+]);
+assert.match(sqlD, /insert into public\.share_offering_profiles\(offering_id\) select offering_id from public\.share_offering_inventory;/, 'one empty profile per offering');
+assert.ok(!/published\s*=\s*'\{/.test(sqlD) && !/insert into public\.share_offering_profile_versions[^;]*values \('/.test(sqlD), 'nothing is published by the migration');
+assert.match(sqlD, /'\^https:\/\/\[\^\[:space:\]\]\+\$'|~ '\^https:\/\/\[\^\[:space:\]\]\+\$'/, 'document links are https only');
+assert.match(sqlD, /\^\[1-9\]\[0-9\]\{0,14\}\$/, 'valuation is a positive integer of pesos');
+assert.match(sqlD, /_share_profile_is_valid\(p_draft\)/, 'draft is validated in the database');
+assert.match(sqlD, /SHARE_PROFILE_UNCHANGED/, 'cannot publish an unchanged draft');
+assert.match(sqlD, /share_offering_profile_versions_no_update[\s\S]*share_offering_profile_versions_no_delete/, 'published history is append-only');
+assert.match(sqlD, /_pisao_assert_super_admin\(p_actor_user_id\)/, 'admin RPCs assert super admin');
+assert.match(sqlD, /revoke all on public\.share_offering_profiles, public\.share_offering_profile_versions from public, anon, authenticated, service_role;/);
+assert.ok(!/grant (insert|update|delete)[^;]*on public\.share_offering_profile/i.test(sqlD), 'no direct writes');
+assert.ok(!/share_purchases|share_register_entries|wallet|ledger/i.test(sqlD.replace(/--.*$/gm, '')), 'profiles never touch purchases, register or wallet');
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 198, 'schema contract covers migration 0198 or later');
+assert.match(profileRoute, /sameOrigin\(request\)/, 'profile writes check the origin');
+assert.match(profileRoute, /requireSuperAdmin/, 'profile routes are superadmin only');
+assert.match(profileRoute, /parseOfferingProfile\(b\.draft\)/, 'draft is validated server-side before the RPC');
+assert.ok(!/new URL\(request\.url\)\.host/.test(profileRoute), 'no host comparison behind the Render proxy');
+assert.match(infoLib, /if \(projection && stage !== 'NOT_DEPLOYED'\) return null;/, 'projections only for undeployed projects');
+assert.match(infoLib, /if \(sales\.length > 0 && stage !== 'OPERATING'\) return null;/, 'sales only for operating businesses');
+assert.match(infoLib, /if \(!p\) return base;/, 'an invalid published profile is ignored (fail closed)');
+assert.match(infoPage, /mergePublishedProfile\(found\.info, published\)/, 'the investor page shows only what was published');
+assert.ok(!/draft/.test(infoPage), 'the investor page never reads the draft');
+assert.match(editor, /Guardar y publicar/);
+console.log('Share offering profiles (phase D2) invariants passed.');

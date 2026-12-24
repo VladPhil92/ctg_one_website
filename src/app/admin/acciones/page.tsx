@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { offeringLabel } from '@/lib/transparency/model';
 import { formatSharePercent } from '@/lib/investment/share-offerings';
+import { ShareProfileEditor } from '@/components/admin/ShareProfileEditor';
 import { SHARE_PURCHASE_STATUS_LABEL, type SharePurchaseStatus } from '@/lib/investment/share-purchases';
 
 type Offering = { offering_id: string; max_tenths: number; confirmed_tenths: number; reserved_tenths: number; available_tenths: number; price_per_percent_cop: number; payment_entity: string; enabled: boolean; destination_ready: boolean; contract_pending: string[] };
@@ -55,6 +56,8 @@ export default function AdminSharePurchasesPage() {
       <h1 className="font-outfit text-3xl font-semibold">Compra de acciones</h1>
       <p className="text-sm text-white/70">Todo arranca apagado. Para habilitar una oferta, primero configura y habilita el destino de pago de su sociedad.</p>
       {error && <p role="alert" className="text-amber-300">{error}</p>}
+
+      <ShareProfileEditor />
 
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="font-outfit text-xl font-semibold text-[#e3b653]">Destinos de pago</h2>
