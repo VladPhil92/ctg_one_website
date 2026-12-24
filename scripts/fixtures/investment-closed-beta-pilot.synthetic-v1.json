@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0198",
-    "schemaMigrationName": "share_offering_profiles",
-    "schemaMigrationCount": 197,
+    "schemaMigration": "0199",
+    "schemaMigrationName": "share_purchase_email_outbox",
+    "schemaMigrationCount": 198,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

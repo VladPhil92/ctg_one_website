@@ -43,3 +43,9 @@ Que el abogado defina vendedor y modalidad (emisión nueva o cesión), complete 
 - La validación se hace tres veces: formulario, servidor (`parseOfferingProfile`) y base (`_share_profile_is_valid`). Una ficha publicada inválida se ignora y la página vuelve a "Pendiente de publicar".
 - La página del inversor nunca lee el borrador. Retirar la publicación exige motivo.
 - No toca inventario, compras, constancia ni wallet.
+
+## Fase E: avisos y barrido de reservas (migración 0199, sin dinero)
+- **Correo** (`share_purchase_email_outbox`, mismo patrón que mutuos): comprobante recibido → a cada SUPER_ADMIN con perfil admin; pago confirmado, rechazo, reverso y reserva vencida → al comprador. Los correos son genéricos (sin montos, porcentajes ni notas). Un trigger sobre `share_purchase_events` encola; el worker `scripts/send-interest-emails.mjs` envía (mismo flujo y variables que los demás avisos; hasta aplicar 0199 esa cola se omite sin romper las otras).
+- **Barrido:** al inicio de cada corrida el worker llama `expire_stale_share_purchases_server`, así la reserva vencida se libera y se avisa aunque nadie entre a la plataforma. La liberación al consultar o reservar sigue existiendo: la disponibilidad nunca depende del worker.
+- **En la plataforma:** el centro de actividad (`/dashboard/actividad`) muestra el estado de cada compra (sin montos ni porcentajes). Una reserva sin comprobante cuenta como pendiente en la campana hasta que se pague, se rechace o venza.
+- El worker solo corre si está activa la variable `INTEREST_EMAIL_WORKER_ENABLED` y los secretos del proveedor de correo.
