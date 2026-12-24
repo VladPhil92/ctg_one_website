@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { formatCents } from '@/lib/format';
+import { EmptyState, StatusChip } from './AdminPageUi';
 
 const RAIL_LABELS: Record<string, string> = {
   bank_transfer: 'Transferencia bancaria',
@@ -99,7 +100,7 @@ export function WalletTopupReviewQueue({
   };
 
   if (claims.length === 0) {
-    return <p style={{ color: 'var(--text-muted)' }}>No hay recargas pendientes de validación o conciliación.</p>;
+    return <EmptyState href="/admin/depositos" title="Todo al día" text="No hay recargas pendientes de validación o conciliación." />;
   }
 
   return (
@@ -112,8 +113,14 @@ export function WalletTopupReviewQueue({
         return (
           <div
             key={claim.id}
-            className="p-6 rounded-lg border"
-            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
+            className="rounded-2xl border p-6"
+            style={{
+              background: claim.state === 'verified'
+                ? 'linear-gradient(160deg, rgba(110,168,254,.07), rgba(255,255,255,.012) 60%)'
+                : 'linear-gradient(160deg, rgba(245,185,70,.07), rgba(255,255,255,.012) 60%)',
+              borderColor: 'rgba(255,255,255,.08)',
+              borderLeft: `3px solid ${claim.state === 'verified' ? '#6EA8FE' : '#F5B946'}`,
+            }}
           >
             <div className="flex items-start justify-between mb-4 flex-wrap gap-3">
               <div>
@@ -126,9 +133,11 @@ export function WalletTopupReviewQueue({
 
               <div className="text-right">
                 <p className="text-2xl font-outfit font-semibold text-white">{formatCents(claim.amount_cents)}</p>
-                <p className="text-xs uppercase tracking-wide" style={{ color: claim.state === 'verified' ? 'var(--success)' : 'var(--text-muted)' }}>
-                  {claim.state === 'verified' ? 'Pago verificado · falta conciliación' : 'Comprobante recibido · falta verificación'}
-                </p>
+                <div className="mt-1 flex justify-end">
+                  {claim.state === 'verified'
+                    ? <StatusChip tone="review">Pago verificado · falta conciliación</StatusChip>
+                    : <StatusChip tone="pending">Comprobante recibido · falta verificación</StatusChip>}
+                </div>
               </div>
             </div>
 
