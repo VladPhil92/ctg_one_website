@@ -1,6 +1,8 @@
 import React from 'react';
 import { formatCents } from '@/lib/format';
 import type { KycStatus, UserRole } from '@/types/domain';
+import { Avatar, EmptyState, StatusChip, areaForHref, type Tone } from './AdminPageUi';
+import styles from './AdminVisual.module.css';
 
 interface WalletEmbed {
   balance_cents: number;
@@ -26,45 +28,55 @@ const KYC_LABELS: Record<KycStatus, string> = {
   rejected: 'Rechazado',
 };
 
+const KYC_TONES: Record<KycStatus, Tone> = {
+  not_submitted: 'neutral',
+  pending: 'pending',
+  verified: 'success',
+  rejected: 'danger',
+};
+
 function walletOf(row: UserRow): WalletEmbed | null {
   if (Array.isArray(row.wallets)) return row.wallets[0] ?? null;
   return row.wallets;
 }
 
 export const UsersTable: React.FC<{ users: UserRow[] }> = ({ users }) => {
+  const { visual } = areaForHref('/admin/usuarios');
   if (users.length === 0) {
-    return <p style={{ color: 'var(--text-muted)' }}>Todavía no hay usuarios registrados.</p>;
+    return <EmptyState href="/admin/usuarios" title="Todavía no hay usuarios registrados" text="Cuando alguien cree su cuenta aparecerá aquí." />;
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border" style={{ borderColor: 'var(--border)' }}>
-      <table className="w-full text-sm">
+    <div className={styles.tableWrap} style={{ '--area': visual.color } as React.CSSProperties}>
+      <table className={styles.table}>
         <thead>
-          <tr style={{ borderBottom: '1px solid var(--border)' }}>
-            {['Nombre', 'Email', 'Rol', 'KYC', 'Saldo', 'Registrado'].map((h) => (
-              <th
-                key={h}
-                className="text-left px-4 py-3 text-[10px] uppercase tracking-[0.12em]"
-                style={{ color: 'var(--text-dim)' }}
-              >
-                {h}
-              </th>
+          <tr>
+            {['Usuario', 'Rol', 'KYC', 'Saldo', 'Registrado'].map((h) => (
+              <th key={h} scope="col">{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {users.map((u) => {
             const wallet = walletOf(u);
+            const isAdmin = u.role === 'admin';
             return (
-              <tr key={u.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                <td className="px-4 py-3 text-white">{u.full_name ?? '—'}</td>
-                <td className="px-4 py-3" style={{ color: 'var(--text-secondary)' }}>{u.email}</td>
-                <td className="px-4 py-3 uppercase" style={{ color: u.role === 'admin' ? 'var(--accent)' : 'var(--text-muted)' }}>
-                  {u.role}
+              <tr key={u.id}>
+                <td>
+                  <div className="flex items-center gap-3">
+                    <Avatar name={u.full_name ?? u.email} color={visual.color} />
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-white">{u.full_name ?? '—'}</p>
+                      <p className="truncate text-xs" style={{ color: 'var(--text-muted)' }}>{u.email}</p>
+                    </div>
+                  </div>
                 </td>
-                <td className="px-4 py-3" style={{ color: 'var(--text-muted)' }}>{KYC_LABELS[u.kyc_status]}</td>
-                <td className="px-4 py-3 text-white">{formatCents(wallet?.balance_cents ?? 0, wallet?.currency ?? 'COP')}</td>
-                <td className="px-4 py-3" style={{ color: 'var(--text-dim)' }}>
+                <td>
+                  <StatusChip tone={isAdmin ? 'info' : 'neutral'}>{isAdmin ? 'Admin' : 'Usuario'}</StatusChip>
+                </td>
+                <td><StatusChip tone={KYC_TONES[u.kyc_status]}>{KYC_LABELS[u.kyc_status]}</StatusChip></td>
+                <td className="whitespace-nowrap font-medium text-white">{formatCents(wallet?.balance_cents ?? 0, wallet?.currency ?? 'COP')}</td>
+                <td className="whitespace-nowrap" style={{ color: 'var(--text-dim)' }}>
                   {new Date(u.created_at).toLocaleDateString('es-CO')}
                 </td>
               </tr>

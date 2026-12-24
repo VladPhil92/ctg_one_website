@@ -5,6 +5,7 @@ import {
   WalletTopupReviewQueue,
   type WalletTopupReviewRow,
 } from '@/components/admin/WalletTopupReviewQueue';
+import { AdminPageHeader, ErrorNotice } from '@/components/admin/AdminPageUi';
 
 export default async function AdminDepositsPage() {
   if (!isSupabaseConfigured) redirect('/');
@@ -24,8 +25,8 @@ export default async function AdminDepositsPage() {
   if (claimsError) {
     return (
       <div>
-        <h1 className="text-3xl font-outfit font-bold text-white mb-8">Recargas de Saldo CTG</h1>
-        <p style={{ color: 'var(--error)' }}>No se pudo cargar la cola de recargas: {claimsError.message}</p>
+        <AdminPageHeader href="/admin/depositos" title="Recargas de Saldo CTG" />
+        <ErrorNotice>No se pudo cargar la cola de recargas: {claimsError.message}</ErrorNotice>
       </div>
     );
   }
@@ -66,14 +67,17 @@ export default async function AdminDepositsPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-outfit font-bold text-white mb-3">Recargas de Saldo CTG</h1>
-      <p className="mb-6" style={{ color: 'var(--text-muted)' }}>
+      <AdminPageHeader
+        href="/admin/depositos"
+        title="Recargas de Saldo CTG"
+        stats={[
+          { label: 'Por verificar', value: submittedCount, tone: submittedCount > 0 ? 'pending' : 'success' },
+          { label: 'Por conciliar', value: verifiedCount, tone: verifiedCount > 0 ? 'review' : 'success' },
+        ]}
+        description={<>
         Verifica que cada comprobante corresponda a un ingreso real en Bancolombia/Bre-B. La verificación no acredita saldo: {canSelfReconcile ? 'el modo operador único está ACTIVO, así que como SUPER_ADMIN puedes conciliar lo que tú verificaste (queda marcado como auto-conciliado en auditoría).' : 'una segunda cuenta administradora debe conciliar el claim.'}
-      </p>
-      <div className="flex gap-3 flex-wrap mb-6 text-sm" style={{ color: 'var(--text-muted)' }}>
-        <span>Por verificar: <strong className="text-white">{submittedCount}</strong></span>
-        <span>Por conciliar: <strong className="text-white">{verifiedCount}</strong></span>
-      </div>
+        </>}
+      />
       <WalletTopupReviewQueue claims={reviewRows} currentAdminId={user.id} canSelfReconcile={canSelfReconcile} />
     </div>
   );

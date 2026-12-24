@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { EmptyState, StatusChip } from './AdminPageUi';
 
 interface KycDocumentRow {
   id: string;
@@ -61,17 +62,17 @@ export const KycReviewQueue: React.FC<{ submissions: KycSubmissionRow[] }> = ({ 
   };
 
   if (submissions.length === 0) {
-    return <p style={{ color: 'var(--text-muted)' }}>No hay verificaciones pendientes.</p>;
+    return <EmptyState href="/admin/kyc" title="No hay verificaciones pendientes" text="Las solicitudes de identidad enviadas por los usuarios aparecerán aquí para su revisión." />;
   }
 
   return (
     <div className="space-y-4">
-      {error && <p className="text-sm" style={{ color: 'var(--error)' }}>{error}</p>}
+      {error && <p className="text-sm" style={{ color: 'var(--error)' }} role="alert">{error}</p>}
       {submissions.map((s) => (
-        <div key={s.id} className="p-6 rounded-lg border" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+        <div key={s.id} className="rounded-2xl border p-6" style={{ background: 'linear-gradient(160deg, rgba(110,168,254,.07), rgba(255,255,255,.012) 60%)', borderColor: 'rgba(110,168,254,.28)', borderLeft: '3px solid #6EA8FE' }}>
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-white font-medium">{s.profiles?.full_name ?? '—'}</p>
+              <p className="flex flex-wrap items-center gap-2 text-white font-medium">{s.profiles?.full_name ?? '—'} <StatusChip tone="pending">En revisión</StatusChip></p>
               <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{s.profiles?.email}</p>
               <p className="text-xs mt-1" style={{ color: 'var(--text-dim)' }}>
                 Enviado: {new Date(s.created_at).toLocaleString('es-CO')}

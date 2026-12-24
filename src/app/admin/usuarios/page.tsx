@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { UsersTable } from '@/components/admin/UsersTable';
 import { ServerPagination } from '@/components/admin/ServerPagination';
+import { AdminPageHeader, ErrorNotice } from '@/components/admin/AdminPageUi';
 import { ADMIN_PAGE_SIZE, pageCount, pageRange, parsePageParam } from '@/lib/pagination';
 
 type SearchParams = Promise<{ page?: string | string[] }>;
@@ -31,10 +32,8 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
   if (error) {
     return (
       <div>
-        <h1 className="mb-8 text-3xl font-outfit font-bold text-white">Usuarios</h1>
-        <div className="rounded-xl border border-red-500/30 bg-red-500/[.06] p-4 text-sm text-red-300">
-          No se pudo cargar el registro de usuarios. Código: {error.code ?? 'unknown'}.
-        </div>
+        <AdminPageHeader href="/admin/usuarios" title="Usuarios" />
+        <ErrorNotice>No se pudo cargar el registro de usuarios. Código: {error.code ?? 'unknown'}.</ErrorNotice>
       </div>
     );
   }
@@ -47,13 +46,13 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
 
   return (
     <div>
-      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-outfit font-bold text-white">Usuarios</h1>
-          <p className="mt-2 text-xs text-text-dim">Consulta paginada · {totalCount} registros</p>
-          <Link className="text-accent underline" href="/admin/usuarios/sin-documento">Usuarios sin documento de identidad</Link>
-        </div>
-      </div>
+      <AdminPageHeader
+        href="/admin/usuarios"
+        title="Usuarios"
+        description="Consulta paginada de cuentas, roles globales, estado de verificación y saldo."
+        stats={[{ label: 'Registros', value: totalCount, tone: 'info' }]}
+        actions={<Link href="/admin/usuarios/sin-documento" className="inline-flex min-h-10 items-center rounded-xl border border-white/10 px-3 text-xs text-white transition hover:border-accent/40">Usuarios sin documento →</Link>}
+      />
       <UsersTable users={profiles ?? []} />
       <ServerPagination
         basePath="/admin/usuarios"
