@@ -20,6 +20,7 @@ const ERRORS: Record<string, string> = {
   NOT_AVAILABLE: 'Ese porcentaje ya no está disponible. Revisa el disponible e intenta con menos.',
   RATE_LIMITED: 'Demasiados intentos. Intenta de nuevo más tarde.',
   EXPIRED: 'La reserva venció. Haz una nueva.',
+  CONTRACT_UNAVAILABLE: 'El contrato de esta oferta aún no está disponible para firmar.',
   PROOF_DUPLICATE: 'Ese comprobante ya fue usado en otra compra.',
   UNSUPPORTED_TYPE: 'Sube una imagen JPG, PNG, WEBP o un PDF.',
   TOO_LARGE: 'El archivo supera 8 MB.', TOO_LARGE_OR_EMPTY: 'El archivo está vacío o supera 8 MB.', TYPE_MISMATCH: 'El archivo no coincide con su formato.',
@@ -31,24 +32,30 @@ export function SharePurchasePanel({ offeringId, percentage, tenths, amount, inv
   inventory: ShareInventory | undefined; purchases: SharePurchaseView[]; destinations: ShareDestination[]; onChanged: () => void;
 }) {
   const [accepted, setAccepted] = useState(false);
+  const [contractState, setContractState] = useState<{ text: string; percentage: string } | null>(null);
+  const [signed, setSigned] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const key = useRef(newKey());
   const fileInput = useRef<HTMLInputElement>(null);
+  // Si cambia el porcentaje, el contrato mostrado deja de corresponder y se vuelve a pedir.
+  const contract = contractState?.percentage === percentage ? contractState.text : null;
   if (!inventory?.open) return null;
 
   const mine = purchases.filter(p => p.offering_id === offeringId && (p.status === 'AWAITING_PAYMENT' || p.status === 'PAYMENT_SUBMITTED' || p.status === 'CONFIRMED'));
   const overAvailable = tenths !== null && tenths > inventory.availableTenths;
 
-  async function reserve() {
+  // Paso 1: muestra el texto exacto del contrato (no guarda nada). Paso 2: firma y reserva.
+  async function submit(sign: boolean) {
     setBusy(true); setError(null);
     try {
       const res = await fetch('/api/dashboard/share-purchases', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ offeringId, percentage, acceptRisk: true, idempotencyKey: key.current }) });
+        body: JSON.stringify({ offeringId, percentage, acceptRisk: accepted, accept: sign, idempotencyKey: key.current }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(ERRORS[data.error] ?? 'No pudimos reservar. Intenta de nuevo.'); return; }
-      key.current = newKey(); setAccepted(false); onChanged();
-    } catch { setError('No pudimos reservar. Revisa tu conexión.'); } finally { setBusy(false); }
+      if (!res.ok) { setError(ERRORS[data.error] ?? 'No pudimos continuar. Intenta de nuevo.'); return; }
+      if (sign) { key.current = newKey(); setAccepted(false); setSigned(false); setContractState(null); onChanged(); }
+      else { setContractState(typeof data.contractText === 'string' ? { text: data.contractText, percentage } : null); setSigned(false); }
+    } catch { setError('No pudimos continuar. Revisa tu conexión.'); } finally { setBusy(false); }
   }
 
   async function upload(id: string, file: File | undefined) {
@@ -96,11 +103,25 @@ export function SharePurchasePanel({ offeringId, percentage, tenths, amount, inv
         <span>{SHARE_RISK_TEXT}</span>
       </label>
       {overAvailable && <p className="mt-2 text-xs text-amber-200">Solo hay {formatSharePercent(inventory.availableTenths)} % disponible.</p>}
-      <button type="button" disabled={busy || !accepted || tenths === null || overAvailable || amount === null} onClick={() => void reserve()}
+      {!contract && <button type="button" disabled={busy || !accepted || tenths === null || overAvailable || amount === null} onClick={() => void submit(false)}
         className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#e3b653] px-5 text-sm font-bold text-[#171207] disabled:opacity-50">
         {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
-        {tenths !== null && amount !== null ? `Reservar ${formatSharePercent(tenths)} % por ${cop(amount)}` : 'Elige un porcentaje válido'}
-      </button>
+        {tenths !== null && amount !== null ? `Ver contrato de ${formatSharePercent(tenths)} % por ${cop(amount)}` : 'Elige un porcentaje válido'}
+      </button>}
+      {contract && <div className="mt-3">
+        <pre tabIndex={0} aria-label="Texto completo del contrato" className="max-h-72 overflow-auto whitespace-pre-wrap rounded-xl bg-[#080a0c] p-3 text-xs leading-5 text-white/80">{contract}</pre>
+        <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-white/75">
+          <input type="checkbox" checked={signed} onChange={e => setSigned(e.target.checked)} className="mt-1 h-4 w-4" />
+          <span><strong>Acepto y firmo electrónicamente este contrato.</strong> Leí el texto completo. Al firmar se aparta el porcentaje por 48 horas.</span>
+        </label>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" disabled={busy || !signed} onClick={() => void submit(true)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#e3b653] px-5 text-sm font-bold text-[#171207] disabled:opacity-50">
+            {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />} Firmar y reservar
+          </button>
+          <button type="button" disabled={busy} onClick={() => { setContractState(null); setSigned(false); }} className="min-h-11 rounded-xl border border-white/20 px-4 text-sm">Cancelar</button>
+        </div>
+      </div>}
       <p className="mt-2 text-xs text-white/60">La reserva aparta el porcentaje 48 horas. No se paga dentro de la plataforma: pagas a la sociedad receptora y subes tu comprobante.</p>
       {error && <p role="alert" className="mt-2 text-sm text-amber-200">{error}</p>}
     </div>

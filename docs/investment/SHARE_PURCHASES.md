@@ -1,6 +1,6 @@
 # Compra de acciones (Fase B)
 
-Estado: **construida y apagada.** Migración 0195 pendiente de aplicar con aprobación de Pablo; no se enciende sin el concepto de su abogado. Este documento no es fuente de estado en runtime.
+Estado: **construida y apagada.** Migración 0195 aplicada; 0197 (Fase C) pendiente de aplicar con aprobación de Pablo; no se enciende sin el concepto de su abogado. Este documento no es fuente de estado en runtime.
 
 ## Qué es
 Reserva del porcentaje (48 h), pago externo a la sociedad receptora, comprobante y confirmación del SUPER_ADMIN, con reverso. Independiente de Saldo CTG: no escribe en el libro mayor ni en wallets.
@@ -24,5 +24,12 @@ Reserva del porcentaje (48 h), pago externo a la sociedad receptora, comprobante
 2. Cargar el destino de pago de cada sociedad en `/admin/acciones` (el QR de PISÁO ya existe; CTG Suites y CTG One Technology faltan).
 3. Habilitar cada oferta con su motivo.
 
-## Fase C (no construida)
-Contrato de compraventa con aceptación y registro en el libro de accionistas; el pago confirmado hoy no formaliza por sí solo la titularidad.
+## Fase C: contrato y constancia (migración 0197, apagada)
+- `share_contract_settings`: versión de contrato aprobada por un SUPER_ADMIN (motivo ≥ 10 caracteres, auditado). **Sin versión aprobada no se puede reservar nada.** Cambiar el texto exige cambiar `SHARE_CONTRACT_VERSION` y volver a aprobar.
+- El contrato (`src/lib/investment/share-purchase-contract.ts`) es un **borrador para el abogado**: quién vende y en qué calidad, NIT, clase de acciones, procedimiento de formalización, restricciones de transferencia, compensación de la plataforma y foro están en `null`. Mientras alguno falte, el contrato no se genera y la oferta se cierra sola (fail closed). Pablo/el abogado los completan en ese archivo y se sube la versión.
+- Aceptación: el comprador ve el texto exacto (vista previa sin guardar), lo firma electrónicamente, y la base guarda versión, hash, texto completo e instante (que debe ser reciente). El precio, el porcentaje y la referencia los fija el servidor.
+- `share_register_entries` (append-only): al confirmar el pago se escribe una entrada `ISSUE` y, si se revierte, una `REVERSAL`; con hash del contrato. Es una **constancia operativa** de la plataforma, no el libro oficial de accionistas.
+- Superadmin: sección "Contrato de compraventa" y "Constancia de participación" en `/admin/acciones`.
+
+## Pendiente fuera del código
+Que el abogado defina vendedor y modalidad (emisión nueva o cesión), complete el texto y lo apruebe; y que la sociedad lleve su libro oficial de accionistas.

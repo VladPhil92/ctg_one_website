@@ -6,7 +6,9 @@ import { offeringLabel } from '@/lib/transparency/model';
 import { formatSharePercent } from '@/lib/investment/share-offerings';
 import { SHARE_PURCHASE_STATUS_LABEL, type SharePurchaseStatus } from '@/lib/investment/share-purchases';
 
-type Offering = { offering_id: string; max_tenths: number; confirmed_tenths: number; reserved_tenths: number; available_tenths: number; price_per_percent_cop: number; payment_entity: string; enabled: boolean; destination_ready: boolean };
+type Offering = { offering_id: string; max_tenths: number; confirmed_tenths: number; reserved_tenths: number; available_tenths: number; price_per_percent_cop: number; payment_entity: string; enabled: boolean; destination_ready: boolean; contract_pending: string[] };
+type RegisterEntry = { id: string; offering_id: string; holder_name: string; entry_type: 'ISSUE' | 'REVERSAL'; tenths: number; created_at: string };
+type ContractInfo = { codeVersion: string; approvedVersion: string | null; reason: string | null };
 type Destination = { payment_entity: string; display_name: string; instructions: string | null; uses_pisao_qr: boolean; enabled: boolean };
 type Purchase = { id: string; buyer: string; offering_id: string; tenths: number; amount_cop: number; status: SharePurchaseStatus; payment_reference: string; payment_entity: string; proof_submitted_at: string | null; review_note: string | null };
 
@@ -28,7 +30,7 @@ async function act(body: Record<string, unknown>): Promise<string | null> {
 }
 
 export default function AdminSharePurchasesPage() {
-  const [data, setData] = useState<{ offerings: Offering[]; destinations: Destination[]; purchases: Purchase[] } | null>(null);
+  const [data, setData] = useState<{ offerings: Offering[]; destinations: Destination[]; purchases: Purchase[]; contract: ContractInfo; register: RegisterEntry[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [amounts, setAmounts] = useState<Record<string, string>>({});
@@ -75,6 +77,7 @@ export default function AdminSharePurchasesPage() {
         <h2 className="font-outfit text-xl font-semibold text-[#e3b653]">Ofertas</h2>
         {data?.offerings.map(o => <div key={o.offering_id} className="mt-4 rounded-xl border border-white/10 p-4 text-sm">
           <p className="font-semibold">{offeringLabel(o.offering_id)} <span className="text-xs text-white/60">· {o.enabled ? 'compra habilitada' : 'apagada'}</span></p>
+          {o.contract_pending.length > 0 && <p className="mt-1 text-amber-200">Contrato: faltan datos por definir con el abogado ({o.contract_pending.join(', ')}). La compra no se abre hasta completarlos.</p>}
           <p className="mt-1 text-white/70">Máximo {formatSharePercent(o.max_tenths)} % · vendido {formatSharePercent(o.confirmed_tenths)} % · reservado {formatSharePercent(o.reserved_tenths)} % · disponible {formatSharePercent(o.available_tenths)} % · {cop(o.price_per_percent_cop)} por 1 %</p>
           <label className="mt-2 block">Motivo (mínimo 10 caracteres, queda en auditoría)
             <input className={field} value={notes[`o-${o.offering_id}`] ?? ''} onChange={e => setNotes(s => ({ ...s, [`o-${o.offering_id}`]: e.target.value }))} /></label>
@@ -83,6 +86,20 @@ export default function AdminSharePurchasesPage() {
             <button className={btn} type="button" onClick={() => void run({ action: 'set_offering', offeringId: o.offering_id, enabled: false, reason: notes[`o-${o.offering_id}`] ?? '' })}>Apagar</button>
           </div>
         </div>)}
+      </section>
+
+      <section className="rounded-2xl border border-white/10 p-5">
+        <h2 className="font-outfit text-xl font-semibold text-[#e3b653]">Contrato de compraventa</h2>
+        {data && <div className="mt-3 text-sm">
+          <p className="text-white/70">Versión del texto en el código: <strong>{data.contract.codeVersion}</strong> · versión aprobada: <strong>{data.contract.approvedVersion ?? 'ninguna (compra cerrada)'}</strong></p>
+          <p className="mt-1 text-xs text-white/60">Aprueba la versión solo cuando tu abogado haya revisado ese texto y estén completos sus datos de hecho (ver cada oferta).</p>
+          <label className="mt-3 block">Motivo (mínimo 10 caracteres, queda en auditoría)
+            <input className={field} value={notes['contract'] ?? ''} onChange={e => setNotes(s => ({ ...s, contract: e.target.value }))} /></label>
+          <div className="mt-3 flex gap-2">
+            <button className={gold} type="button" onClick={() => void run({ action: 'set_contract_version', version: data.contract.codeVersion, reason: notes['contract'] ?? '' })}>Aprobar esta versión</button>
+            <button className={btn} type="button" onClick={() => void run({ action: 'set_contract_version', version: '', reason: notes['contract'] ?? '' })}>Retirar aprobación</button>
+          </div>
+        </div>}
       </section>
 
       <section className="rounded-2xl border border-white/10 p-5">
@@ -107,5 +124,14 @@ export default function AdminSharePurchasesPage() {
         </div>)}
       </section>
     </div>
+
+      <section className="rounded-2xl border border-white/10 p-5">
+        <h2 className="font-outfit text-xl font-semibold text-[#e3b653]">Constancia de participación</h2>
+        <p className="mt-1 text-xs text-white/60">Registro operativo de pagos confirmados y reversados. No reemplaza el libro de registro de accionistas de la sociedad.</p>
+        {data && !data.register.length && <p className="mt-3 text-sm text-white/60">Aún no hay entradas.</p>}
+        {data?.register.map(r => <p key={r.id} className="mt-2 text-sm text-white/80">
+          {new Date(r.created_at).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' })} · {r.entry_type === 'ISSUE' ? 'Alta' : 'Reverso'} · {r.holder_name} · {offeringLabel(r.offering_id)} · {formatSharePercent(r.tenths)} %</p>)}
+      </section>
+    </main>
   );
 }
