@@ -46,3 +46,20 @@ if (/service_role|SUPABASE_SERVICE_ROLE_KEY|rpc\(/.test(page)) throw new Error('
 must(middleware, "prefix:'/admin/finance/topup-single-operator', roles:['SUPER_ADMIN']", 'middleware guard');
 must(nav, "'/admin/finance/topup-single-operator'", 'nav entry');
 console.log('Wallet top-up single-operator mode invariants passed.');
+
+// The behaviour proof must run on real PostgreSQL in CI and cover the server wrapper path.
+const dbTest = fs.readFileSync(path.join(process.cwd(), 'scripts/wallet-topup-single-operator-db-test.sql'), 'utf8');
+const ci = fs.readFileSync(path.join(process.cwd(), '.github/workflows/ci.yml'), 'utf8');
+if (!ci.includes('-f scripts/wallet-topup-single-operator-db-test.sql')) {
+  throw new Error('CI must run the single-operator reconciliation behaviour test on real PostgreSQL');
+}
+for (const fragment of [
+  'reconcile_wallet_topup_claim_server',
+  'WALLET_TOPUP_INDEPENDENT_RECONCILER_REQUIRED',
+  'mode on does not widen to FINANCE_ADMIN',
+  'claim marked auto_reconciled',
+  'replay does not double credit',
+  'ctg.financial_test_target',
+]) {
+  if (!dbTest.includes(fragment)) throw new Error(`single-operator DB test missing: ${fragment}`);
+}
