@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useOwnerScopedRead } from '@/hooks/useOwnerScopedRead';
 import { PisaoLoansOverview } from './PisaoLoansOverview';
 import { PisaoPortfolioPanel } from './PisaoPortfolioPanel';
+import { SharePortfolioPanel } from './SharePortfolioPanel';
 import { PortfolioTracking } from './PortfolioTracking';
 import { ArrowRight, BarChart3, RefreshCw, Search } from 'lucide-react';
 import { parsePortfolioSnapshot, normalizePortfolioSearch } from '@/lib/account/portfolio';
@@ -39,6 +40,7 @@ export function DashboardPortfolio({ ownerId }: { ownerId: string }) {
     </div>
     {owner && <PisaoLoansOverview />}
     <PisaoPortfolioPanel owner={owner} />
+    <SharePortfolioPanel owner={owner} />
     {snapshot && <PortfolioTracking snapshot={snapshot} />}
     {error ? <p role="alert" className="rounded-xl border border-amber-400/30 p-4 text-sm text-amber-200">No fue posible confirmar el portafolio. Usa Actualizar para reintentar.</p>
       : !snapshot ? <p role="status" className="text-sm text-white/65">Consultando participaciones…</p>

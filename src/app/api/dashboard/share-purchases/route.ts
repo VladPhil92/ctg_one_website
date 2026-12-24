@@ -38,6 +38,7 @@ export async function GET(request: Request) {
     const contractApproved = settings.data?.approved_contract_version === SHARE_CONTRACT_VERSION;
     const open = new Set((purchases.data ?? []).filter(p => p.status === 'AWAITING_PAYMENT').map(p => p.payment_entity));
     return json({
+      ownerId: auth.user.id,
       offerings: (availability.data ?? []).map((o: Record<string, unknown>) => ({
         offeringId: o.offering_id, maxTenths: o.max_tenths, availableTenths: o.available_tenths,
         pricePerPercentCop: o.price_per_percent_cop,
