@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { DashboardPreferencesProvider } from '@/contexts/DashboardPreferencesContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { DASHBOARD_SERVICE_ROUTES } from '@/config/dashboard-services';
+import { DashboardThemeSync } from '@/components/dashboard/DashboardThemeSync';
 import { EcosystemSwitcher } from '@/components/dashboard/EcosystemSwitcher';
 import { trackFunnelEvent } from '@/lib/analytics/client';
 import type { FunnelServiceKey } from '@/lib/analytics/funnel';
@@ -52,6 +53,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <DashboardPreferencesProvider>
+      <DashboardThemeSync />
       {isAuthenticated && pathname !== '/dashboard' && pathname !== '/dashboard/invertir' ? <EcosystemSwitcher /> : null}
       {children}
     </DashboardPreferencesProvider>
