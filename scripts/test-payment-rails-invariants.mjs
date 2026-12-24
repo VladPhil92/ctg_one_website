@@ -13,7 +13,7 @@ const financialControlClient = await read('src/lib/security/financial-control-cl
 const financialControl = await read('src/app/api/investment/admin/financial-control/route.ts');
 const liquidity = await read('src/components/inversion/InvestmentLiquidityPanel.tsx');
 const investmentApp = await read('src/app/inversion/app/page.tsx');
-const nav = await read('src/components/admin/AdminNav.tsx');
+const nav = (await read('src/components/admin/AdminNav.tsx')) + (await read('src/lib/admin/sections.ts'));
 const schemaVersion = await read('src/lib/observability/schema-version.ts');
 
 assert.ok(migration.includes('payment rails cutover requires explicit monetary-history backfill first'), 'Money-rail cutover must fail closed if monetary history appears before migration.');

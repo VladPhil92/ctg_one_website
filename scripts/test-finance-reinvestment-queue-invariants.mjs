@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 const migration = read('supabase/migrations/0066_finance_reinvestment_queue.sql');
 const component = read('src/components/inversion/FinanceReinvestmentQueue.tsx');
 const page = read('src/app/admin/finance/reinvestment/page.tsx');
-const nav = read('src/components/admin/AdminNav.tsx');
+const nav = (read('src/components/admin/AdminNav.tsx') + read('src/lib/admin/sections.ts'));
 const allowlist = read('scripts/security-definer-authenticated-allowlist.txt');
 const schema = read('src/lib/observability/schema-version.ts');
 const proof = read('src/data/technology-proof.ts');

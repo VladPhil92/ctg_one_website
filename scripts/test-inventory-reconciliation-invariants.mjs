@@ -9,7 +9,7 @@ const hardening = await read('supabase/migrations/0026_inventory_reconciliation_
 const performance = await read('supabase/migrations/0027_inventory_location_fk_index.sql');
 const scanner = await read('src/app/admin/operations/scanner/page.tsx');
 const inventoryPage = await read('src/app/admin/operations/inventory/page.tsx');
-const adminNav = await read('src/components/admin/AdminNav.tsx');
+const adminNav = (await read('src/components/admin/AdminNav.tsx')) + (await read('src/lib/admin/sections.ts'));
 
 assert.ok(
   preflight.includes('historical physical data requires an explicit backfill'),
