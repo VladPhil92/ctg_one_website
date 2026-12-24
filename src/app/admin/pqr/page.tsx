@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader, EmptyState, StatusChip } from '@/components/admin/AdminPageUi';
 import { useCallback, useEffect, useState } from 'react';
 import { PQR_AREA_LABEL, PQR_KIND_LABEL, PQR_STATUS_LABEL, PQR_STATUSES } from '@/lib/pqr/pqr';
 
@@ -36,12 +37,8 @@ export default function AdminPqrPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6 text-white">
-      <h1 className="font-outfit text-3xl font-semibold">PQR: peticiones, quejas y reclamos</h1>
-      <p className="text-sm text-white/65">
-        Cada caso tiene radicado y el solicitante lo consulta con su código. El plazo objetivo de 15 días es una meta interna
-        pendiente de confirmar con el abogado, no una promesa legal. Los datos de contacto son personales: úsalos solo para responder.
-      </p>
+    <div className="space-y-6 text-white">
+      <AdminPageHeader href="/admin/pqr" title="PQR: peticiones, quejas y reclamos" stats={[{ label: 'Casos en la vista', value: rows.length, tone: 'info' }, { label: 'Fuera de plazo', value: rows.filter(x => x.status !== 'RESUELTO' && x.status !== 'CERRADO' && new Date(x.response_target_at) < new Date()).length, tone: 'danger' }]} description="Cada caso tiene radicado y el solicitante lo consulta con su código. El plazo objetivo de 15 días es una meta interna pendiente de confirmar con el abogado, no una promesa legal. Los datos de contacto son personales: úsalos solo para responder." />
       {msg && <p role="status" className="text-sm text-[#f0c668]">{msg}</p>}
       <label className="block text-xs">Mostrar
         <select className={field} value={filter} onChange={e => setFilter(e.target.value)}>
@@ -49,13 +46,13 @@ export default function AdminPqrPage() {
           {PQR_STATUSES.map(s => <option key={s} value={s}>{PQR_STATUS_LABEL[s]}</option>)}
         </select>
       </label>
-      {rows.length === 0 && <p className="text-sm text-white/60">No hay casos en este filtro.</p>}
+      {rows.length === 0 && <EmptyState href="/admin/pqr" title="No hay casos en este filtro" text="Cambia el filtro para ver otros estados." />}
       {rows.map(r => {
         const d = drafts[r.id] ?? { response: r.response ?? '', note: r.internal_note ?? '' };
         const overdue = r.status !== 'RESUELTO' && r.status !== 'CERRADO' && new Date(r.response_target_at) < new Date();
         return (
           <section key={r.id} className="rounded-2xl border border-white/10 p-5 text-sm">
-            <h2 className="text-lg font-semibold text-[#f0c668]">{r.radicado} · {PQR_KIND_LABEL[r.kind]} · {PQR_STATUS_LABEL[r.status]}</h2>
+            <h2 className="text-lg font-semibold text-[#f0c668]">{r.radicado} · {PQR_KIND_LABEL[r.kind]} <StatusChip tone={r.status === 'RECIBIDO' ? 'pending' : r.status === 'EN_TRAMITE' ? 'review' : r.status === 'RESUELTO' ? 'success' : 'neutral'}>{PQR_STATUS_LABEL[r.status]}</StatusChip></h2>
             <p className="text-xs text-white/60">{PQR_AREA_LABEL[r.area]} · {r.contact_name} · {r.contact_email} · recibido {new Date(r.created_at).toLocaleString('es-CO')}</p>
             {overdue && <p className="mt-1 text-xs font-semibold text-red-300">Pasó el plazo objetivo interno ({new Date(r.response_target_at).toLocaleDateString('es-CO')}).</p>}
             <p className="mt-3 font-medium">{r.subject}</p>
@@ -77,6 +74,6 @@ export default function AdminPqrPage() {
           </section>
         );
       })}
-    </main>
+    </div>
   );
 }
