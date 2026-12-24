@@ -14,7 +14,7 @@ for (const t of ['account_validation_reminders', 'account_validation_email_outbo
 // 0175 only prepared the email; 0189 activates it (checked below).
 need(sql, "default 'HELD'", '0175');
 const act = read('supabase/migrations/20261222180000_0189_account_validation_email_activation.sql');
-const worker = read('scripts/send-interest-emails.mjs');
+const worker = read('scripts/lib/interest-email-core.mjs');
 need(act, "interval '7 days'", '0189');
 need(act, "'REMINDER_TOO_RECENT'", '0189');
 need(act, 'emailInterestNotices', '0189');

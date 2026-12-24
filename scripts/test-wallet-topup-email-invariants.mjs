@@ -19,7 +19,7 @@ assert.doesNotMatch(code, /update public\.wallet_topup_claims|insert into public
 assert.equal((code.match(/security definer set search_path = ''/g) ?? []).length, 4);
 
 // El worker usa la cola nueva y respeta la preferencia de no recibir avisos.
-const worker = await read('scripts/send-interest-emails.mjs');
+const worker = await read('scripts/lib/interest-email-core.mjs');
 assert.ok(worker.includes("claim: 'claim_wallet_topup_emails'") && worker.includes('emailInterestNotices === false'));
 assert.ok(!/monto|amount|\$\{.*reference/i.test(worker.split("name: 'wallet_topup'")[1].split('];')[0]), 'el correo es genérico');
 

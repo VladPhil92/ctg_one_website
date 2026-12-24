@@ -1,0 +1,110 @@
+// Behavioral tests for the notice-email worker core, with fake Supabase client and fake provider (no network).
+import assert from 'node:assert/strict';
+import { buildQueues, processQueue, runAllQueues, retryAfterSeconds, DEFAULT_RETRY_SECONDS } from './lib/interest-email-core.mjs';
+
+const queues = buildQueues('https://ctgone.test');
+const interest = queues.find((q) => q.name === 'interest');
+const topup = queues.find((q) => q.name === 'wallet_topup');
+
+function fakeClient({ claims = {}, users = {}, claimErrors = {} } = {}) {
+  const calls = [];
+  return {
+    calls,
+    rpc: async (fn, args) => {
+      calls.push({ fn, args });
+      if (claimErrors[fn]) return { data: null, error: claimErrors[fn] };
+      if (fn.startsWith('claim_')) return { data: claims[fn] ?? [], error: null };
+      return { data: null, error: null };
+    },
+    auth: { admin: { getUserById: async (id) => ({ data: { user: users[id] }, error: users[id] ? null : { message: 'nf' } }) } },
+  };
+}
+const resp = (status, body = {}, headers = {}) => ({ ok: status >= 200 && status < 300, status, json: async () => body, headers: { get: (k) => headers[k.toLowerCase()] ?? null } });
+const base = { resendKey: 'k', from: 'a@b.c', limit: 25 };
+const row = (id, uid = 'u1') => ({ id, lease_token: `t-${id}`, recipient_user_id: uid });
+const user = { u1: { email: 'x@y.z', user_metadata: {} }, u2: { email: 'o@y.z', user_metadata: { dashboard_preferences: { emailInterestNotices: false } } } };
+
+// 1. Happy path: sends once with idempotency key, completes with provider id, link goes to activity center.
+{
+  const sent = [];
+  const client = fakeClient({ claims: { claim_investment_interest_emails: [row('r1')] }, users: user });
+  const r = await processQueue(interest, { ...base, client, fetchImpl: async (url, init) => { sent.push({ url, init }); return resp(200, { id: 'm1' }); } });
+  assert.deepEqual(r, { claimed: 1, sent: 1, skipped: 0, failed: 0 });
+  assert.equal(sent[0].init.headers['Idempotency-Key'], 'interest-email-r1');
+  assert.ok(sent[0].init.signal, 'provider call must carry a timeout signal');
+  assert.ok(JSON.parse(sent[0].init.body).text.includes('/dashboard/actividad?origen=correo&area=invest'));
+  assert.ok(client.calls.some((c) => c.fn === 'complete_investment_interest_email' && c.args.p_provider_message_id === 'm1'));
+}
+
+// 2. Opt-out never calls the provider.
+{
+  let called = 0;
+  const client = fakeClient({ claims: { claim_investment_interest_emails: [row('r2', 'u2')] }, users: user });
+  const r = await processQueue(interest, { ...base, client, fetchImpl: async () => { called += 1; return resp(200); } });
+  assert.equal(called, 0);
+  assert.equal(r.skipped, 1);
+}
+
+// 3. 429 with Retry-After backs off as the provider asked (bounded); 5xx without header uses default; 4xx uses default.
+{
+  const client = fakeClient({ claims: { claim_investment_interest_emails: [row('a'), row('b'), row('c')] }, users: user });
+  const answers = [resp(429, {}, { 'retry-after': '900' }), resp(503), resp(422)];
+  const r = await processQueue(interest, { ...base, client, fetchImpl: async () => answers.shift() });
+  assert.equal(r.failed, 3);
+  const fails = client.calls.filter((c) => c.fn === 'fail_investment_interest_email').map((c) => c.args.p_retry_after_seconds);
+  assert.deepEqual(fails, [900, DEFAULT_RETRY_SECONDS, DEFAULT_RETRY_SECONDS]);
+}
+assert.equal(retryAfterSeconds(resp(429, {}, { 'retry-after': '999999' })), 3600);
+assert.equal(retryAfterSeconds(resp(429, {}, { 'retry-after': '1' })), 60);
+assert.equal(retryAfterSeconds(resp(429, {}, { 'retry-after': 'soon' })), DEFAULT_RETRY_SECONDS);
+
+// 4. A network error or timeout on one row fails only that row; the next row still goes out.
+{
+  const client = fakeClient({ claims: { claim_investment_interest_emails: [row('n1'), row('n2')] }, users: user });
+  let n = 0;
+  const r = await processQueue(interest, { ...base, client, fetchImpl: async () => { n += 1; if (n === 1) { const e = new Error('t'); e.name = 'TimeoutError'; throw e; } return resp(200, { id: 'ok' }); } });
+  assert.equal(r.sent, 1);
+  assert.equal(r.failed, 1);
+  const f = client.calls.find((c) => c.fn === 'fail_investment_interest_email');
+  assert.match(f.args.p_error, /timeout/);
+}
+
+// 5. Missing recipient email fails the row, never calls the provider.
+{
+  let called = 0;
+  const client = fakeClient({ claims: { claim_investment_interest_emails: [row('x', 'ghost')] }, users: user });
+  const r = await processQueue(interest, { ...base, client, fetchImpl: async () => { called += 1; return resp(200); } });
+  assert.equal(called, 0);
+  assert.equal(r.failed, 1);
+}
+
+// 6. Queue not migrated is skipped (optional queue only); other errors on optional queue still throw.
+{
+  const client = fakeClient({ claimErrors: { claim_wallet_topup_emails: { code: 'PGRST202' } } });
+  assert.deepEqual(await processQueue(topup, { ...base, client, fetchImpl: async () => resp(200) }), { skipped: 'queue_not_migrated' });
+  const bad = fakeClient({ claimErrors: { claim_wallet_topup_emails: { code: 'XX000', message: 'boom' } } });
+  await assert.rejects(processQueue(topup, { ...base, client: bad, fetchImpl: async () => resp(200) }));
+}
+
+// 7. One queue's claim failure does not starve later queues, and is reported to the caller.
+{
+  const client = fakeClient({
+    claimErrors: { claim_investment_interest_emails: { code: 'XX000', message: 'db down' } },
+    claims: { claim_pisao_loan_emails: [row('p1')] }, users: user,
+  });
+  const errors = await runAllQueues(queues, { ...base, client, fetchImpl: async () => resp(200, { id: 'pm' }) });
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0].queue, 'interest');
+  assert.ok(client.calls.some((c) => c.fn === 'complete_pisao_loan_email'), 'pisao queue must still run');
+}
+
+// 8. Account validation: not-pending rows are closed without email.
+{
+  const av = queues.find((q) => q.name === 'account_validation');
+  let called = 0;
+  const client = fakeClient({ claims: { claim_account_validation_emails: [{ ...row('v1'), still_pending: false }] }, users: user });
+  const r = await processQueue(av, { ...base, client, fetchImpl: async () => { called += 1; return resp(200); } });
+  assert.equal(called, 0);
+  assert.equal(r.skipped, 1);
+}
+console.log('interest email worker behavior tests passed');

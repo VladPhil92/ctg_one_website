@@ -72,7 +72,7 @@ assert.match(actPage, /parseActivityAreaParam\(params\.area\)/);
 assert.equal(lib.parseActivityAreaParam('invest'), 'invest');
 assert.equal(lib.parseActivityAreaParam(['portfolio', 'money']), 'portfolio');
 for (const bad of ['all', '__proto__', '<script>', '', undefined, null, 5, ['x']]) assert.equal(lib.parseActivityAreaParam(bad), null, `área inválida ignorada: ${String(bad)}`);
-const emailWorker = await read('scripts/send-interest-emails.mjs');
+const emailWorker = await read('scripts/lib/interest-email-core.mjs');
 assert.match(emailWorker, /\/dashboard\/actividad\?origen=correo&area=\$\{area\}/);
 assert.match(emailWorker, /activityUrl\('invest'\)/);
 assert.match(emailWorker, /activityUrl\('portfolio'\)/);

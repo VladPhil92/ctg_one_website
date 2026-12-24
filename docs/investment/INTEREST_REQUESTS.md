@@ -31,3 +31,12 @@ Users can opt out in `/dashboard/preferencias` (`emailInterestNotices`, stored w
 ## Correos de avisos y centro de actividad
 
 Los correos de avisos de solicitudes y mutuos PISÁO enlazan a `/dashboard/actividad?origen=correo&area=invest|portfolio`. La página solo acepta áreas conocidas (`parseActivityAreaParam`), muestra una nota explicativa y no concede nada por el parámetro. El correo sigue sin incluir notas ni montos; el detalle se ve únicamente dentro de la cuenta. El aviso de validación de cuenta sigue apuntando directo a `/dashboard/kyc`. Sin migración.
+
+## Robustez del worker de correos
+
+La lógica vive en `scripts/lib/interest-email-core.mjs` (entrada: `scripts/send-interest-emails.mjs`) y se prueba con proveedor y cliente simulados en `scripts/test-interest-email-worker-behavior.mjs` (sin red).
+
+- Cada llamada al proveedor tiene tiempo límite de 15 s; un fallo de red o timeout falla solo esa fila.
+- 429 y 5xx respetan `Retry-After` (acotado a 60–3600 s); el resto de errores reintenta a los 300 s. El tope de 5 intentos sigue en la base de datos.
+- Si una cola no puede reclamar filas (p. ej. base de datos caída), se registra y las demás colas siguen; el job termina con código distinto de 0 para que GitHub Actions lo muestre.
+- La preferencia de no recibir avisos se revisa antes de llamar al proveedor; la clave de idempotencia por fila no cambia.
