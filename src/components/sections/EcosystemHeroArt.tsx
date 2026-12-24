@@ -57,9 +57,16 @@ export const EcosystemHeroArt: React.FC = () => (
         ))}
       </g>
 
-      <circle cx="260" cy="260" r="46" fill="#070a0e" stroke="url(#eco-core)" strokeWidth="2" />
-      <circle cx="260" cy="260" r="36" stroke={GOLD} strokeOpacity=".35" />
-      <text x="260" y="266" textAnchor="middle" fontSize="17" fontWeight="700" letterSpacing="2" fill={GOLD} fontFamily="var(--font-outfit), system-ui, sans-serif">CTG</text>
+      <circle cx="260" cy="260" r="54" stroke={GOLD} strokeOpacity=".35" />
+      <image
+        href="/images/logo/ctg-one-coin-icon-192.webp"
+        x="206"
+        y="206"
+        width="108"
+        height="108"
+        preserveAspectRatio="xMidYMid meet"
+        className={styles.coreCoin}
+      />
     </svg>
   </div>
 );
