@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, Calculator, Building2 } from 'lucide-react';
+import Link from 'next/link';
+import { Mail, Calculator, Building2, FileText } from 'lucide-react';
 import { shareOfferings, parseShareTenths, sharePriceCOP, formatSharePercent } from '@/lib/investment/share-offerings';
 import { OfferingGallery } from './OfferingGallery';
 import { inquirySubject } from '@/lib/investment/commercial-fiches';
@@ -36,6 +37,7 @@ function ShareCard({ offer, email }: { offer: Offering; email: string }) {
     {offer.id === 'big-day-tota' && <p className="mt-4 text-sm leading-6 text-white/70">
       Participación propuesta en la operación hotelera de CTG Suites S.A.S., mediante arrendamiento y acuerdos de uso de marca sujetos a formalización. El 50 % equivale a COP 265.000.000 al precio publicado. Los derechos societarios y económicos se definirán en los documentos definitivos.
     </p>}
+    <Link href={`/dashboard/invertir/acciones/${offer.id}`} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><FileText size={16} aria-hidden="true" /> Ver información legal y financiera<span className="sr-only"> de {offer.name} · {offer.location}</span></Link>
     <div className="mt-5 border-t border-white/10 pt-4">
       <label className="flex items-center gap-2 text-sm font-semibold" htmlFor={offer.id}><Calculator size={16} className="text-[#e3b653]" /> Porcentaje de participación</label>
       <input id={offer.id} inputMode="decimal" value={percentage} onChange={event => setPercentage(event.target.value)}

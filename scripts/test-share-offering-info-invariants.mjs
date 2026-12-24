@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = (p) => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
+const [info, offers, page, catalog] = await Promise.all([
+  read('src/lib/investment/share-offering-info.ts'),
+  read('src/lib/investment/share-offerings.ts'),
+  read('src/app/dashboard/invertir/[modalidad]/[id]/page.tsx'),
+  read('src/components/dashboard/ShareOfferingCatalog.tsx'),
+]);
+
+const offerIds = [...offers.matchAll(/\{ id: '([a-z0-9-]+)'/g)].map(m => m[1]);
+assert.ok(offerIds.length >= 6, 'offers parsed');
+for (const id of offerIds) assert.ok(new RegExp(`'${id}':`).test(info), `info entry for ${id}`);
+
+// Payment entity rule from the owner: PISÁO + CTG Craft Beer -> PISÁO; hotels -> CTG Suites; World Makers -> CTG One Technology.
+const entityOf = (id) => new RegExp(`'${id}': pending\\('([^']+)'`).exec(info)?.[1];
+for (const id of ['pisao-mall-plaza', 'pisao-bocagrande', 'ctg-pub-sincelejo']) assert.equal(entityOf(id), 'PISÁO', id);
+for (const id of ['ctg-suites-floridablanca', 'big-day-tota']) assert.equal(entityOf(id), 'CTG Suites S.A.S.', id);
+assert.equal(entityOf('worldmakers'), 'CTG One Technology S.A.S.');
+
+// No invented content: every entry starts as pending; sales/projections are gated by stage.
+assert.ok(!/valuation:\s*\{/.test(info.replace(/export type[\s\S]*?;\n/g, '')), 'no hard-coded valuation');
+assert.match(info, /showSales: info\.stage === 'OPERATING'/);
+assert.match(info, /showProjection: info\.stage === 'NOT_DEPLOYED'/);
+assert.match(info, /https:\\\/\\\//, 'document links limited to https or internal paths');
+
+assert.match(page, /isSupabaseConfigured/);
+assert.match(page, /redirect\(`\/iniciar-sesion/, 'auth required');
+assert.match(page, /Comprar acciones/);
+assert.match(page, /no es una oferta pública ni una promesa de rentabilidad/);
+assert.match(page, /robots: \{ index: false/);
+assert.match(catalog, /\/dashboard\/invertir\/acciones\/\$\{offer\.id\}/, 'catalog links to the info page');
+console.log('Share offering info invariants passed.');
