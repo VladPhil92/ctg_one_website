@@ -9,6 +9,7 @@ This document records controls that are verifiable in the repository. It does no
 - Supabase authentication and server-side session handling.
 - PostgreSQL Row Level Security for protected data domains.
 - Server-side authorization for administrative and participant surfaces.
+- Administrative authority requires a second factor (AAL2): policy in `src/lib/auth/admin-mfa.ts`, enforced by the proxy and admin guards, and inside PostgreSQL by migration 0200.
 - Zod/input validation patterns in transactional flows.
 - Fail-closed investment feature flags: sensitive capabilities remain disabled unless explicitly set to `true`.
 - Fail-closed payment instructions: production top-up instructions remain unavailable while any required value is pending configuration.

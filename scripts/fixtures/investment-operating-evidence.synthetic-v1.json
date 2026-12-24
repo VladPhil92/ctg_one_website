@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0199",
-    "schemaMigrationName": "share_purchase_email_outbox",
-    "schemaMigrationCount": 198,
+    "schemaMigration": "0200",
+    "schemaMigrationName": "admin_mfa_assurance",
+    "schemaMigrationCount": 199,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0199",
-  "expectedMigrationName": "share_purchase_email_outbox",
-  "expectedMigrationCount": 198,
+  "expectedMigration": "0200",
+  "expectedMigrationName": "admin_mfa_assurance",
+  "expectedMigrationCount": 199,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

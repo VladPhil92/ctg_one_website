@@ -3,6 +3,7 @@ import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/sup
 import { collectSystemHealth } from '@/lib/observability/health';
 import { addInfrastructureHealth } from '@/lib/observability/infrastructure-health';
 import { logger } from '@/lib/observability/logger';
+import { ADMIN_MFA_REQUIRED_BODY, sessionHasMfa } from '@/lib/auth/admin-mfa';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +28,7 @@ export async function GET() {
     logger.warn('system_health_access_denied', { userId: user.id });
     return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
   }
+  if (!(await sessionHasMfa(supabase))) return NextResponse.json(ADMIN_MFA_REQUIRED_BODY, { status: 403 });
 
   try {
     const coreSnapshot = await collectSystemHealth(supabase, user.id, createAdminClient());

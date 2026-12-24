@@ -120,6 +120,12 @@ jobs:
             -v ON_ERROR_STOP=1 \
             -f scripts/activity-center-read-state-db-test.sql
 
+      - name: Admin MFA assurance PostgreSQL contract (migration 0200)
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -v ON_ERROR_STOP=1 \
+            -f scripts/admin-mfa-assurance-db-test.sql
+
       - name: Golden Path PostgreSQL contract
         run: |
           psql --version

@@ -22,7 +22,8 @@ for (const [name, source] of [['verify', verify], ['reconcile', reconcile]]) {
   assert.match(source, /p_actor_user_id: auth\.userId/, `${name} must use the guarded actor`);
   assert.doesNotMatch(source, /createClient\b/, `${name} must not skip the guard with a plain client`);
 }
-// Rejecting never credits balance, so it stays available without a fresh challenge.
+// Rejecting never credits balance, so it does not use the money guard. It still
+// requires AAL2 like every admin surface (proxy and migration 0200).
 assert.doesNotMatch(reject, /authorizeWalletTopupMutation/);
 
 console.log('wallet top-up MFA invariants passed');

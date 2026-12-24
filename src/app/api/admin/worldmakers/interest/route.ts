@@ -7,6 +7,7 @@ import {
   isWorldMakersAudience,
   isWorldMakersInterestStatus,
 } from '@/lib/worldmakers/community';
+import { sessionHasMfa } from '@/lib/auth/admin-mfa';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,7 @@ async function requireSuperAdmin() {
   ]);
 
   if (profile?.role !== 'admin' || investmentProfile?.investment_role !== 'SUPER_ADMIN') return null;
+  if (!(await sessionHasMfa(supabase))) return null;
   return user;
 }
 

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { evaluateShadowReward, type RewardShadowRule, type RewardShadowRuntime } from '@/lib/rewards/shadow-evaluation';
 import type { RewardPilotCalculationType } from '@/lib/rewards/pilot-simulation';
+import { ADMIN_MFA_REQUIRED_BODY, sessionHasMfa } from '@/lib/auth/admin-mfa';
 
 export const dynamic = 'force-dynamic';
 
@@ -116,6 +117,7 @@ async function requireSuperAdmin(): Promise<AdminContext | NextResponse> {
   if (profile?.role !== 'admin' || investmentProfile?.investment_role !== 'SUPER_ADMIN') {
     return json({ error: 'FORBIDDEN' }, 403);
   }
+  if (!(await sessionHasMfa(supabase))) return json(ADMIN_MFA_REQUIRED_BODY, 403);
   return { userId: user.id, admin: createAdminClient() };
 }
 
