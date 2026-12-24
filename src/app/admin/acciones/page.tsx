@@ -123,7 +123,6 @@ export default function AdminSharePurchasesPage() {
           </div>}
         </div>)}
       </section>
-    </div>
 
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="font-outfit text-xl font-semibold text-[#e3b653]">Constancia de participación</h2>
@@ -132,6 +131,6 @@ export default function AdminSharePurchasesPage() {
         {data?.register.map(r => <p key={r.id} className="mt-2 text-sm text-white/80">
           {new Date(r.created_at).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' })} · {r.entry_type === 'ISSUE' ? 'Alta' : 'Reverso'} · {r.holder_name} · {offeringLabel(r.offering_id)} · {formatSharePercent(r.tenths)} %</p>)}
       </section>
-    </main>
+    </div>
   );
 }
