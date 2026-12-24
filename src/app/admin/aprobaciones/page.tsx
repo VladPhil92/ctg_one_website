@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { AdminPageHeader, EmptyState, StatusChip } from '@/components/admin/AdminPageUi';
 
 type Req = {
   id: string; action: string; target_id: string; payload: Record<string, unknown>; reason: string; requested_by: string;
@@ -50,11 +51,11 @@ export default function AdminApprovalsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-6 text-white">
-      <h1 className="font-outfit text-3xl font-semibold">Doble aprobación</h1>
-      <p className="text-sm text-white/65">
+    <div className="space-y-8 text-white">
+      <AdminPageHeader href="/admin/aprobaciones" title="Doble aprobación" stats={[{ label: data?.gate.enabled ? 'Encendida' : 'Apagada', value: data?.gate.enabled ? 'Sí' : 'No', tone: data?.gate.enabled ? 'success' : 'neutral' }, { label: 'Pendientes', value: (data?.requests ?? []).filter(r => r.status === 'PENDING').length, tone: 'pending' }]} description={<>
+        
         Cuando está encendida, las operaciones sensibles listadas abajo necesitan que una segunda persona (SUPER_ADMIN o FINANCE_ADMIN) apruebe antes de ejecutarse. Está apagada por defecto y no se puede encender si no existe esa segunda persona, para no bloquearte. Apagarla siempre es posible para un SUPER_ADMIN y queda en auditoría.
-      </p>
+      </>} />
       {msg && <p role="status" className="text-sm text-[#f0c668]">{msg}</p>}
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="text-lg font-semibold text-[#f0c668]">Estado: {data?.gate.enabled ? 'ENCENDIDA' : 'APAGADA'}</h2>
@@ -82,10 +83,10 @@ export default function AdminApprovalsPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-[#f0c668]">Solicitudes</h2>
         <label className="block text-xs">Nota de decisión (opcional)<input className={field} value={note} maxLength={300} onChange={e => setNote(e.target.value)} /></label>
-        {data?.requests.length === 0 && <p className="text-sm text-white/60">Sin solicitudes.</p>}
+        {data?.requests.length === 0 && <EmptyState href="/admin/aprobaciones" title="Sin solicitudes" text="Cuando alguien pida una aprobación aparecerá aquí." />}
         {data?.requests.map(r => (
           <div key={r.id} className="rounded-2xl border border-white/10 p-4 text-sm">
-            <p className="font-medium">{ACTIONS[r.action] ?? r.action} · {r.status}</p>
+            <p className="flex flex-wrap items-center gap-2 font-medium">{ACTIONS[r.action] ?? r.action} <StatusChip tone={r.status === 'PENDING' ? 'pending' : r.status === 'APPROVED' ? 'success' : r.status === 'REJECTED' ? 'danger' : 'neutral'}>{r.status === 'PENDING' ? 'Pendiente' : r.status === 'APPROVED' ? 'Aprobada' : r.status === 'REJECTED' ? 'Rechazada' : r.status}</StatusChip></p>
             <p className="text-xs text-white/60">ID {r.id} · mutuo {r.target_id} · payload {JSON.stringify(r.payload)}</p>
             <p className="mt-1">{r.reason}</p>
             {r.status === 'PENDING' && new Date(r.expires_at) > new Date() && r.requested_by !== data.me && (
@@ -98,6 +99,6 @@ export default function AdminApprovalsPage() {
           </div>
         ))}
       </section>
-    </main>
+    </div>
   );
 }
