@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
@@ -304,19 +305,7 @@ export default function ScannerPage() {
 
   return (
     <div className="space-y-6">
-      <header
-        className="rounded-[28px] border border-white/10 p-6 sm:p-8 relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg,rgba(18,18,18,.98),rgba(7,7,7,.95))' }}
-      >
-        <div className="absolute -right-16 -top-20 w-64 h-64 rounded-full border border-accent/10" />
-        <div className="relative">
-          <p className="text-[9px] uppercase tracking-[.28em] text-accent mb-3">CTG One · Mobile Operations</p>
-          <h1 className="text-3xl sm:text-5xl font-outfit font-semibold text-white">Bottle Scanner</h1>
-          <p className="text-sm text-text-muted mt-3 max-w-3xl leading-relaxed">
-            Escanea el QR o serial y registra movimientos físicos contra ubicaciones canónicas. Las ventas se documentan exclusivamente mediante Sales OS.
-          </p>
-        </div>
-      </header>
+      <AdminPageHeader href="/admin/operations/scanner" title="Bottle Scanner" description="Escanea el QR o serial y registra movimientos físicos contra ubicaciones canónicas. Las ventas se documentan exclusivamente mediante Sales OS." />
 
       {(message || error) && (
         <div
