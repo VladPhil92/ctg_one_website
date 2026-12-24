@@ -1,0 +1,70 @@
+import { NextResponse } from 'next/server';
+import { sameOrigin } from '@/lib/auth/account-security';
+import { adminJson as json, requireSuperAdmin } from '@/lib/investment/pisao-admin-auth';
+import { mapShareError, SHARE_PAYMENT_ENTITIES } from '@/lib/investment/share-purchases';
+
+export const dynamic = 'force-dynamic';
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function GET() {
+  const ctx = await requireSuperAdmin();
+  if (ctx instanceof NextResponse) return ctx;
+  const [availability, destinations, purchases] = await Promise.all([
+    ctx.admin.rpc('share_offering_availability_server'),
+    ctx.admin.from('share_payment_destinations').select('payment_entity, display_name, instructions, uses_pisao_qr, enabled'),
+    ctx.admin.from('share_purchases')
+      .select('id, user_id, offering_id, tenths, amount_cop, status, payment_reference, payment_entity, expires_at, proof_submitted_at, confirmed_at, review_note, created_at')
+      .order('created_at', { ascending: false }).limit(100),
+  ]);
+  if (availability.error || destinations.error || purchases.error) return json({ error: 'READ_FAILED' }, 503);
+  const ids = [...new Set((purchases.data ?? []).map(p => p.user_id))];
+  const { data: profiles } = ids.length ? await ctx.admin.from('profiles').select('id, full_name, email').in('id', ids) : { data: [] };
+  const names = new Map((profiles ?? []).map(p => [p.id, p.full_name?.trim() || p.email || 'Sin nombre']));
+  return json({
+    offerings: availability.data ?? [], destinations: destinations.data ?? [],
+    purchases: (purchases.data ?? []).map(p => ({ ...p, buyer: names.get(p.user_id) ?? 'Sin nombre' })),
+  });
+}
+
+type Body = Record<string, unknown>;
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
+
+export async function POST(request: Request) {
+  if (!sameOrigin(request)) return json({ error: 'FORBIDDEN_ORIGIN' }, 403);
+  const ctx = await requireSuperAdmin();
+  if (ctx instanceof NextResponse) return ctx;
+  const b = await request.json().catch(() => null) as Body | null;
+  if (!b || typeof b.action !== 'string') return json({ error: 'INVALID_REQUEST' }, 400);
+
+  let result;
+  if (b.action === 'confirm') {
+    if (typeof b.id !== 'string' || !uuid.test(b.id) || !Number.isSafeInteger(b.receivedAmountCop)) return json({ error: 'INVALID_REQUEST' }, 400);
+    result = await ctx.admin.rpc('confirm_share_purchase_payment_server', {
+      p_actor_user_id: ctx.userId, p_purchase_id: b.id, p_received_amount_cop: b.receivedAmountCop, p_note: str(b.note, 500),
+    });
+  } else if (b.action === 'reject' || b.action === 'reverse') {
+    if (typeof b.id !== 'string' || !uuid.test(b.id)) return json({ error: 'INVALID_REQUEST' }, 400);
+    result = await ctx.admin.rpc('close_share_purchase_server', {
+      p_actor_user_id: ctx.userId, p_purchase_id: b.id, p_action: b.action === 'reject' ? 'REJECT' : 'REVERSE', p_note: str(b.note, 500),
+    });
+  } else if (b.action === 'set_offering') {
+    if (typeof b.offeringId !== 'string' || typeof b.enabled !== 'boolean') return json({ error: 'INVALID_REQUEST' }, 400);
+    result = await ctx.admin.rpc('set_share_offering_enabled_server', {
+      p_actor_user_id: ctx.userId, p_offering_id: b.offeringId, p_enabled: b.enabled, p_reason: str(b.reason, 500),
+    });
+  } else if (b.action === 'set_destination') {
+    if (!(SHARE_PAYMENT_ENTITIES as readonly string[]).includes(String(b.paymentEntity)) || typeof b.enabled !== 'boolean') return json({ error: 'INVALID_REQUEST' }, 400);
+    result = await ctx.admin.rpc('set_share_payment_destination_server', {
+      p_actor_user_id: ctx.userId, p_payment_entity: b.paymentEntity, p_instructions: str(b.instructions, 600),
+      p_uses_pisao_qr: b.usesPisaoQr === true, p_enabled: b.enabled,
+    });
+  } else return json({ error: 'UNKNOWN_ACTION' }, 400);
+
+  if (result.error) {
+    const mapped = mapShareError(result.error.message);
+    // Violaciones de CHECK (p. ej. destino habilitado sin instrucciones) llegan como errores de restricción.
+    if (!mapped && /violates check constraint/i.test(result.error.message)) return json({ error: 'INVALID_REQUEST' }, 400);
+    return mapped ? json({ error: mapped.key }, mapped.status) : json({ error: 'UNAVAILABLE' }, 503);
+  }
+  return json({ ok: true, result: result.data });
+}
