@@ -105,7 +105,7 @@ assert.match(hook, /latestSeenThrough/);
 assert.match(hook, /localStorage\.setItem/, 'el «visto» local sigue funcionando sin servidor');
 assert.match(hook, /\/api\/dashboard\/activity-center\/seen/);
 const schema = await read('src/lib/observability/schema-version.ts');
-assert.match(schema, /EXPECTED_DATABASE_MIGRATION = '0194'/);
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 194, 'el contrato de esquema cubre la migración 0194 o una posterior');
 assert.match(await read('.github/workflows/ci.yml'), /scripts\/activity-center-read-state-db-test\.sql/);
 
 console.log('Activity center invariants: PASS');

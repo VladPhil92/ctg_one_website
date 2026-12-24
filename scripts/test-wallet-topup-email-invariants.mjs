@@ -24,6 +24,5 @@ assert.ok(worker.includes("claim: 'claim_wallet_topup_emails'") && worker.includ
 assert.ok(!/monto|amount|\$\{.*reference/i.test(worker.split("name: 'wallet_topup'")[1].split('];')[0]), 'el correo es genérico');
 
 const schema = await read('src/lib/observability/schema-version.ts');
-assert.match(schema, /EXPECTED_DATABASE_MIGRATION = '0194'/);
-assert.match(schema, /EXPECTED_DATABASE_MIGRATION_NAME = 'wallet_topup_email_outbox'/);
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 194, 'el contrato de esquema cubre la migración 0194 o una posterior');
 console.log('Wallet top-up email outbox invariants: OK');

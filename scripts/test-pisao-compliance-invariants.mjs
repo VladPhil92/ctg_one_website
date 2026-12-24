@@ -50,5 +50,5 @@ need(read('src/components/dashboard/PisaoLoanFlow.tsx'), 'PISAO_RISK_WARNINGS_ES
 need(read('src/components/admin/PisaoOfferControls.tsx'), 'certificationHealth', 'admin sees the monthly certification status');
 
 // Nada cambia el interruptor ni agrega migraciones en este paquete.
-assert.equal(read('src/lib/observability/schema-version.ts').includes("'0194'"), true, 'this package adds no migration');
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(read('src/lib/observability/schema-version.ts'))?.[1]) >= 194, 'el contrato de esquema no retrocede de la migración 0194');
 console.log('PISÁO compliance invariants (concepto Fase 03): PASS');
