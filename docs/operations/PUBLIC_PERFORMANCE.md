@@ -38,3 +38,7 @@ CLS se mantiene en 0 (móvil) y ≤ 0.012 (escritorio). TBT móvil del inicio: 3
 
 - LCP móvil del inicio (~4.7 s simulado) está dominado por el trabajo de estilo/layout de las animaciones SVG del hero; reducirlo exige tocar animaciones aprobadas y no se hizo.
 - `content-visibility: auto` en secciones bajo el pliegue requiere validar CLS con capturas.
+
+## Hero móvil: intento de diferir animaciones (diciembre 2026)
+
+Se probó retener las animaciones SVG del hero hasta el primer pintado en móvil. En Lighthouse local empeoró (puntaje 65–68 vs 74–76 de base; TBT ~600 vs ~290 ms), por lo que se descartó. Queda solo la pausa de las animaciones aprobadas cuando el hero sale de pantalla (`data-motion="paused"`), neutral en la medición de carga (LCP ~4.9 s sin cambio). Reducir el LCP móvil sigue exigiendo simplificar el SVG (filtros `drop-shadow` animados), lo que cambiaría animaciones aprobadas y requiere OK de Pablo.

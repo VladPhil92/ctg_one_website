@@ -420,3 +420,8 @@ main[tabindex='-1']:focus {
 .mutuo-rise { animation: mutuo-rise 0.4s ease-out both; }
 .mutuo-sheen { background-image: linear-gradient(110deg, transparent 30%, rgba(227, 182, 83, 0.18) 50%, transparent 70%); background-size: 200% 100%; animation: mutuo-sheen 3.2s ease-in-out infinite; }
 .mutuo-confetti { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 2px; animation: mutuo-confetti 2.2s ease-out forwards; pointer-events: none; }
+
+/* Dashboard · negro profundo (opcional, por dispositivo). El diseño por defecto no cambia.
+   Solo fondos y superficies; el acento por área, los textos y el contraste se conservan. */
+html[data-dash-theme='deep'] [class*="bg-[#080a0c]"] { background-color: #000; }
+html[data-dash-theme='deep'] [class*="bg-[#191c20]"] { background-color: #0b0c0e; }

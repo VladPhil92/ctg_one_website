@@ -8,6 +8,7 @@ import styles from '@/components/dashboard/AreaPage.module.css';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useDashboardPreferences } from '@/contexts/DashboardPreferencesContext';
+import { readDashboardTheme, writeDashboardTheme, type DashboardTheme } from '@/lib/dashboard/theme';
 import { DEFAULT_DASHBOARD_PREFERENCES, type DashboardPreferences } from '@/lib/account/dashboard-preferences';
 
 export default function PreferencesPage() {
@@ -19,6 +20,8 @@ export default function PreferencesPage() {
   const [draft, setDraft] = useState<DashboardPreferences>(DEFAULT_DASHBOARD_PREFERENCES);
   const [message, setMessage] = useState<'saved' | 'error' | null>(null);
   const [saving, setSaving] = useState(false);
+  const [theme, setTheme] = useState<DashboardTheme>('default');
+  useEffect(() => { setTheme(readDashboardTheme()); }, []);
   useEffect(() => { if (!isLoading && !isAuthenticated) router.replace('/iniciar-sesion?next=/dashboard/preferencias'); }, [isLoading, isAuthenticated, router]);
   useEffect(() => { setDraft(preferences); }, [preferences]);
   async function submit(event: FormEvent) {
@@ -48,6 +51,7 @@ export default function PreferencesPage() {
         </label>
         <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={draft.notificationPreview} onChange={e => { setMessage(null); setDraft({ ...draft, notificationPreview: e.target.checked }); }} className="h-5 w-5 accent-[rgb(var(--area-rgb))]" />{t('Mostrar vista previa de notificaciones', 'Show notification preview')}</label>
         <label className="flex min-h-11 items-start gap-3 text-sm"><input type="checkbox" checked={draft.emailInterestNotices} onChange={e => { setMessage(null); setDraft({ ...draft, emailInterestNotices: e.target.checked }); }} className="mt-0.5 h-5 w-5 accent-[rgb(var(--area-rgb))]" /><span>{t('Recibir un correo cuando mi solicitud de inversión tenga novedades', 'Email me when my investment request has updates')}<span className="mt-1 block text-xs text-white/60">{t('El correo solo avisa que hay novedades; los detalles se ven dentro de tu cuenta.', 'The email only says there are updates; details stay inside your account.')}</span></span></label>
+        <label className="flex min-h-11 items-start gap-3 text-sm"><input type="checkbox" checked={theme === 'deep'} onChange={e => { const next = e.target.checked ? 'deep' : 'default'; setTheme(next); writeDashboardTheme(next); }} className="mt-0.5 h-5 w-5 accent-[rgb(var(--area-rgb))]" /><span>{t('Negro profundo', 'Deep black')}<span className="mt-1 block text-xs text-white/60">{t('Fondos más oscuros en el panel. Se guarda solo en este dispositivo y se aplica al instante.', 'Darker backgrounds across the dashboard. Saved on this device only and applied instantly.')}</span></span></label>
         <button disabled={saving} className={`${styles.cta} min-h-11 rounded-xl bg-[rgb(var(--area-rgb))] px-5 font-semibold text-[#08111f] disabled:opacity-60`}>{saving ? t('Guardando…', 'Saving…') : t('Guardar preferencias', 'Save preferences')}</button>
         {message && <p role={message === 'error' ? 'alert' : 'status'} className={message === 'error' ? 'text-amber-300' : 'text-emerald-300'}>{message === 'saved' ? t('Preferencias guardadas.', 'Preferences saved.') : t('No se pudieron guardar. Intenta de nuevo.', 'Could not save. Please retry.')}</p>}
       </form>}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/ui';
 import { FadeInSection } from '@/components/ui/FadeInSection';
@@ -30,6 +30,29 @@ export const HeroSection: React.FC = () => {
     void trackFunnelEvent('home_viewed', { sourcePath: '/' });
   }, []);
 
+  // Las animaciones aprobadas del hero se pausan mientras el hero está fuera de pantalla
+  // (menos trabajo de estilo/composición al hacer scroll). No se quita ni cambia ninguna.
+  // Se probó retenerlas hasta el primer pintado en móvil: empeoró el TBT en Lighthouse, así que no se hace.
+  const shellRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!shell) return;
+    let visible = true;
+    let started = false;
+    const apply = () => { shell.dataset.motion = !started ? 'idle' : visible ? 'live' : 'paused'; };
+    const start = () => { started = true; apply(); };
+    const hasIdle = 'requestIdleCallback' in window;
+    const idle = hasIdle ? window.requestIdleCallback(start, { timeout: 1500 }) : window.setTimeout(start, 600);
+    const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting; if (started) apply();
+    });
+    observer?.observe(shell);
+    return () => {
+      observer?.disconnect();
+      if (hasIdle) window.cancelIdleCallback(idle); else window.clearTimeout(idle);
+    };
+  }, []);
+
   // Canonical maturity remains attached to the Hero contract without forcing
   // technical status language into the first consumer-facing message.
   const identityStatus = getPublicProofStatus(getCapabilityProof('identity-auth'));
@@ -42,6 +65,7 @@ export const HeroSection: React.FC = () => {
 
   return (
     <section
+      ref={shellRef}
       id="home"
       data-identity-status={identityStatus}
       data-data-status={dataStatus}

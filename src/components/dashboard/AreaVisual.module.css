@@ -100,3 +100,7 @@
   .area *, .area *::before, .area *::after { animation: none !important; transition-duration: .01ms !important; }
   .card:hover, .tap:active:not(:disabled) { transform: none; }
 }
+
+/* Negro profundo opcional (preferencia local del dashboard) */
+:global(html[data-dash-theme='deep']) .card { background: linear-gradient(145deg, #0d0f11 0%, #070809 55%, #050607 100%); border-color: rgba(180,201,211,.12); }
+:global(html[data-dash-theme='deep']) .hero { background: radial-gradient(ellipse at 100% 0%, rgba(var(--area-rgb),.1), transparent 60%), linear-gradient(145deg, #0d0f11, #000); }
