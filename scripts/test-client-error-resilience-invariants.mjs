@@ -20,8 +20,11 @@ assert.match(route, /MAX_PER_WINDOW/, 'Endpoint must be rate limited.');
 assert.match(state, /role="alert"/, 'Error state must be announced.');
 assert.match(state, /onClick=\{reset\}/, 'Error state must offer retry.');
 assert.match(root, /DashboardErrorState/, 'Dashboard root boundary must use the shared state.');
-for (const section of ['wallet', 'invertir', 'portafolio', 'inversion', 'kyc']) {
+for (const section of ['wallet', 'invertir', 'portafolio', 'inversion', 'kyc', 'actividad', 'documentos', 'educacion', 'historial', 'seguridad', 'rewards', 'accelerate', 'depositos', 'notificaciones', 'participacion', 'preferencias', 'transparencia', 'security', 'identity-recovery']) {
   assert.match(await read(`src/app/dashboard/${section}/error.tsx`), /DashboardErrorState/, `${section} needs an error boundary.`);
+}
+for (const section of ['security', 'identity-recovery']) {
+  assert.match(await read(`src/app/dashboard/${section}/loading.tsx`), /DashboardSkeleton/, `${section} needs a loading state.`);
 }
 assert.match(ci, /critical-journeys\.spec\.mjs/, 'CI must run the critical journeys E2E.');
 
