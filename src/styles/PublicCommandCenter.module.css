@@ -73,9 +73,9 @@
 .publicShell :global(section) { border-color: rgba(214, 174, 86, 0.06) !important; }
 
 .publicShell :global(.glass-card),
-.publicShell :global(.rounded-lg.border),
-.publicShell :global(.rounded-xl.border),
-.publicShell :global(.rounded-2xl.border) {
+.publicShell :global(.rounded-lg.border:not(a):not(button)),
+.publicShell :global(.rounded-xl.border:not(a):not(button)),
+.publicShell :global(.rounded-2xl.border:not(a):not(button)) {
   border-color: rgba(214, 174, 86, 0.12) !important;
   background-image: none !important;
   background-color: rgba(7, 12, 19, 0.72) !important;

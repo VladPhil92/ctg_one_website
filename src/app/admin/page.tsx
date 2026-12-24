@@ -2,26 +2,17 @@ import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
-  Activity,
   ArrowUpRight,
-  BarChart3,
-  Beer,
-  Bell,
-  BrainCircuit,
   CircleDollarSign,
   Database,
-  Factory,
-  ListChecks,
-  Lock,
-  Settings,
   ShieldCheck,
-  Users,
   Wallet,
 } from 'lucide-react';
 
 import { StatCard } from '@/components/admin/StatCard';
 import { InvestmentFunnelPanel } from '@/components/admin/InvestmentFunnelPanel';
 import { formatCents } from '@/lib/format';
+import { describe, visibleGroups } from '@/lib/admin/sections';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 
 type AdminCommandSnapshot = {
@@ -88,6 +79,14 @@ export default async function AdminOverviewPage() {
     } catch { pendingMutuos = 0; }
   }
   const attentionCount = pendingKyc + pendingDeposits + pendingOrders + pendingMutuos + pendingInterests;
+  const groups = visibleGroups(investmentRole);
+  const badges: Record<string, number> = {
+    '/admin/kyc': pendingKyc,
+    '/admin/depositos': pendingDeposits,
+    '/inversion/admin/orders': pendingOrders,
+    '/admin/inversion/solicitudes': pendingInterests,
+    '/admin/inversion/mutuos': pendingMutuos,
+  };
   const generatedAt = snapshot?.generated_at
     ? new Date(snapshot.generated_at).toLocaleString('es-CO', {
         timeZone: 'America/Bogota',
@@ -235,145 +234,37 @@ export default async function AdminOverviewPage() {
       </section>
 
       {isSuperAdmin ? <InvestmentFunnelPanel /> : null}
-      {isSuperAdmin ? <p className="text-sm"><Link href="/admin/transparencia" className="font-semibold text-[#e3b653]">Transparencia de proyectos: actualizaciones, comentarios e impacto →</Link></p> : null}
-      {isSuperAdmin ? <p className="text-sm"><Link href="/admin/referidos" className="font-semibold text-[#e3b653]">Crédito de aceleración por referidos →</Link></p> : null}
 
-      {isSuperAdmin ? (
-        <section>
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[8px] uppercase tracking-[.22em] text-accent">SUPERADMIN CONTROLS</p>
-              <h2 className="mt-2 text-2xl font-outfit font-semibold tracking-tight text-white">Control de alto privilegio</h2>
-            </div>
-            <p className="max-w-xl text-right text-[10px] leading-relaxed text-text-dim">
-              Accesos exclusivos de SUPER_ADMIN. Estas rutas permanecen separadas del entorno ordinario de usuario.
-            </p>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            <CommandCard
-              href="/admin/system-health"
-              icon={<Activity size={18} />}
-              title="System Health"
-              eyebrow="OBSERVABILITY"
-              text="Revisa salud de servicios, integraciones y dependencias antes de intervenir otros dominios."
-            />
-            <CommandCard
-              href="/admin/analytics"
-              icon={<BarChart3 size={18} />}
-              title="Analytics"
-              eyebrow="INTELLIGENCE"
-              text="Consulta métricas ejecutivas y señales agregadas del ecosistema administrativo."
-            />
-            <CommandCard
-              href="/admin/roles"
-              icon={<Users size={18} />}
-              title="Roles & Access"
-              eyebrow="GOVERNANCE"
-              text="Administra privilegios globales y valida que cada operador conserve únicamente el alcance necesario."
-            />
-            <CommandCard
-              href="/admin/finance/wallet-health"
-              icon={<CircleDollarSign size={18} />}
-              title="Estado operativo de Wallet"
-              eyebrow="FINANCE"
-              text="Consulta alertas y estados agregados de envíos en Polygon con autenticación multifactor."
-            />
-            <CommandCard
-              href="/admin/finance/reconciliation"
-              icon={<CircleDollarSign size={18} />}
-              title="Financial Reconciliation"
-              eyebrow="FINANCE"
-              text="Contrasta proveedores, rails y registros internos antes de resolver discrepancias financieras."
-            />
-            <CommandCard
-              href="/admin/security/mfa"
-              icon={<Lock size={18} />}
-              title="Security & MFA"
-              eyebrow="SECURITY"
-              text="Supervisa controles de autenticación reforzada para operaciones administrativas sensibles."
-            />
-            <CommandCard
-              href="/admin/rewards"
-              icon={<Settings size={18} />}
-              title="Rewards Lab"
-              eyebrow="EXPERIMENTATION"
-              text="Opera el laboratorio de rewards, fuentes y shadow mode desde un dominio aislado."
-            />
-          </div>
-        </section>
-      ) : null}
-
-      <section>
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-[8px] uppercase tracking-[.22em] text-text-dim">CONTROL DOMAINS</p>
-            <h2 className="mt-2 text-2xl font-outfit font-semibold tracking-tight text-white">Módulos administrativos</h2>
-          </div>
-          <p className="hidden max-w-md text-right text-[10px] leading-relaxed text-text-dim lg:block">
-            Cada módulo representa un dominio operacional. Entra únicamente cuando necesites actuar sobre ese flujo.
+      <section aria-labelledby="admin-sections-title">
+        <div className="mb-5">
+          <p className="text-[10px] uppercase tracking-[.2em] text-text-dim">NAVEGACIÓN</p>
+          <h2 id="admin-sections-title" className="mt-2 text-2xl font-outfit font-semibold tracking-tight text-white">Todas las secciones</h2>
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-text-muted">
+            Agrupadas por área. Cada acceso conserva su propia autorización; solo ves las secciones que tu rol permite.
           </p>
+          <nav aria-label="Áreas del panel" className="mt-4 flex flex-wrap gap-2">
+            {groups.map((g) => (
+              <a key={g.id} href={`#area-${g.id}`} className="rounded-full border border-white/[.09] px-3 py-1.5 text-[11px] text-text-muted transition hover:border-accent/40 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+                {g.label}
+              </a>
+            ))}
+          </nav>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <Module
-            href="/admin/operations"
-            icon={<Factory size={19} />}
-            code="OPS-01"
-            title="Production & Traceability"
-            text={`${lots} lotes · ${openLots} con financiación abierta. Crea lotes, avanza producción, serializa botellas, mueve inventario y registra ventas.`}
-          />
-          <Module
-            href="/inversion/admin/orders"
-            icon={<Beer size={19} />}
-            code="INV-02"
-            title="Investment Administration"
-            text="Revisa órdenes y comprobantes. La aprobación es la única vía que convierte un pago validado en allocation y ledger."
-          />
-          <Module
-            href="/admin/kyc"
-            icon={<ShieldCheck size={19} />}
-            code="ID-03"
-            title="Identity & KYC"
-            text={`${pendingKyc} verificaciones pendientes. La identidad de inversión permanece separada de la cuenta operativa.`}
-          />
-          <Module
-            href="/admin/depositos"
-            icon={<CircleDollarSign size={19} />}
-            code="FIN-04"
-            title="Account Operations"
-            text={`${pendingDeposits} recargas pendientes. Administra el saldo operacional CTG One, separado del ledger de inversión.`}
-          />
-          <Module
-            href="/admin/knowledge"
-            icon={<BrainCircuit size={19} />}
-            code="KNW-05"
-            title="Knowledge Curation"
-            text="Administra el corpus autorizado de CTG Knowledge y conserva evidencia antes de respuestas."
-          />
-          <Module
-            href="/admin/usuarios"
-            icon={<Users size={19} />}
-            code="IAM-06"
-            title="Users & Access"
-            text="Consulta usuarios y roles globales. Las facultades específicas de inversión continúan gobernadas por investment_role."
-          />
-          <Module
-            href="/admin/release-readiness"
-            icon={<ListChecks size={19} />}
-            code="REL-07"
-            title="Investment Release Readiness"
-            text="Consolida evidencia técnica, runtime, operación, decisiones pendientes y controles fail-closed antes de cualquier promoción de Investment."
-          />
-          {isSuperAdmin ? (
-            <Module
-              href="/admin/worldmakers"
-              icon={<Bell size={19} />}
-              code="ECO-08"
-              title="World Makers Administration"
-              text="Accede al dominio administrativo de World Makers sin mezclar sus flujos con la experiencia normal de participante."
-            />
-          ) : null}
+        <div className="space-y-8">
+          {groups.map((g) => (
+            <div key={g.id} id={`area-${g.id}`} className="scroll-mt-28">
+              <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 className="text-lg font-outfit font-semibold text-white">{g.label}</h3>
+                <p className="text-xs text-text-dim">{g.summary}</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {g.items.map((item) => (
+                  <SectionCard key={item.href} href={item.href} title={item.label} text={describe(item.href)} badge={badges[item.href]} />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -461,72 +352,21 @@ function QueueCard({
   );
 }
 
-function CommandCard({
-  href,
-  icon,
-  title,
-  eyebrow,
-  text,
-}: {
-  href: string;
-  icon: React.ReactNode;
-  title: string;
-  eyebrow: string;
-  text: string;
-}) {
+function SectionCard({ href, title, text, badge }: { href: string; title: string; text: string; badge?: number }) {
+  const hasBadge = typeof badge === 'number' && badge > 0;
   return (
     <Link
       href={href}
-      className="group rounded-2xl border border-accent/[.13] bg-[linear-gradient(145deg,rgba(201,169,98,.055),rgba(255,255,255,.012))] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-[0_18px_50px_rgba(201,169,98,.05)]"
+      className="group flex min-h-[112px] flex-col rounded-2xl border border-white/[.075] bg-white/[.02] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent/15 bg-accent/[.04] text-accent">
-          {icon}
+      <div className="flex items-start justify-between gap-3">
+        <h4 className="text-sm font-semibold text-white">{title}</h4>
+        <div className="flex shrink-0 items-center gap-2">
+          {hasBadge ? <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-black" aria-label={`${badge} pendientes`}>{badge}</span> : null}
+          <ArrowUpRight size={14} aria-hidden="true" className="text-text-dim transition group-hover:text-accent" />
         </div>
-        <ArrowUpRight size={14} className="text-text-dim transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
       </div>
-      <p className="mt-5 text-[7px] font-semibold uppercase tracking-[.18em] text-accent">{eyebrow}</p>
-      <h3 className="mt-2 text-base font-outfit font-semibold text-white">{title}</h3>
       <p className="mt-2 text-[11px] leading-5 text-text-muted">{text}</p>
-    </Link>
-  );
-}
-
-function Module({
-  href,
-  icon,
-  code,
-  title,
-  text,
-}: {
-  href: string;
-  icon: React.ReactNode;
-  code: string;
-  title: string;
-  text: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="group relative overflow-hidden rounded-2xl border border-white/[.075] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/20 sm:p-6"
-      style={{
-        background: 'linear-gradient(145deg,rgba(255,255,255,.032),rgba(255,255,255,.010))',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,.02)',
-      }}
-    >
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[.08] to-transparent" />
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent/15 bg-accent/[.035] text-accent transition-transform duration-300 group-hover:scale-105">
-          {icon}
-        </div>
-        <span className="font-mono text-[8px] tracking-[.12em] text-text-dim">{code}</span>
-      </div>
-      <h3 className="text-lg font-outfit font-semibold tracking-tight text-white">{title}</h3>
-      <p className="mt-3 min-h-[54px] text-xs leading-relaxed text-text-muted">{text}</p>
-      <div className="mt-5 flex items-center justify-between border-t border-white/[.05] pt-4">
-        <span className="text-[8px] uppercase tracking-[.14em] text-accent">Abrir módulo</span>
-        <ArrowUpRight size={14} className="text-text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
-      </div>
     </Link>
   );
 }

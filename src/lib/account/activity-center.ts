@@ -14,6 +14,12 @@ export const ACTIVITY_AREA_LABEL: Record<ActivityArea, string> = {
 };
 export const ACTIVITY_LIMIT = 40;
 
+/** Área pedida por un enlace (p. ej. el de un correo de avisos). Solo acepta áreas conocidas; cualquier otra cosa se ignora. */
+export function parseActivityAreaParam(value: unknown): ActivityArea | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  return typeof v === 'string' && (ACTIVITY_AREAS as readonly string[]).includes(v) ? v as ActivityArea : null;
+}
+
 export type ActivityEvent = {
   id: string;
   area: ActivityArea;
@@ -90,6 +96,21 @@ export function countUnseenActivity(events: readonly ActivityEvent[], seenAtIso:
   const seen = seenAtIso ? Date.parse(seenAtIso) : NaN;
   const floor = Number.isFinite(seen) ? seen : 0;
   return events.filter(e => e.pending || Date.parse(e.at) > floor).length;
+}
+
+/** ISO válido y normalizado, o null. */
+export function parseSeenThrough(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const t = Date.parse(value);
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+}
+
+/** La marca "visto" efectiva es la más reciente entre este navegador y el servidor: nunca retrocede. */
+export function latestSeenThrough(local: string | null, remote: string | null): string | null {
+  const l = parseSeenThrough(local), r = parseSeenThrough(remote);
+  if (!l) return r;
+  if (!r) return l;
+  return Date.parse(r) > Date.parse(l) ? r : l;
 }
 
 export const activityDayKey = (iso: string): string =>

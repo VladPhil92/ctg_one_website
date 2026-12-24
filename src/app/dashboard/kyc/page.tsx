@@ -273,7 +273,7 @@ function FileField({
         className="accountFile"
         required
       />
-      <span className="block mt-2 text-[10px] text-white/30">{hint}</span>
+      <span className="block mt-2 text-[10px] text-white/55">{hint}</span>
     </label>
   );
 }
