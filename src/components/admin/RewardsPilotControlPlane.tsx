@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Archive, Beaker, CheckCircle2, FlaskConical, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -182,20 +183,9 @@ export function RewardsPilotControlPlane() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-[28px] border border-white/10 p-6 sm:p-8" style={{ background: 'linear-gradient(135deg,rgba(18,18,18,.98),rgba(7,7,7,.95))' }}>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="mb-3 text-[9px] uppercase tracking-[.28em] text-accent">CTG Rewards · Pilot Control Plane v2</p>
-            <h1 className="font-outfit text-3xl font-semibold sm:text-5xl">Economía antes de ejecución</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-text-muted">
-              Diseña unidades candidatas, reglas y escenarios sin tocar saldos. Validado significa listo para análisis interno; nunca significa activo para usuarios.
-            </p>
-          </div>
-          <Button variant="secondary" size="sm" onClick={() => void refresh()} disabled={loading || busy}>
+      <AdminPageHeader href="/admin/rewards" title="Economía antes de ejecución" description="Diseña unidades candidatas, reglas y escenarios sin tocar saldos. Validado significa listo para análisis interno; nunca significa activo para usuarios." actions={<Button variant="secondary" size="sm" onClick={() => void refresh()} disabled={loading || busy}>
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Actualizar
-          </Button>
-        </div>
-      </header>
+          </Button>} />
 
       <div className="rounded-2xl border border-amber-400/25 bg-amber-400/[.055] p-5 text-sm text-amber-100">
         <div className="flex gap-3">

@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   WORLDMAKERS_AUDIENCES,
@@ -115,15 +116,8 @@ export function WorldMakersCommunityPanel() {
   }
 
   return (
-    <div className="mx-auto max-w-[1540px] px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-accent">World Makers · Community OS</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Interés, selección y preparación de acceso</h1>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-text-dim">Este panel administra perfiles adultos de interés. Un registro no equivale a beta, una preselección no equivale a invitación y “contactado” debe representar una acción humana real.</p>
-        </div>
-        <button onClick={() => void load()} className="rounded-xl border border-white/10 bg-white/[.04] px-4 py-2 text-xs font-semibold text-white hover:bg-white/[.07]">Actualizar</button>
-      </div>
+    <div className="pb-8">
+      <AdminPageHeader href="/admin/worldmakers" title="Interés, selección y preparación de acceso" description="Este panel administra perfiles adultos de interés. Un registro no equivale a beta, una preselección no equivale a invitación y “contactado” debe representar una acción humana real." actions={<button onClick={() => void load()} className="rounded-xl border border-white/10 bg-white/[.04] px-4 py-2 text-xs font-semibold text-white hover:bg-white/[.07]">Actualizar</button>} />
 
       <div className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {[

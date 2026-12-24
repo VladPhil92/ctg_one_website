@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Activity, ArrowLeft, RefreshCw, RotateCcw, ShieldAlert, Zap } from 'lucide-react';
+import { Activity, RefreshCw, RotateCcw, ShieldAlert, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 type Runtime = {
@@ -167,21 +167,9 @@ export function RewardsShadowEnginePanel() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-[28px] border border-white/10 p-6 sm:p-8" style={{ background: 'linear-gradient(135deg,rgba(18,18,18,.98),rgba(7,7,7,.95))' }}>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <Link href="/admin/rewards" className="mb-4 inline-flex items-center gap-2 text-[9px] uppercase tracking-[.16em] text-text-dim hover:text-white"><ArrowLeft size={13} /> Rewards Lab</Link>
-            <p className="mb-3 text-[9px] uppercase tracking-[.28em] text-accent">CTG Rewards · Shadow Earning Engine v3</p>
-            <h1 className="font-outfit text-3xl font-semibold sm:text-5xl">Eventos reales, efectos cero</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-text-muted">
-              Reproduce contratos de eventos, prueba idempotencia, límites y reversos contra reglas validadas. Cada resultado muestra lo que habría ocurrido; ningún punto entra al ledger de Rewards.
-            </p>
-          </div>
-          <Button variant="secondary" size="sm" onClick={() => void refresh()} disabled={loading || busy}>
+      <AdminPageHeader href="/admin/rewards/shadow" title="Eventos reales, efectos cero" description="Reproduce contratos de eventos, prueba idempotencia, límites y reversos contra reglas validadas. Cada resultado muestra lo que habría ocurrido; ningún punto entra al ledger de Rewards." actions={<Button variant="secondary" size="sm" onClick={() => void refresh()} disabled={loading || busy}>
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Actualizar
-          </Button>
-        </div>
-      </header>
+          </Button>} />
 
       <div className="rounded-2xl border border-amber-400/25 bg-amber-400/[.055] p-5 text-sm text-amber-100">
         <div className="flex gap-3"><ShieldAlert size={20} className="mt-0.5 shrink-0 text-amber-300" /><div><strong>SHADOW ONLY — cero efectos de ledger.</strong><p className="mt-1 text-xs leading-relaxed text-amber-100/70">`processing_enabled` habilita únicamente evaluación hipotética. No activa earning comercial, no cambia `reward_accounts`, no crea `reward_ledger_entries`, no habilita redención y no conecta con CTGO.</p></div></div>

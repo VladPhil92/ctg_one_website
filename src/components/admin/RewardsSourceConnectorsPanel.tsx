@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Activity, ArrowLeft, KeyRound, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Activity, KeyRound, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 type Connector = {
@@ -192,17 +192,7 @@ export function RewardsSourceConnectorsPanel() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-[28px] border border-white/10 p-6 sm:p-8" style={{ background: 'linear-gradient(135deg,rgba(18,18,18,.98),rgba(7,7,7,.95))' }}>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <Link href="/admin/rewards/shadow" className="mb-4 inline-flex items-center gap-2 text-[9px] uppercase tracking-[.16em] text-text-dim hover:text-white"><ArrowLeft size={13} /> Rewards Shadow</Link>
-            <p className="mb-3 text-[9px] uppercase tracking-[.28em] text-accent">CTG Rewards · Signed Source Connectors v4</p>
-            <h1 className="font-outfit text-3xl font-semibold sm:text-5xl">Fuentes firmadas, economía todavía en sombra</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-text-muted">Conecta sistemas origen mediante Ed25519, controla replay y allowlists, y reconcilia lo declarado por la fuente contra la evidencia observada por CTG One.</p>
-          </div>
-          <Button variant="secondary" size="sm" onClick={() => void refresh()} disabled={loading || busy}><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Actualizar</Button>
-        </div>
-      </header>
+      <AdminPageHeader href="/admin/rewards/connectors" title="Fuentes firmadas, economía todavía en sombra" description="Conecta sistemas origen mediante Ed25519, controla replay y allowlists, y reconcilia lo declarado por la fuente contra la evidencia observada por CTG One." actions={<Button variant="secondary" size="sm" onClick={() => void refresh()} disabled={loading || busy}><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Actualizar</Button>} />
 
       <div className="rounded-2xl border border-amber-400/25 bg-amber-400/[.055] p-5 text-sm text-amber-100">
         <div className="flex gap-3"><ShieldAlert size={20} className="mt-0.5 shrink-0 text-amber-300" /><div><strong>SIGNED SOURCE — SHADOW ONLY.</strong><p className="mt-1 text-xs leading-relaxed text-amber-100/70">Habilitar ingestión autoriza únicamente entrada al motor sombra. No acredita puntos, no toca `reward_accounts` ni `reward_ledger_entries`, no activa redención y no conecta con CTGO.</p></div></div>
