@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { AdminPageHeader, EmptyState, StatusChip, type Tone } from '@/components/admin/AdminPageUi';
+import { AdminPageHeader, AdminPanel, EmptyState, ErrorNotice, Field, StatusChip, StatusSteps, btn, type StepState, type Tone } from '@/components/admin/AdminPageUi';
 import { INTEREST_STATUS_LABEL, adminInterestTransitions, type InterestStatus } from '@/lib/investment/interest-requests';
 import { formatCOP } from '@/lib/investment/interest-format';
 
@@ -18,6 +18,14 @@ const ERRORS: Record<string, string> = {
 };
 const fmt = (v: string) => new Date(v).toLocaleString('es-CO');
 
+const H = '/admin/inversion/solicitudes';
+function interestSteps(st: InterestStatus): Array<{ label: string; state: StepState }> {
+  const at: Record<InterestStatus, number> = { SUBMITTED: 0, IN_REVIEW: 1, CONTACTED: 2, CLOSED_FORMALIZED: 3, CLOSED_DECLINED: 3, WITHDRAWN: 3 };
+  const cur = at[st]; const closedBad = st === 'CLOSED_DECLINED' || st === 'WITHDRAWN';
+  return [['Recibida'], ['En revisión'], ['Contactada'], [closedBad ? (st === 'WITHDRAWN' ? 'Retirada' : 'Declinada') : 'Formalizada']].map(([label], i): { label: string; state: StepState } => ({
+    label, state: i < cur ? 'done' : i === cur ? (closedBad ? 'failed' : st === 'CLOSED_FORMALIZED' ? 'done' : 'current') : 'todo',
+  }));
+}
 const INTEREST_TONE: Record<InterestStatus, Tone> = { SUBMITTED: 'pending', IN_REVIEW: 'review', CONTACTED: 'info', CLOSED_FORMALIZED: 'success', CLOSED_DECLINED: 'danger', WITHDRAWN: 'neutral' };
 
 export default function InterestRequestsAdminPage() {
@@ -66,55 +74,49 @@ export default function InterestRequestsAdminPage() {
     <AdminPageHeader href="/admin/inversion/solicitudes" title="Solicitudes de inversión"
       description="Expresiones de interés sin compromiso (acciones, franquicias, financiamiento privado). Cambiar el estado no mueve dinero ni crea contratos."
       stats={metrics ? [{ label: 'Abiertas', value: openCount, tone: openCount > 0 ? 'pending' : 'success' }, { label: 'Totales', value: metrics.total, tone: 'info' }] : undefined}
-      actions={<button type="button" onClick={() => void load()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-white transition hover:border-accent/40"><RefreshCw size={14} aria-hidden="true" /> Actualizar</button>} />
-    {metrics && <dl className="mt-5 grid gap-3 sm:grid-cols-4" aria-label="Métricas del embudo">
-      <div className="rounded-xl border border-white/10 bg-[#101315] p-4"><dt className="text-xs text-white/60">Solicitudes totales</dt><dd className="font-outfit text-2xl font-semibold">{metrics.total}</dd></div>
-      <div className="rounded-xl border border-white/10 bg-[#101315] p-4"><dt className="text-xs text-white/60">Abiertas</dt><dd className="font-outfit text-2xl font-semibold">{Object.values(metrics.byModality).reduce((n, m) => n + m.open, 0)}</dd></div>
-      <div className="rounded-xl border border-white/10 bg-[#101315] p-4"><dt className="text-xs text-white/60">Mediana de 1.ª respuesta</dt><dd className="font-outfit text-2xl font-semibold">{metrics.medianResponseHours === null ? '—' : `${metrics.medianResponseHours.toLocaleString('es-CO', { maximumFractionDigits: 1 })} h`}</dd></div>
-      <div className="rounded-xl border border-white/10 bg-[#101315] p-4"><dt className="text-xs text-white/60">Formalizadas vs. decididas</dt><dd className="font-outfit text-2xl font-semibold">{metrics.formalizationRatePct === null ? '—' : `${metrics.formalizationRatePct} %`}</dd></div>
+      actions={<button type="button" onClick={() => void load()} className={btn('ghost')}><RefreshCw size={14} aria-hidden="true" /> Actualizar</button>} />
+    {metrics && <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Métricas del embudo">
+      {([['Solicitudes totales', String(metrics.total)], ['Abiertas', String(openCount)], ['Mediana de 1.ª respuesta', metrics.medianResponseHours === null ? '—' : `${metrics.medianResponseHours.toLocaleString('es-CO', { maximumFractionDigits: 1 })} h`], ['Formalizadas vs. decididas', metrics.formalizationRatePct === null ? '—' : `${metrics.formalizationRatePct} %`]] as const).map(([k, v]) =>
+        <div key={k} className="rounded-2xl border border-[#E0B84F]/20 bg-gradient-to-br from-[#E0B84F]/10 to-transparent p-4"><dt className="text-[10px] uppercase tracking-wider text-text-dim">{k}</dt><dd className="mt-1 font-outfit text-2xl font-semibold tabular-nums">{v}</dd></div>)}
     </dl>}
-    {metrics && <ul className="mt-3 flex flex-wrap gap-2 text-xs text-white/70">{Object.entries(metrics.byModality).map(([k, m]) => <li key={k} className="rounded-full border border-white/15 px-3 py-1">{k}: {m.total} ({m.open} abiertas)</li>)}</ul>}
-    <div className="mt-5 flex flex-wrap items-center gap-3">
-      <label className="text-sm text-white/70">Filtro
-        <select value={filter} onChange={e => setFilter(e.target.value)} className="ml-2 min-h-11 rounded-xl border border-white/20 bg-[#101315] px-3 text-white">
+    {metrics && <ul className="mt-3 flex flex-wrap gap-2 text-xs text-text-muted">{Object.entries(metrics.byModality).map(([k, m]) => <li key={k} className="rounded-full border border-white/15 px-3 py-1">{k}: {m.total} ({m.open} abiertas)</li>)}</ul>}
+    <div className="mt-5 max-w-xs">
+      <Field id="interest-filter" label="Filtrar por estado">
+        {f => <select {...f} value={filter} onChange={e => setFilter(e.target.value)}>
           <option value="open">Abiertas</option>
           {(Object.keys(INTEREST_STATUS_LABEL) as InterestStatus[]).map(s => <option key={s} value={s}>{INTEREST_STATUS_LABEL[s]} ({summary[s] ?? 0})</option>)}
-        </select>
-      </label>
-      <button type="button" onClick={() => void load()} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>
+        </select>}
+      </Field>
     </div>
-    {error && <p role="alert" className="mt-4 rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{error}</p>}
+    {error && <div className="mt-4"><ErrorNotice>{error}</ErrorNotice></div>}
     {loading && <p role="status" className="mt-4 text-sm text-white/65">Cargando…</p>}
     {!loading && rows.length === 0 && !error && <div className="mt-4"><EmptyState href="/admin/inversion/solicitudes" title="No hay solicitudes en este filtro" text="Cambia el filtro para ver otros estados." /></div>}
-    <ul className="mt-5 space-y-4">
+    <ul className="mt-2 space-y-4">
       {rows.map(row => {
         const next = adminInterestTransitions(row.status);
-        return <li key={row.id} className="rounded-2xl border border-white/10 bg-[#101315] p-5" style={{ borderLeft: '3px solid #E0B84F' }}>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><p className="text-xs uppercase tracking-widest text-[#e3b653]">{row.modality}</p><h2 className="font-outfit text-lg font-semibold">{row.offeringLabel}</h2>
-              <p className="mt-1 text-sm text-white/70">{row.person.name ?? 'Sin nombre'} · {row.person.email ?? 'sin correo'}</p></div>
-            <StatusChip tone={INTEREST_TONE[row.status]}>{INTEREST_STATUS_LABEL[row.status]}</StatusChip>
-          </div>
-          <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-4">
-            {row.shareTenths !== null && <div><dt className="text-white/60">Participación</dt><dd>{(row.shareTenths / 10).toLocaleString('es-CO')} %</dd></div>}
-            {row.quotedAmountCop !== null && <div><dt className="text-white/60">Importe de referencia</dt><dd>{formatCOP(row.quotedAmountCop)}</dd></div>}
-            {row.termMonths !== null && <div><dt className="text-white/60">Plazo</dt><dd>{row.termMonths} meses</dd></div>}
-            <div><dt className="text-white/60">Registrada</dt><dd>{fmt(row.createdAt)}</dd></div>
+        return <AdminPanel as="li" key={row.id} href={H} title={row.offeringLabel} hint={<>{row.modality} · {row.person.name ?? 'Sin nombre'} · {row.person.email ?? 'sin correo'}</>}
+          aside={<StatusChip tone={INTEREST_TONE[row.status]}>{INTEREST_STATUS_LABEL[row.status]}</StatusChip>}>
+          <StatusSteps href={H} label={`Avance de la solicitud de ${row.person.name ?? 'persona'}`} steps={interestSteps(row.status)} />
+          <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+            {row.shareTenths !== null && <div><dt className="text-[10px] uppercase tracking-wider text-text-dim">Participación</dt><dd className="tabular-nums">{(row.shareTenths / 10).toLocaleString('es-CO')} %</dd></div>}
+            {row.quotedAmountCop !== null && <div><dt className="text-[10px] uppercase tracking-wider text-text-dim">Importe de referencia</dt><dd className="tabular-nums">{formatCOP(row.quotedAmountCop)}</dd></div>}
+            {row.termMonths !== null && <div><dt className="text-[10px] uppercase tracking-wider text-text-dim">Plazo</dt><dd>{row.termMonths} meses</dd></div>}
+            <div><dt className="text-[10px] uppercase tracking-wider text-text-dim">Registrada</dt><dd>{fmt(row.createdAt)}</dd></div>
           </dl>
-          {row.message && <p className="mt-3 rounded-xl bg-white/5 p-3 text-sm">«{row.message}»</p>}
-          {row.internalNote && <p className="mt-2 text-xs text-white/60">Última nota: {row.internalNote}</p>}
+          {row.message && <blockquote className="mt-3 rounded-xl border-l-2 border-[#E0B84F]/60 bg-white/5 p-3 text-sm">«{row.message}»</blockquote>}
+          {row.internalNote && <p className="mt-2 text-xs text-text-muted">Última nota: {row.internalNote}</p>}
           {next.length > 0 && <div className="mt-4 border-t border-white/10 pt-4">
-            <label className="text-xs text-white/60" htmlFor={`note-${row.id}`}>Nota obligatoria</label>
-            <textarea id={`note-${row.id}`} rows={2} maxLength={500} value={notes[row.id] ?? ''} onChange={e => setNotes(n => ({ ...n, [row.id]: e.target.value }))}
-              className="mt-1 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
-            <label className="mt-2 flex items-center gap-2 text-xs text-white/70"><input type="checkbox" checked={visible[row.id] ?? true}
+            <Field id={`note-${row.id}`} label="Nota obligatoria" help="5 a 500 caracteres; queda en auditoría.">
+              {f => <textarea {...f} rows={2} maxLength={500} value={notes[row.id] ?? ''} onChange={e => setNotes(n => ({ ...n, [row.id]: e.target.value }))} />}
+            </Field>
+            <label className="mt-3 flex min-h-11 items-center gap-2 text-xs text-text-muted"><input type="checkbox" className="h-4 w-4" checked={visible[row.id] ?? true}
               onChange={e => setVisible(v => ({ ...v, [row.id]: e.target.checked }))} /> Mostrar la nota al usuario</label>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               {next.map(s => <button key={s} type="button" disabled={busy === row.id} onClick={() => void transition(row, s)}
-                className="min-h-11 rounded-xl border border-[#e3b653]/50 px-4 text-sm font-semibold text-[#e3b653] disabled:opacity-50">{INTEREST_STATUS_LABEL[s]}</button>)}
+                className={btn(s === 'CLOSED_DECLINED' ? 'warn' : 'ghost')}>{INTEREST_STATUS_LABEL[s]}</button>)}
             </div>
           </div>}
-        </li>;
+        </AdminPanel>;
       })}
     </ul>
   </div>;
