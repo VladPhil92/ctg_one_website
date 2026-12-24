@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0195",
-    "schemaMigrationName": "share_purchases",
-    "schemaMigrationCount": 194,
+    "schemaMigration": "0196",
+    "schemaMigrationName": "pisao_usury_installment_review",
+    "schemaMigrationCount": 195,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

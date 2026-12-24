@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0195",
-  "expectedMigrationName": "share_purchases",
-  "expectedMigrationCount": 194,
+  "expectedMigration": "0196",
+  "expectedMigrationName": "pisao_usury_installment_review",
+  "expectedMigrationCount": 195,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

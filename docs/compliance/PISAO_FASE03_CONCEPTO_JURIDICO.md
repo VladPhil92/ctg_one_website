@@ -16,7 +16,7 @@ Fuente: concepto del 22-dic-2026 firmado por el abogado Andrés Valderrama Cogol
 |---|---|---|---|
 | 1-3 | Cerrar la oferta; no oferta pública | **Cumple en código** (invitación por usuario, auditada) | migración 0191, `/admin/inversion/mutuos` |
 | 2 | Bloqueo duro agregado: 18 acreedores / 45 obligaciones | **Cumple en código** (bloqueo en `create_pisao_loan_server`, con lock global) | 0191 |
-| 7-8 | Tasa ≤ tope de usura certificado; control mensual; bloquear si el tope baja de 42,58 % | **Cumple para solicitudes nuevas** (certificación mensual append-only; sin certificación vigente no hay contrato). **Falta**: revisar el tope en cada cuota y reintegrar/imputar excesos de contratos ya firmados | 0191, `pisao-compliance.ts` |
+| 7-8 | Tasa ≤ tope de usura certificado; control mensual; bloquear si el tope baja de 42,58 % | **Cumple para solicitudes nuevas** (certificación mensual append-only; sin certificación vigente no hay contrato). **Detección cuota a cuota construida (0196, sin aplicar hasta OK de Pablo)**; la reducción/devolución del exceso sigue siendo decisión humana | 0191, 0196, `pisao-compliance.ts` |
 | 7 | Documentar en cada contrato destinación productiva, ubicación urbana y rango en SMMLV | **Nuevo en este paquete**: el contrato firmado (sellado con SHA-256) declara la clasificación, el SMMLV y el tope certificado aplicados | `pisao-mutuo-contract.ts` cláusulas 3 y 5 |
 | 8 | Aviso al superadmin cuando la certificación falta, vence o queda bajo la tasa | **Nuevo en este paquete** | `PisaoOfferControls.tsx` |
 | 14 | Revelar vínculo societario antes de aceptar y en el contrato; quitar redacción de independencia de la cláusula 1; revelar comisión de la plataforma | **Nuevo en este paquete** (aviso en pantalla, cláusula 1 reescrita). Comisión confirmada por Pablo (2026-12-23): 2 % del monto de cada mutuo, pagada por PISÁO (`platformCompensation`). La constancia de aprobación de v1.2 del 24-dic-2026 precisa que se calcula sobre el capital efectivamente desembolsado y se causa contra factura tras la Fecha de Desembolso | `pisao-compliance.ts`, `PisaoLoanFlow.tsx` |
@@ -60,8 +60,17 @@ Verificado (fuentes públicas): captación masiva y habitual en el art. 2.18.2.1
 
 - Agrega controles y textos **sin migración** y sin encender nada: la versión de contrato del código pasa a `v1.2` (borrador); el interruptor de producción conserva la versión aprobada anterior, de modo que **no se admiten solicitudes nuevas** hasta que Pablo y el abogado aprueben `v1.2` y Pablo habilite la versión desde el panel.
 - No implementa la Fase 03 (Wallet → PISÁO): requiere aliado vigilado, v2.0 aprobado y 2FA.
-- No recalcula contratos ya firmados ni revisa topes cuota a cuota (pendiente, ver mapa).
+- No recalcula contratos ya firmados. La revisión cuota a cuota (0196) solo detecta y calcula; no edita cuotas ni cobra.
 
 ## Constancia de aprobación de v1.2 (24-dic-2026)
 
-Pablo informó que el abogado editó y firmó la constancia que aprueba el texto v1.2 y los avisos, sin pedir cambios al texto del contrato. Es la autoridad para habilitar `v1.2` desde `/admin/inversion/mutuos`; el archivo firmado se conserva fuera del repositorio. Sigue pendiente de automatizar la revisión del tope cuota a cuota en contratos ya firmados: la cláusula 5 reduce el exceso de pleno derecho, pero el sistema solo bloquea contratos nuevos.
+Pablo informó que el abogado editó y firmó la constancia que aprueba el texto v1.2 y los avisos, sin pedir cambios al texto del contrato. Es la autoridad para habilitar `v1.2` desde `/admin/inversion/mutuos`; el archivo firmado se conserva fuera del repositorio. La revisión del tope cuota a cuota en contratos ya firmados está construida en la migración 0196 (ver abajo); la cláusula 5 reduce el exceso de pleno derecho y el sistema ahora lo detecta y lo calcula, sin corregirlo ni cobrarlo.
+
+## Revisión del tope de usura cuota a cuota (0196)
+
+- **Cuándo corre**: sola, dentro de la transacción que registra cada certificación mensual (si falla, la certificación no se bloquea; el panel muestra «revisión desactualizada»), y a mano con «Revisar ahora» (solo SUPER_ADMIN) en `/admin/inversion/mutuos`.
+- **Qué compara**: el interés pactado de cada cuota ya causada (periodo cerrado) de mutuos ACTIVE/COMPLETED contra el máximo que permite el tope E.A. certificado para su rango de monto: `saldo × ((1 + tope)^(1/12) − 1)`, en decimal exacto, redondeo al peso (mitad hacia arriba). Un tope igual o mayor a 42,58 % E.A. nunca genera exceso.
+- **Resultado**: foto inmutable por revisión (`pisao_usury_reviews`, `pisao_usury_findings`). Cuota pendiente: «reducir antes de cobrar». Cuota pagada: «devolver o imputar a capital». Cuotas causadas sin certificación para su periodo se reportan como «sin certificación», nunca se dan por buenas.
+- **Qué no hace**: no edita cuotas, no marca pagos, no toca el mutuo ni Saldo CTG, no cobra ni devuelve nada.
+- **Supuestos que debe confirmar el abogado**: (1) el tope aplicable a una cuota es el certificado vigente el día en que cierra su periodo; (2) el rango por SMMLV se toma de la certificación vigente al aceptar el contrato; (3) el exceso de una cuota ya pagada se devuelve o se imputa a capital a elección del acreedor.
+- **Prueba**: `scripts/pisao-usury-review-db-test.sql` (PostgreSQL real, en CI) e invariantes `scripts/test-pisao-usury-review-invariants.mjs`.
