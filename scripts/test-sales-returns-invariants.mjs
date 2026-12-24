@@ -10,7 +10,7 @@ const returnsPage = await read('src/app/admin/operations/returns/page.tsx');
 const returnsRepository = await read('src/modules/operations/returns/browser-repository.ts');
 const settlementPage = await read('src/app/admin/operations/settlement/page.tsx');
 const overviewPage = await read('src/app/admin/operations/overview/page.tsx');
-const nav = await read('src/components/admin/AdminNav.tsx');
+const nav = (await read('src/components/admin/AdminNav.tsx')) + (await read('src/lib/admin/sections.ts'));
 
 assert.ok(
   migration.includes('sales returns cutover requires an explicit customer-custody backfill'),

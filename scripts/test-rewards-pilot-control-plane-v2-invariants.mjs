@@ -9,7 +9,7 @@ const [migration, api, simulation, adminPage, panel, nav, schemaVersion, history
   read('src/lib/rewards/pilot-simulation.ts'),
   read('src/app/admin/rewards/page.tsx'),
   read('src/components/admin/RewardsPilotControlPlane.tsx'),
-  read('src/components/admin/AdminNav.tsx'),
+  read('src/components/admin/AdminNav.tsx').then(async nav => nav + await read('src/lib/admin/sections.ts')),
   read('src/lib/observability/schema-version.ts'),
   read('scripts/fixtures/supabase-production-migration-history.json'),
   read('docs/product/CTG_REWARDS_PILOT_CONTROL_PLANE_V2.md'),

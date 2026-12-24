@@ -6,6 +6,7 @@ const files = {
   page: path.join(root, 'src/app/admin/security/mfa/page.tsx'),
   panel: path.join(root, 'src/app/admin/security/mfa/FinanceMfaPanel.tsx'),
   nav: path.join(root, 'src/components/admin/AdminNav.tsx'),
+  navSections: path.join(root, 'src/lib/admin/sections.ts'),
 };
 
 for (const [label, file] of Object.entries(files)) {
@@ -72,7 +73,7 @@ for (const serverSecretFlow of [
   }
 }
 
-requireFragments(source.nav, 'Finance MFA navigation', [
+requireFragments(source.navSections, 'Finance MFA navigation', [
   "{ href: '/admin/security/mfa', label: 'MFA Seguridad', roles: ['SUPER_ADMIN','FINANCE_ADMIN'] }",
 ]);
 

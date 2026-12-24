@@ -6,7 +6,7 @@ const [sql, route, page, nav, middleware, ci, schema] = await Promise.all([
   read('supabase/migrations/20261223050000_0192_wallet_crypto_topup_ledger_reconciliation.sql'),
   read('src/app/api/admin/wallet/crypto-topups/route.ts'),
   read('src/app/admin/finance/crypto-topups/page.tsx'),
-  read('src/components/admin/AdminNav.tsx'),
+  read('src/components/admin/AdminNav.tsx').then(async nav => nav + await read('src/lib/admin/sections.ts')),
   read('src/lib/supabase/middleware.ts'),
   read('.github/workflows/ci.yml'),
   read('src/lib/observability/schema-version.ts'),

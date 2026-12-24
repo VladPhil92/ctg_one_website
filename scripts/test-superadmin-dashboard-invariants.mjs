@@ -8,7 +8,7 @@ const [policy, personalPage, personalUi, adminNav, middleware, rolesLayout, role
   read('src/lib/auth/dashboard-access.ts'),
   read('src/app/dashboard/page.tsx'),
   read('src/components/dashboard/InvestorDashboard.tsx'),
-  read('src/components/admin/AdminNav.tsx'),
+  read('src/components/admin/AdminNav.tsx').then(async nav => nav + await read('src/lib/admin/sections.ts')),
   read('src/lib/supabase/middleware.ts'),
   read('src/app/admin/roles/layout.tsx'),
   read('src/app/admin/roles/page.tsx'),
@@ -60,4 +60,15 @@ assert.match(migration, /CTG_SUPERADMIN_OWNER_IMMUTABLE/);
 assert.match(migration, /get_investment_role\(\) is distinct from 'SUPER_ADMIN'/);
 assert.match(migration, /revoke all on function public\.set_investment_user_role\(uuid,text\) from public, anon, authenticated, service_role/i);
 assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/.exec(version)?.[1]) >= 161);
+// El Command Center debe dar acceso visible a todas las secciones (agrupadas, sin líneas de texto sueltas).
+const sections = await read('src/lib/admin/sections.ts');
+const overview = await read('src/app/admin/page.tsx');
+for (const href of ['/admin/transparencia', '/admin/referidos', '/admin/misiones', '/admin/pqr', '/admin/aprobaciones', '/admin/release-readiness', '/admin/finance/wallet-health']) {
+  assert.ok(sections.includes(`href: '${href}'`), `${href} debe estar en el mapa de secciones del panel.`);
+}
+for (const href of ['/admin/transparencia', '/admin/referidos', '/admin/misiones']) {
+  assert.match(sections, new RegExp(`href: '${href}', label: '[^']+', roles: \\['SUPER_ADMIN'\\]`), `${href} sigue siendo solo SUPER_ADMIN.`);
+}
+assert.match(overview, /visibleGroups\(investmentRole\)/, 'El Command Center debe renderizar las secciones filtradas por rol.');
+assert.doesNotMatch(overview, /font-semibold text-\[#e3b653\]/, 'No deben quedar enlaces sueltos de texto dorado.');
 console.log('Superadmin owner and dual dashboard invariants: PASS');
