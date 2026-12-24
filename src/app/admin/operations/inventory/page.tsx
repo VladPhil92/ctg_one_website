@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { callTrustedAdminRpc } from '@/lib/investment/trusted-admin-rpc-client';
@@ -148,24 +149,7 @@ export default function InventoryReconciliationPage() {
 
   return (
     <div className="space-y-7">
-      <header
-        className="rounded-[28px] border border-white/10 p-6 sm:p-8 relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg,rgba(18,18,18,.98),rgba(7,7,7,.95))' }}
-      >
-        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full border border-accent/10" />
-        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-[9px] uppercase tracking-[.28em] text-accent mb-3">CTG One · Inventory Control</p>
-            <h1 className="text-3xl sm:text-5xl font-outfit font-semibold">Inventory Reconciliation</h1>
-            <p className="text-sm text-text-muted mt-3 max-w-3xl leading-relaxed">
-              Fuente operacional para ubicaciones, stock por punto y reconciliación botella ↔ movimiento ↔ Sales OS. Una discrepancia aquí significa que la historia física no puede reconstruirse sin intervención.
-            </p>
-          </div>
-          <Button onClick={() => void load()} loading={loading} variant="secondary" size="sm">
-            <RefreshCw size={14} /> Reconciliar
-          </Button>
-        </div>
-      </header>
+      <AdminPageHeader href="/admin/operations/inventory" title="Inventory Reconciliation" description="Fuente operacional para ubicaciones, stock por punto y reconciliación botella ↔ movimiento ↔ Sales OS. Una discrepancia aquí significa que la historia física no puede reconstruirse sin intervención." actions={<Button onClick={() => void load()} loading={loading} variant="secondary" size="sm"><RefreshCw size={14} /> Reconciliar</Button>} />
 
       {(message || error) && (
         <div

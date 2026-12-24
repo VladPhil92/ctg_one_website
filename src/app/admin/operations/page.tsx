@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ClientPagination } from '@/components/admin/ClientPagination';
@@ -206,20 +207,7 @@ export default function OperationsAdminPage() {
 
   return (
     <div className="space-y-8">
-      <header
-        className="rounded-[28px] border border-white/10 p-6 sm:p-8 relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg,rgba(20,20,20,.97),rgba(8,8,8,.94))' }}
-      >
-        <div className="absolute -right-20 -top-24 w-72 h-72 rounded-full border border-accent/10" />
-        <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-          <div>
-            <p className="text-[9px] uppercase tracking-[.28em] text-accent mb-3">CTG One Admin OS · Craft Beer</p>
-            <h1 className="text-3xl sm:text-5xl font-outfit font-semibold text-white">Production & Traceability OS</h1>
-            <p className="text-sm text-text-muted mt-3 max-w-3xl leading-relaxed">
-              Opera lotes, estados de producción, serialización unitaria, inventario, ventas y hechos financieros desde una sola consola. Supabase permanece como fuente de verdad.
-            </p>
-          </div>
-          <Button
+      <AdminPageHeader href="/admin/operations" title="Production & Traceability OS" description="Opera lotes, estados de producción, serialización unitaria, inventario, ventas y hechos financieros desde una sola consola. Supabase permanece como fuente de verdad." actions={<Button
             onClick={() => {
               void refresh();
               void refreshStyles();
@@ -230,9 +218,7 @@ export default function OperationsAdminPage() {
             size="sm"
           >
             <RefreshCw size={14} /> Actualizar
-          </Button>
-        </div>
-      </header>
+          </Button>} />
 
       {(message || error) && (
         <div
