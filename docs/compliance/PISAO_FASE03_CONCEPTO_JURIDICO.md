@@ -19,7 +19,7 @@ Fuente: concepto del 22-dic-2026 firmado por el abogado Andrés Valderrama Cogol
 | 7-8 | Tasa ≤ tope de usura certificado; control mensual; bloquear si el tope baja de 42,58 % | **Cumple para solicitudes nuevas** (certificación mensual append-only; sin certificación vigente no hay contrato). **Falta**: revisar el tope en cada cuota y reintegrar/imputar excesos de contratos ya firmados | 0191, `pisao-compliance.ts` |
 | 7 | Documentar en cada contrato destinación productiva, ubicación urbana y rango en SMMLV | **Nuevo en este paquete**: el contrato firmado (sellado con SHA-256) declara la clasificación, el SMMLV y el tope certificado aplicados | `pisao-mutuo-contract.ts` cláusulas 3 y 5 |
 | 8 | Aviso al superadmin cuando la certificación falta, vence o queda bajo la tasa | **Nuevo en este paquete** | `PisaoOfferControls.tsx` |
-| 14 | Revelar vínculo societario antes de aceptar y en el contrato; quitar redacción de independencia de la cláusula 1; revelar comisión de la plataforma | **Nuevo en este paquete** (aviso en pantalla, cláusula 1 reescrita). Comisión confirmada por Pablo (2026-12-23): 2 % del monto de cada mutuo, pagada por PISÁO (`platformCompensation`); base y momento de pago por confirmar con el abogado | `pisao-compliance.ts`, `PisaoLoanFlow.tsx` |
+| 14 | Revelar vínculo societario antes de aceptar y en el contrato; quitar redacción de independencia de la cláusula 1; revelar comisión de la plataforma | **Nuevo en este paquete** (aviso en pantalla, cláusula 1 reescrita). Comisión confirmada por Pablo (2026-12-23): 2 % del monto de cada mutuo, pagada por PISÁO (`platformCompensation`). La constancia de aprobación de v1.2 del 24-dic-2026 precisa que se calcula sobre el capital efectivamente desembolsado y se causa contra factura tras la Fecha de Desembolso | `pisao-compliance.ts`, `PisaoLoanFlow.tsx` |
 | 11 | Advertencias de riesgo, ausencia de garantía estatal/FOGAFÍN, canal PQR | **Nuevo en este paquete** (advertencias antes de firmar). PQR ya existe (0190) | `PisaoLoanFlow.tsx`, `PQR_AND_DUAL_APPROVAL.md` |
 | 6 | Matriz de responsabilidades y separación patrimonial | **Contrato**: cláusula 12 (g)(h) agrega el derecho de crédito quirografario; la matriz completa va en v2.0 (borrador) | `CONTRATO_MUTUO_V2_BORRADOR.md` |
 | 9 | Contrato v2.0 (cláusulas 1, 4, 5, 6, 9) | **Borrador** para revisión del abogado; no está en código ni aprobado | `CONTRATO_MUTUO_V2_BORRADOR.md` |
@@ -37,7 +37,7 @@ Fuente: concepto del 22-dic-2026 firmado por el abogado Andrés Valderrama Cogol
 | Firma electrónica expresa del representante legal de PISÁO en cada contrato | PISÁO / abogado | Contrato v2.0 |
 | SARLAFT del aliado; KYC/AML reforzado, listas, ROS ante la UIAF; revisión anual de umbrales SAGRILAFT / medidas mínimas | Aliado / oficial de cumplimiento | Desembolsos |
 | Inscripción de la situación de control o grupo empresarial en Cámara de Comercio (Ley 222 de 1995) | Pablo / abogado | Revelación completa |
-| Base y momento de pago de la comisión del 2 % (¿sobre el monto desembolsado, de una vez o por cuotas?) | Pablo / abogado | Texto final de la cláusula 1 |
+| Facturación de la comisión del 2 % (causada contra factura tras el desembolso, según la constancia v1.2) | Contador | Cobro de la comisión |
 | Parametrización contable de retención en la fuente, certificados anuales, exógena y GMF | Contador | Pagos de intereses |
 | Revisión del abogado de: borrador v2.0, textos de aviso y advertencias | Abogado | Aprobar v1.2 / v2.0 |
 | Registro legal de CTG One Technology S.A.S. (razón social y NIT definitivos) | Pablo | Datos del contrato |
@@ -61,3 +61,7 @@ Verificado (fuentes públicas): captación masiva y habitual en el art. 2.18.2.1
 - Agrega controles y textos **sin migración** y sin encender nada: la versión de contrato del código pasa a `v1.2` (borrador); el interruptor de producción conserva la versión aprobada anterior, de modo que **no se admiten solicitudes nuevas** hasta que Pablo y el abogado aprueben `v1.2` y Pablo habilite la versión desde el panel.
 - No implementa la Fase 03 (Wallet → PISÁO): requiere aliado vigilado, v2.0 aprobado y 2FA.
 - No recalcula contratos ya firmados ni revisa topes cuota a cuota (pendiente, ver mapa).
+
+## Constancia de aprobación de v1.2 (24-dic-2026)
+
+Pablo informó que el abogado editó y firmó la constancia que aprueba el texto v1.2 y los avisos, sin pedir cambios al texto del contrato. Es la autoridad para habilitar `v1.2` desde `/admin/inversion/mutuos`; el archivo firmado se conserva fuera del repositorio. Sigue pendiente de automatizar la revisión del tope cuota a cuota en contratos ya firmados: la cláusula 5 reduce el exceso de pleno derecho, pero el sistema solo bloquea contratos nuevos.
