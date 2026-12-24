@@ -68,6 +68,14 @@ test.describe('Signed-in critical journeys (simulated session, isolated Supabase
       { path: '/dashboard/portafolio', heading: null },
       { path: '/dashboard/kyc', heading: null },
       { path: '/dashboard/actividad', heading: null },
+      { path: '/dashboard/documentos', heading: null },
+      { path: '/dashboard/historial', heading: null },
+      { path: '/dashboard/notificaciones', heading: null },
+      { path: '/dashboard/preferencias', heading: null },
+      { path: '/dashboard/rewards', heading: null },
+      { path: '/dashboard/transparencia', heading: null },
+      { path: '/dashboard/participacion', heading: null },
+      { path: '/dashboard/seguridad/cuenta', heading: null },
     ];
     for (const journey of journeys) {
       await page.goto(journey.path);
