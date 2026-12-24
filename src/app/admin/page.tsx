@@ -3,16 +3,24 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
   ArrowUpRight,
-  CircleDollarSign,
   Database,
-  ShieldCheck,
+  Factory,
+  Fingerprint,
+  Inbox,
+  HandCoins,
+  Landmark,
+  Banknote,
+  Users,
   Wallet,
+  type LucideIcon,
 } from 'lucide-react';
 
 import { StatCard } from '@/components/admin/StatCard';
 import { InvestmentFunnelPanel } from '@/components/admin/InvestmentFunnelPanel';
 import { formatCents } from '@/lib/format';
 import { describe, visibleGroups } from '@/lib/admin/sections';
+import { areaVisual, itemIcon, AREA_VISUALS } from '@/lib/admin/section-visuals';
+import styles from '@/components/admin/AdminVisual.module.css';
 import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 
 type AdminCommandSnapshot = {
@@ -167,14 +175,16 @@ export default async function AdminOverviewPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          <StatCard label="Usuarios" value={String(totalUsers)} href="/admin/usuarios" />
-          <StatCard label="Fondos operativos" value={formatCents(totalFundsCents)} />
-          <StatCard label="Lotes registrados" value={String(lots)} href="/admin/operations" />
+          <StatCard label="Usuarios" value={String(totalUsers)} href="/admin/usuarios" icon={Users} color={AREA_VISUALS.personas.color} />
+          <StatCard label="Fondos operativos" value={formatCents(totalFundsCents)} icon={Wallet} color={AREA_VISUALS.finanzas.color} />
+          <StatCard label="Lotes registrados" value={String(lots)} href="/admin/operations" icon={Factory} color={AREA_VISUALS.produccion.color} />
           <StatCard
             label="Pagos inversión por verificar"
             value={String(pendingOrders)}
             href="/inversion/admin/orders"
             highlight={pendingOrders > 0}
+            icon={Landmark}
+            color={AREA_VISUALS.inversion.color}
           />
         </div>
       </section>
@@ -193,21 +203,24 @@ export default async function AdminOverviewPage() {
         <div className={`grid gap-3 md:grid-cols-3 ${isSuperAdmin ? 'xl:grid-cols-5' : ''}`}>
           <QueueCard
             href="/admin/kyc"
-            icon={<ShieldCheck size={18} />}
+            icon={Fingerprint}
+            color={AREA_VISUALS.personas.color}
             label="Identity & KYC"
             value={pendingKyc}
             text="Verificaciones de identidad pendientes de revisión administrativa."
           />
           <QueueCard
             href="/admin/depositos"
-            icon={<Wallet size={18} />}
+            icon={Banknote}
+            color={AREA_VISUALS.finanzas.color}
             label="Depósitos"
             value={pendingDeposits}
             text="Recargas operativas que todavía requieren validación."
           />
           <QueueCard
             href="/inversion/admin/orders"
-            icon={<CircleDollarSign size={18} />}
+            icon={Landmark}
+            color={AREA_VISUALS.inversion.color}
             label="Órdenes de inversión"
             value={pendingOrders}
             text="Pagos de inversión pendientes de verificación antes de allocation y ledger."
@@ -215,7 +228,8 @@ export default async function AdminOverviewPage() {
           {isSuperAdmin ? (
             <QueueCard
               href="/admin/inversion/solicitudes"
-              icon={<CircleDollarSign size={18} />}
+              icon={Inbox}
+              color={AREA_VISUALS.inversion.color}
               label="Solicitudes de inversión"
               value={pendingInterests}
               text="Solicitudes nuevas o en revisión que esperan respuesta del equipo."
@@ -224,7 +238,8 @@ export default async function AdminOverviewPage() {
           {isSuperAdmin ? (
             <QueueCard
               href="/admin/inversion/mutuos"
-              icon={<CircleDollarSign size={18} />}
+              icon={HandCoins}
+              color={AREA_VISUALS.inversion.color}
               label="Mutuos PISÁO"
               value={pendingMutuos}
               text="Contratos firmados con comprobante por validar, cuotas e interruptor de habilitación."
@@ -243,28 +258,45 @@ export default async function AdminOverviewPage() {
             Agrupadas por área. Cada acceso conserva su propia autorización; solo ves las secciones que tu rol permite.
           </p>
           <nav aria-label="Áreas del panel" className="mt-4 flex flex-wrap gap-2">
-            {groups.map((g) => (
-              <a key={g.id} href={`#area-${g.id}`} className="rounded-full border border-white/[.09] px-3 py-1.5 text-[11px] text-text-muted transition hover:border-accent/40 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
-                {g.label}
-              </a>
-            ))}
+            {groups.map((g) => {
+              const v = areaVisual(g.id);
+              const Icon = v.icon;
+              return (
+                <a key={g.id} href={`#area-${g.id}`} className={styles.chip} style={{ '--area': v.color } as React.CSSProperties}>
+                  <span className={styles.chipIcon}><Icon size={14} aria-hidden="true" /></span>
+                  {g.label}
+                  <span className={styles.chipCount}>{g.items.length}</span>
+                </a>
+              );
+            })}
           </nav>
         </div>
 
-        <div className="space-y-8">
-          {groups.map((g) => (
-            <div key={g.id} id={`area-${g.id}`} className="scroll-mt-28">
-              <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 className="text-lg font-outfit font-semibold text-white">{g.label}</h3>
-                <p className="text-xs text-text-dim">{g.summary}</p>
+        <div className="space-y-6">
+          {groups.map((g) => {
+            const v = areaVisual(g.id);
+            const Icon = v.icon;
+            const areaBadges = g.items.reduce((n, i) => n + (badges[i.href] ?? 0), 0);
+            return (
+              <div key={g.id} id={`area-${g.id}`} className={`${styles.area} scroll-mt-28`} style={{ '--area': v.color } as React.CSSProperties}>
+                <div className={styles.areaHead}>
+                  <span className={`${styles.iconTile} ${styles.areaIcon}`}><Icon size={24} aria-hidden="true" /></span>
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-outfit font-semibold text-white">{g.label}</h3>
+                    <p className="text-xs text-text-muted">{g.summary}</p>
+                  </div>
+                  <span className={styles.areaCount}>
+                    {areaBadges > 0 ? `${areaBadges} por revisar · ` : ''}{g.items.length} secciones
+                  </span>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  {g.items.map((item) => (
+                    <SectionCard key={item.href} href={item.href} title={item.label} text={describe(item.href)} badge={badges[item.href]} icon={itemIcon(item.href)} />
+                  ))}
+                </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {g.items.map((item) => (
-                  <SectionCard key={item.href} href={item.href} title={item.label} text={describe(item.href)} badge={badges[item.href]} />
-                ))}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -315,13 +347,15 @@ function HeroMetric({
 
 function QueueCard({
   href,
-  icon,
+  icon: Icon,
+  color,
   label,
   value,
   text,
 }: {
   href: string;
-  icon: React.ReactNode;
+  icon: LucideIcon;
+  color: string;
   label: string;
   value: number;
   text: string;
@@ -330,43 +364,36 @@ function QueueCard({
   return (
     <Link
       href={href}
-      className={`group rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 ${
-        requiresAttention
-          ? 'border-accent/20 bg-accent/[.035] hover:border-accent/35'
-          : 'border-white/[.07] bg-white/[.015] hover:border-white/[.12]'
-      }`}
+      className={`${styles.queue} ${requiresAttention ? styles.queueHot : ''}`}
+      style={{ '--area': color } as React.CSSProperties}
     >
       <div className="flex items-start justify-between gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[.07] bg-black/20 text-accent">
-          {icon}
-        </div>
-        <span className={`font-outfit text-3xl font-semibold ${requiresAttention ? 'text-accent' : 'text-white'}`}>{value}</span>
+        <span className={`${styles.iconTile} ${styles.queueIcon}`}><Icon size={22} aria-hidden="true" /></span>
+        <span className="font-outfit text-4xl font-semibold" style={{ color: requiresAttention ? color : '#fff' }}>{value}</span>
       </div>
       <h3 className="mt-5 text-sm font-semibold text-white">{label}</h3>
       <p className="mt-2 text-[11px] leading-5 text-text-muted">{text}</p>
-      <div className="mt-4 flex items-center justify-between border-t border-white/[.05] pt-3">
-        <span className="text-[8px] uppercase tracking-[.14em] text-accent">Revisar</span>
-        <ArrowUpRight size={14} className="text-text-dim transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+      <div className="mt-4 flex items-center justify-between border-t border-white/[.06] pt-3">
+        <span className="text-[10px] font-semibold uppercase tracking-[.14em]" style={{ color }}>{requiresAttention ? 'Revisar ahora' : 'Revisar'}</span>
+        <ArrowUpRight size={14} aria-hidden="true" style={{ color }} />
       </div>
     </Link>
   );
 }
 
-function SectionCard({ href, title, text, badge }: { href: string; title: string; text: string; badge?: number }) {
+function SectionCard({ href, title, text, badge, icon: Icon }: { href: string; title: string; text: string; badge?: number; icon: LucideIcon }) {
   const hasBadge = typeof badge === 'number' && badge > 0;
   return (
-    <Link
-      href={href}
-      className="group flex min-h-[112px] flex-col rounded-2xl border border-white/[.075] bg-white/[.02] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-    >
+    <Link href={href} className={styles.item}>
       <div className="flex items-start justify-between gap-3">
-        <h4 className="text-sm font-semibold text-white">{title}</h4>
+        <span className={`${styles.iconTile} ${styles.itemIcon}`}><Icon size={18} aria-hidden="true" /></span>
         <div className="flex shrink-0 items-center gap-2">
-          {hasBadge ? <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-black" aria-label={`${badge} pendientes`}>{badge}</span> : null}
-          <ArrowUpRight size={14} aria-hidden="true" className="text-text-dim transition group-hover:text-accent" />
+          {hasBadge ? <span className={styles.badge} aria-label={`${badge} pendientes`}>{badge}</span> : null}
+          <ArrowUpRight size={14} aria-hidden="true" className="text-text-dim" />
         </div>
       </div>
-      <p className="mt-2 text-[11px] leading-5 text-text-muted">{text}</p>
+      <h4 className="text-sm font-semibold text-white">{title}</h4>
+      <p className="text-[11px] leading-5 text-text-muted">{text}</p>
     </Link>
   );
 }
