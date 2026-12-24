@@ -55,3 +55,9 @@ for (const p of [
   assert.match(src, /sameOrigin\(request\)/, `${p} uses sameOrigin`);
   assert.ok(!/new URL\(request\.url\)\.host/.test(src), `${p} must not compare Origin to the proxied request host`);
 }
+
+// Editing: text/kind (updates) and figures (metrics) can change; offering, status and published date cannot; every edit is audited.
+assert.match(admin, /action === 'edit_update'[\s\S]*?update\(\{ title, body, kind: b\.kind \}\)/, 'edit_update only changes title, body and kind');
+assert.match(admin, /edit_project_update/, 'update edits are audited');
+assert.match(admin, /action === 'edit_metric'[\s\S]*?update\(\{ label, value, unit, as_of: asOf \}\)/, 'edit_metric only changes label, value, unit and cutoff date');
+assert.match(admin, /edit_project_metric/, 'metric edits are audited');

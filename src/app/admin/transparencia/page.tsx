@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { OFFERING_IDS, offeringLabel, UPDATE_KINDS, UPDATE_KIND_LABEL } from '@/lib/transparency/model';
 
-type Update = { id: string; offering_id: string; kind: string; title: string; status: string };
+type Update = { id: string; offering_id: string; kind: string; title: string; body: string; status: string };
 type Comment = { id: string; update_id: string; author_label: string; body: string };
 type Metric = { id: string; offering_id: string; label: string; value: number; unit: string; as_of: string; status: string };
 
@@ -21,6 +21,8 @@ export default function AdminTransparencyPage() {
   const [title, setTitle] = useState(''); const [body, setBody] = useState('');
   const [mLabel, setMLabel] = useState(''); const [mValue, setMValue] = useState(''); const [mUnit, setMUnit] = useState('');
   const [mDate, setMDate] = useState(new Date().toISOString().slice(0, 10));
+  const [editU, setEditU] = useState<{ id: string; kind: string; title: string; body: string } | null>(null);
+  const [editM, setEditM] = useState<{ id: string; label: string; value: string; unit: string; asOf: string } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -67,12 +69,26 @@ export default function AdminTransparencyPage() {
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="text-lg font-semibold text-[#f0c668]">Actualizaciones</h2>
         {data?.updates.map(u => (
-          <div key={u.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span>{u.title} · {offeringLabel(u.offering_id)} · <em>{u.status}</em></span>
-            <span className="flex gap-2">
-              {u.status !== 'PUBLISHED' && <button type="button" className="min-h-11 rounded-lg bg-[#e3b653] px-3 text-xs font-bold text-[#171207]" onClick={() => void run({ action: 'set_update_status', id: u.id, status: 'PUBLISHED' })}>Publicar</button>}
-              {u.status !== 'HIDDEN' && <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => void run({ action: 'set_update_status', id: u.id, status: 'HIDDEN' })}>Ocultar</button>}
-            </span>
+          <div key={u.id} className="mt-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>{u.title} · {offeringLabel(u.offering_id)} · <em>{u.status}</em></span>
+              <span className="flex gap-2">
+                <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => setEditU({ id: u.id, kind: u.kind, title: u.title, body: u.body })}>Editar</button>
+                {u.status !== 'PUBLISHED' && <button type="button" className="min-h-11 rounded-lg bg-[#e3b653] px-3 text-xs font-bold text-[#171207]" onClick={() => void run({ action: 'set_update_status', id: u.id, status: 'PUBLISHED' })}>Publicar</button>}
+                {u.status !== 'HIDDEN' && <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => void run({ action: 'set_update_status', id: u.id, status: 'HIDDEN' })}>Ocultar</button>}
+              </span>
+            </div>
+            {editU?.id === u.id && <div className="mt-3 rounded-xl border border-[#e3b653]/30 p-4">
+              <label className="block text-xs">Tipo
+                <select className={field} value={editU.kind} onChange={e => setEditU({ ...editU, kind: e.target.value })}>{UPDATE_KINDS.map(k => <option key={k} value={k}>{UPDATE_KIND_LABEL[k]}</option>)}</select></label>
+              <label className="mt-3 block text-xs">Título<input className={field} value={editU.title} maxLength={140} onChange={e => setEditU({ ...editU, title: e.target.value })} /></label>
+              <label className="mt-3 block text-xs">Contenido<textarea className={field} rows={5} value={editU.body} maxLength={4000} onChange={e => setEditU({ ...editU, body: e.target.value })} /></label>
+              <p className="mt-2 text-xs text-white/60">Los cambios se ven de inmediato si la novedad está publicada.</p>
+              <div className="mt-3 flex gap-3">
+                <button type="button" className="min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]" onClick={() => void run({ action: 'edit_update', ...editU }).then(() => setEditU(null))}>Guardar cambios</button>
+                <button type="button" className="min-h-11 rounded-xl border border-white/20 px-4 text-sm" onClick={() => setEditU(null)}>Cancelar</button>
+              </div>
+            </div>}
           </div>
         ))}
       </section>
@@ -90,9 +106,24 @@ export default function AdminTransparencyPage() {
         <button type="button" className="mt-3 min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]"
           onClick={() => void run({ action: 'create_metric', offeringId: offering, label: mLabel, value: Number(mValue), unit: mUnit, asOf: mDate, publish: true }).then(() => { setMLabel(''); setMValue(''); })}>Publicar indicador</button>
         {data?.metrics.map(m => (
-          <div key={m.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span>{m.label}: {m.value.toLocaleString('es-CO')} {m.unit} · {offeringLabel(m.offering_id)} · al {m.as_of} · <em>{m.status}</em></span>
-            {m.status !== 'HIDDEN' && <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => void run({ action: 'set_metric_status', id: m.id, status: 'HIDDEN' })}>Ocultar</button>}
+          <div key={m.id} className="mt-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>{m.label}: {m.value.toLocaleString('es-CO')} {m.unit} · {offeringLabel(m.offering_id)} · al {m.as_of} · <em>{m.status}</em></span>
+              <span className="flex gap-2">
+                <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => setEditM({ id: m.id, label: m.label, value: String(m.value), unit: m.unit, asOf: m.as_of })}>Editar</button>
+                {m.status !== 'HIDDEN' && <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => void run({ action: 'set_metric_status', id: m.id, status: 'HIDDEN' })}>Ocultar</button>}
+              </span>
+            </div>
+            {editM?.id === m.id && <div className="mt-3 grid gap-3 rounded-xl border border-[#e3b653]/30 p-4 sm:grid-cols-2">
+              <label className="text-xs">Indicador<input className={field} value={editM.label} maxLength={80} onChange={e => setEditM({ ...editM, label: e.target.value })} /></label>
+              <label className="text-xs">Valor (entero)<input className={field} inputMode="numeric" value={editM.value} onChange={e => setEditM({ ...editM, value: e.target.value.replace(/\D/g, '') })} /></label>
+              <label className="text-xs">Unidad<input className={field} value={editM.unit} maxLength={24} onChange={e => setEditM({ ...editM, unit: e.target.value })} /></label>
+              <label className="text-xs">Fecha de corte<input type="date" className={field} value={editM.asOf} onChange={e => setEditM({ ...editM, asOf: e.target.value })} /></label>
+              <div className="flex gap-3 sm:col-span-2">
+                <button type="button" className="min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]" onClick={() => void run({ action: 'edit_metric', id: editM.id, label: editM.label, value: Number(editM.value), unit: editM.unit, asOf: editM.asOf }).then(() => setEditM(null))}>Guardar cambios</button>
+                <button type="button" className="min-h-11 rounded-xl border border-white/20 px-4 text-sm" onClick={() => setEditM(null)}>Cancelar</button>
+              </div>
+            </div>}
           </div>
         ))}
       </section>
