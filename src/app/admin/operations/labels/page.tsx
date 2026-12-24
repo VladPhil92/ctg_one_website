@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
@@ -49,11 +50,7 @@ export default function LabelsPage(){
   };
 
   return <div className="space-y-6">
-    <header className="no-print rounded-[28px] border border-white/10 p-6 sm:p-8" style={{background:'linear-gradient(135deg,rgba(18,18,18,.98),rgba(7,7,7,.95))'}}>
-      <p className="text-[9px] uppercase tracking-[.28em] text-accent mb-3">CTG One · Traceability</p>
-      <h1 className="text-3xl sm:text-5xl font-outfit font-semibold">QR & Label Factory</h1>
-      <p className="text-sm text-text-muted mt-3 max-w-3xl leading-relaxed">Genera manifiestos y hojas imprimibles a partir de botellas ya serializadas. Cada QR se construye localmente dentro de CTG One y contiene únicamente la URL pública de trazabilidad de la unidad.</p>
-    </header>
+    <div className="no-print"><AdminPageHeader href="/admin/operations/labels" title="QR & Label Factory" description="Genera manifiestos y hojas imprimibles a partir de botellas ya serializadas. Cada QR se construye localmente dentro de CTG One y contiene únicamente la URL pública de trazabilidad de la unidad." /></div>
 
     {error&&<div className="no-print rounded-xl border border-red-500/30 bg-red-500/[.06] text-red-300 px-4 py-3 text-sm">{error}</div>}
 

@@ -35,8 +35,8 @@ export function StatusChip({ tone, children }: { tone: Tone; children: React.Rea
 export type HeaderStat = { label: string; value: React.ReactNode; tone?: Tone };
 
 export function AdminPageHeader({
-  href, title, description, stats, actions,
-}: { href: string; title: string; description?: React.ReactNode; stats?: HeaderStat[]; actions?: React.ReactNode }) {
+  href, title, description, stats, actions, titleId,
+}: { href: string; title: string; titleId?: string; description?: React.ReactNode; stats?: HeaderStat[]; actions?: React.ReactNode }) {
   const { group, visual, Icon } = areaForHref(href);
   return (
     <header className={styles.pageHeader} style={{ '--area': visual.color } as React.CSSProperties}>
@@ -44,7 +44,7 @@ export function AdminPageHeader({
         <span className={`${styles.iconTile} ${styles.pageHeaderIcon}`}><Icon size={26} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[10px] uppercase tracking-[.22em]" style={{ color: visual.color }}>{group?.label ?? 'Panel'}</p>
-          <h1 className="mt-1 text-2xl font-outfit font-semibold text-white sm:text-4xl">{title}</h1>
+          <h1 id={titleId} className="mt-1 text-2xl font-outfit font-semibold text-white sm:text-4xl">{title}</h1>
           {description ? <div className="mt-2 max-w-3xl text-sm leading-relaxed text-text-muted">{description}</div> : null}
         </div>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}

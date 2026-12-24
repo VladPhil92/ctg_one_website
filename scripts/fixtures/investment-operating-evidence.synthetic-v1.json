@@ -12,6 +12,9 @@
     "schemaMigration": "0197",
     "schemaMigrationName": "admin_mfa_assurance",
     "schemaMigrationCount": 196,
+    "schemaMigration": "0199",
+    "schemaMigrationName": "share_purchase_email_outbox",
+    "schemaMigrationCount": 198,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

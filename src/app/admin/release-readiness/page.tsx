@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
-import { AlertTriangle, CheckCircle2, CirclePause, LockKeyhole, ShieldCheck, XCircle } from 'lucide-react';
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
+import { AlertTriangle, CheckCircle2, CirclePause, LockKeyhole, XCircle } from 'lucide-react';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getCapabilityProof } from '@/data/technology-proof';
 import {
@@ -61,19 +62,11 @@ export default async function InvestmentReleaseReadinessPage() {
 
   return (
     <div className="space-y-8">
-      <header className="relative overflow-hidden rounded-[30px] border border-white/[.085] px-6 py-7 sm:px-8 sm:py-9" style={{ background: 'linear-gradient(135deg,rgba(20,20,20,.97),rgba(8,8,8,.94))' }}>
-        <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full border border-accent/[.08]" />
-        <div className="relative">
-          <div className="mb-4 flex items-center gap-2">
-            <ShieldCheck size={14} className="text-accent" />
-            <p className="text-[8px] uppercase tracking-[.28em] text-accent">CTG Craft Beer Investment · Release Governance</p>
-          </div>
-          <h1 className="text-3xl font-outfit font-semibold tracking-tight text-white sm:text-5xl">Release Gate Matrix</h1>
-          <p className="mt-4 max-w-4xl text-sm leading-relaxed text-text-muted">
-            Lectura determinista de los requisitos para una eventual promoción a LIVE. Esta pantalla no modifica flags, dinero, inventario, evidencia ni madurez pública.
-          </p>
-        </div>
-      </header>
+      <AdminPageHeader
+        href="/admin/release-readiness"
+        title="Release Gate Matrix"
+        description="Lectura determinista de los requisitos para una eventual promoción a LIVE. Esta pantalla no modifica flags, dinero, inventario, evidencia ni madurez pública."
+      />
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Metric label="Technical status" value={matrix.currentMaturity.technicalStatus} />

@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, RefreshCw, Target, Users, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -105,16 +106,7 @@ export function AcquisitionFunnelPanel() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-[28px] border border-white/10 p-6 sm:p-8" style={{ background: 'linear-gradient(135deg,rgba(18,18,18,.98),rgba(7,7,7,.95))' }}>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="mb-3 text-[9px] uppercase tracking-[.28em] text-accent">CTG One · Growth Intelligence</p>
-            <h1 className="font-outfit text-3xl font-semibold sm:text-5xl">Acquisition & Activation</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-text-muted">
-              Embudo first-party desde la visita inicial hasta el primer servicio utilizado. Sólo muestra agregados y conversiones; los eventos raw permanecen fuera del navegador.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+      <AdminPageHeader href="/admin/analytics" title="Acquisition & Activation" description="Embudo first-party desde la visita inicial hasta el primer servicio utilizado. Sólo muestra agregados y conversiones; los eventos raw permanecen fuera del navegador." actions={<div className="flex flex-wrap items-center gap-2">
             {[7, 30, 90].map(days => (
               <button
                 key={days}
@@ -128,9 +120,7 @@ export function AcquisitionFunnelPanel() {
             <Button variant="secondary" size="sm" onClick={() => void refresh()} disabled={loading}>
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> {loading ? 'Actualizando' : 'Actualizar'}
             </Button>
-          </div>
-        </div>
-      </header>
+          </div>} />
 
       {error && <div className="rounded-xl border border-red-500/30 bg-red-500/[.06] px-4 py-3 text-sm text-red-300">{error}</div>}
 

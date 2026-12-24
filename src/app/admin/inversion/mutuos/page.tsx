@@ -3,6 +3,7 @@
 import { bogotaToday, daysBetween, isInstallmentOverdue } from '@/lib/investment/pisao-overdue';
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { AdminPageHeader, EmptyState, StatusChip, type Tone } from '@/components/admin/AdminPageUi';
 import { PisaoOfferControls } from '@/components/admin/PisaoOfferControls';
 import { PisaoUsuryReview } from '@/components/admin/PisaoUsuryReview';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
@@ -23,6 +24,14 @@ const ERRORS: Record<string, string> = {
   APPROVAL_GATE_UNAVAILABLE: 'No se pudo verificar la doble aprobación; por seguridad no se ejecutó nada.',
 };
 const fmt = (v: string) => new Date(v).toLocaleString('es-CO');
+
+function loanTone(status: string): Tone {
+  if (status === 'ACTIVE' || status === 'COMPLETED' || status === 'PAID') return 'success';
+  if (status === 'PAYMENT_SUBMITTED') return 'review';
+  if (status === 'AWAITING_PAYMENT') return 'pending';
+  if (status.includes('REJECT') || status.includes('CANCEL') || status.includes('DEFAULT')) return 'danger';
+  return 'neutral';
+}
 
 export default function PisaoLoansAdminPage() {
   const [loans, setLoans] = useState<Loan[]>([]);
@@ -67,9 +76,16 @@ export default function PisaoLoansAdminPage() {
     window.open(body.url, '_blank', 'noopener,noreferrer');
   }
 
-  return <main className="mx-auto max-w-5xl px-4 pb-16 pt-28 text-white">
-    <h1 className="font-outfit text-3xl font-semibold">Mutuos PISÁO</h1>
-    <p className="mt-2 text-sm text-white/70">Valida el comprobante contra tu banco, digita el monto recibido y confirma. Solo con coincidencia exacta se activa el mutuo. No mueve Saldo CTG.</p>
+  const toReview = loans.filter(l => l.status === 'PAYMENT_SUBMITTED').length;
+  const activeCount = loans.filter(l => l.status === 'ACTIVE').length;
+  return <div className="pb-8 text-white">
+    <AdminPageHeader href="/admin/inversion/mutuos" title="Mutuos PISÁO"
+      description="Valida el comprobante contra tu banco, digita el monto recibido y confirma. Solo con coincidencia exacta se activa el mutuo. No mueve Saldo CTG."
+      stats={[
+        { label: 'Comprobantes por validar', value: toReview, tone: toReview > 0 ? 'pending' : 'success' },
+        { label: 'Activos', value: activeCount, tone: 'success' },
+        { label: settings?.enabled ? 'Cobro habilitado' : 'Cobro apagado', value: settings?.enabled ? 'Sí' : 'No', tone: settings?.enabled ? 'success' : 'neutral' },
+      ]} />
     <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-4" aria-label="Doble aprobación">
       <label className="block text-xs text-white/60" htmlFor="pisao-approval">ID de aprobación (solo si la doble aprobación está encendida; se usa una vez)</label>
       <input id="pisao-approval" value={approvalId} onChange={e => setApprovalId(e.target.value)} className="mt-1 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
@@ -86,18 +102,18 @@ export default function PisaoLoansAdminPage() {
     <PisaoUsuryReview />
     <button type="button" onClick={() => void load()} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>
     {error && <p role="alert" className="mt-3 rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{error}</p>}
-    {loans.length === 0 && !error && <p className="mt-4 text-white/65">No hay solicitudes abiertas.</p>}
+    {loans.length === 0 && !error && <div className="mt-4"><EmptyState href="/admin/inversion/mutuos" title="No hay solicitudes abiertas" text="Los mutuos firmados con comprobante aparecerán aquí para validarlos." /></div>}
     <ul className="mt-4 space-y-4">
       {loans.map(l => {
         const status = isPisaoLoanStatus(l.status) ? l.status as PisaoLoanStatus : null;
         const rows = installments.filter(i => i.loan_id === l.id);
         const nextDue = rows.find(r => r.status !== 'PAID');
-        return <li key={l.id} className="rounded-2xl border border-white/10 bg-[#101315] p-5">
+        return <li key={l.id} className="rounded-2xl border border-white/10 bg-[#101315] p-5" style={{ borderLeft: '3px solid #E0B84F' }}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><h2 className="font-outfit text-lg font-semibold">{formatCOP(Number(l.amount_cop))} · {l.term_months} meses</h2>
               <p className="text-sm text-white/70">{l.person.name ?? 'Sin nombre'} · {l.person.email ?? 'sin correo'}</p>
               <p className="text-xs text-white/55">Ref. {l.payment_reference} · firmado {fmt(l.accepted_at)} · hash {l.contract_sha256.slice(0, 12)}…</p></div>
-            <span className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold">{status ? PISAO_LOAN_STATUS_LABEL[status] : l.status}</span>
+            <StatusChip tone={loanTone(l.status)}>{status ? PISAO_LOAN_STATUS_LABEL[status] : l.status}</StatusChip>
           </div>
           {l.status === 'AWAITING_PAYMENT' && !l.proof_submitted_at && <div className="mt-4 border-t border-white/10 pt-4">
             <p className="text-xs text-white/60">Esta solicitud nunca subió comprobante: no cuenta como inversión. Puedes eliminarla; solo queda el registro en auditoría.</p>
@@ -126,5 +142,5 @@ export default function PisaoLoansAdminPage() {
         </li>;
       })}
     </ul>
-  </main>;
+  </div>;
 }

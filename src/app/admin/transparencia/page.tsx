@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import { useCallback, useEffect, useState } from 'react';
 import { OFFERING_IDS, offeringLabel, UPDATE_KINDS, UPDATE_KIND_LABEL } from '@/lib/transparency/model';
 
@@ -35,8 +36,8 @@ export default function AdminTransparencyPage() {
   const run = async (payload: Record<string, unknown>) => { setError((await act(payload)) ? null : 'La acción falló.'); await load(); };
 
   return (
-    <main className="mx-auto max-w-4xl space-y-8 p-6 text-white">
-      <h1 className="font-outfit text-3xl font-semibold">Transparencia de proyectos</h1>
+    <div className="space-y-8 text-white">
+      <AdminPageHeader href="/admin/transparencia" title="Transparencia de proyectos" description="Actualizaciones, comentarios e impacto visibles para quienes participan en cada proyecto." />
       {error && <p role="alert" className="text-amber-300">{error}</p>}
 
       <section className="rounded-2xl border border-white/10 p-5">
@@ -127,6 +128,6 @@ export default function AdminTransparencyPage() {
           </div>
         ))}
       </section>
-    </main>
+    </div>
   );
 }

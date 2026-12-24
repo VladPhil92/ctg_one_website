@@ -9,6 +9,9 @@
   "expectedMigration": "0197",
   "expectedMigrationName": "admin_mfa_assurance",
   "expectedMigrationCount": 196,
+  "expectedMigration": "0199",
+  "expectedMigrationName": "share_purchase_email_outbox",
+  "expectedMigrationCount": 198,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
