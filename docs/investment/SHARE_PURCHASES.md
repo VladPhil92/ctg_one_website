@@ -33,3 +33,6 @@ Reserva del porcentaje (48 h), pago externo a la sociedad receptora, comprobante
 
 ## Pendiente fuera del código
 Que el abogado defina vendedor y modalidad (emisión nueva o cesión), complete el texto y lo apruebe; y que la sociedad lleve su libro oficial de accionistas.
+
+## Fase D1: "Mis acciones" en el portafolio (sin migración)
+`SharePortfolioPanel` (en `/dashboard/portafolio`) lee `/api/dashboard/share-purchases` y suma **solo compras CONFIRMADAS** por oferta (décimas de porcentaje y pesos enteros). Las reservas abiertas se listan aparte como "aún no son participación"; rechazadas, vencidas y revertidas no cuentan. La respuesta trae `ownerId` y el cliente descarta datos de otro usuario. Si no hay compras ni reservas, el panel no se muestra.

@@ -95,3 +95,18 @@ assert.match(adminRoute, /set_contract_version/);
 assert.match(panelC, /Firmar y reservar/);
 assert.match(panelC, /contractState\?\.percentage === percentage/, 'a changed percentage invalidates the shown contract');
 console.log('Share purchase contract (phase C) invariants passed.');
+
+// ---- Fase D1: "Mis acciones" en el portafolio ----
+const [portfolioPanel, dashPortfolio] = await Promise.all([
+  read('src/components/dashboard/SharePortfolioPanel.tsx'),
+  read('src/components/dashboard/DashboardPortfolio.tsx'),
+]);
+assert.match(userRoute, /ownerId: auth\.user\.id/, 'the read model names its owner so the client can reject foreign data');
+assert.match(lib, /if \(v\.ownerId !== ownerId/, 'parser rejects a response for another owner');
+assert.match(lib, /if \(p\.status === 'CONFIRMED'\)/, 'only CONFIRMED purchases count as holdings');
+assert.match(lib, /Number\.isSafeInteger\(p\.tenths\)/, 'integer tenths only');
+assert.ok(!/parseFloat|toFixed|Math\.round/.test(portfolioPanel + lib.slice(lib.indexOf('parseSharePortfolio'))), 'no floating point for holdings');
+assert.match(portfolioPanel, /Reservas en curso \(aún no son participación\)/, 'open reservations are never presented as holdings');
+assert.match(portfolioPanel, /no reemplaza el libro oficial de accionistas/);
+assert.match(dashPortfolio, /<SharePortfolioPanel owner=\{owner\} \/>/);
+console.log('Share portfolio (phase D1) invariants passed.');
