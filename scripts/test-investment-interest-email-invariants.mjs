@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const sql = read('supabase/migrations/20261220230000_0174_investment_interest_email_outbox.sql');
-const worker = read('scripts/send-interest-emails.mjs');
+const worker = read('scripts/send-interest-emails.mjs') + '\n' + read('scripts/lib/interest-email-core.mjs');
 const need = (s, f, l) => assert.ok(s.includes(f), `${l} missing invariant: ${f}`);
 
 need(sql, 'alter table public.investment_interest_email_outbox enable row level security;', '0174');
@@ -23,7 +23,7 @@ assert.ok(worker.indexOf("RESEND_API_KEY and INTEREST_EMAIL_FROM") < worker.inde
 need(worker, "'Idempotency-Key'", 'worker');
 assert.ok(!/user_note|internal_note|message:/.test(worker), 'email must not include notes');
 need(worker, "emailInterestNotices === false", 'worker');
-assert.ok(worker.indexOf('emailInterestNotices === false') < worker.lastIndexOf("fetch('https://api.resend.com"), 'opt-out must be checked before calling the provider');
+assert.ok(worker.indexOf('emailInterestNotices === false') < worker.lastIndexOf('await postEmail('), 'opt-out must be checked before calling the provider');
 
 // --- PISAO mutuo email outbox (0177) ---
 const pisaoSql = read('supabase/migrations/20261221060000_0177_pisao_loan_email_outbox.sql');

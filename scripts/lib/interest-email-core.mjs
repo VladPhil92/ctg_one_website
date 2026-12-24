@@ -1,0 +1,133 @@
+// Testable core of the notice-email worker (scripts/send-interest-emails.mjs).
+// All I/O (Supabase client, provider fetch, clock) is injected so tests run without network.
+
+export const PROVIDER_TIMEOUT_MS = 15_000;
+export const DEFAULT_RETRY_SECONDS = 300;
+export const MAX_RETRY_SECONDS = 3600;
+
+/** Seconds to wait before retrying, honoring a provider Retry-After (bounded) over the default. */
+export function retryAfterSeconds(res) {
+  const raw = res?.headers?.get?.('retry-after');
+  const n = Number.parseInt(raw ?? '', 10);
+  if (Number.isInteger(n) && n > 0) return Math.min(Math.max(n, 60), MAX_RETRY_SECONDS);
+  return DEFAULT_RETRY_SECONDS;
+}
+
+/** Error carrying a retry delay so the outbox backs off exactly as the provider asked. */
+export class ProviderError extends Error {
+  constructor(message, retryAfter) {
+    super(message);
+    this.retryAfter = retryAfter;
+  }
+}
+
+/** POSTs one email with a hard timeout. Throws ProviderError on any non-2xx or network failure. */
+export async function postEmail({ fetchImpl, resendKey, from, to, subject, text, idempotencyKey, timeoutMs = PROVIDER_TIMEOUT_MS }) {
+  let res;
+  try {
+    res = await fetchImpl('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify({ from, to: [to], subject, text }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (e) {
+    throw new ProviderError(`provider network error: ${e?.name === 'TimeoutError' ? 'timeout' : String(e?.message ?? e)}`, DEFAULT_RETRY_SECONDS);
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ProviderError(`provider HTTP ${res.status}`, res.status === 429 || res.status >= 500 ? retryAfterSeconds(res) : DEFAULT_RETRY_SECONDS);
+  return body?.id ?? null;
+}
+
+export function buildQueues(siteUrl) {
+  // Every notice email lands on the activity center (read-only timeline), pre-filtered to the area of the notice.
+  // `origen=correo` only drives a small explanatory banner; it grants nothing and carries no data.
+  const activityUrl = (area) => `${siteUrl}/dashboard/actividad?origen=correo&area=${area}`;
+  return [
+    {
+      name: 'interest', claim: 'claim_investment_interest_emails', complete: 'complete_investment_interest_email',
+      fail: 'fail_investment_interest_email', keyPrefix: 'interest-email',
+      subject: () => 'Hay novedades en tu solicitud de inversión | CTG One',
+      text: () => `Hola,\n\nTu solicitud de inversión tiene novedades. Ingresa a tu centro de actividad para verlas:\n${activityUrl('invest')}\n\nCTG One`,
+    },
+    {
+      name: 'pisao', claim: 'claim_pisao_loan_emails', complete: 'complete_pisao_loan_email',
+      fail: 'fail_pisao_loan_email', keyPrefix: 'pisao-email',
+      subject: () => 'Hay novedades en tu mutuo con PISÁO | CTG One',
+      text: () => `Hola,\n\nTu mutuo con PISÁO tiene novedades. Ingresa a tu centro de actividad para verlas:\n${activityUrl('portfolio')}\n\nCTG One`,
+    },
+    {
+      name: 'account_validation', claim: 'claim_account_validation_emails', complete: 'complete_account_validation_email',
+      fail: 'fail_account_validation_email', keyPrefix: 'account-validation-email', skipIfNotPending: true,
+      subject: () => 'Completa la validación de tu cuenta | CTG One',
+      text: () => `Hola,\n\nTu cuenta de CTG One aún no tiene documento de identidad. Para completar la validación y activar todas las funciones, sube tu documento aquí:\n${siteUrl}/dashboard/kyc\n\nEl proceso toma pocos minutos. Si ya lo hiciste, ignora este mensaje.\n\nCTG One`,
+    },
+    {
+      name: 'wallet_topup', claim: 'claim_wallet_topup_emails', complete: 'complete_wallet_topup_email',
+      fail: 'fail_wallet_topup_email', keyPrefix: 'wallet-topup-email', optionalUntilMigrated: true,
+      subject: () => 'Hay novedades en tu recarga | CTG One',
+      text: () => `Hola,\n\nTu recarga de saldo tiene novedades. Ingresa a tu centro de actividad para verlas:\n${activityUrl('money')}\n\nCTG One`,
+    },
+  ];
+}
+
+/**
+ * Drains one queue. Returns {claimed, sent, skipped, failed} (or {skipped:'queue_not_migrated'}).
+ * Per-row failures are recorded in the outbox with backoff and never abort the batch.
+ * A failure to even claim throws, so the caller can isolate it from the other queues.
+ */
+export async function processQueue(q, { client, fetchImpl, resendKey, from, limit, log = () => {} }) {
+  const { data: claims, error } = await client.rpc(q.claim, { p_limit: limit, p_lease_seconds: 120 });
+  if (error) {
+    // Migration 0194 may not be applied yet: skip only this queue, never the others.
+    if (q.optionalUntilMigrated && ['PGRST202', '42883'].includes(error.code)) {
+      log({ event: `${q.name}_email_run`, skipped: 'queue_not_migrated' });
+      return { skipped: 'queue_not_migrated' };
+    }
+    throw error;
+  }
+  let sent = 0;
+  let failed = 0;
+  let skipped = 0;
+  for (const c of claims ?? []) {
+    try {
+      if (q.skipIfNotPending && c.still_pending === false) {
+        await client.rpc(q.complete, { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: 'skipped:not-pending' });
+        skipped += 1;
+        continue;
+      }
+      const { data: u, error: ue } = await client.auth.admin.getUserById(c.recipient_user_id);
+      const to = u?.user?.email;
+      if (ue || !to) throw new Error('recipient email unavailable');
+      // Opt-out is honored by closing the intent without calling the provider.
+      if (u.user.user_metadata?.dashboard_preferences?.emailInterestNotices === false) {
+        await client.rpc(q.complete, { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: 'skipped:opt-out' });
+        skipped += 1;
+        continue;
+      }
+      const messageId = await postEmail({ fetchImpl, resendKey, from, to, subject: q.subject(), text: q.text(), idempotencyKey: `${q.keyPrefix}-${c.id}` });
+      await client.rpc(q.complete, { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: messageId });
+      sent += 1;
+    } catch (e) {
+      failed += 1;
+      await client.rpc(q.fail, { p_id: c.id, p_lease_token: c.lease_token, p_error: String(e?.message ?? e).slice(0, 500), p_retry_after_seconds: e?.retryAfter ?? DEFAULT_RETRY_SECONDS });
+    }
+  }
+  const result = { claimed: (claims ?? []).length, sent, skipped, failed };
+  log({ event: `${q.name}_email_run`, ...result });
+  return result;
+}
+
+/** Runs every queue; one queue's infrastructure failure is reported but never starves the others. */
+export async function runAllQueues(queues, deps) {
+  const errors = [];
+  for (const q of queues) {
+    try {
+      await processQueue(q, deps);
+    } catch (e) {
+      errors.push({ queue: q.name, error: String(e?.message ?? e).slice(0, 300) });
+      deps.log?.({ event: `${q.name}_email_run`, error: String(e?.message ?? e).slice(0, 300) });
+    }
+  }
+  return errors;
+}
