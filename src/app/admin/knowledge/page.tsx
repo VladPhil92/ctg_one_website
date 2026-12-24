@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 
 export default function KnowledgeAdminPage() {
   return (
-    <section className="py-4 sm:py-8">
+    <section aria-labelledby="knowledge-admin-title" className="py-4 sm:py-8">
       <Container>
-        <AdminPageHeader href="/admin/knowledge" title="Curate the knowledge corpus." description="Ingest only approved, low-risk internal material in v0.1. Sensitive financial, legal, identity, health, or personal data requires a separate access model before ingestion." />
+        <AdminPageHeader titleId="knowledge-admin-title" href="/admin/knowledge" title="Curate the knowledge corpus." description="Ingest only approved, low-risk internal material in v0.1. Sensitive financial, legal, identity, health, or personal data requires a separate access model before ingestion." />
         <KnowledgeIngestForm />
       </Container>
     </section>
