@@ -6,6 +6,7 @@ import type { DashboardFinancialActivity } from '@/lib/account/financial-snapsho
 import type { TopupClaim } from '@/lib/account/topup-claims';
 import { topupStateCopy } from '@/lib/account/topup-claims';
 import { notificationCopy, type InboxItem } from '@/lib/account/notification-inbox';
+import { offeringLabel } from '@/lib/transparency/model';
 
 export const ACTIVITY_AREAS = ['money', 'invest', 'portfolio', 'identity'] as const;
 export type ActivityArea = typeof ACTIVITY_AREAS[number];
@@ -65,6 +66,32 @@ export const eventsFromFinancialHistory = (items: readonly DashboardFinancialAct
     detail: `${i.direction === 'credit' ? 'Entrada' : i.direction === 'debit' ? 'Salida' : 'Compromiso'} de ${formatActivityAmount(i.amountCents, i.currency)}.`,
     at: i.date, href: i.category === 'wallet' ? '/dashboard/historial' : '/dashboard/portafolio',
   }));
+
+export type SharePurchaseActivityRow = { id: string; offering_id: string; status: string; expires_at: string | null; updated_at: string | null; created_at: string };
+
+/**
+ * Compras de acciones del usuario. Sin montos ni porcentajes: solo el estado y qué sigue.
+ * Una reserva sin comprobante es "pendiente" (cuenta en la campana) hasta que se pague, se rechace o venza.
+ */
+export const eventsFromSharePurchases = (rows: readonly SharePurchaseActivityRow[]): ActivityEvent[] => rows.flatMap((r): ActivityEvent[] => {
+  const at = r.updated_at ?? r.created_at;
+  const name = offeringLabel(r.offering_id);
+  const href = r.status === 'CONFIRMED' ? '/dashboard/portafolio' : '/dashboard/invertir/acciones';
+  const base = { id: `share:${r.id}:${r.status}`, area: 'invest' as const, at, href };
+  switch (r.status) {
+    case 'AWAITING_PAYMENT': {
+      const until = r.expires_at && Number.isFinite(Date.parse(r.expires_at))
+        ? ` Vence el ${new Date(r.expires_at).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' }).replace(/\.$/, '')}.` : '';
+      return [{ ...base, tone: 'attention', pending: true, title: `Reserva de acciones: sube tu comprobante (${name})`, detail: `Reservamos el porcentaje mientras pagas y subes el comprobante.${until}` }];
+    }
+    case 'PAYMENT_SUBMITTED': return [{ ...base, tone: 'progress', title: `Comprobante de acciones recibido (${name})`, detail: 'Un administrador lo está revisando. Te avisaremos cuando se confirme.' }];
+    case 'CONFIRMED': return [{ ...base, tone: 'success', title: `Compra de acciones confirmada (${name})`, detail: 'Tu participación ya aparece en el portafolio.' }];
+    case 'REJECTED': return [{ ...base, tone: 'info', title: `Compra de acciones rechazada (${name})`, detail: 'El porcentaje volvió a quedar disponible. Revisa el motivo en la oferta.' }];
+    case 'EXPIRED': return [{ ...base, tone: 'info', title: `Reserva de acciones vencida (${name})`, detail: 'No recibimos el comprobante a tiempo. Puedes hacer una nueva reserva.' }];
+    case 'REVERSED': return [{ ...base, tone: 'info', title: `Compra de acciones revertida (${name})`, detail: 'La compra se revirtió y el porcentaje volvió a quedar disponible.' }];
+    default: return [];
+  }
+});
 
 export type DocumentReminderInput = {
   needsDocument: boolean; reminder?: { id: string; message: string | null; sentAt: string } | null; closureGraceEndsAt?: string | null;

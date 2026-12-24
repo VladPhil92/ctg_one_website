@@ -144,3 +144,35 @@ assert.match(infoPage, /mergePublishedProfile\(found\.info, published\)/, 'the i
 assert.ok(!/draft/.test(infoPage), 'the investor page never reads the draft');
 assert.match(editor, /Guardar y publicar/);
 console.log('Share offering profiles (phase D2) invariants passed.');
+
+// ---- Fase E: avisos por correo y barrido de reservas vencidas (migración 0199) ----
+const phaseE = (await readdir(dir)).find(f => f.includes('_0199_share_purchase_email_outbox'));
+assert.ok(phaseE, 'migration 0199 exists');
+const [sqlE, workerCore, workerScript, activityLib, activityRoute, activityReader] = await Promise.all([
+  readFile(new URL(phaseE, dir), 'utf8'),
+  read('scripts/lib/interest-email-core.mjs'),
+  read('scripts/send-interest-emails.mjs'),
+  read('src/lib/account/activity-center.ts'),
+  read('src/app/api/dashboard/activity-center/route.ts'),
+  read('src/lib/account/share-activity-server.ts'),
+]);
+const codeE = sqlE.replace(/--.*$/gm, '');
+assert.match(codeE, /unique \(event_id, recipient_user_id\)/, 'one email intent per event and recipient');
+assert.match(codeE, /after insert on public\.share_purchase_events/, 'emails are enqueued by purchase events, not by callers');
+assert.match(codeE, /a\.investment_role = 'SUPER_ADMIN'/, 'admin alerts go only to SUPER_ADMIN');
+assert.match(codeE, /p\.role = 'admin'/, 'admin alerts also require an admin profile');
+assert.match(codeE, /revoke all on public\.share_purchase_email_outbox from public, anon, authenticated, service_role;/, 'outbox is not readable or writable by any API role');
+assert.match(codeE, /grant execute on function public\.claim_share_purchase_emails\(integer, integer\) to service_role;/);
+assert.ok(!/grant (select|insert|update|delete)[^;]*share_purchase_email_outbox/i.test(codeE), 'no table grants on the outbox');
+assert.ok(!/amount|tenths|percent|review_note/i.test(codeE.slice(codeE.indexOf('create table'), codeE.indexOf('create index'))), 'outbox rows carry no amounts, percentages or notes');
+assert.ok(!/update public\.share_purchases|insert into public\.share_purchases|share_register_entries|wallet|ledger/i.test(codeE), 'email intents never change purchases, the register or wallet');
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 199, 'schema contract covers migration 0199 or later');
+assert.match(workerCore, /name: 'share_purchase'[\s\S]*optionalUntilMigrated: true/, 'share queue is skipped (not fatal) until 0199 is applied');
+assert.match(workerCore, /expire_stale_share_purchases_server/, 'worker can sweep expired reservations');
+assert.match(workerScript, /await sweepShareReservations\(/, 'the sweep runs before the queues');
+assert.match(activityLib, /eventsFromSharePurchases/);
+assert.match(activityRoute, /readShareActivity\(user\.id, N\)/, 'activity reads share purchases only for the signed-in user');
+assert.match(activityReader, /\.eq\('user_id', userId\)/, 'the server reader is bound to one user');
+assert.ok(!/createAdminClient/.test(activityRoute), 'the service role lives in the bounded reader, not in the route');
+assert.ok(!/amount_cop|tenths/.test(activityLib.slice(activityLib.indexOf('eventsFromSharePurchases'), activityLib.indexOf('export type DocumentReminderInput'))), 'activity events never show amounts or percentages');
+console.log('Share purchase notifications (phase E) invariants passed.');

@@ -1,6 +1,6 @@
 // Behavioral tests for the notice-email worker core, with fake Supabase client and fake provider (no network).
 import assert from 'node:assert/strict';
-import { buildQueues, processQueue, runAllQueues, retryAfterSeconds, DEFAULT_RETRY_SECONDS } from './lib/interest-email-core.mjs';
+import { buildQueues, processQueue, runAllQueues, retryAfterSeconds, sweepShareReservations, DEFAULT_RETRY_SECONDS } from './lib/interest-email-core.mjs';
 
 const queues = buildQueues('https://ctgone.test');
 const interest = queues.find((q) => q.name === 'interest');
@@ -106,5 +106,43 @@ assert.equal(retryAfterSeconds(resp(429, {}, { 'retry-after': 'soon' })), DEFAUL
   const r = await processQueue(av, { ...base, client, fetchImpl: async () => { called += 1; return resp(200); } });
   assert.equal(called, 0);
   assert.equal(r.skipped, 1);
+}
+
+// 9. Share purchases: the text depends on audience and event, is generic (no amounts/percentages) and links to the right place.
+{
+  const sp = queues.find((q) => q.name === 'share_purchase');
+  const sent = [];
+  const rows = [
+    { ...row('s1', 'u1'), audience: 'ADMIN', event_type: 'PROOF_SUBMITTED' },
+    { ...row('s2', 'u1'), audience: 'BUYER', event_type: 'PAYMENT_CONFIRMED' },
+    { ...row('s3', 'u1'), audience: 'BUYER', event_type: 'EXPIRED' },
+    { ...row('s4', 'u1'), audience: 'BUYER', event_type: 'REJECTED' },
+    { ...row('s5', 'u1'), audience: 'BUYER', event_type: 'REVERSED' },
+  ];
+  const client = fakeClient({ claims: { claim_share_purchase_emails: rows }, users: user });
+  const r = await processQueue(sp, { ...base, client, fetchImpl: async (url, init) => { sent.push(JSON.parse(init.body)); return resp(200, { id: 'sm' }); } });
+  assert.deepEqual(r, { claimed: 5, sent: 5, skipped: 0, failed: 0 });
+  assert.match(sent[0].subject, /por revisar/); assert.ok(sent[0].text.includes('https://ctgone.test/admin/acciones'));
+  assert.match(sent[1].subject, /Confirmamos el pago/); assert.ok(sent[1].text.includes('/dashboard/portafolio'));
+  assert.match(sent[2].subject, /Venció tu reserva/); assert.ok(sent[2].text.includes('/dashboard/invertir/acciones'));
+  for (const i of [3, 4]) { assert.match(sent[i].subject, /novedades en tu compra de acciones/); assert.ok(sent[i].text.includes('/dashboard/actividad?origen=correo&area=invest')); }
+  for (const m of sent) assert.ok(!/\$|COP|\d+\s?%/.test(m.text), 'share emails never carry amounts or percentages');
+  assert.ok(client.calls.some((c) => c.fn === 'complete_share_purchase_email'));
+  // The idempotency key is per outbox row, so a retried send cannot duplicate the email at the provider.
+  const k = []; await processQueue(sp, { ...base, client: fakeClient({ claims: { claim_share_purchase_emails: [rows[0]] }, users: user }), fetchImpl: async (u, i) => { k.push(i.headers['Idempotency-Key']); return resp(200, { id: 'x' }); } });
+  assert.deepEqual(k, ['share-purchase-email-s1']);
+  // Before migration 0199 is applied the queue is skipped instead of failing the whole worker.
+  const notMigrated = fakeClient({ claimErrors: { claim_share_purchase_emails: { code: 'PGRST202' } } });
+  assert.deepEqual(await processQueue(sp, { ...base, client: notMigrated, fetchImpl: async () => resp(200) }), { skipped: 'queue_not_migrated' });
+}
+
+// 10. The reservation sweep never stops the email run, even if the database call fails.
+{
+  const ok = fakeClient();
+  assert.deepEqual(await sweepShareReservations({ client: ok }), { ok: true });
+  assert.ok(ok.calls.some((c) => c.fn === 'expire_stale_share_purchases_server'));
+  const bad = fakeClient({ claimErrors: { expire_stale_share_purchases_server: { code: 'XX000', message: 'boom' } } });
+  const logs = []; assert.deepEqual(await sweepShareReservations({ client: bad, log: (o) => logs.push(o) }), { ok: false });
+  assert.ok(logs[0].error.includes('boom'));
 }
 console.log('interest email worker behavior tests passed');

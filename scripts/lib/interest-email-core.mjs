@@ -68,7 +68,37 @@ export function buildQueues(siteUrl) {
       subject: () => 'Hay novedades en tu recarga | CTG One',
       text: () => `Hola,\n\nTu recarga de saldo tiene novedades. Ingresa a tu centro de actividad para verlas:\n${activityUrl('money')}\n\nCTG One`,
     },
+    {
+      name: 'share_purchase', claim: 'claim_share_purchase_emails', complete: 'complete_share_purchase_email',
+      fail: 'fail_share_purchase_email', keyPrefix: 'share-purchase-email', optionalUntilMigrated: true,
+      // Genéricos: sin montos, porcentajes ni notas. El comprador va a su portafolio o al centro de actividad; el admin, a la revisión.
+      subject: (c) => c?.audience === 'ADMIN' ? 'Comprobante de compra de acciones por revisar | CTG One'
+        : c?.event_type === 'PAYMENT_CONFIRMED' ? 'Confirmamos el pago de tu compra de acciones | CTG One'
+        : c?.event_type === 'EXPIRED' ? 'Venció tu reserva de acciones | CTG One'
+        : 'Hay novedades en tu compra de acciones | CTG One',
+      text: (c) => c?.audience === 'ADMIN'
+        ? `Hola,\n\nUn inversor subió un comprobante de pago de una compra de acciones. Revísalo y confirma o rechaza la compra aquí:\n${siteUrl}/admin/acciones\n\nCTG One`
+        : c?.event_type === 'PAYMENT_CONFIRMED'
+          ? `Hola,\n\nConfirmamos el pago de tu compra de acciones. Ingresa a tu portafolio para ver tu participación:\n${siteUrl}/dashboard/portafolio\n\nCTG One`
+          : c?.event_type === 'EXPIRED'
+            ? `Hola,\n\nTu reserva de acciones venció porque no recibimos el comprobante a tiempo, y el porcentaje volvió a quedar disponible. Si aún quieres comprar, puedes hacer una nueva reserva:\n${siteUrl}/dashboard/invertir/acciones\n\nCTG One`
+            : `Hola,\n\nTu compra de acciones tiene novedades. Ingresa a tu centro de actividad para verlas:\n${activityUrl('invest')}\n\nCTG One`,
+    },
   ];
+}
+
+/**
+ * Libera las reservas de acciones vencidas (la base ya lo hace al consultar o reservar; esto lo hace aunque nadie entre)
+ * y deja encolado el aviso de vencimiento. Un fallo se registra y no detiene el envío de correos.
+ */
+export async function sweepShareReservations({ client, log = () => {} }) {
+  const { error } = await client.rpc('expire_stale_share_purchases_server');
+  if (error) {
+    log({ event: 'share_reservation_sweep', error: String(error.message ?? error.code ?? error).slice(0, 300) });
+    return { ok: false };
+  }
+  log({ event: 'share_reservation_sweep', ok: true });
+  return { ok: true };
 }
 
 /**
@@ -105,7 +135,7 @@ export async function processQueue(q, { client, fetchImpl, resendKey, from, limi
         skipped += 1;
         continue;
       }
-      const messageId = await postEmail({ fetchImpl, resendKey, from, to, subject: q.subject(), text: q.text(), idempotencyKey: `${q.keyPrefix}-${c.id}` });
+      const messageId = await postEmail({ fetchImpl, resendKey, from, to, subject: q.subject(c), text: q.text(c), idempotencyKey: `${q.keyPrefix}-${c.id}` });
       await client.rpc(q.complete, { p_id: c.id, p_lease_token: c.lease_token, p_provider_message_id: messageId });
       sent += 1;
     } catch (e) {
