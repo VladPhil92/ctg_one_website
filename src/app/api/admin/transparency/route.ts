@@ -40,6 +40,27 @@ export async function POST(request: Request) {
     await audit('create_project_update', 'project_updates', data.id, { status, offering_id: b.offeringId });
     return json({ ok: true, id: data.id }, 201);
   }
+  if (b.action === 'edit_update') {
+    const title = cleanText(b.title, 3, 140), body = cleanText(b.body, 10, 4000);
+    if (!isUuid(b.id) || !title || !body || !isOneOf(UPDATE_KINDS, b.kind)) return json({ error: 'INVALID_INPUT' }, 400);
+    // El proyecto, el estado y la fecha de publicación no cambian al editar; solo el texto y el tipo.
+    const { data, error } = await ctx.admin.from('project_updates').update({ title, body, kind: b.kind }).eq('id', b.id).select('id').maybeSingle();
+    if (error) return json({ error: 'WRITE_FAILED' }, 503);
+    if (!data) return json({ error: 'NOT_FOUND' }, 404);
+    await audit('edit_project_update', 'project_updates', b.id, { fields: ['title', 'body', 'kind'] });
+    return json({ ok: true });
+  }
+  if (b.action === 'edit_metric') {
+    const label = cleanText(b.label, 3, 80), unit = typeof b.unit === 'string' ? b.unit.trim().slice(0, 24) : '';
+    const value = typeof b.value === 'number' ? b.value : NaN;
+    const asOf = typeof b.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.asOf) ? b.asOf : null;
+    if (!isUuid(b.id) || !label || !Number.isSafeInteger(value) || value < 0 || !asOf) return json({ error: 'INVALID_INPUT' }, 400);
+    const { data, error } = await ctx.admin.from('project_impact_metrics').update({ label, value, unit, as_of: asOf }).eq('id', b.id).select('id').maybeSingle();
+    if (error) return json({ error: 'WRITE_FAILED' }, 503);
+    if (!data) return json({ error: 'NOT_FOUND' }, 404);
+    await audit('edit_project_metric', 'project_impact_metrics', b.id, { label, value, unit, as_of: asOf });
+    return json({ ok: true });
+  }
   if (b.action === 'set_update_status') {
     if (!isUuid(b.id) || !isOneOf(VISIBILITY, b.status)) return json({ error: 'INVALID_INPUT' }, 400);
     const { error } = await ctx.admin.from('project_updates').update({ status: b.status }).eq('id', b.id);
