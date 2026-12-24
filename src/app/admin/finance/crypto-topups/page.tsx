@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { RefreshCw } from 'lucide-react';
+import { AdminPageHeader, EmptyState, StatusChip } from '@/components/admin/AdminPageUi';
 
 const NOTE_MIN = 10;
 const DECIMAL_AMOUNT = /^\d{1,22}(\.\d{1,18})?$/;
@@ -110,15 +111,16 @@ export default function CryptoTopupsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="rounded-[28px] border border-white/10 p-6 sm:p-8 bg-white/[.02]">
-        <p className="text-[9px] uppercase tracking-[.28em] text-accent mb-3">CTG One · Wallet</p>
-        <h1 className="text-3xl sm:text-5xl font-outfit font-semibold">Recargas en cripto</h1>
-        <p className="text-sm text-text-muted mt-3 max-w-3xl leading-relaxed">
+      <AdminPageHeader
+        href="/admin/finance/crypto-topups"
+        title="Recargas en cripto"
+        stats={[{ label: 'Pendientes', value: pending.length, tone: pending.length > 0 ? 'pending' : 'success' }]}
+        description={<>
           Recargas que la validación automática no pudo acreditar (dirección compartida, red sin configurar o diferencia de datos).
           Antes de acreditar, abre el explorador, confirma que la transacción llegó a tu dirección, con el activo y el monto correctos,
           y escribe el monto recibido. Un pago incompleto nunca se acredita. Cada acción exige MFA y queda en auditoría.
-        </p>
-      </header>
+        </>}
+      />
 
       {(message || error) && (
         <div role="status" className="rounded-xl border px-4 py-3 text-sm"
@@ -133,11 +135,11 @@ export default function CryptoTopupsPage() {
 
       <section className="space-y-4">
         {pending.map(claim => (
-          <article key={claim.id} className="rounded-2xl border border-white/10 bg-white/[.02] p-5 space-y-3">
+          <article key={claim.id} className="rounded-2xl border border-white/10 p-5 space-y-3" style={{ borderLeft: `3px solid ${claim.state === 'manual_review' ? '#F5B946' : '#6EA8FE'}`, background: 'linear-gradient(160deg, rgba(61,220,151,.05), rgba(255,255,255,.012) 60%)' }}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-white font-medium">{claim.user_label}</p>
-                <p className="text-xs text-text-dim">{new Date(claim.created_at).toLocaleString('es-CO')} · {STATE_LABELS[claim.state] ?? claim.state}</p>
+                <p className="flex flex-wrap items-center gap-2 text-xs text-text-dim">{new Date(claim.created_at).toLocaleString('es-CO')} <StatusChip tone={claim.state === 'manual_review' ? 'pending' : 'review'}>{STATE_LABELS[claim.state] ?? claim.state}</StatusChip></p>
               </div>
               <div className="text-right">
                 <p className="text-2xl font-outfit font-semibold text-white">{fmtCop(claim.amount_cents)}</p>
@@ -173,7 +175,7 @@ export default function CryptoTopupsPage() {
             )}
           </article>
         ))}
-        {!pending.length && <p className="text-sm text-text-dim">No hay recargas en cripto pendientes.</p>}
+        {!pending.length && <EmptyState href="/admin/finance/crypto-topups" title="Todo al día" text="No hay recargas en cripto pendientes." />}
       </section>
 
       <section className="rounded-2xl border border-white/10 bg-white/[.02] overflow-hidden">
@@ -189,7 +191,7 @@ export default function CryptoTopupsPage() {
                   <td className="p-4 whitespace-nowrap">{new Date(claim.created_at).toLocaleString('es-CO')}</td>
                   <td className="p-4">{claim.user_label}</td>
                   <td className="p-4">{fmtCop(claim.amount_cents)}</td>
-                  <td className="p-4">{STATE_LABELS[claim.state] ?? claim.state}</td>
+                  <td className="p-4"><StatusChip tone={claim.state === 'confirmed' ? 'success' : claim.state === 'rejected' ? 'danger' : claim.state === 'manual_review' ? 'pending' : 'review'}>{STATE_LABELS[claim.state] ?? claim.state}</StatusChip></td>
                   <td className="p-4 text-text-muted">{claim.rejection_reason ?? claim.asset}</td>
                 </tr>
               ))}

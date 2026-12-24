@@ -6,6 +6,7 @@ import { identityRecoveryReviewer } from '@/lib/auth/identity-recovery';
 import { canAccessIdentityReview } from '@/lib/auth/identity-review-access';
 import { KycReviewQueue } from '@/components/admin/KycReviewQueue';
 import { ServerPagination } from '@/components/admin/ServerPagination';
+import { AdminPageHeader, ErrorNotice, StatusChip } from '@/components/admin/AdminPageUi';
 import { ADMIN_PAGE_SIZE, pageCount, pageRange, parsePageParam } from '@/lib/pagination';
 
 type SearchParams = Promise<{ page?: string | string[] }>;
@@ -44,10 +45,8 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
   if (submissionsError) {
     return (
       <div>
-        <h1 className="mb-8 text-3xl font-outfit font-bold text-white">Revisión de KYC</h1>
-        <div className="rounded-xl border border-red-500/30 bg-red-500/[.06] p-4 text-sm text-red-300">
-          No se pudo cargar la cola KYC. Código: {submissionsError.code ?? 'unknown'}.
-        </div>
+        <AdminPageHeader href="/admin/kyc" title="Revisión de KYC" />
+        <ErrorNotice>No se pudo cargar la cola KYC. Código: {submissionsError.code ?? 'unknown'}.</ErrorNotice>
       </div>
     );
   }
@@ -84,10 +83,8 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
     const code = profilesError?.code ?? documentsError?.code ?? 'unknown';
     return (
       <div>
-        <h1 className="mb-8 text-3xl font-outfit font-bold text-white">Revisión de KYC</h1>
-        <div className="rounded-xl border border-red-500/30 bg-red-500/[.06] p-4 text-sm text-red-300">
-          Las solicitudes existen, pero no se pudieron cargar sus datos relacionados. Código: {code}.
-        </div>
+        <AdminPageHeader href="/admin/kyc" title="Revisión de KYC" />
+        <ErrorNotice>Las solicitudes existen, pero no se pudieron cargar sus datos relacionados. Código: {code}.</ErrorNotice>
       </div>
     );
   }
@@ -122,17 +119,27 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
 
   return (
     <div>
-      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-outfit font-bold text-white">Revisión de KYC</h1>
-          <Link className="text-accent underline" href="/admin/kyc/recovery">Recuperación y alertas de identidad</Link>
-          <div><Link className="text-accent underline" href="/admin/kyc/provider">Resultados del proveedor</Link></div>
-          <p className="mt-2 text-xs text-text-dim">Cola pendiente paginada · {totalCount} solicitudes finalizadas</p>
+      <AdminPageHeader
+        href="/admin/kyc"
+        title="Revisión de KYC"
+        description="Cola pendiente paginada de verificaciones de identidad ya enviadas por los usuarios."
+        stats={[
+          { label: 'Por revisar', value: totalCount, tone: totalCount > 0 ? 'pending' : 'success' },
+          ...(legacyIds.length > 0 ? [{ label: 'Por vincular', value: legacyIds.length, tone: 'danger' as const }] : []),
+        ]}
+        actions={
+          <>
+            <Link href="/admin/kyc/recovery" className="inline-flex min-h-10 items-center rounded-xl border border-white/10 px-3 text-xs text-white transition hover:border-accent/40">Recuperación y alertas →</Link>
+            <Link href="/admin/kyc/provider" className="inline-flex min-h-10 items-center rounded-xl border border-white/10 px-3 text-xs text-white transition hover:border-accent/40">Resultados del proveedor →</Link>
+          </>
+        }
+      />
+      {legacyIds.length > 0 && (
+        <div role="alert" className="mb-4 flex items-center gap-3 rounded-xl border border-amber-300/30 bg-amber-300/[.06] p-4 text-sm text-amber-200">
+          <StatusChip tone="pending">Atención</StatusChip>
+          Hay identidades anteriores pendientes de vinculación. Revísalas antes de aprobar nuevas solicitudes.
         </div>
-      </div>
-      {legacyIds.length > 0 && <p role="alert" className="mb-4 text-amber-300">
-        Hay identidades anteriores pendientes de vinculación. Revísalas antes de aprobar nuevas solicitudes.
-      </p>}
+      )}
       <KycReviewQueue submissions={withSignedUrls as React.ComponentProps<typeof KycReviewQueue>['submissions']} />
       <ServerPagination
         basePath="/admin/kyc"
