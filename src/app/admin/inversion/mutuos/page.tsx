@@ -3,7 +3,7 @@
 import { bogotaToday, daysBetween, isInstallmentOverdue } from '@/lib/investment/pisao-overdue';
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { AdminPageHeader, EmptyState, StatusChip, type Tone } from '@/components/admin/AdminPageUi';
+import { AdminPageHeader, AdminPanel, DataTable, EmptyState, ErrorNotice, Field, Notice, StatusChip, StatusSteps, btn, type StepState, type Tone } from '@/components/admin/AdminPageUi';
 import { PisaoOfferControls } from '@/components/admin/PisaoOfferControls';
 import { PisaoUsuryReview } from '@/components/admin/PisaoUsuryReview';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
@@ -23,6 +23,18 @@ const ERRORS: Record<string, string> = {
   APPROVAL_REQUIRED: 'La doble aprobación está encendida: pide la aprobación en Aprobaciones, y pega aquí su ID.', APPROVAL_INVALID: 'La aprobación no sirve: ya se usó, venció, no está aprobada o no coincide con esta acción.',
   APPROVAL_GATE_UNAVAILABLE: 'No se pudo verificar la doble aprobación; por seguridad no se ejecutó nada.',
 };
+const H = '/admin/inversion/mutuos';
+const GOLD = '#E0B84F';
+/** Pasos del recorrido de un mutuo según su estado (solo presentación). */
+function loanSteps(status: string): Array<{ label: string; state: StepState }> {
+  const failed = /REJECT|CANCEL|DEFAULT|EXPIRED/.test(status);
+  const at: Record<string, number> = { AWAITING_PAYMENT: 1, PAYMENT_SUBMITTED: 2, ACTIVE: 3 };
+  const cur = status === 'COMPLETED' ? 4 : (at[status] ?? 1);
+  return ['Firmado', 'Comprobante', 'Validación', 'Activo'].map((label, idx) => ({
+    label,
+    state: idx < cur ? 'done' : idx === cur ? (failed ? 'failed' : 'current') : 'todo',
+  }));
+}
 const fmt = (v: string) => new Date(v).toLocaleString('es-CO');
 
 function loanTone(status: string): Tone {
@@ -79,68 +91,79 @@ export default function PisaoLoansAdminPage() {
   const toReview = loans.filter(l => l.status === 'PAYMENT_SUBMITTED').length;
   const activeCount = loans.filter(l => l.status === 'ACTIVE').length;
   return <div className="pb-8 text-white">
-    <AdminPageHeader href="/admin/inversion/mutuos" title="Mutuos PISÁO"
+    <AdminPageHeader href={H} title="Mutuos PISÁO"
       description="Valida el comprobante contra tu banco, digita el monto recibido y confirma. Solo con coincidencia exacta se activa el mutuo. No mueve Saldo CTG."
       stats={[
         { label: 'Comprobantes por validar', value: toReview, tone: toReview > 0 ? 'pending' : 'success' },
         { label: 'Activos', value: activeCount, tone: 'success' },
         { label: settings?.enabled ? 'Cobro habilitado' : 'Cobro apagado', value: settings?.enabled ? 'Sí' : 'No', tone: settings?.enabled ? 'success' : 'neutral' },
-      ]} />
-    <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-4" aria-label="Doble aprobación">
-      <label className="block text-xs text-white/60" htmlFor="pisao-approval">ID de aprobación (solo si la doble aprobación está encendida; se usa una vez)</label>
-      <input id="pisao-approval" value={approvalId} onChange={e => setApprovalId(e.target.value)} className="mt-1 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
+      ]}
+      actions={<button type="button" onClick={() => void load()} className={btn('ghost')}><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>} />
+    {error && <div className="mb-4"><ErrorNotice>{error}</ErrorNotice></div>}
+
+    <section aria-label="Cola de mutuos">
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-[.18em]" style={{ color: GOLD }}>Cola de decisión</h2>
+      {loans.length === 0 && !error && <EmptyState href={H} title="No hay solicitudes abiertas" text="Los mutuos firmados con comprobante aparecerán aquí para validarlos." />}
+      <ul className="space-y-4">
+        {loans.map(l => {
+          const status = isPisaoLoanStatus(l.status) ? l.status as PisaoLoanStatus : null;
+          const rows = installments.filter(i => i.loan_id === l.id);
+          const nextDue = rows.find(r => r.status !== 'PAID');
+          return <AdminPanel as="li" key={l.id} href={H} title={`${formatCOP(Number(l.amount_cop))} · ${l.term_months} meses`}
+            hint={`${l.person.name ?? 'Sin nombre'} · ${l.person.email ?? 'sin correo'}`}
+            aside={<StatusChip tone={loanTone(l.status)}>{status ? PISAO_LOAN_STATUS_LABEL[status] : l.status}</StatusChip>}>
+            <StatusSteps href={H} label={`Avance del mutuo ${l.payment_reference}`} steps={loanSteps(l.status)} />
+            <p className="mt-3 text-xs text-text-muted">Ref. <span className="font-mono text-white/80">{l.payment_reference}</span> · firmado {fmt(l.accepted_at)} · hash <span className="font-mono">{l.contract_sha256.slice(0, 12)}…</span></p>
+            {l.status === 'AWAITING_PAYMENT' && !l.proof_submitted_at && <div className="mt-4 border-t border-white/10 pt-4">
+              <Notice tone="neutral">Esta solicitud nunca subió comprobante: no cuenta como inversión. Puedes eliminarla; solo queda el registro en auditoría.</Notice>
+              <button type="button" disabled={busy === l.id} onClick={() => void act(l.id, { action: 'discard', id: l.id, note: 'Eliminada por superadmin: sin comprobante' }, `Eliminar definitivamente la solicitud ${l.payment_reference} de ${formatCOP(Number(l.amount_cop))} (${l.person.email ?? 'sin correo'})? No se puede deshacer.`)}
+                className={`mt-3 ${btn('danger')}`}>Eliminar solicitud sin comprobante</button>
+            </div>}
+            {l.status === 'PAYMENT_SUBMITTED' && <div className="mt-4 border-t border-white/10 pt-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => void viewProof(l.id)} className={btn('neutral')}>Ver documento</button>
+                <p className="min-w-0 flex-1 text-xs text-text-muted">Comprobante {l.proof_original_name ?? ''} subido {l.proof_submitted_at ? fmt(l.proof_submitted_at) : ''}. Verifica en tu banco, con la referencia {l.payment_reference}.</p>
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <Field id={`rec-${l.id}`} label="Monto que recibiste en tu banco" help="COP, solo números. Debe coincidir exacto con lo solicitado.">
+                  {p => <input {...p} inputMode="numeric" autoComplete="off" value={groupCopDigits(received[l.id] ?? '')} onChange={e => setReceived(r => ({ ...r, [l.id]: parseAmountDigits(e.target.value) }))} />}
+                </Field>
+                <Field id={`note-${l.id}`} label="Nota obligatoria" help="Queda en auditoría.">
+                  {p => <textarea {...p} rows={2} maxLength={500} value={notes[l.id] ?? ''} onChange={e => setNotes(n => ({ ...n, [l.id]: e.target.value }))} />}
+                </Field>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" disabled={busy === l.id || !/^\d+$/.test(received[l.id] ?? '')} onClick={() => void act(l.id, { action: 'confirm', id: l.id, receivedAmountCop: Number(received[l.id]), note: notes[l.id] ?? '' }, `Confirmar recibo de ${formatCOP(Number(received[l.id] ?? 0))}? Debe coincidir con ${formatCOP(Number(l.amount_cop))}.`)}
+                  className={btn('primary')}>Confirmar recibo y activar</button>
+                <button type="button" disabled={busy === l.id} onClick={() => void act(l.id, { action: 'reject', id: l.id, note: notes[l.id] ?? '' }, 'Rechazar esta solicitud?')} className={btn('warn')}>Rechazar</button>
+              </div></div>}
+            {l.status === 'ACTIVE' && rows.length > 0 && <div className="mt-4 border-t border-white/10 pt-4">
+              <DataTable href={H} caption="Calendario" compact>
+                <thead><tr><th scope="col">Mes</th><th scope="col">Vence</th><th scope="col">Interés</th><th scope="col">Capital</th><th scope="col">Estado</th></tr></thead>
+                <tbody>{rows.map(r => <tr key={r.month_no}><td>{r.month_no}</td><td>{r.due_date}</td><td className="whitespace-nowrap">{formatCOP(Number(r.interest_cop))}</td><td className="whitespace-nowrap">{formatCOP(Number(r.principal_cop))}</td><td>{r.status === 'PAID' ? <StatusChip tone="success">Pagado</StatusChip> : isInstallmentOverdue(r) ? <StatusChip tone="danger">Vencida · {daysBetween(r.due_date, bogotaToday())} d</StatusChip> : <StatusChip tone="pending">Pendiente</StatusChip>}</td></tr>)}</tbody>
+              </DataTable>
+              {nextDue && <button type="button" disabled={busy === `${l.id}-${nextDue.month_no}`} onClick={() => void act(`${l.id}-${nextDue.month_no}`, { action: 'pay_installment', id: l.id, monthNo: nextDue.month_no, note: notes[l.id] ?? '' }, `Marcar pagada la cuota ${nextDue.month_no} (interés ${formatCOP(Number(nextDue.interest_cop))}, capital ${formatCOP(Number(nextDue.principal_cop))})?`)}
+                className={`mt-3 ${btn('ghost')}`}>Marcar cuota {nextDue.month_no} como pagada</button>}
+            </div>}
+          </AdminPanel>;
+        })}
+      </ul>
     </section>
-    <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-4" aria-label="Habilitación">
-      <p className="text-sm">Cobro de mutuos: <strong>{settings?.enabled ? 'HABILITADO' : 'APAGADO'}</strong>{settings?.approved_contract_version ? ` · contrato ${settings.approved_contract_version}` : ''}</p>
-      {pending.length > 0 && <p className="mt-1 text-xs text-amber-200">Campos del contrato sin completar: {pending.join(', ')}. No se puede habilitar hasta completarlos y que el abogado apruebe el texto.</p>}
-      <label className="mt-2 block text-xs text-white/60" htmlFor="pisao-reason">Motivo (mínimo 10 caracteres)</label>
-      <input id="pisao-reason" value={reason} onChange={e => setReason(e.target.value)} className="mt-1 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
+
+    <h2 className="mb-1 mt-8 text-xs font-semibold uppercase tracking-[.18em]" style={{ color: GOLD }}>Controles</h2>
+    <AdminPanel href={H} title="Habilitación del cobro" label="Habilitación"
+      hint="Enciende o apaga la oferta de mutuos con el texto de contrato aprobado."
+      aside={<StatusChip tone={settings?.enabled ? 'success' : 'neutral'}>{settings?.enabled ? 'HABILITADO' : 'APAGADO'}</StatusChip>}>
+      <p className="text-sm text-text-muted">Cobro de mutuos: <strong className="text-white">{settings?.enabled ? 'HABILITADO' : 'APAGADO'}</strong>{settings?.approved_contract_version ? ` · contrato ${settings.approved_contract_version}` : ''}</p>
+      {pending.length > 0 && <div className="mt-3"><Notice>Campos del contrato sin completar: {pending.join(', ')}. No se puede habilitar hasta completarlos y que el abogado apruebe el texto.</Notice></div>}
+      <div className="mt-3 max-w-xl"><Field id="pisao-reason" label="Motivo" help="Mínimo 10 caracteres.">{p => <input {...p} value={reason} onChange={e => setReason(e.target.value)} />}</Field></div>
       <button type="button" disabled={busy === 'settings'} onClick={() => void act('settings', { action: 'settings', enabled: !settings?.enabled, note: reason }, settings?.enabled ? 'Apagar el cobro de mutuos?' : 'Habilitar el cobro de mutuos con el texto de contrato actual?')}
-        className="mt-3 min-h-11 rounded-xl border border-[#e3b653]/50 px-4 text-sm font-semibold text-[#e3b653] disabled:opacity-50">{settings?.enabled ? 'Apagar' : 'Habilitar'}</button>
-    </section>
+        className={`mt-3 ${btn('ghost')}`}>{settings?.enabled ? 'Apagar' : 'Habilitar'}</button>
+    </AdminPanel>
+    <AdminPanel href={H} title="Doble aprobación" label="Doble aprobación" hint="Solo si la doble aprobación está encendida; el ID se usa una vez.">
+      <div className="max-w-xl"><Field id="pisao-approval" label="ID de aprobación">{p => <input {...p} value={approvalId} onChange={e => setApprovalId(e.target.value)} />}</Field></div>
+    </AdminPanel>
     <PisaoOfferControls />
     <PisaoUsuryReview />
-    <button type="button" onClick={() => void load()} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>
-    {error && <p role="alert" className="mt-3 rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{error}</p>}
-    {loans.length === 0 && !error && <div className="mt-4"><EmptyState href="/admin/inversion/mutuos" title="No hay solicitudes abiertas" text="Los mutuos firmados con comprobante aparecerán aquí para validarlos." /></div>}
-    <ul className="mt-4 space-y-4">
-      {loans.map(l => {
-        const status = isPisaoLoanStatus(l.status) ? l.status as PisaoLoanStatus : null;
-        const rows = installments.filter(i => i.loan_id === l.id);
-        const nextDue = rows.find(r => r.status !== 'PAID');
-        return <li key={l.id} className="rounded-2xl border border-white/10 bg-[#101315] p-5" style={{ borderLeft: '3px solid #E0B84F' }}>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><h2 className="font-outfit text-lg font-semibold">{formatCOP(Number(l.amount_cop))} · {l.term_months} meses</h2>
-              <p className="text-sm text-white/70">{l.person.name ?? 'Sin nombre'} · {l.person.email ?? 'sin correo'}</p>
-              <p className="text-xs text-white/55">Ref. {l.payment_reference} · firmado {fmt(l.accepted_at)} · hash {l.contract_sha256.slice(0, 12)}…</p></div>
-            <StatusChip tone={loanTone(l.status)}>{status ? PISAO_LOAN_STATUS_LABEL[status] : l.status}</StatusChip>
-          </div>
-          {l.status === 'AWAITING_PAYMENT' && !l.proof_submitted_at && <div className="mt-4 border-t border-white/10 pt-4">
-            <p className="text-xs text-white/60">Esta solicitud nunca subió comprobante: no cuenta como inversión. Puedes eliminarla; solo queda el registro en auditoría.</p>
-            <button type="button" disabled={busy === l.id} onClick={() => void act(l.id, { action: 'discard', id: l.id, note: 'Eliminada por superadmin: sin comprobante' }, `Eliminar definitivamente la solicitud ${l.payment_reference} de ${formatCOP(Number(l.amount_cop))} (${l.person.email ?? 'sin correo'})? No se puede deshacer.`)}
-              className="mt-2 min-h-11 rounded-xl border border-red-400/40 px-4 text-sm font-semibold text-red-300 disabled:opacity-50">Eliminar solicitud sin comprobante</button>
-          </div>}
-          {l.status === 'PAYMENT_SUBMITTED' && <div className="mt-4 border-t border-white/10 pt-4">
-            <button type="button" onClick={() => void viewProof(l.id)} className="min-h-11 rounded-xl border border-white/25 px-4 text-sm font-semibold">Ver documento</button>
-            <p className="mt-2 text-xs text-white/60">Comprobante {l.proof_original_name ?? ''} subido {l.proof_submitted_at ? fmt(l.proof_submitted_at) : ''}. Verifica en tu banco, con la referencia {l.payment_reference}.</p>
-            <label className="mt-3 block text-xs text-white/60" htmlFor={`rec-${l.id}`}>Monto que recibiste en tu banco (COP, solo números)</label>
-            <input id={`rec-${l.id}`} inputMode="numeric" autoComplete="off" value={groupCopDigits(received[l.id] ?? '')} onChange={e => setReceived(r => ({ ...r, [l.id]: parseAmountDigits(e.target.value) }))} className="mt-1 w-full max-w-xs rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
-            <label className="mt-2 block text-xs text-white/60" htmlFor={`note-${l.id}`}>Nota obligatoria</label>
-            <textarea id={`note-${l.id}`} rows={2} maxLength={500} value={notes[l.id] ?? ''} onChange={e => setNotes(n => ({ ...n, [l.id]: e.target.value }))} className="mt-1 w-full rounded-xl border border-white/20 bg-[#080a0c] px-3 py-2 text-sm" />
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" disabled={busy === l.id || !/^\d+$/.test(received[l.id] ?? '')} onClick={() => void act(l.id, { action: 'confirm', id: l.id, receivedAmountCop: Number(received[l.id]), note: notes[l.id] ?? '' }, `Confirmar recibo de ${formatCOP(Number(received[l.id] ?? 0))}? Debe coincidir con ${formatCOP(Number(l.amount_cop))}.`)}
-                className="min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207] disabled:opacity-50">Confirmar recibo y activar</button>
-              <button type="button" disabled={busy === l.id} onClick={() => void act(l.id, { action: 'reject', id: l.id, note: notes[l.id] ?? '' }, 'Rechazar esta solicitud?')} className="min-h-11 rounded-xl border border-amber-400/40 px-4 text-sm font-semibold text-amber-200 disabled:opacity-50">Rechazar</button>
-            </div></div>}
-          {l.status === 'ACTIVE' && rows.length > 0 && <div className="mt-4 border-t border-white/10 pt-4">
-            <table className="w-full text-left text-xs"><caption className="sr-only">Calendario</caption>
-              <thead className="text-white/60"><tr><th scope="col">Mes</th><th scope="col">Vence</th><th scope="col">Interés</th><th scope="col">Capital</th><th scope="col">Estado</th></tr></thead>
-              <tbody>{rows.map(r => <tr key={r.month_no} className="border-t border-white/10"><td>{r.month_no}</td><td>{r.due_date}</td><td>{formatCOP(Number(r.interest_cop))}</td><td>{formatCOP(Number(r.principal_cop))}</td><td>{r.status === 'PAID' ? 'Pagado' : isInstallmentOverdue(r) ? <span className="font-semibold text-amber-200">Vencida · {daysBetween(r.due_date, bogotaToday())} d</span> : 'Pendiente'}</td></tr>)}</tbody></table>
-            {nextDue && <button type="button" disabled={busy === `${l.id}-${nextDue.month_no}`} onClick={() => void act(`${l.id}-${nextDue.month_no}`, { action: 'pay_installment', id: l.id, monthNo: nextDue.month_no, note: notes[l.id] ?? '' }, `Marcar pagada la cuota ${nextDue.month_no} (interés ${formatCOP(Number(nextDue.interest_cop))}, capital ${formatCOP(Number(nextDue.principal_cop))})?`)}
-              className="mt-3 min-h-11 rounded-xl border border-[#e3b653]/50 px-4 text-sm font-semibold text-[#e3b653] disabled:opacity-50">Marcar cuota {nextDue.month_no} como pagada</button>}
-          </div>}
-        </li>;
-      })}
-    </ul>
   </div>;
 }
