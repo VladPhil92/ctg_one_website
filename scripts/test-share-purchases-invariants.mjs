@@ -61,3 +61,37 @@ assert.match(lib, /SHARE_RISK_ACK_VERSION/);
 assert.match(panel, /SHARE_RISK_TEXT/);
 assert.match(panel, /!inventory\?\.open\) return null/, 'panel hidden unless the offering is open');
 console.log('Share purchase invariants passed.');
+
+// ---- Fase C: contrato versionado, aceptación electrónica y constancia de participación (migración 0197) ----
+const phaseC = (await readdir(dir)).find(f => f.includes('_0197_share_purchase_contract'));
+assert.ok(phaseC, 'migration 0197 exists');
+const [sqlC, contractLib, panelC] = await Promise.all([
+  readFile(new URL(phaseC, dir), 'utf8'),
+  read('src/lib/investment/share-purchase-contract.ts'),
+  read('src/components/dashboard/SharePurchasePanel.tsx'),
+]);
+assert.match(sqlC, /insert into public\.share_contract_settings\(singleton\) values \(true\);/, 'singleton settings row');
+assert.ok(!/approved_contract_version[^;]*values[^;]*'acciones/i.test(sqlC), 'no contract version is approved by the migration');
+assert.match(sqlC, /SHARE_CONTRACT_NOT_APPROVED/, 'creation requires the approved contract version');
+assert.match(sqlC, /abs\(extract\(epoch from \(now\(\) - p_accepted_at\)\)\) > 120/, 'acceptance time must be recent');
+assert.match(sqlC, /drop function public\.create_share_purchase_server\(uuid, text, integer, text, text, text, text\);/, 'old create signature removed');
+assert.match(sqlC, /share_register_entries_no_update[\s\S]*share_register_entries_no_delete/, 'register append-only');
+assert.match(sqlC, /unique \(purchase_id, entry_type\)/, 'one ISSUE and one REVERSAL per purchase');
+assert.match(sqlC, /'ISSUE'[\s\S]*'REVERSAL'/);
+assert.match(sqlC, /revoke all on public\.share_contract_settings, public\.share_register_entries from public, anon, authenticated, service_role;/);
+assert.ok(!/grant (insert|update|delete)[^;]*on public\.share_(contract|register)/i.test(sqlC), 'no direct writes');
+assert.ok(!/wallet|ledger/i.test(sqlC.replace(/--.*$/gm, '')), 'no wallet/ledger writes');
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 197, 'schema contract covers migration 0197 or later');
+// El contrato es borrador: sin datos de hecho no se genera (fail closed) y cada oferta arranca con todo pendiente.
+assert.match(contractLib, /if \(!offer \|\| pendingShareContractFields\(input\.offeringId\)\.length > 0\) return null;/);
+assert.match(contractLib, /SHARE_CONTRACT_VERSION = 'acciones-v0-borrador'/);
+assert.match(contractLib, /shareOfferings\.map\(o => \[o\.id, unset\(\)\]\)/, 'every offering starts with all contract facts unset');
+assert.ok(!/sellerName: '/.test(contractLib) && !/sellerNit: '/.test(contractLib), 'no seller identity is invented');
+assert.match(userRoute, /pendingShareContractFields/, 'offering is closed while contract facts are pending');
+assert.match(userRoute, /contractApproved/, 'offering is closed without an approved contract version');
+assert.match(userRoute, /p_contract_sha256: contract\.sha256/, 'the hash of the exact signed text is stored');
+assert.match(userRoute, /bogotaTimestamp\(acceptedAt\)/, 'server fixes the acceptance time');
+assert.match(adminRoute, /set_contract_version/);
+assert.match(panelC, /Firmar y reservar/);
+assert.match(panelC, /contractState\?\.percentage === percentage/, 'a changed percentage invalidates the shown contract');
+console.log('Share purchase contract (phase C) invariants passed.');
