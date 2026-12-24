@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ClientPagination } from '@/components/admin/ClientPagination';
@@ -201,17 +202,7 @@ export default function ReturnsPage() {
 
   return (
     <div className="space-y-6">
-      <header
-        className="rounded-[28px] border border-white/10 p-6 sm:p-8"
-        style={{ background: 'linear-gradient(135deg,rgba(18,18,18,.98),rgba(7,7,7,.95))' }}
-      >
-        <p className="mb-3 text-[9px] uppercase tracking-[.28em] text-accent">Sales OS · Reverse Flow</p>
-        <h1 className="text-3xl font-outfit font-semibold sm:text-5xl">Devoluciones & Credit Notes</h1>
-        <p className="mt-3 max-w-3xl text-sm text-text-muted">
-          La venta original permanece inmutable. Cada devolución vincula seriales vendidos, movimiento físico desde custodia del cliente, reversión de ingreso/impuesto y evidencia auditable.
-        </p>
-        <p className="mt-2 text-[11px] text-text-dim">Ventas confirmadas paginadas · {totalCount} registros</p>
-      </header>
+      <AdminPageHeader href="/admin/operations/returns" title="Devoluciones & Credit Notes" stats={[{ label: 'Ventas confirmadas', value: totalCount, tone: 'info' }]} description="La venta original permanece inmutable. Cada devolución vincula seriales vendidos, movimiento físico desde custodia del cliente, reversión de ingreso/impuesto y evidencia auditable." />
 
       {(message || error) && (
         <div
