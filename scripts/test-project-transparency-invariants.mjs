@@ -42,3 +42,16 @@ assert.equal(m.exports.cleanText(5, 1, 10), null);
 assert.equal(m.exports.authorLabel('María Pérez Gómez'), 'Inversor María');
 assert.equal(m.exports.authorLabel(null), 'Inversor CTG One');
 console.log('Project transparency invariants passed.');
+
+// Behind Render's proxy request.url carries the internal host, so comparing Origin to it rejects
+// every real browser POST (403 FORBIDDEN_ORIGIN). Mutating admin/participation routes must use sameOrigin().
+for (const p of [
+  'src/app/api/admin/transparency/route.ts',
+  'src/app/api/admin/accelerate-rewards/route.ts',
+  'src/app/api/admin/ctgo-missions/route.ts',
+  'src/app/api/dashboard/transparency/comments/route.ts',
+]) {
+  const src = await read(p);
+  assert.match(src, /sameOrigin\(request\)/, `${p} uses sameOrigin`);
+  assert.ok(!/new URL\(request\.url\)\.host/.test(src), `${p} must not compare Origin to the proxied request host`);
+}

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { adminJson as json, requireSuperAdmin } from '@/lib/investment/pisao-admin-auth';
+import { sameOrigin } from '@/lib/auth/account-security';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,8 +21,7 @@ const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{
 export async function POST(request: Request) {
   const ctx = await requireSuperAdmin();
   if (ctx instanceof NextResponse) return ctx;
-  const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: 'FORBIDDEN_ORIGIN' }, 403);
+  if (!sameOrigin(request)) return json({ error: 'FORBIDDEN_ORIGIN' }, 403);
   const b = await request.json().catch(() => null) as Body | null;
   if (!b || typeof b.action !== 'string') return json({ error: 'INVALID_INPUT' }, 400);
   const audit = (action: string, id: string, details: Body) =>
