@@ -53,3 +53,90 @@ export function getOfferingInfo(id: string) {
 
 /** Los enlaces de documentos solo pueden ser HTTPS o rutas internas. */
 export const isSafeDocumentHref = (href: string) => /^https:\/\//.test(href) || /^\/[^/]/.test(href);
+
+/** Contenido editable de una ficha (lo que el superadmin carga). Espejo de `_share_profile_is_valid` en la base. */
+export type OfferingProfileContent = {
+  issuerLegalName: string | null;
+  stage: OfferingStage | null;
+  documents: LegalDocument[];
+  valuation: Valuation | null;
+  sales: SalesFigure[];
+  projection: Projection | null;
+};
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const text = (v: unknown, min: number, max: number) => typeof v === 'string' && v.trim().length >= min && v.trim().length <= max ? v.trim() : null;
+const date = (v: unknown) => typeof v === 'string' && DATE.test(v) && !Number.isNaN(Date.parse(v)) ? v : null;
+const strictHttps = (v: unknown) => typeof v === 'string' && v.length <= 500 && /^https:\/\/[^\s]+$/.test(v) ? v : null;
+
+/**
+ * Valida y normaliza el contenido de una ficha. Devuelve null si algo no cumple (fail closed):
+ * enlaces solo HTTPS, valoración en pesos enteros, ventas solo si está en operación y proyecciones solo si no está desplegado.
+ */
+export function parseOfferingProfile(input: unknown): OfferingProfileContent | null {
+  if (!isObj(input)) return null;
+  const allowed = new Set(['issuerLegalName', 'stage', 'documents', 'valuation', 'sales', 'projection']);
+  if (Object.keys(input).some(k => !allowed.has(k))) return null;
+  let issuerLegalName: string | null = null;
+  if (input.issuerLegalName != null) { issuerLegalName = text(input.issuerLegalName, 3, 200); if (!issuerLegalName) return null; }
+  let stage: OfferingStage | null = null;
+  if (input.stage != null) { if (input.stage !== 'OPERATING' && input.stage !== 'NOT_DEPLOYED') return null; stage = input.stage; }
+  const documents: LegalDocument[] = [];
+  if (input.documents != null) {
+    if (!Array.isArray(input.documents) || input.documents.length > 20) return null;
+    for (const d of input.documents) {
+      if (!isObj(d)) return null;
+      const label = text(d.label, 1, 120); const href = strictHttps(d.href); const asOf = date(d.asOf);
+      if (!label || !href || !asOf) return null;
+      documents.push({ label, href, asOf });
+    }
+  }
+  let valuation: Valuation | null = null;
+  if (input.valuation != null) {
+    const v = input.valuation;
+    if (!isObj(v) || typeof v.amountCop !== 'number' || !Number.isSafeInteger(v.amountCop) || v.amountCop <= 0 || v.amountCop > 999_999_999_999_999) return null;
+    const basis = text(v.basis, 10, 500); const asOf = date(v.asOf);
+    if (!basis || !asOf) return null;
+    valuation = { amountCop: v.amountCop, basis, asOf };
+  }
+  const sales: SalesFigure[] = [];
+  if (input.sales != null) {
+    if (!Array.isArray(input.sales) || input.sales.length > 20) return null;
+    for (const s of input.sales) {
+      if (!isObj(s)) return null;
+      const label = text(s.label, 1, 120); const value = text(s.value, 1, 120); const asOf = date(s.asOf);
+      if (!label || !value || !asOf) return null;
+      sales.push({ label, value, asOf });
+    }
+  }
+  let projection: Projection | null = null;
+  if (input.projection != null) {
+    const p = input.projection;
+    if (!isObj(p) || !Array.isArray(p.figures) || p.figures.length > 12) return null;
+    const assumptions = text(p.assumptions, 20, 1000); const asOf = date(p.asOf);
+    if (!assumptions || !asOf) return null;
+    const figures: { label: string; value: string }[] = [];
+    for (const f of p.figures) {
+      if (!isObj(f)) return null;
+      const label = text(f.label, 1, 120); const value = text(f.value, 1, 120);
+      if (!label || !value) return null;
+      figures.push({ label, value });
+    }
+    projection = { assumptions, figures, asOf };
+  }
+  if (projection && stage !== 'NOT_DEPLOYED') return null;
+  if (sales.length > 0 && stage !== 'OPERATING') return null;
+  return { issuerLegalName, stage, documents, valuation, sales, projection };
+}
+
+/**
+ * Combina los valores del código con la ficha publicada. Solo lo que el superadmin publicó reemplaza el
+ * "Pendiente de publicar"; si la ficha publicada no es válida se ignora por completo.
+ */
+export function mergePublishedProfile(base: OfferingInfo, published: unknown): OfferingInfo {
+  if (published == null) return base;
+  const p = parseOfferingProfile(published);
+  if (!p) return base;
+  return { ...base, issuerLegalName: p.issuerLegalName ?? base.issuerLegalName, stage: p.stage, documents: p.documents, valuation: p.valuation, sales: p.sales, projection: p.projection };
+}

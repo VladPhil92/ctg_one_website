@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, FileText, ShieldCheck } from 'lucide-react';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
-import { getOfferingInfo, infoSections, isSafeDocumentHref } from '@/lib/investment/share-offering-info';
+import { createAdminClient, createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { getOfferingInfo, infoSections, isSafeDocumentHref, mergePublishedProfile } from '@/lib/investment/share-offering-info';
 import { OfferingGallery } from '@/components/dashboard/OfferingGallery';
 import styles from '@/components/dashboard/AreaPage.module.css';
 
@@ -23,7 +23,14 @@ export default async function ShareOfferingInfoPage({ params }: { params: Promis
   const { data: { user }, error } = await client.auth.getUser();
   if (error || !user) redirect(`/iniciar-sesion?next=${next}`);
 
-  const { offer, info } = found;
+  // Solo lo que el superadmin publicó reemplaza el "Pendiente de publicar". Si la lectura falla se muestran los valores del código.
+  let published: unknown = null;
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const { data } = await createAdminClient().from('share_offering_profiles').select('published').eq('offering_id', id).maybeSingle();
+    published = data?.published ?? null;
+  }
+  const { offer } = found;
+  const info = mergePublishedProfile(found.info, published);
   const { showSales, showProjection } = infoSections(info);
   const buyHref = `/dashboard/invertir/acciones#oferta-${offer.id}`;
 
