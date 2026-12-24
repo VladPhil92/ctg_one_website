@@ -1,0 +1,77 @@
+/* Capa visual del panel /admin: cada área tiene su color (--area) e ícono. Solo presentación. */
+.chip {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem;
+  padding: .35rem .85rem .35rem .4rem; border-radius: 999px; font-size: .75rem; color: #d8d8d8;
+  border: 1px solid color-mix(in srgb, var(--area) 32%, transparent);
+  background: color-mix(in srgb, var(--area) 8%, transparent);
+  transition: background .2s, transform .2s, border-color .2s;
+}
+.chip:hover { background: color-mix(in srgb, var(--area) 18%, transparent); border-color: var(--area); transform: translateY(-1px); color: #fff; }
+.chip:focus-visible, .item:focus-visible, .queue:focus-visible { outline: 2px solid var(--area); outline-offset: 3px; }
+.chipIcon, .iconTile {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  color: var(--area); background: color-mix(in srgb, var(--area) 16%, #0a0a0a);
+  border: 1px solid color-mix(in srgb, var(--area) 35%, transparent);
+}
+.chipIcon { width: 1.75rem; height: 1.75rem; border-radius: 999px; }
+.chipCount { font-size: .625rem; padding: .05rem .4rem; border-radius: 999px; background: color-mix(in srgb, var(--area) 22%, transparent); color: var(--area); }
+
+.area {
+  position: relative; overflow: hidden; border-radius: 1.5rem; padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--area) 26%, rgba(255,255,255,.05));
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--area) 13%, transparent), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,.022), rgba(255,255,255,.008));
+}
+.area::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--area), transparent 70%); }
+.areaHead { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-bottom: 1.1rem; }
+.areaIcon { width: 3rem; height: 3rem; border-radius: 1rem; }
+.areaCount {
+  margin-left: auto; font-size: .625rem; letter-spacing: .14em; text-transform: uppercase; padding: .3rem .7rem; border-radius: 999px;
+  color: var(--area); border: 1px solid color-mix(in srgb, var(--area) 35%, transparent); background: color-mix(in srgb, var(--area) 8%, transparent);
+}
+
+.item {
+  position: relative; display: flex; flex-direction: column; gap: .6rem; min-height: 7rem; padding: 1rem 1rem 1rem 1.15rem; border-radius: 1rem; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.07); background: rgba(8,8,8,.55); transition: transform .2s, border-color .2s, background .2s, box-shadow .2s;
+}
+.item::before { content: ''; position: absolute; left: 0; top: .9rem; bottom: .9rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--area); opacity: .55; transition: opacity .2s; }
+.item:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--area) 55%, transparent); background: color-mix(in srgb, var(--area) 7%, #080808); box-shadow: 0 12px 30px color-mix(in srgb, var(--area) 14%, transparent); }
+.item:hover::before { opacity: 1; }
+.itemIcon { width: 2.25rem; height: 2.25rem; border-radius: .7rem; }
+.badge { min-width: 1.5rem; text-align: center; padding: .1rem .5rem; border-radius: 999px; font-size: .6875rem; font-weight: 700; color: #0a0a0a; background: var(--area); box-shadow: 0 0 14px color-mix(in srgb, var(--area) 60%, transparent); }
+
+.queue {
+  position: relative; display: block; overflow: hidden; border-radius: 1.1rem; padding: 1.25rem; transition: transform .2s, border-color .2s, box-shadow .2s;
+  border: 1px solid color-mix(in srgb, var(--area) 28%, rgba(255,255,255,.05));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--area) 11%, transparent), rgba(255,255,255,.01) 65%);
+}
+.queue:hover { transform: translateY(-2px); border-color: var(--area); box-shadow: 0 14px 34px color-mix(in srgb, var(--area) 16%, transparent); }
+.queueHot { box-shadow: 0 0 0 1px color-mix(in srgb, var(--area) 45%, transparent), 0 10px 30px color-mix(in srgb, var(--area) 18%, transparent); }
+.queueIcon { width: 2.75rem; height: 2.75rem; border-radius: .9rem; }
+
+.stat {
+  position: relative; display: block; height: 100%; overflow: hidden; border-radius: 1.1rem; padding: 1.25rem; transition: transform .2s, border-color .2s;
+  border: 1px solid color-mix(in srgb, var(--area) 24%, rgba(255,255,255,.05));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--area) 10%, transparent), rgba(255,255,255,.008) 70%);
+}
+a.stat:hover { transform: translateY(-2px); border-color: var(--area); }
+.statGlow { position: absolute; right: -2rem; top: -2rem; width: 6rem; height: 6rem; border-radius: 999px; background: radial-gradient(circle, color-mix(in srgb, var(--area) 28%, transparent), transparent 70%); pointer-events: none; }
+
+.band {
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.25rem; padding: .6rem .9rem; border-radius: 1rem; font-size: .75rem; color: #cfcfcf;
+  border: 1px solid color-mix(in srgb, var(--area) 30%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--area) 12%, transparent), transparent 75%);
+}
+.bandIcon { width: 1.9rem; height: 1.9rem; border-radius: .6rem; }
+
+.navDot { display: inline-flex; color: var(--area); }
+.navBtnActive { background: color-mix(in srgb, var(--area) 16%, transparent); box-shadow: inset 0 -2px 0 var(--area); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chip, .item, .queue, .stat { transition: none; }
+  .chip:hover, .item:hover, .queue:hover, a.stat:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .chip, .area, .item, .queue, .stat, .band { border-color: CanvasText; }
+}

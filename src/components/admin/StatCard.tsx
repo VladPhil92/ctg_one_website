@@ -1,13 +1,39 @@
 import React from 'react';
+import type { LucideIcon } from 'lucide-react';
+import styles from './AdminVisual.module.css';
 
 interface StatCardProps {
   label: string;
   value: string;
   href?: string;
   highlight?: boolean;
+  /** Ícono y color propios; sin ellos se conserva el aspecto neutro anterior. */
+  icon?: LucideIcon;
+  color?: string;
 }
 
-export const StatCard: React.FC<StatCardProps> = ({ label, value, href, highlight }) => {
+export const StatCard: React.FC<StatCardProps> = ({ label, value, href, highlight, icon: Icon, color }) => {
+  if (Icon && color) {
+    const inner = (
+      <>
+        <span className={styles.statGlow} aria-hidden="true" />
+        <div className="relative mb-4 flex items-center justify-between gap-3">
+          <span className={`${styles.iconTile} h-10 w-10 rounded-xl`}><Icon size={19} aria-hidden="true" /></span>
+          {highlight ? <span className="h-2 w-2 rounded-full" style={{ background: color, boxShadow: `0 0 12px ${color}` }} aria-hidden="true" /> : null}
+        </div>
+        <p className="relative text-2xl font-outfit font-semibold tracking-tight text-white sm:text-3xl">{value}</p>
+        <p className="relative mt-2 text-[10px] uppercase tracking-[.14em] text-text-muted">{label}</p>
+        {href ? <p className="relative mt-4 text-[10px] uppercase tracking-[.14em]" style={{ color }}>Abrir detalle →</p> : null}
+      </>
+    );
+    const style = { '--area': color } as React.CSSProperties;
+    return href ? (
+      <a href={href} className={styles.stat} style={style}>{inner}</a>
+    ) : (
+      <div className={styles.stat} style={style}>{inner}</div>
+    );
+  }
+
   const content = (
     <div
       className="group relative h-full overflow-hidden rounded-2xl border p-5 sm:p-6 transition-all duration-300"

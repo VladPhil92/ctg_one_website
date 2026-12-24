@@ -2,6 +2,7 @@ import React from 'react';
 import { redirect } from 'next/navigation';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { AdminNav } from '@/components/admin/AdminNav';
+import { AdminAreaBand } from '@/components/admin/AdminAreaBand';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   if (!isSupabaseConfigured) redirect('/');
@@ -34,7 +35,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="pointer-events-none fixed -left-48 bottom-[-220px] z-0 h-[520px] w-[520px] rounded-full" style={{background:'radial-gradient(circle,rgba(255,255,255,.025),rgba(255,255,255,0) 70%)'}} />
       <AdminNav investmentRole={investmentRole} />
       <main className="relative z-10 px-4 pb-16 pt-24 sm:px-8 lg:pt-28">
-        <div className="mx-auto max-w-[1440px]">{children}</div>
+        <div className="mx-auto max-w-[1440px]">
+          <AdminAreaBand investmentRole={investmentRole} />
+          {children}
+        </div>
       </main>
     </div>
   );
