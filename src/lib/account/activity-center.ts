@@ -14,6 +14,12 @@ export const ACTIVITY_AREA_LABEL: Record<ActivityArea, string> = {
 };
 export const ACTIVITY_LIMIT = 40;
 
+/** Área pedida por un enlace (p. ej. el de un correo de avisos). Solo acepta áreas conocidas; cualquier otra cosa se ignora. */
+export function parseActivityAreaParam(value: unknown): ActivityArea | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  return typeof v === 'string' && (ACTIVITY_AREAS as readonly string[]).includes(v) ? v as ActivityArea : null;
+}
+
 export type ActivityEvent = {
   id: string;
   area: ActivityArea;

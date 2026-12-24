@@ -10,7 +10,7 @@ const dashboard = fs.readFileSync('src/app/dashboard/layout.tsx', 'utf8');
 const hero = fs.readFileSync('src/components/sections/HeroSection.tsx', 'utf8');
 const adminAnalyticsPage = fs.readFileSync('src/app/admin/analytics/page.tsx', 'utf8');
 const adminAnalyticsPanel = fs.readFileSync('src/components/admin/AcquisitionFunnelPanel.tsx', 'utf8');
-const adminNav = fs.readFileSync('src/components/admin/AdminNav.tsx', 'utf8');
+const adminNav = (fs.readFileSync('src/components/admin/AdminNav.tsx', 'utf8') + fs.readFileSync('src/lib/admin/sections.ts', 'utf8'));
 
 const events = [
   'home_viewed',

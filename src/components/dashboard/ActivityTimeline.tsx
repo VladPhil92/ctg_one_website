@@ -18,10 +18,10 @@ const dayLabel = (key: string) => {
 };
 const isFresh = (e: ActivityEvent, seenAt: string | null) => Boolean(e.pending) || Date.parse(e.at) > (seenAt && Number.isFinite(Date.parse(seenAt)) ? Date.parse(seenAt) : 0);
 
-export function ActivityTimeline({ events, seenAt, filterable = false, limit, onNavigate }: {
-  events: readonly ActivityEvent[]; seenAt: string | null; filterable?: boolean; limit?: number; onNavigate?: () => void;
+export function ActivityTimeline({ events, seenAt, filterable = false, limit, onNavigate, initialArea = 'all' }: {
+  events: readonly ActivityEvent[]; seenAt: string | null; filterable?: boolean; limit?: number; onNavigate?: () => void; initialArea?: ActivityArea | 'all';
 }) {
-  const [area, setArea] = useState<ActivityArea | 'all'>('all');
+  const [area, setArea] = useState<ActivityArea | 'all'>(initialArea);
   const shown = useMemo(() => {
     const list = area === 'all' ? events : events.filter(e => e.area === area);
     return limit ? list.slice(0, limit) : list;
