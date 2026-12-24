@@ -458,6 +458,14 @@
 
 
 
+/* Las animaciones aprobadas del hero no cambian; solo se pausan con el hero fuera de pantalla. */
+.heroShell[data-motion='paused'] :is(
+  .heroSweep, .ecosystemOrbitOuter, .ecosystemOrbitInner, .ecosystemConnection,
+  .ecosystemEnergyOutbound, .ecosystemEnergyReturn, .ecosystemNode, .ecosystemNodeBezel,
+  .ecosystemNodeReceive, .coreEnergyGlow, .coreEnergyRing, .coreEnergyRay,
+  .coreEnergySpark, .ecosystemCenter, .ecosystemHalo
+) { animation-play-state: paused; }
+
 /* The ecosystem shares the hero background and scales with its available space. */
 .heroStage {
   position: relative;
