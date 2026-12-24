@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Container, Card, Badge } from '@/components/ui';
+import { Container, Card } from '@/components/ui';
 import { Button } from '@/components/ui/Button';
 import { ClientPagination } from '@/components/admin/ClientPagination';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,6 +11,7 @@ import { ADMIN_PAGE_SIZE, pageCount } from '@/lib/pagination';
 import {
   createInvestmentAdminOrdersRepository,
 } from '@/modules/investment/admin-orders/browser-repository';
+import { AdminPageHeader, EmptyState, StatusChip } from '@/components/admin/AdminPageUi';
 import { INVESTMENT_ORDER_STATUS_LABELS, type InvestmentOrder } from '@/types/investment';
 import { CheckCircle2, ExternalLink, Landmark, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
 
@@ -182,19 +183,15 @@ export default function InvestmentOrdersAdminPage() {
   return (
     <section className="py-12 sm:py-16">
       <Container>
-        <div className="mb-9 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <Badge variant="accent" className="mb-4">Human Payment Verification</Badge>
-            <h1 className="text-3xl font-outfit font-semibold text-white sm:text-4xl">Verificación de pagos</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-text-muted">
+        <AdminPageHeader
+          href="/inversion/admin/orders"
+          title="Verificación de pagos"
+          stats={[{ label: 'Órdenes pendientes', value: totalCount, tone: totalCount > 0 ? 'pending' : 'success' }]}
+          actions={<Button onClick={() => void load()} variant="secondary" size="sm" disabled={loadingOrders}><RefreshCw size={14} /> Actualizar</Button>}
+          description={<>
               El comprobante es evidencia presentada por el participante. La inversión solo se activa cuando Finance verifica de forma independiente el movimiento real —el abono en la cuenta Bancolombia o la transacción en el explorador público de la red— e ingresa aquí la referencia observada.
-            </p>
-            <p className="mt-2 text-[11px] text-text-dim">Cola paginada · {totalCount} órdenes pendientes</p>
-          </div>
-          <Button onClick={() => void load()} variant="secondary" size="sm" disabled={loadingOrders}>
-            <RefreshCw size={14} /> Actualizar
-          </Button>
-        </div>
+          </>}
+        />
 
         <div className="mb-8 grid gap-3 sm:grid-cols-3">
           <RailNote icon={<ShieldCheck size={15} />} label="Comprobante ≠ pago" text="OCR o IA nunca puede aprobar una inversión." />
@@ -225,9 +222,7 @@ export default function InvestmentOrdersAdminPage() {
         {loadingOrders ? (
           <p className="text-sm text-text-dim">Cargando órdenes...</p>
         ) : orders.length === 0 ? (
-          <Card variant="bordered" padding="lg">
-            <p className="text-sm text-text-dim">No hay órdenes pendientes de transferencia o verificación.</p>
-          </Card>
+          <EmptyState href="/inversion/admin/orders" title="Todo al día" text="No hay órdenes pendientes de transferencia o verificación." />
         ) : (
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             {orders.map((order) => {
@@ -241,9 +236,9 @@ export default function InvestmentOrdersAdminPage() {
                       <p className="font-semibold text-white">{order.lot?.beer_style ?? 'Lote'}</p>
                       <p className="mt-1 font-mono text-[11px] text-text-dim">{order.lot?.code ?? order.lot_id}</p>
                     </div>
-                    <span className="text-[9px] uppercase tracking-[.12em] text-accent">
+                    <StatusChip tone={order.status === 'PENDING_BANK_VERIFICATION' || order.status === 'PAYMENT_SUBMITTED' ? 'review' : order.status === 'AWAITING_PAYMENT' ? 'pending' : order.status === 'PAYMENT_VERIFIED' || order.status === 'ALLOCATED' ? 'success' : 'danger'}>
                       {INVESTMENT_ORDER_STATUS_LABELS[order.status]}
-                    </span>
+                    </StatusChip>
                   </div>
                   <div className="mb-5 grid grid-cols-2 gap-3 text-sm">
                     <Mini label="Cajas" value={String(order.case_equivalent_units)} />

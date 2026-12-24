@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import { useCallback, useEffect, useState } from 'react';
 import { offeringLabel } from '@/lib/transparency/model';
 import { formatSharePercent } from '@/lib/investment/share-offerings';
@@ -51,9 +52,8 @@ export default function AdminSharePurchasesPage() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl space-y-8 p-6 text-white">
-      <h1 className="font-outfit text-3xl font-semibold">Compra de acciones</h1>
-      <p className="text-sm text-white/70">Todo arranca apagado. Para habilitar una oferta, primero configura y habilita el destino de pago de su sociedad.</p>
+    <div className="space-y-8 text-white">
+      <AdminPageHeader href="/admin/acciones" title="Compra de acciones" description="Todo arranca apagado. Para habilitar una oferta, primero configura y habilita el destino de pago de su sociedad." />
       {error && <p role="alert" className="text-amber-300">{error}</p>}
 
       <section className="rounded-2xl border border-white/10 p-5">
@@ -131,6 +131,6 @@ export default function AdminSharePurchasesPage() {
         {data?.register.map(r => <p key={r.id} className="mt-2 text-sm text-white/80">
           {new Date(r.created_at).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' })} · {r.entry_type === 'ISSUE' ? 'Alta' : 'Reverso'} · {r.holder_name} · {offeringLabel(r.offering_id)} · {formatSharePercent(r.tenths)} %</p>)}
       </section>
-    </main>
+    </div>
   );
 }
