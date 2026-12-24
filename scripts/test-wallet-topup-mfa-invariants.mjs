@@ -23,7 +23,7 @@ for (const [name, source] of [['verify', verify], ['reconcile', reconcile]]) {
   assert.doesNotMatch(source, /createClient\b/, `${name} must not skip the guard with a plain client`);
 }
 // Rejecting never credits balance, so it does not use the money guard. It still
-// requires AAL2 like every admin surface (proxy and migration 0197).
+// requires AAL2 like every admin surface (proxy and migration 0200).
 assert.doesNotMatch(reject, /authorizeWalletTopupMutation/);
 
 console.log('wallet top-up MFA invariants passed');

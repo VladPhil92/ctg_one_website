@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader, EmptyState } from '@/components/admin/AdminPageUi';
 import { useCallback, useEffect, useState } from 'react';
 
 type Program = { enabled: boolean; budget_ctgo: number; version: number };
@@ -34,9 +35,8 @@ export default function AdminCtgoMissionsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-6 text-white">
-      <h1 className="font-outfit text-3xl font-semibold">Misiones con CTGO</h1>
-      <p className="text-sm text-white/65">Registra cuántos CTGO enteros debería el programa a quien completa una misión. No transfiere tokens, no acredita saldos y no toca contratos. Los montos son configuración, no una tarifa aprobada. Consulta con tu abogado antes de encender.</p>
+    <div className="space-y-8 text-white">
+      <AdminPageHeader href="/admin/misiones" title="Misiones con CTGO" stats={[{ label: program?.enabled ? 'Programa encendido' : 'Programa apagado', value: program?.enabled ? 'Sí' : 'No', tone: program?.enabled ? 'success' : 'neutral' }]} description="Registra cuántos CTGO enteros debería el programa a quien completa una misión. No transfiere tokens, no acredita saldos y no toca contratos. Los montos son configuración, no una tarifa aprobada. Consulta con tu abogado antes de encender." />
       {msg && <p role="status" className="text-sm text-[#f0c668]">{msg}</p>}
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="text-lg font-semibold text-[#f0c668]">Programa (versión {program?.version ?? '—'}) · {program?.enabled ? 'ENCENDIDO' : 'APAGADO'}</h2>
@@ -61,7 +61,7 @@ export default function AdminCtgoMissionsPage() {
       </section>
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="text-lg font-semibold text-[#f0c668]">Completadas recientes</h2>
-        {completions.length === 0 && <p className="mt-2 text-sm text-white/60">Aún no hay.</p>}
+        {completions.length === 0 && <div className="mt-3"><EmptyState href="/admin/misiones" title="Aún no hay misiones completadas" text="Cuando alguien complete una misión aparecerá aquí." /></div>}
         {completions.map(c => (
           <div key={c.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span>{c.mission_code} · {c.reward_ctgo} CTGO · {c.status} · {new Date(c.created_at).toLocaleDateString('es-CO')}</span>
@@ -69,6 +69,6 @@ export default function AdminCtgoMissionsPage() {
           </div>
         ))}
       </section>
-    </main>
+    </div>
   );
 }

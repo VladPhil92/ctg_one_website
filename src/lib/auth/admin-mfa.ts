@@ -1,7 +1,7 @@
 /**
  * Single policy for which surfaces require a second factor (AAL2).
  * The proxy enforces it for every request, admin guards repeat it next to the
- * role check, and migration 0197 enforces it again inside PostgreSQL.
+ * role check, and migration 0200 enforces it again inside PostgreSQL.
  */
 const ADMIN_PAGE_PREFIXES = [
   '/admin',

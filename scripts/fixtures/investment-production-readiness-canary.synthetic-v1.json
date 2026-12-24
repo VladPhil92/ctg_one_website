@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0197",
+  "expectedMigration": "0200",
   "expectedMigrationName": "admin_mfa_assurance",
-  "expectedMigrationCount": 196,
+  "expectedMigrationCount": 199,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

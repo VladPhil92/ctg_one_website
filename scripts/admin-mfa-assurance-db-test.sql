@@ -1,4 +1,4 @@
--- Behaviour proof for migration 0197 (administrative authority requires AAL2).
+-- Behaviour proof for migration 0200 (administrative authority requires AAL2).
 -- Disposable database only, after all migrations.
 \set ON_ERROR_STOP on
 begin;

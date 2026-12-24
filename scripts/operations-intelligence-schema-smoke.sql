@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP on
--- Administrative fixtures act with a completed second factor (migration 0197).
+-- Administrative fixtures act with a completed second factor (migration 0200).
 select set_config('request.jwt.claims', '{"aal":"aal2"}', false);
 
 -- Exercise operational/admin snapshots under a real SUPER_ADMIN identity.

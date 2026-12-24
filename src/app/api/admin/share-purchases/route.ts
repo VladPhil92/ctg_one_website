@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { adminJson as json, requireSuperAdmin } from '@/lib/investment/pisao-admin-auth';
 import { mapShareError, SHARE_PAYMENT_ENTITIES } from '@/lib/investment/share-purchases';
+import { pendingShareContractFields, SHARE_CONTRACT_VERSION } from '@/lib/investment/share-purchase-contract';
 
 export const dynamic = 'force-dynamic';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -9,19 +10,24 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 export async function GET() {
   const ctx = await requireSuperAdmin();
   if (ctx instanceof NextResponse) return ctx;
-  const [availability, destinations, purchases] = await Promise.all([
+  const [availability, destinations, purchases, settings, register] = await Promise.all([
     ctx.admin.rpc('share_offering_availability_server'),
     ctx.admin.from('share_payment_destinations').select('payment_entity, display_name, instructions, uses_pisao_qr, enabled'),
     ctx.admin.from('share_purchases')
       .select('id, user_id, offering_id, tenths, amount_cop, status, payment_reference, payment_entity, expires_at, proof_submitted_at, confirmed_at, review_note, created_at')
       .order('created_at', { ascending: false }).limit(100),
+    ctx.admin.from('share_contract_settings').select('approved_contract_version, reason, changed_at').eq('singleton', true).maybeSingle(),
+    ctx.admin.from('share_register_entries').select('id, purchase_id, offering_id, holder_name, entry_type, tenths, created_at').order('created_at', { ascending: false }).limit(200),
   ]);
-  if (availability.error || destinations.error || purchases.error) return json({ error: 'READ_FAILED' }, 503);
+  if (availability.error || destinations.error || purchases.error || settings.error || register.error) return json({ error: 'READ_FAILED' }, 503);
   const ids = [...new Set((purchases.data ?? []).map(p => p.user_id))];
   const { data: profiles } = ids.length ? await ctx.admin.from('profiles').select('id, full_name, email').in('id', ids) : { data: [] };
   const names = new Map((profiles ?? []).map(p => [p.id, p.full_name?.trim() || p.email || 'Sin nombre']));
   return json({
-    offerings: availability.data ?? [], destinations: destinations.data ?? [],
+    offerings: (availability.data ?? []).map((o: Record<string, unknown>) => ({ ...o, contract_pending: pendingShareContractFields(String(o.offering_id)) })),
+    destinations: destinations.data ?? [],
+    contract: { codeVersion: SHARE_CONTRACT_VERSION, approvedVersion: settings.data?.approved_contract_version ?? null, reason: settings.data?.reason ?? null },
+    register: register.data ?? [],
     purchases: (purchases.data ?? []).map(p => ({ ...p, buyer: names.get(p.user_id) ?? 'Sin nombre' })),
   });
 }
@@ -51,6 +57,12 @@ export async function POST(request: Request) {
     if (typeof b.offeringId !== 'string' || typeof b.enabled !== 'boolean') return json({ error: 'INVALID_REQUEST' }, 400);
     result = await ctx.admin.rpc('set_share_offering_enabled_server', {
       p_actor_user_id: ctx.userId, p_offering_id: b.offeringId, p_enabled: b.enabled, p_reason: str(b.reason, 500),
+    });
+  } else if (b.action === 'set_contract_version') {
+    // Aprobar = declarar que el abogado revisó el texto de esa versión; null/vacío lo retira.
+    const version = typeof b.version === 'string' ? b.version.trim().slice(0, 60) : '';
+    result = await ctx.admin.rpc('set_share_contract_settings_server', {
+      p_actor_user_id: ctx.userId, p_approved_contract_version: version, p_reason: str(b.reason, 500),
     });
   } else if (b.action === 'set_destination') {
     if (!(SHARE_PAYMENT_ENTITIES as readonly string[]).includes(String(b.paymentEntity)) || typeof b.enabled !== 'boolean') return json({ error: 'INVALID_REQUEST' }, 400);

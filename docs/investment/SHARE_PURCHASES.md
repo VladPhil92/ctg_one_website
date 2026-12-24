@@ -1,6 +1,6 @@
 # Compra de acciones (Fase B)
 
-Estado: **construida y apagada.** Migración 0195 pendiente de aplicar con aprobación de Pablo; no se enciende sin el concepto de su abogado. Este documento no es fuente de estado en runtime.
+Estado: **construida y apagada.** Migración 0195 aplicada; 0197 (Fase C) pendiente de aplicar con aprobación de Pablo; no se enciende sin el concepto de su abogado. Este documento no es fuente de estado en runtime.
 
 ## Qué es
 Reserva del porcentaje (48 h), pago externo a la sociedad receptora, comprobante y confirmación del SUPER_ADMIN, con reverso. Independiente de Saldo CTG: no escribe en el libro mayor ni en wallets.
@@ -24,5 +24,28 @@ Reserva del porcentaje (48 h), pago externo a la sociedad receptora, comprobante
 2. Cargar el destino de pago de cada sociedad en `/admin/acciones` (el QR de PISÁO ya existe; CTG Suites y CTG One Technology faltan).
 3. Habilitar cada oferta con su motivo.
 
-## Fase C (no construida)
-Contrato de compraventa con aceptación y registro en el libro de accionistas; el pago confirmado hoy no formaliza por sí solo la titularidad.
+## Fase C: contrato y constancia (migración 0197, apagada)
+- `share_contract_settings`: versión de contrato aprobada por un SUPER_ADMIN (motivo ≥ 10 caracteres, auditado). **Sin versión aprobada no se puede reservar nada.** Cambiar el texto exige cambiar `SHARE_CONTRACT_VERSION` y volver a aprobar.
+- El contrato (`src/lib/investment/share-purchase-contract.ts`) es un **borrador para el abogado**: quién vende y en qué calidad, NIT, clase de acciones, procedimiento de formalización, restricciones de transferencia, compensación de la plataforma y foro están en `null`. Mientras alguno falte, el contrato no se genera y la oferta se cierra sola (fail closed). Pablo/el abogado los completan en ese archivo y se sube la versión.
+- Aceptación: el comprador ve el texto exacto (vista previa sin guardar), lo firma electrónicamente, y la base guarda versión, hash, texto completo e instante (que debe ser reciente). El precio, el porcentaje y la referencia los fija el servidor.
+- `share_register_entries` (append-only): al confirmar el pago se escribe una entrada `ISSUE` y, si se revierte, una `REVERSAL`; con hash del contrato. Es una **constancia operativa** de la plataforma, no el libro oficial de accionistas.
+- Superadmin: sección "Contrato de compraventa" y "Constancia de participación" en `/admin/acciones`.
+
+## Pendiente fuera del código
+Que el abogado defina vendedor y modalidad (emisión nueva o cesión), complete el texto y lo apruebe; y que la sociedad lleve su libro oficial de accionistas.
+
+## Fase D1: "Mis acciones" en el portafolio (sin migración)
+`SharePortfolioPanel` (en `/dashboard/portafolio`) lee `/api/dashboard/share-purchases` y suma **solo compras CONFIRMADAS** por oferta (décimas de porcentaje y pesos enteros). Las reservas abiertas se listan aparte como "aún no son participación"; rechazadas, vencidas y revertidas no cuentan. La respuesta trae `ownerId` y el cliente descarta datos de otro usuario. Si no hay compras ni reservas, el panel no se muestra.
+
+## Fase D2: fichas informativas administrables (migración 0198, sin dinero)
+- `/admin/acciones` → "Fichas informativas por empresa": razón social, estado (en operación / en desarrollo), documentos (solo enlaces `https://`), valoración (pesos enteros, base y fecha), ventas (solo en operación) y proyecciones (solo en desarrollo). Primero se guarda un **borrador**; solo "Guardar y publicar" lo muestra a los inversores.
+- Tablas `share_offering_profiles` (borrador, publicado, versión) y `share_offering_profile_versions` (historial append-only de lo publicado). RLS sin acceso desde navegadores; escritura solo por RPC de superadmin con auditoría.
+- La validación se hace tres veces: formulario, servidor (`parseOfferingProfile`) y base (`_share_profile_is_valid`). Una ficha publicada inválida se ignora y la página vuelve a "Pendiente de publicar".
+- La página del inversor nunca lee el borrador. Retirar la publicación exige motivo.
+- No toca inventario, compras, constancia ni wallet.
+
+## Fase E: avisos y barrido de reservas (migración 0199, sin dinero)
+- **Correo** (`share_purchase_email_outbox`, mismo patrón que mutuos): comprobante recibido → a cada SUPER_ADMIN con perfil admin; pago confirmado, rechazo, reverso y reserva vencida → al comprador. Los correos son genéricos (sin montos, porcentajes ni notas). Un trigger sobre `share_purchase_events` encola; el worker `scripts/send-interest-emails.mjs` envía (mismo flujo y variables que los demás avisos; hasta aplicar 0199 esa cola se omite sin romper las otras).
+- **Barrido:** al inicio de cada corrida el worker llama `expire_stale_share_purchases_server`, así la reserva vencida se libera y se avisa aunque nadie entre a la plataforma. La liberación al consultar o reservar sigue existiendo: la disponibilidad nunca depende del worker.
+- **En la plataforma:** el centro de actividad (`/dashboard/actividad`) muestra el estado de cada compra (sin montos ni porcentajes). Una reserva sin comprobante cuenta como pendiente en la campana hasta que se pague, se rechace o venza.
+- El worker solo corre si está activa la variable `INTEREST_EMAIL_WORKER_ENABLED` y los secretos del proveedor de correo.

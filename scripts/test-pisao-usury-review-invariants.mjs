@@ -50,5 +50,8 @@ assert.ok(!/mark_pisao_installment_paid|confirm_pisao_loan_payment/.test(route),
 need(route, "'STALE'", 'usury route flags a review older than the latest certification');
 need(read('src/app/admin/inversion/mutuos/page.tsx'), '<PisaoUsuryReview />', 'admin page');
 
+// The schema contract must cover migration 0196 or any later one.
+const ver = read('src/lib/observability/schema-version.ts');
+assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(ver)?.[1]) >= 196, 'schema contract covers migration 0196 or later');
 need(read('.github/workflows/ci.yml'), 'scripts/pisao-usury-review-db-test.sql', 'CI runs the database proof');
 console.log('PISAO usury review invariants passed');

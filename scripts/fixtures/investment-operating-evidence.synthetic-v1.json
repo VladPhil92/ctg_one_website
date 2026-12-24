@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0197",
+    "schemaMigration": "0200",
     "schemaMigrationName": "admin_mfa_assurance",
-    "schemaMigrationCount": 196,
+    "schemaMigrationCount": 199,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

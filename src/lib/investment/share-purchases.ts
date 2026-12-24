@@ -45,7 +45,13 @@ export const SHARE_ERRORS: readonly (readonly [string, number, string])[] = [
   ['SHARE_REASON_REQUIRED', 400, 'REASON_REQUIRED'],
   ['SHARE_DESTINATION_REQUIRED', 409, 'DESTINATION_REQUIRED'],
   ['SHARE_DESTINATION_NOT_FOUND', 404, 'NOT_FOUND'],
+  ['SHARE_CONTRACT_NOT_APPROVED', 409, 'CONTRACT_UNAVAILABLE'],
+  ['SHARE_CONTRACT_REQUIRED', 409, 'CONTRACT_REQUIRED'],
+  ['SHARE_ACCEPTANCE_INVALID', 400, 'INVALID_REQUEST'],
   ['SHARE_REQUEST_INVALID', 400, 'INVALID_REQUEST'],
+  ['SHARE_PROFILE_INVALID', 400, 'PROFILE_INVALID'],
+  ['SHARE_PROFILE_UNCHANGED', 409, 'PROFILE_UNCHANGED'],
+  ['SHARE_PROFILE_NOT_PUBLISHED', 409, 'PROFILE_NOT_PUBLISHED'],
   ['SHARE_IDEMPOTENCY_REQUIRED', 400, 'INVALID_REQUEST'],
   ['ADMIN_ACTOR_FORBIDDEN', 403, 'FORBIDDEN'],
 ];
@@ -53,4 +59,49 @@ export const SHARE_ERRORS: readonly (readonly [string, number, string])[] = [
 export function mapShareError(message: string | undefined): { key: string; status: number } | null {
   for (const [code, status, key] of SHARE_ERRORS) if (message?.includes(code)) return { key, status };
   return null;
+}
+
+export type SharePortfolioPurchase = {
+  id: string; offeringId: string; tenths: number; amountCop: number; status: string;
+  reference: string; expiresAt: string | null; confirmedAt: string | null;
+};
+export type SharePortfolio = {
+  holdings: { offeringId: string; tenths: number; amountCop: number }[];
+  pending: SharePortfolioPurchase[];
+  totalTenths: number; totalCop: number;
+};
+
+const OPEN_STATUSES = ['AWAITING_PAYMENT', 'PAYMENT_SUBMITTED'];
+
+/**
+ * Valida la respuesta de /api/dashboard/share-purchases y la reduce a "Mis acciones".
+ * Solo las compras CONFIRMADAS cuentan como participación; las reservas abiertas se muestran aparte
+ * y nunca se suman. Pesos y décimas de porcentaje son enteros (sin punto flotante).
+ */
+export function parseSharePortfolio(value: unknown, ownerId: string): SharePortfolio | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as { ownerId?: unknown; purchases?: unknown };
+  if (v.ownerId !== ownerId || !Array.isArray(v.purchases) || v.purchases.length > 500) return null;
+  const holdings = new Map<string, { offeringId: string; tenths: number; amountCop: number }>();
+  const pending: SharePortfolioPurchase[] = [];
+  const ids = new Set<string>();
+  for (const raw of v.purchases) {
+    const p = raw as Record<string, unknown>;
+    if (!p || typeof p.id !== 'string' || ids.has(p.id) || typeof p.offering_id !== 'string' || typeof p.status !== 'string' ||
+        !Number.isSafeInteger(p.tenths) || (p.tenths as number) <= 0 || !Number.isSafeInteger(p.amount_cop) || (p.amount_cop as number) <= 0 ||
+        typeof p.payment_reference !== 'string') return null;
+    ids.add(p.id);
+    const tenths = p.tenths as number; const amountCop = p.amount_cop as number;
+    if (p.status === 'CONFIRMED') {
+      const h = holdings.get(p.offering_id) ?? { offeringId: p.offering_id, tenths: 0, amountCop: 0 };
+      h.tenths += tenths; h.amountCop += amountCop;
+      if (!Number.isSafeInteger(h.tenths) || !Number.isSafeInteger(h.amountCop)) return null;
+      holdings.set(p.offering_id, h);
+    } else if (OPEN_STATUSES.includes(p.status)) {
+      pending.push({ id: p.id, offeringId: p.offering_id, tenths, amountCop, status: p.status, reference: p.payment_reference,
+        expiresAt: typeof p.expires_at === 'string' ? p.expires_at : null, confirmedAt: null });
+    }
+  }
+  const list = [...holdings.values()];
+  return { holdings: list, pending, totalTenths: list.reduce((a, h) => a + h.tenths, 0), totalCop: list.reduce((a, h) => a + h.amountCop, 0) };
 }

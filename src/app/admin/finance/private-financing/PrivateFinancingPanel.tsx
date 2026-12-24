@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageUi';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { observationRatio, type FinancingObservation } from '@/lib/investment/private-financing-controls';
@@ -48,11 +49,7 @@ export function PrivateFinancingPanel() {
   const latest = rows[0];
   const ratio = latest ? observationRatio(latest.equity_cop, latest.reported_principal_cop) : null;
   return <section className="mx-auto max-w-5xl space-y-5 text-white">
-    <header className={card}>
-      <p className="text-xs uppercase tracking-widest text-amber-300">Finanzas · Acceso restringido</p>
-      <h1 className="mt-2 text-3xl font-semibold">Financiamiento privado</h1>
-      <p className="mt-3 text-sm text-slate-300">Registro administrativo de Grupo PISÁO Food &amp; Drinks S.A.S. Las observaciones son declaraciones sujetas a verificación documental y jurídica.</p>
-    </header>
+    <AdminPageHeader href="/admin/finance/private-financing" title="Financiamiento privado" description="Registro administrativo de Grupo PISÁO Food & Drinks S.A.S. Las observaciones son declaraciones sujetas a verificación documental y jurídica. Acceso restringido." />
     {state === 'loading' && <p role="status">Consultando registros…</p>}
     {state === 'locked' && <div className={card}><p>Se requiere acceso de superadministrador con autenticación multifactor.</p>
       <Link className="mt-3 inline-block text-amber-300 underline" href="/admin/security/mfa">Configurar o completar MFA</Link>
