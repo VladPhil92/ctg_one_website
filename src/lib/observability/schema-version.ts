@@ -1,6 +1,6 @@
-export const EXPECTED_DATABASE_MIGRATION = '0200' as const;
-export const EXPECTED_DATABASE_MIGRATION_NAME = 'admin_mfa_assurance' as const;
-export const EXPECTED_DATABASE_MIGRATION_COUNT = 199 as const;
+export const EXPECTED_DATABASE_MIGRATION = '0201' as const;
+export const EXPECTED_DATABASE_MIGRATION_NAME = 'share_closed_placement_conditions' as const;
+export const EXPECTED_DATABASE_MIGRATION_COUNT = 200 as const;
 
 // Wallet Canary V1 depends on migrations through 0091, but it remains compatible
 // with later additive global migrations. These constants express that minimum

@@ -25,24 +25,27 @@ export async function GET(request: Request) {
     const auth = await authenticate(request);
     if (auth instanceof NextResponse) return auth;
     const admin = createAdminClient();
-    const [availability, purchases, destinations, settings] = await Promise.all([
+    const [availability, purchases, destinations, settings, invitations] = await Promise.all([
       admin.rpc('share_offering_availability_server'),
       admin.from('share_purchases')
         .select('id, offering_id, tenths, amount_cop, status, payment_reference, payment_entity, expires_at, proof_submitted_at, confirmed_at, review_note, created_at')
         .eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(50),
       admin.from('share_payment_destinations').select('payment_entity, display_name, instructions, uses_pisao_qr, enabled'),
       admin.from('share_contract_settings').select('approved_contract_version').eq('singleton', true).maybeSingle(),
+      admin.from('share_invitations').select('offering_id').eq('user_id', auth.user.id).eq('active', true),
     ]);
-    if (availability.error || purchases.error || destinations.error || settings.error) return json({ error: 'UNAVAILABLE' }, 503);
+    if (availability.error || purchases.error || destinations.error || settings.error || invitations.error) return json({ error: 'UNAVAILABLE' }, 503);
     // La compra solo está abierta si hay una versión de contrato aprobada que coincide con el texto del código y no faltan datos de hecho.
     const contractApproved = settings.data?.approved_contract_version === SHARE_CONTRACT_VERSION;
+    // Colocación privada cerrada: solo ven la compra abierta quienes fueron invitados a esa oferta.
+    const invited = new Set((invitations.data ?? []).map(i => i.offering_id));
     const open = new Set((purchases.data ?? []).filter(p => p.status === 'AWAITING_PAYMENT').map(p => p.payment_entity));
     return json({
       ownerId: auth.user.id,
       offerings: (availability.data ?? []).map((o: Record<string, unknown>) => ({
         offeringId: o.offering_id, maxTenths: o.max_tenths, availableTenths: o.available_tenths,
         pricePerPercentCop: o.price_per_percent_cop,
-        open: Boolean(o.enabled) && Boolean(o.destination_ready) && contractApproved && pendingShareContractFields(String(o.offering_id)).length === 0,
+        open: invited.has(String(o.offering_id)) && Boolean(o.enabled) && Boolean(o.destination_ready) && contractApproved && pendingShareContractFields(String(o.offering_id)).length === 0,
       })),
       purchases: purchases.data ?? [],
       // Las instrucciones de pago solo se entregan para entidades donde el usuario ya tiene una reserva abierta.
