@@ -1,0 +1,56 @@
+/* Capa visual de la recarga (Saldo CTG). Solo presentación: sin datos, lógica ni estado financiero. */
+.money { --topup-rgb: 63,209,160; --area-rgb: 63,209,160; }
+
+/* Guía de 4 pasos */
+.how { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.how li {
+  position: relative; display: flex; flex-direction: column; gap: .35rem; padding: .85rem .9rem .9rem;
+  border: 1px solid rgba(180,201,211,.14); border-radius: .9rem;
+  background: linear-gradient(145deg, #182126, #101315);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+  animation: rise .55s cubic-bezier(.2,.7,.2,1) both;
+}
+.how li:nth-child(2) { animation-delay: .06s; } .how li:nth-child(3) { animation-delay: .12s; } .how li:nth-child(4) { animation-delay: .18s; }
+.how li::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; border-radius: .9rem .9rem 0 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--topup-rgb)), transparent); opacity: .55;
+}
+.howNum { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 999px;
+  font-size: .75rem; font-weight: 700; color: rgb(var(--topup-rgb)); background: rgba(var(--topup-rgb),.12); border: 1px solid rgba(var(--topup-rgb),.4); }
+.howTitle { font-size: .88rem; font-weight: 600; color: #fff; }
+.howText { font-size: .78rem; line-height: 1.4; color: rgba(255,255,255,.62); }
+
+/* Progreso de cada recarga */
+.steps { display: flex; align-items: center; gap: .35rem; margin: .5rem 0 .25rem; padding: 0; list-style: none; flex-wrap: wrap; }
+.step { display: inline-flex; align-items: center; gap: .35rem; font-size: .75rem; color: rgba(255,255,255,.5); }
+.dot { width: .7rem; height: .7rem; border-radius: 999px; border: 2px solid rgba(255,255,255,.28); background: transparent; flex: none; }
+.step[data-status='done'] { color: rgba(255,255,255,.85); }
+.step[data-status='done'] .dot { background: rgb(var(--topup-rgb)); border-color: rgb(var(--topup-rgb)); }
+.step[data-status='current'] { color: #fff; font-weight: 600; }
+.step[data-status='current'] .dot { border-color: rgb(var(--topup-rgb)); box-shadow: 0 0 0 3px rgba(var(--topup-rgb),.2); animation: pulseRing 2.2s ease-in-out infinite; }
+.step[data-status='failed'] { color: #ff9b9b; font-weight: 600; }
+.step[data-status='failed'] .dot { background: #ff6b6b; border-color: #ff6b6b; }
+.bar { width: 1.1rem; height: 2px; border-radius: 2px; background: rgba(255,255,255,.18); flex: none; }
+.bar[data-done='true'] { background: rgb(var(--topup-rgb)); }
+@keyframes pulseRing { 0%,100% { box-shadow: 0 0 0 3px rgba(var(--topup-rgb),.2); } 50% { box-shadow: 0 0 0 6px rgba(var(--topup-rgb),.05); } }
+@keyframes rise { from { opacity: 0; transform: translate3d(0,10px,0); } to { opacity: 1; transform: none; } }
+
+/* Etiqueta de estado */
+.chip { display: inline-flex; align-items: center; gap: .3rem; padding: .12rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 600;
+  border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.8); background: rgba(255,255,255,.05); }
+.chip[data-state='submitted'], .chip[data-state='verified'] { color: rgb(var(--topup-rgb)); border-color: rgba(var(--topup-rgb),.4); background: rgba(var(--topup-rgb),.1); }
+.chip[data-state='reconciled'] { color: #0b1f17; border-color: rgb(var(--topup-rgb)); background: rgb(var(--topup-rgb)); }
+.chip[data-state='rejected'] { color: #ff9b9b; border-color: rgba(255,107,107,.45); background: rgba(255,107,107,.1); }
+
+.claim { display: flex; flex-direction: column; gap: .15rem; }
+.claimTop { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.amount { font-variant-numeric: tabular-nums; }
+
+@media (forced-colors: active) {
+  .how li { border-color: CanvasText; } .dot { border-color: CanvasText; }
+  .step[data-status='done'] .dot, .step[data-status='current'] .dot { background: Highlight; border-color: Highlight; }
+  .chip { border-color: CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how li, .step[data-status='current'] .dot { animation: none !important; }
+}
