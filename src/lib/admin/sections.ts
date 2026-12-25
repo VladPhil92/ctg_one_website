@@ -1,3 +1,5 @@
+import { IDENTITY_REVIEW_ROLES } from '@/lib/auth/identity-review-access';
+
 /**
  * Mapa único de secciones del panel /admin.
  *
@@ -38,6 +40,8 @@ export const SECTION_DESCRIPTIONS: Record<string, string> = {
   '/admin/usuarios': 'Consulta usuarios y roles globales.',
   '/admin/usuarios/sin-documento': 'Cuentas que aún no cargan su documento.',
   '/admin/kyc': 'Verificaciones de identidad pendientes de revisión.',
+  '/admin/kyc/provider': 'Resultados informativos del proveedor de verificación (requiere MFA).',
+  '/admin/kyc/recovery': 'Recuperación de identidad y alertas operativas de KYC (requiere MFA).',
   '/admin/roles': 'Privilegios globales y alcance de cada operador.',
   '/admin/depositos': 'Recargas operativas por validar.',
   '/admin/finance/crypto-topups': 'Seguimiento de recargas con criptoactivos.',
@@ -49,6 +53,7 @@ export const SECTION_DESCRIPTIONS: Record<string, string> = {
   '/admin/finance/reconciliation': 'Contrasta proveedores y registros internos.',
   '/admin/inversion/solicitudes': 'Solicitudes nuevas o en revisión.',
   '/admin/inversion/mutuos': 'Comprobantes, cuotas e interruptor de habilitación.',
+  '/inversion/admin': 'Resumen de lotes, participantes y retiros; crea lotes y avanza su estado.',
   '/inversion/admin/orders': 'Pagos de inversión por verificar antes de allocation y ledger.',
   '/admin/finance/private-financing': 'Gestión de financiamiento privado.',
   '/admin/aprobaciones': 'Doble aprobación de operaciones sensibles.',
@@ -89,6 +94,8 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { href: '/admin/usuarios', label: 'Usuarios', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },
       { href: '/admin/usuarios/sin-documento', label: 'Sin documento', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },
       { href: '/admin/kyc', label: 'KYC', roles: ['SUPER_ADMIN','FINANCE_ADMIN','AUDITOR'] },
+      { href: '/admin/kyc/provider', label: 'KYC: proveedor', roles: [...IDENTITY_REVIEW_ROLES] },
+      { href: '/admin/kyc/recovery', label: 'KYC: recuperación y alertas', roles: [...IDENTITY_REVIEW_ROLES] },
       { href: '/admin/roles', label: 'Roles', roles: ['SUPER_ADMIN'] },
     ],
   },
@@ -114,6 +121,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     items: [
       { href: '/admin/inversion/solicitudes', label: 'Solicitudes de inversión', roles: ['SUPER_ADMIN'] },
       { href: '/admin/inversion/mutuos', label: 'Mutuos PISÁO', roles: ['SUPER_ADMIN'] },
+      { href: '/inversion/admin', label: 'Panel de lotes y retiros', roles: ['SUPER_ADMIN'] },
       { href: '/inversion/admin/orders', label: 'Verificación Bancolombia', roles: ['SUPER_ADMIN','FINANCE_ADMIN'] },
       { href: '/admin/finance/private-financing', label: 'Financiamiento privado', roles: ['SUPER_ADMIN'] },
       { href: '/admin/aprobaciones', label: 'Aprobaciones', roles: ['SUPER_ADMIN','FINANCE_ADMIN'] },
