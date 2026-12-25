@@ -1,0 +1,9 @@
+/* Bandeja de notificaciones: marca visual de "sin leer". Solo presentación; el estado sigue siendo texto ("Leída" / "Sin leer"). */
+.row { position: relative; padding-left: .9rem; transition: background-color .25s ease; }
+.row[data-unread='true']::before { content: ''; position: absolute; left: 0; top: .85rem; bottom: .85rem; width: 3px; border-radius: 3px;
+  background: #e3b653; box-shadow: 0 0 10px rgba(227,182,83,.5); }
+.row[data-unread='true'] { background: linear-gradient(90deg, rgba(227,182,83,.07), transparent 55%); }
+.row[data-unread='false'] { opacity: .85; }
+@media (hover: hover) and (pointer: fine) { .row:hover { background-color: rgba(255,255,255,.03); } }
+@media (forced-colors: active) { .row[data-unread='true']::before { background: Highlight; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .row { transition: none; } }
