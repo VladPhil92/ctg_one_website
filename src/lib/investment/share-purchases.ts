@@ -1,10 +1,12 @@
 import { randomBytes } from 'node:crypto';
 
 /** Versión del texto de riesgos que el comprador reconoce al reservar. Cambiar el texto exige cambiar la versión. */
-export const SHARE_RISK_ACK_VERSION = 'acciones-riesgo-v1';
+export const SHARE_RISK_ACK_VERSION = 'acciones-riesgo-v2';
 
 export const SHARE_RISK_TEXT =
   'Entiendo que adquirir acciones implica riesgo de pérdida total o parcial del capital, liquidez limitada y restricciones de transferencia; ' +
+  'que las sociedades pueden emitir nuevas acciones en el futuro y diluir mi participación; que no existe un mercado secundario organizado para venderlas; ' +
+  'que no cuentan con garantía del Estado ni de FOGAFÍN; que CTG One Technology S.A.S., que opera la plataforma, pertenece al mismo grupo empresarial que las sociedades ofrecidas; ' +
   'que la información publicada es de referencia y no es una promesa de rentabilidad; y que la compra solo se perfecciona cuando la sociedad ' +
   'confirma que recibió el pago y formaliza mi participación.';
 
