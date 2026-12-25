@@ -1,6 +1,7 @@
 // A duplicate key in package.json is silently resolved by JSON.parse (the last one wins), so every command
 // that only the earlier copy listed stops running without any error. This has already hidden tests in CI.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { access, readFile } from 'node:fs/promises';
 
 const text = await readFile(new URL('../package.json', import.meta.url), 'utf8');
@@ -47,4 +48,8 @@ for (const command of commands) {
   const match = /^node (scripts\/[\w./-]+\.mjs)$/.exec(command);
   if (match) await access(new URL(`../${match[1]}`, import.meta.url)).catch(() => assert.fail(`pretest references a missing file: ${match[1]}`));
 }
+// A node_modules entry (even a symlink, which `node_modules/` in .gitignore does not match) must never be tracked:
+// it was committed once by accident from a temporary worktree and broke every checkout that merged it.
+const tracked = execFileSync('git', ['ls-files', '--', 'node_modules'], { encoding: 'utf8' }).trim();
+assert.equal(tracked, '', `node_modules must not be tracked by git: ${tracked}`);
 console.log('package.json integrity passed');
