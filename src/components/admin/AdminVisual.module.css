@@ -120,3 +120,55 @@ a.stat:hover { transform: translateY(-2px); border-color: var(--area); }
   background: linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--area)) 6%, transparent), rgba(255,255,255,.012) 60%);
 }
 @media (forced-colors: active) { .pageHeader, .empty, .tableWrap, .card, .chipStatus, .statPill { border-color: CanvasText; } }
+
+/* ---- Interior de pantallas de decisión: paneles, formularios, botones y pasos ---- */
+.panel {
+  position: relative; margin-top: 1.25rem; padding: 1.25rem; border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--area) 20%, rgba(255,255,255,.07));
+  background: linear-gradient(165deg, color-mix(in srgb, var(--area) 5%, #101315), #0c0f11 70%);
+}
+.panelHead { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.panelIcon { width: 2.25rem; height: 2.25rem; border-radius: .7rem; }
+.panelTitle { font-size: 1rem; font-weight: 600; color: #fff; }
+.panelHint { font-size: .75rem; line-height: 1.5; color: var(--text-muted, #a0a0a0); }
+.panelAside { margin-left: auto; }
+.divider { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.08); }
+
+.field { display: block; }
+.fieldLabel { display: block; font-size: .75rem; font-weight: 600; color: #d0d0d0; }
+.fieldHelp { display: block; margin-top: .15rem; font-size: .6875rem; color: var(--text-dim, #8a8a8a); }
+.input {
+  display: block; width: 100%; min-height: 2.75rem; margin-top: .35rem; padding: .55rem .8rem; border-radius: .8rem; font-size: .875rem; color: #fff;
+  background: #080a0c; border: 1px solid rgba(255,255,255,.2); transition: border-color .15s, box-shadow .15s;
+}
+.input:hover { border-color: rgba(255,255,255,.35); }
+.input:focus-visible { outline: none; border-color: var(--area); box-shadow: 0 0 0 3px color-mix(in srgb, var(--area) 28%, transparent); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.75rem; padding: 0 1.1rem; border-radius: .85rem;
+  font-size: .875rem; font-weight: 600; cursor: pointer; border: 1px solid var(--btn, var(--area)); color: var(--btn, var(--area)); background: transparent;
+  transition: background .15s, transform .15s, opacity .15s;
+}
+.btn:hover:not(:disabled) { background: color-mix(in srgb, var(--btn, var(--area)) 14%, transparent); }
+.btn:focus-visible { outline: 2px solid var(--btn, var(--area)); outline-offset: 3px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btnPrimary { background: var(--btn, var(--area)); color: #120f05; font-weight: 700; }
+.btnPrimary:hover:not(:disabled) { background: color-mix(in srgb, var(--btn, var(--area)) 88%, #fff); }
+.btnDanger { --btn: #FF6B6B; }
+.btnWarn { --btn: #F5B946; }
+.btnNeutral { --btn: #d0d0d0; }
+
+.steps { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 0; padding: 0; list-style: none; }
+.step { display: inline-flex; align-items: center; gap: .4rem; font-size: .6875rem; color: var(--text-dim, #8a8a8a); }
+.step + .step::before { content: ''; width: 1.25rem; height: 1px; background: rgba(255,255,255,.2); }
+.stepDot { width: 1.25rem; height: 1.25rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: .625rem; font-weight: 700; border: 1px solid rgba(255,255,255,.25); }
+.stepDone { color: #3DDC97; } .stepDone .stepDot { background: #3DDC97; color: #08140e; border-color: #3DDC97; }
+.stepCurrent { color: #fff; font-weight: 600; } .stepCurrent .stepDot { border-color: var(--area); color: var(--area); box-shadow: 0 0 0 3px color-mix(in srgb, var(--area) 25%, transparent); }
+.stepFailed { color: #FF6B6B; } .stepFailed .stepDot { background: #FF6B6B; color: #1a0707; border-color: #FF6B6B; }
+
+.tableCompact th, .tableCompact td { padding: .55rem .75rem; font-size: .75rem; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .75rem; color: var(--text-muted, #a0a0a0); }
+.notice { display: flex; gap: .6rem; padding: .75rem .9rem; border-radius: .9rem; font-size: .75rem; line-height: 1.5; border: 1px solid color-mix(in srgb, var(--tone, #F5B946) 35%, transparent); background: color-mix(in srgb, var(--tone, #F5B946) 8%, transparent); color: #f0e2bd; }
+@media (prefers-reduced-motion: reduce) { .btn, .input { transition: none; } }
+@media (forced-colors: active) { .panel, .input, .btn, .notice { border-color: CanvasText; } }

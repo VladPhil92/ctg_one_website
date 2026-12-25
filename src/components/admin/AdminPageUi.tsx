@@ -94,3 +94,71 @@ export function ErrorNotice({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+const cls = (...c: Array<string | false | undefined>) => c.filter(Boolean).join(' ');
+
+/** Panel con título, ícono del área y contenido; envuelve bloques de una pantalla de decisión. */
+export function AdminPanel({
+  href, title, hint, aside, children, label, as: Tag = 'section',
+}: { href: string; title: string; hint?: React.ReactNode; aside?: React.ReactNode; children: React.ReactNode; label?: string; as?: 'section' | 'li' | 'div' }) {
+  const { visual, Icon } = areaForHref(href);
+  return (
+    <Tag className={styles.panel} style={{ '--area': visual.color } as React.CSSProperties} aria-label={label}>
+      <div className={styles.panelHead}>
+        <span className={`${styles.iconTile} ${styles.panelIcon}`}><Icon size={18} aria-hidden="true" /></span>
+        <div className="min-w-0"><h2 className={styles.panelTitle}>{title}</h2>{hint ? <p className={styles.panelHint}>{hint}</p> : null}</div>
+        {aside ? <div className={styles.panelAside}>{aside}</div> : null}
+      </div>
+      {children}
+    </Tag>
+  );
+}
+
+/** Campo de formulario con etiqueta asociada, ayuda y estilo coherente. */
+export function Field({ id, label, help, children }: { id: string; label: string; help?: string; children: (props: { id: string; className: string }) => React.ReactNode }) {
+  return (
+    <div className={styles.field}>
+      <label htmlFor={id} className={styles.fieldLabel}>{label}</label>
+      {help ? <span className={styles.fieldHelp}>{help}</span> : null}
+      {children({ id, className: styles.input })}
+    </div>
+  );
+}
+
+type BtnVariant = 'primary' | 'ghost' | 'danger' | 'warn' | 'neutral';
+export function btnClass(variant: BtnVariant = 'ghost') {
+  return cls(styles.btn, variant === 'primary' && styles.btnPrimary, variant === 'danger' && styles.btnDanger, variant === 'warn' && styles.btnWarn, variant === 'neutral' && styles.btnNeutral);
+}
+/** Estilos de botón para usar en <button> con handlers propios. */
+export const btn = btnClass;
+
+export type StepState = 'done' | 'current' | 'todo' | 'failed';
+/** Pasos de estado (p. ej. Firmado → Comprobante → Validado → Activo). */
+export function StatusSteps({ steps, href, label }: { steps: Array<{ label: string; state: StepState }>; href: string; label: string }) {
+  const { visual } = areaForHref(href);
+  return (
+    <ol className={styles.steps} aria-label={label} style={{ '--area': visual.color } as React.CSSProperties}>
+      {steps.map((s, i) => (
+        <li key={s.label} className={cls(styles.step, s.state === 'done' && styles.stepDone, s.state === 'current' && styles.stepCurrent, s.state === 'failed' && styles.stepFailed)} aria-current={s.state === 'current' ? 'step' : undefined}>
+          <span className={styles.stepDot} aria-hidden="true">{s.state === 'done' ? '✓' : s.state === 'failed' ? '×' : i + 1}</span>
+          {s.label}
+          <span className="sr-only">{s.state === 'done' ? ' (completado)' : s.state === 'current' ? ' (actual)' : s.state === 'failed' ? ' (no continuó)' : ''}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Tabla legible dentro de un contenedor con scroll horizontal en móvil. */
+export function DataTable({ href, caption, compact, children }: { href: string; caption: string; compact?: boolean; children: React.ReactNode }) {
+  const { visual } = areaForHref(href);
+  return (
+    <div className={styles.tableWrap} style={{ '--area': visual.color } as React.CSSProperties} tabIndex={0} role="region" aria-label={caption}>
+      <table className={cls(styles.table, compact && styles.tableCompact)}><caption className="sr-only">{caption}</caption>{children}</table>
+    </div>
+  );
+}
+
+export function Notice({ tone = 'pending', children }: { tone?: Tone; children: React.ReactNode }) {
+  return <div className={styles.notice} style={{ '--tone': TONE_COLOR[tone] } as React.CSSProperties}><Info size={16} aria-hidden="true" className="mt-0.5 shrink-0" /><div>{children}</div></div>;
+}
