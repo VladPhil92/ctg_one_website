@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import {
   ACTIVITY_AREAS, ACTIVITY_AREA_LABEL, groupActivityByDay, type ActivityArea, type ActivityEvent,
 } from '@/lib/account/activity-center';
+import { EmptyState } from './AreaIllustrations';
 import styles from './ActivityCenter.module.css';
 
 const dayLabel = (key: string) => {
@@ -33,8 +34,11 @@ export function ActivityTimeline({ events, seenAt, filterable = false, limit, on
         onClick={() => setArea(a)} className={`${styles.chip} min-h-11 px-4 text-sm ${a === 'all' ? 'border-white/30 text-white/80' : ''}`}>
         {a === 'all' ? 'Todo' : ACTIVITY_AREA_LABEL[a]}</button>)}
     </div>}
-    {shown.length === 0 && <p role="status" className="rounded-xl border border-white/10 p-4 text-sm text-white/70">
-      Aún no hay movimientos para mostrar. Cuando deposites, invistas o avances en una solicitud, lo verás aquí.</p>}
+    {shown.length === 0 && (filterable
+      ? <div role="status"><EmptyState kind="activity" title="Aún no hay movimientos para mostrar.">
+        <p className="mt-1 text-sm text-white/70">Cuando deposites, invistas o avances en una solicitud, lo verás aquí.</p></EmptyState></div>
+      : <p role="status" className="rounded-xl border border-white/10 p-4 text-sm text-white/70">
+        Aún no hay movimientos para mostrar. Cuando deposites, invistas o avances en una solicitud, lo verás aquí.</p>)}
     {groups.map(g => <section key={g.day} aria-label={dayLabel(g.day)} className="mb-3">
       <h3 className={`${styles.day} py-2 text-xs font-semibold uppercase tracking-[.14em] text-white/60`}>{dayLabel(g.day)}</h3>
       <ol className={styles.timeline}>
