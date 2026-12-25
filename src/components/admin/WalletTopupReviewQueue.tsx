@@ -2,9 +2,8 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/Button';
 import { formatCents } from '@/lib/format';
-import { EmptyState, StatusChip } from './AdminPageUi';
+import { AdminPanel, EmptyState, ErrorNotice, Notice, StatusChip, StatusSteps, btn, type StepState } from './AdminPageUi';
 
 const RAIL_LABELS: Record<string, string> = {
   bank_transfer: 'Transferencia bancaria',
@@ -105,110 +104,77 @@ export function WalletTopupReviewQueue({
 
   return (
     <div className="space-y-4">
-      {error && <p className="text-sm" style={{ color: 'var(--error)' }} role="alert">{error}</p>}
+      {error && <ErrorNotice>{error}</ErrorNotice>}
 
+      <ul className="space-y-4">
       {claims.map((claim) => {
         const waitingForSecondAdmin = claim.state === 'verified' && claim.verified_by === currentAdminId && !canSelfReconcile;
+        const steps: Array<{ label: string; state: StepState }> = [
+          { label: 'Comprobante', state: 'done' },
+          { label: 'Verificación en banco', state: claim.state === 'verified' ? 'done' : 'current' },
+          { label: 'Conciliación', state: claim.state === 'verified' ? 'current' : 'todo' },
+        ];
 
         return (
-          <div
-            key={claim.id}
-            className="rounded-2xl border p-6"
-            style={{
-              background: claim.state === 'verified'
-                ? 'linear-gradient(160deg, rgba(110,168,254,.07), rgba(255,255,255,.012) 60%)'
-                : 'linear-gradient(160deg, rgba(245,185,70,.07), rgba(255,255,255,.012) 60%)',
-              borderColor: 'rgba(255,255,255,.08)',
-              borderLeft: `3px solid ${claim.state === 'verified' ? '#6EA8FE' : '#F5B946'}`,
-            }}
-          >
-            <div className="flex items-start justify-between mb-4 flex-wrap gap-3">
-              <div>
-                <p className="text-white font-medium">{claim.profile?.full_name ?? 'Usuario CTG One'}</p>
-                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{claim.profile?.email ?? claim.user_id}</p>
-                <p className="text-xs mt-1" style={{ color: 'var(--text-dim)' }}>
-                  {new Date(claim.created_at).toLocaleString('es-CO')} · {RAIL_LABELS[claim.rail] ?? claim.rail}
-                </p>
+          <AdminPanel as="li" key={claim.id} href="/admin/depositos" title={claim.profile?.full_name ?? 'Usuario CTG One'}
+            hint={<>{claim.profile?.email ?? claim.user_id} · {new Date(claim.created_at).toLocaleString('es-CO')} · {RAIL_LABELS[claim.rail] ?? claim.rail}</>}
+            aside={<div className="text-right">
+              <p className="text-2xl font-outfit font-semibold tabular-nums text-white">{formatCents(claim.amount_cents)}</p>
+              <div className="mt-1 flex justify-end">
+                {claim.state === 'verified'
+                  ? <StatusChip tone="review">Pago verificado · falta conciliación</StatusChip>
+                  : <StatusChip tone="pending">Comprobante recibido · falta verificación</StatusChip>}
               </div>
+            </div>}>
+            <StatusSteps href="/admin/depositos" label={`Avance de la recarga de ${claim.profile?.full_name ?? 'usuario'}`} steps={steps} />
 
-              <div className="text-right">
-                <p className="text-2xl font-outfit font-semibold text-white">{formatCents(claim.amount_cents)}</p>
-                <div className="mt-1 flex justify-end">
-                  {claim.state === 'verified'
-                    ? <StatusChip tone="review">Pago verificado · falta conciliación</StatusChip>
-                    : <StatusChip tone="pending">Comprobante recibido · falta verificación</StatusChip>}
-                </div>
-              </div>
-            </div>
-
-            <div className="text-sm mb-4 space-y-1" style={{ color: 'var(--text-muted)' }}>
-              <p>Referencia declarada: <span className="font-mono">{claim.external_reference}</span></p>
-              <p>Referencia normalizada: <span className="font-mono">{claim.normalized_reference}</span></p>
-              <p>Transaction ID: <span className="font-mono break-all">{claim.transaction_id}</span></p>
-              {claim.proof_original_name && <p>Archivo: {claim.proof_original_name} ({claim.proof_mime})</p>}
-              {claim.proofSignedUrl && (
-                <p>
-                  <a href={claim.proofSignedUrl} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                    Ver comprobante
-                  </a>
-                </p>
-              )}
-              {claim.verified_at && (
-                <p>Verificado: {new Date(claim.verified_at).toLocaleString('es-CO')}</p>
-              )}
-              {claim.verification_notes && <p>Notas: {claim.verification_notes}</p>}
-            </div>
-
-            {waitingForSecondAdmin && (
-              <p className="text-sm mb-3" style={{ color: 'var(--text-muted)' }}>
-                El pago ya fue verificado por tu usuario administrador. La acreditación requiere que un segundo administrador concilie la recarga.
+            <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+              <div><dt className="text-[10px] uppercase tracking-wider text-text-dim">Referencia declarada</dt><dd className="font-mono">{claim.external_reference}</dd></div>
+              <div><dt className="text-[10px] uppercase tracking-wider text-text-dim">Referencia normalizada</dt><dd className="font-mono">{claim.normalized_reference}</dd></div>
+              <div className="sm:col-span-2"><dt className="text-[10px] uppercase tracking-wider text-text-dim">Transaction ID</dt><dd className="font-mono break-all">{claim.transaction_id}</dd></div>
+              {claim.proof_original_name && <div><dt className="text-[10px] uppercase tracking-wider text-text-dim">Archivo</dt><dd>{claim.proof_original_name} ({claim.proof_mime})</dd></div>}
+              {claim.verified_at && <div><dt className="text-[10px] uppercase tracking-wider text-text-dim">Verificado</dt><dd>{new Date(claim.verified_at).toLocaleString('es-CO')}</dd></div>}
+              {claim.verification_notes && <div className="sm:col-span-2"><dt className="text-[10px] uppercase tracking-wider text-text-dim">Notas</dt><dd>{claim.verification_notes}</dd></div>}
+            </dl>
+            {claim.proofSignedUrl && (
+              <p className="mt-3">
+                <a href={claim.proofSignedUrl} target="_blank" rel="noopener noreferrer" className={btn('neutral')}>
+                  Ver comprobante
+                </a>
               </p>
             )}
 
-            <div className="flex gap-2 flex-wrap">
+            {waitingForSecondAdmin && (
+              <div className="mt-4"><Notice tone="info">
+                El pago ya fue verificado por tu usuario administrador. La acreditación requiere que un segundo administrador concilie la recarga.
+              </Notice></div>
+            )}
+
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4">
               {claim.state === 'submitted' ? (
                 <>
-                  <Button
-                    onClick={() => { void verify(claim); }}
-                    disabled={pendingId === claim.id}
-                    variant="primary"
-                    size="sm"
-                  >
+                  <button type="button" className={btn('primary')} onClick={() => { void verify(claim); }} disabled={pendingId === claim.id}>
                     Verificar pago en banco
-                  </Button>
-                  <Button
-                    onClick={() => { void reject(claim); }}
-                    disabled={pendingId === claim.id}
-                    variant="secondary"
-                    size="sm"
-                  >
+                  </button>
+                  <button type="button" className={btn('warn')} onClick={() => { void reject(claim); }} disabled={pendingId === claim.id}>
                     Rechazar
-                  </Button>
+                  </button>
                 </>
               ) : (
                 <>
-                  <Button
-                    onClick={() => { void reconcile(claim); }}
-                    disabled={pendingId === claim.id || waitingForSecondAdmin}
-                    variant="primary"
-                    size="sm"
-                  >
+                  <button type="button" className={btn('primary')} onClick={() => { void reconcile(claim); }} disabled={pendingId === claim.id || waitingForSecondAdmin}>
                     Conciliar y acreditar Saldo CTG
-                  </Button>
-                  <Button
-                    onClick={() => { void reject(claim); }}
-                    disabled={pendingId === claim.id}
-                    variant="secondary"
-                    size="sm"
-                  >
+                  </button>
+                  <button type="button" className={btn('warn')} onClick={() => { void reject(claim); }} disabled={pendingId === claim.id}>
                     Rechazar
-                  </Button>
+                  </button>
                 </>
               )}
             </div>
-          </div>
+          </AdminPanel>
         );
       })}
+      </ul>
     </div>
   );
 }
