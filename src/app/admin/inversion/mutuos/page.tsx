@@ -28,7 +28,8 @@ const GOLD = '#E0B84F';
 /** Pasos del recorrido de un mutuo según su estado (solo presentación). */
 function loanSteps(status: string): Array<{ label: string; state: StepState }> {
   const failed = /REJECT|CANCEL|DEFAULT|EXPIRED/.test(status);
-  const at: Record<string, number> = { AWAITING_PAYMENT: 1, PAYMENT_SUBMITTED: 2, ACTIVE: 3 };
+  // REJECTED means the proof was reviewed and refused, so it stops at "Validación"; EXPIRED never got a proof, so it stops at "Comprobante".
+  const at: Record<string, number> = { AWAITING_PAYMENT: 1, PAYMENT_SUBMITTED: 2, ACTIVE: 3, REJECTED: 2, EXPIRED: 1 };
   const cur = status === 'COMPLETED' ? 4 : (at[status] ?? 1);
   return ['Firmado', 'Comprobante', 'Validación', 'Activo'].map((label, idx) => ({
     label,
