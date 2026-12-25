@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, KeyRound, LockKeyhole, QrCode, ShieldCheck } from 'lucide-react';
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
 import { Button } from '@/components/ui/Button';
+import { SecurityProgress } from '@/components/dashboard/SecurityProgress';
 import { useAuth } from '@/contexts/AuthContext';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { safeRedirectPath } from '@/lib/security/safe-redirect';
@@ -165,6 +166,10 @@ export default function MfaSecurityPage() {
           </div>
           <div className="accountNode"><LockKeyhole size={18} /></div>
         </div>
+
+        {!loadingState && !isLoading && !error && (
+          <SecurityProgress aal2={aal2} hasVerifiedFactor={!!verifiedFactorId} enrolling={!!enrollment} />
+        )}
 
         {loadingState || isLoading ? (
           <p className="text-sm text-text-dim">Verificando nivel de autenticación...</p>

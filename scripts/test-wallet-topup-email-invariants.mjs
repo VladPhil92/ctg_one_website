@@ -21,7 +21,10 @@ assert.equal((code.match(/security definer set search_path = ''/g) ?? []).length
 // El worker usa la cola nueva y respeta la preferencia de no recibir avisos.
 const worker = await read('scripts/lib/interest-email-core.mjs');
 assert.ok(worker.includes("claim: 'claim_wallet_topup_emails'") && worker.includes('emailInterestNotices === false'));
-assert.ok(!/monto|amount|\$\{.*reference/i.test(worker.split("name: 'wallet_topup'")[1].split('];')[0]), 'el correo es genérico');
+// El bloque termina donde empieza el siguiente aviso (antes se cortaba en '];' y alcanzaba comentarios de otros avisos).
+const walletBlock = worker.split("name: 'wallet_topup'")[1].split(/\n    \{\n      name: '/)[0];
+assert.ok(walletBlock.includes("claim: 'claim_wallet_topup_emails'") && walletBlock.length < 1200, 'se aisló solo el bloque de recarga');
+assert.ok(!/monto|amount|\$\{.*reference/i.test(walletBlock), 'el correo es genérico');
 
 const schema = await read('src/lib/observability/schema-version.ts');
 assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 194, 'el contrato de esquema cubre la migración 0194 o una posterior');

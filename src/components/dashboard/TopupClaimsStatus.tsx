@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Clock3, RefreshCw } from 'lucide-react';
 import { isTopupClaimsView, topupStateCopy, type TopupClaimsView } from '@/lib/account/topup-claims';
+import { EmptyState } from '@/components/dashboard/AreaIllustrations';
+import { TopupProgress } from '@/components/dashboard/TopupProgress';
+import styles from '@/components/dashboard/TopupVisual.module.css';
 
 const cop = (cents: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(cents / 100);
 const day = (iso: string) => new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeZone: 'America/Bogota' }).format(new Date(iso));
@@ -46,14 +49,20 @@ export function TopupClaimsStatus({ userId, refreshKey = 0 }: { userId: string |
       {view && view.pendingCents > 0 && (
         <output className="accountNotice"><Clock3 size={17} /><div><strong>En verificación: {cop(view.pendingCents)}</strong><p>Se sumará a tu Saldo CTG cuando se confirme el movimiento en el banco.</p></div></output>
       )}
-      {view && view.claims.length === 0 && <p>Aún no has registrado recargas.</p>}
+      {view && view.claims.length === 0 && (
+        <div className={styles.money}><EmptyState kind="wallet" title="Aún no has registrado recargas."><p className="text-xs text-white/55">Cuando envíes un comprobante, aquí verás cada paso hasta que se acredite.</p></EmptyState></div>
+      )}
       {view && view.claims.length > 0 && (
         <ul className="accountList">
           {view.claims.map(claim => {
             const copy = topupStateCopy(claim.state);
             return (
-              <li key={claim.id} data-state={claim.state}>
-                <strong>{cop(claim.amountCents)}</strong> · {copy.label}
+              <li key={claim.id} data-state={claim.state} className={styles.claim}>
+                <div className={styles.claimTop}>
+                  <strong className={styles.amount}>{cop(claim.amountCents)}</strong>
+                  <span className={`${styles.money} ${styles.chip}`} data-state={claim.state}>{copy.label}</span>
+                </div>
+                <TopupProgress state={claim.state} />
                 <p>{day(claim.createdAt)} · Ref. {claim.reference}</p>
                 <p>{copy.detail}</p>
                 {claim.rejectionReason && <p>Motivo: {claim.rejectionReason}</p>}

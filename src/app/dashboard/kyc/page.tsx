@@ -15,6 +15,8 @@ import {
 import { Button } from '@/components/ui/Button';
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
 import { KycUnlockGuide } from '@/components/dashboard/KycUnlockGuide';
+import { KycProgress } from '@/components/dashboard/KycProgress';
+import styles from '@/components/dashboard/KycVisual.module.css';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLatestKycSubmission } from '@/hooks/useLatestKycSubmission';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
@@ -144,6 +146,8 @@ export default function KycUploadPage() {
       description="Protege las capacidades financieras de tu cuenta mediante una validación documental vinculada a tu identidad CTG One."
       icon={<Fingerprint size={20} />}
     >
+      <KycProgress status={kycStatus} justSubmitted={justSubmitted} />
+
       {kycStatus === 'verified' && (
         <StatusNotice tone="success" icon={<CheckCircle2 size={17} />} title="Identidad verificada">
           Tu Identity Layer está validado. Ya puedes acceder a los flujos que requieren KYC.
@@ -263,17 +267,25 @@ function FileField({
   hint: string;
   onChange: (file: File | null) => void;
 }) {
+  // Display only: the page still validates size and type before submitting.
+  const [picked, setPicked] = useState<File | null>(null);
   return (
     <label className="accountField">
       <span className="accountFieldLabel">{label}</span>
       <input
         type="file"
         accept="image/*,application/pdf"
-        onChange={(event) => onChange(event.target.files?.[0] ?? null)}
+        onChange={(event) => { const file = event.target.files?.[0] ?? null; setPicked(file); onChange(file); }}
         className="accountFile"
         required
       />
       <span className="block mt-2 text-[10px] text-white/55">{hint}</span>
+      {picked && (
+        <output className={`${styles.identity} ${styles.file}`} data-large={picked.size > MAX_FILE_BYTES}>
+          <CheckCircle2 size={13} aria-hidden="true" />
+          <span>{picked.size > MAX_FILE_BYTES ? `${picked.name} supera los 8 MB` : `Archivo listo: ${picked.name}`}</span>
+        </output>
+      )}
     </label>
   );
 }
