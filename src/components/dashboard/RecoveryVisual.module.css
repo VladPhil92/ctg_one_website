@@ -1,0 +1,23 @@
+/* Recuperación de identidad (área "identity", azul). Solo presentación: el formulario y su API no cambian. */
+.card { position: relative; overflow: hidden; margin-top: 1rem; padding: 1.1rem 1.2rem; border-radius: 1rem; border: 1px solid rgba(96,165,250,.22);
+  background: radial-gradient(ellipse at 100% 0%, rgba(96,165,250,.1), transparent 60%), linear-gradient(145deg, #182126, #101315);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045); animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+.card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, transparent, rgb(96,165,250), transparent); opacity: .55; }
+.head { display: flex; align-items: center; gap: .65rem; margin-bottom: .6rem; }
+.icon { display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; flex: none; border-radius: .65rem;
+  color: rgb(96,165,250); background: rgba(96,165,250,.12); border: 1px solid rgba(96,165,250,.35); }
+.chip { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .7rem; border-radius: 999px; font-size: .8rem; font-weight: 600;
+  color: rgb(96,165,250); border: 1px solid rgba(96,165,250,.4); background: rgba(96,165,250,.1); }
+.field { display: block; font-size: .85rem; color: rgba(255,255,255,.8); }
+.select { display: block; width: 100%; min-height: 2.75rem; margin-top: .4rem; padding: .5rem .8rem; border-radius: .8rem; font-size: .9rem; color: #fff;
+  background: #080a0c; border: 1px solid rgba(255,255,255,.2); transition: border-color .15s, box-shadow .15s; }
+.select:hover { border-color: rgba(255,255,255,.35); }
+.select:focus-visible { outline: none; border-color: rgb(96,165,250); box-shadow: 0 0 0 3px rgba(96,165,250,.28); }
+.submit { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.2rem; border-radius: .85rem; font-weight: 700;
+  color: #08111f; background: rgb(96,165,250); border: 0; cursor: pointer; transition: filter .15s, transform .15s; }
+.submit:hover:not(:disabled) { filter: brightness(1.08); }
+.submit:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.submit:disabled { opacity: .6; cursor: not-allowed; }
+@keyframes rise { from { opacity: 0; transform: translate3d(0,10px,0); } to { opacity: 1; transform: none; } }
+@media (forced-colors: active) { .card, .chip, .select { border-color: CanvasText; } .submit { border: 1px solid CanvasText; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none !important; } .select, .submit { transition: none; } }
