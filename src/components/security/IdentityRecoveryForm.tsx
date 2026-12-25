@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { LifeBuoy } from 'lucide-react';
+import { RecoveryProgress } from '@/components/dashboard/RecoveryProgress';
+import styles from '@/components/dashboard/RecoveryVisual.module.css';
 
 type Recovery = { id: string; status: string; reason: string; outcome?: string | null };
 const labels: Record<string,string> = { open: 'Abierta', in_review: 'En revisión', closed: 'Cerrada',
@@ -36,16 +39,20 @@ export function IdentityRecoveryForm() {
   }
   return <section className="space-y-4">
     {message && <p role="status">{message}</p>}
-    {item && <p>Estado: {labels[item.status] ?? item.status}{item.outcome ? ' · ' + (labels[item.outcome] ?? item.outcome) : ''}</p>}
-    {(!item || item.status === 'closed') && <form className="space-y-3" onSubmit={e => { e.preventDefault(); void submit(); }}>
-      <label className="block">Motivo
-        <select className="accountFile block" value={reason} onChange={e => setReason(e.target.value)}>
+    {item && <div className={styles.card}>
+      <div className={styles.head}><span className={styles.icon} aria-hidden="true"><LifeBuoy size={16} /></span>
+        <p className="m-0">Estado: <span className={styles.chip}>{labels[item.status] ?? item.status}{item.outcome ? ' · ' + (labels[item.outcome] ?? item.outcome) : ''}</span></p></div>
+      <RecoveryProgress status={item.status} />
+    </div>}
+    {(!item || item.status === 'closed') && <form className={`${styles.card} space-y-3`} onSubmit={e => { e.preventDefault(); void submit(); }}>
+      <label className={styles.field}>Motivo
+        <select className={styles.select} value={reason} onChange={e => setReason(e.target.value)}>
           <option value="duplicate_identity">Documento vinculado a otra cuenta</option>
           <option value="lost_email">Sin acceso al correo anterior</option>
           <option value="other">Otro motivo</option>
         </select>
       </label>
-      <button className="rounded bg-amber-400 px-4 py-2 text-black" disabled={busy}>Solicitar revisión</button>
+      <button className={styles.submit} disabled={busy}>Solicitar revisión</button>
     </form>}
   </section>;
 }
