@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { KeyRound, UserX } from 'lucide-react';
 import { strongPasswordError } from '@/lib/auth/client-policy';
 import { AuthInput } from '@/components/auth/AuthInput';
 import { Button } from '@/components/ui/Button';
 import styles from '@/components/dashboard/AreaPage.module.css';
+import security from '@/components/dashboard/SecurityVisual.module.css';
 
 export default function AccountSecurityPage() {
   const [current, setCurrent] = useState('');
@@ -56,15 +58,17 @@ export default function AccountSecurityPage() {
       <Link href="/dashboard/seguridad/mfa" className="text-sm text-[#e3b653]">← Seguridad de la cuenta</Link>
       <h1 className="font-outfit text-3xl font-semibold">Seguridad y privacidad</h1>
       <div role="status" className="text-sm text-[#e3b653]">{message}</div>
-      <form onSubmit={change} className="space-y-4 rounded-2xl border border-white/15 bg-[#141a20] p-5">
-        <h2 className="font-outfit text-xl font-semibold">Cambiar contraseña</h2>
+      <form onSubmit={change} className={`${security.card} space-y-4 p-5`}>
+        <div className={security.head}><span className={security.icon} aria-hidden="true"><KeyRound size={16} /></span>
+          <h2 className="font-outfit text-xl font-semibold">Cambiar contraseña</h2></div>
         <AuthInput label="Contraseña actual" type="password" value={current} onChange={setCurrent} autoComplete="current-password" required />
         <AuthInput label="Nueva contraseña" type="password" value={password} onChange={setPassword} autoComplete="new-password" required />
         <AuthInput label="Confirmar nueva contraseña" type="password" value={repeat} onChange={setRepeat} autoComplete="new-password" required />
         <Button type="submit" loading={busy} variant="primary" size="md" fullWidth>Guardar contraseña</Button>
       </form>
-      <form onSubmit={requestDeletion} className="space-y-4 rounded-2xl border border-white/15 bg-[#141a20] p-5">
-        <h2 className="font-outfit text-xl font-semibold">Solicitar eliminación de cuenta</h2>
+      <form onSubmit={requestDeletion} className={`${security.card} ${security.danger} space-y-4 p-5`}>
+        <div className={security.head}><span className={security.icon} aria-hidden="true"><UserX size={16} /></span>
+          <h2 className="font-outfit text-xl font-semibold">Solicitar eliminación de cuenta</h2></div>
         <p className="text-sm text-white/70">La solicitud se revisará para identificar datos eliminables y registros que deban conservarse por obligaciones legales o financieras.</p>
         {status && <p className="text-sm text-[#e3b653]">Estado de solicitud: {status === 'pending_review' ? 'Pendiente de revisión' : status}</p>}
         <AuthInput label="Contraseña actual" type="password" value={deletePassword} onChange={setDeletePassword} autoComplete="current-password" required />

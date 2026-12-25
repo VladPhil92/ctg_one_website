@@ -1,4 +1,5 @@
-import { ShieldCheck } from 'lucide-react';
+import { Beer, CheckCircle2, HandCoins, ShieldCheck, WalletCards } from 'lucide-react';
+import styles from './KycVisual.module.css';
 
 // Factual copy only. Each capability below requires verified identity in server/database code:
 // wallet top-ups (/api/wallet/deposits), PISÁO mutuo (/api/dashboard/pisao-loans) and
@@ -15,6 +16,9 @@ export const KYC_REQUIREMENTS = [
   'Archivos de hasta 8 MB cada uno (imagen o PDF).',
 ] as const;
 
+// One icon per KYC_UNLOCKS entry, same order. Decoration only.
+const UNLOCK_ICONS = [WalletCards, HandCoins, Beer] as const;
+
 export function KycUnlockGuide() {
   return (
     <section className="accountPanel" aria-labelledby="kyc-guide-title">
@@ -26,12 +30,20 @@ export function KycUnlockGuide() {
         </div>
         <div className="accountNode"><ShieldCheck size={17} /></div>
       </div>
-      <ul className="accountList">
-        {KYC_UNLOCKS.map(item => <li key={item}>{item}</li>)}
+      <ul className={`${styles.identity} ${styles.unlocks}`}>
+        {KYC_UNLOCKS.map((item, index) => {
+          const Icon = UNLOCK_ICONS[index];
+          return (
+            <li key={item}>
+              {Icon && <span className={styles.unlockIcon} aria-hidden="true"><Icon size={16} /></span>}
+              <span className={styles.unlockText}>{item}</span>
+            </li>
+          );
+        })}
       </ul>
       <p className="accountMicro">Qué necesitas</p>
-      <ul className="accountList">
-        {KYC_REQUIREMENTS.map(item => <li key={item}>{item}</li>)}
+      <ul className={`${styles.identity} ${styles.checks}`}>
+        {KYC_REQUIREMENTS.map(item => <li key={item}><CheckCircle2 size={15} aria-hidden="true" />{item}</li>)}
       </ul>
       <p>Tu documento lo revisa personal autorizado y se vincula a una sola cuenta. No se comparte con otros usuarios.</p>
     </section>

@@ -1,0 +1,52 @@
+/* Capa visual de la verificación de identidad (área "identity", azul). Solo presentación. */
+.identity { --kyc-rgb: 96,165,250; --area-rgb: 96,165,250; }
+
+/* Progreso */
+.steps { display: flex; align-items: center; gap: .4rem; margin: 0 0 1.25rem; padding: .75rem .9rem; list-style: none; flex-wrap: wrap;
+  border: 1px solid rgba(var(--kyc-rgb),.28); border-radius: .9rem;
+  background: radial-gradient(ellipse at 100% 0%, rgba(var(--kyc-rgb),.12), transparent 60%), linear-gradient(145deg, #182126, #101315); }
+.step { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: rgba(255,255,255,.5); }
+.dot { width: .8rem; height: .8rem; border-radius: 999px; border: 2px solid rgba(255,255,255,.28); flex: none; }
+.step[data-status='done'] { color: rgba(255,255,255,.88); }
+.step[data-status='done'] .dot { background: rgb(var(--kyc-rgb)); border-color: rgb(var(--kyc-rgb)); }
+.step[data-status='current'] { color: #fff; font-weight: 600; }
+.step[data-status='current'] .dot { border-color: rgb(var(--kyc-rgb)); box-shadow: 0 0 0 3px rgba(var(--kyc-rgb),.22); animation: pulseRing 2.2s ease-in-out infinite; }
+.step[data-status='failed'] { color: #ffb36b; font-weight: 600; }
+.step[data-status='failed'] .dot { background: #ff9f43; border-color: #ff9f43; }
+.bar { width: 1.6rem; height: 2px; border-radius: 2px; background: rgba(255,255,255,.18); flex: none; }
+.bar[data-done='true'] { background: rgb(var(--kyc-rgb)); }
+@keyframes pulseRing { 0%,100% { box-shadow: 0 0 0 3px rgba(var(--kyc-rgb),.22); } 50% { box-shadow: 0 0 0 6px rgba(var(--kyc-rgb),.06); } }
+
+/* Qué desbloquea */
+.unlocks { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: 0 0 1rem; padding: 0; list-style: none; }
+.unlocks li { display: flex; gap: .65rem; align-items: flex-start; padding: .8rem .9rem; position: relative; overflow: hidden;
+  border: 1px solid rgba(180,201,211,.14); border-radius: .9rem; background: linear-gradient(145deg, #182126, #101315);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045); animation: rise .55s cubic-bezier(.2,.7,.2,1) both;
+  transition: transform .28s cubic-bezier(.2,.7,.2,1), border-color .28s ease; }
+.unlocks li:nth-child(2) { animation-delay: .07s; } .unlocks li:nth-child(3) { animation-delay: .14s; }
+.unlocks li::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, transparent, rgb(var(--kyc-rgb)), transparent); opacity: .55; }
+.unlockIcon { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; flex: none; border-radius: .6rem;
+  color: rgb(var(--kyc-rgb)); background: rgba(var(--kyc-rgb),.12); border: 1px solid rgba(var(--kyc-rgb),.35); }
+.unlockText { font-size: .85rem; line-height: 1.4; color: rgba(255,255,255,.85); }
+@media (hover: hover) and (pointer: fine) { .unlocks li:hover { transform: translateY(-2px); border-color: rgba(var(--kyc-rgb),.5); } }
+@keyframes rise { from { opacity: 0; transform: translate3d(0,10px,0); } to { opacity: 1; transform: none; } }
+
+/* Requisitos */
+.checks { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: .4rem; }
+.checks li { display: flex; gap: .5rem; align-items: flex-start; font-size: .85rem; color: rgba(255,255,255,.75); }
+.checks svg { color: rgb(var(--kyc-rgb)); flex: none; margin-top: .15rem; }
+
+/* Estado del archivo elegido */
+.file { display: inline-flex; align-items: center; gap: .4rem; margin-top: .5rem; padding: .2rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600;
+  color: rgb(var(--kyc-rgb)); border: 1px solid rgba(var(--kyc-rgb),.4); background: rgba(var(--kyc-rgb),.1); max-width: 100%; }
+.file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file[data-large='true'] { color: #ffb36b; border-color: rgba(255,159,67,.5); background: rgba(255,159,67,.1); }
+
+@media (forced-colors: active) {
+  .steps, .unlocks li, .file { border-color: CanvasText; } .dot { border-color: CanvasText; }
+  .step[data-status='done'] .dot, .step[data-status='current'] .dot { background: Highlight; border-color: Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unlocks li, .step[data-status='current'] .dot { animation: none !important; transition: none !important; }
+  .unlocks li:hover { transform: none; }
+}
