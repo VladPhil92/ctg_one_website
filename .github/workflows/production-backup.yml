@@ -1,0 +1,121 @@
+name: Production Daily Backup
+
+# Read-only export of production, encrypted on the runner before it leaves it.
+# This repository is public: nothing here may upload artifacts or print data.
+# Procedure and setup: docs/infrastructure/BACKUP_RESTORE.md
+
+on:
+  schedule:
+    - cron: '17 8 * * *' # 03:17 in Colombia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-daily-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Encrypt and store production backup
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+      BACKUP_S3_ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+      BACKUP_S3_BUCKET: ${{ vars.BACKUP_S3_BUCKET }}
+    steps:
+      - name: Fail closed when the backup is not fully configured
+        shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.RECOVERY_PRODUCTION_DATABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.RECOVERY_PRODUCTION_SUPABASE_SECRET_KEY }}
+          S3_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          S3_SECRET: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in DATABASE_URL SUPABASE_KEY S3_KEY_ID S3_SECRET BACKUP_AGE_RECIPIENT BACKUP_S3_ENDPOINT BACKUP_S3_BUCKET; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Backup configuration missing: ${name}. No backup was made."
+              missing=1
+            fi
+          done
+          [ "$missing" = 0 ]
+          case "$BACKUP_AGE_RECIPIENT" in
+            age1*) ;;
+            *) echo "::error::BACKUP_AGE_RECIPIENT must be an age PUBLIC key (age1...)."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.22.0
+          cache: npm
+
+      - run: npm ci
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.111.0
+
+      - name: Install age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Dump production database
+        shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.RECOVERY_PRODUCTION_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p .backup-work/set
+          supabase db dump --db-url "$DATABASE_URL" --file .backup-work/set/roles.sql --role-only
+          supabase db dump --db-url "$DATABASE_URL" --file .backup-work/set/schema.sql
+          supabase db dump --db-url "$DATABASE_URL" --file .backup-work/set/data.sql \
+            --data-only --use-copy -x 'storage.buckets_vectors' -x 'storage.vector_indexes'
+          test -s .backup-work/set/schema.sql
+          test -s .backup-work/set/data.sql
+
+      - name: Export production Storage objects
+        env:
+          SOURCE_SUPABASE_URL: https://mdscwjvlihdiflcvghhk.supabase.co
+          SOURCE_SUPABASE_SECRET_KEY: ${{ secrets.RECOVERY_PRODUCTION_SUPABASE_SECRET_KEY }}
+          BACKUP_STORAGE_DIR: .backup-work/set/storage
+        run: node scripts/backup-storage-export.mjs
+
+      - name: Encrypt the backup set
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          git rev-parse HEAD > .backup-work/set/git-sha.txt
+          tar -C .backup-work/set -czf - . | age -r "$BACKUP_AGE_RECIPIENT" -o .backup-work/backup.tar.gz.age
+          rm -rf .backup-work/set
+          test -s .backup-work/backup.tar.gz.age
+
+      - name: Store off-site and confirm the stored size
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_S3_REGION || 'auto' }}
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          key="ctg-one/$(date -u +%Y/%m)/$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_RUN_ID}.tar.gz.age"
+          aws s3 cp .backup-work/backup.tar.gz.age "s3://${BACKUP_S3_BUCKET}/${key}" \
+            --endpoint-url "$BACKUP_S3_ENDPOINT" --only-show-errors
+          stored="$(aws s3api head-object --bucket "$BACKUP_S3_BUCKET" --key "$key" \
+            --endpoint-url "$BACKUP_S3_ENDPOINT" --query ContentLength --output text)"
+          local_size="$(stat -c %s .backup-work/backup.tar.gz.age)"
+          [ "$stored" = "$local_size" ]
+          echo "Stored ${key} (${stored} bytes, encrypted)."
+
+      - name: Destroy local backup material
+        if: always()
+        run: rm -rf .backup-work

@@ -35,6 +35,30 @@ A complete recovery set includes:
 
 A database dump alone is not a complete Supabase backup because Storage bytes live outside PostgreSQL and provider-managed `storage.*` metadata can evolve independently of the pinned local stack.
 
+## Daily encrypted backup
+
+`.github/workflows/production-backup.yml` runs every day at 08:17 UTC (and on manual dispatch, `main` only). It exports roles, schema, data and Storage object bytes, encrypts the set on the runner with [age](https://age-encryption.org) and stores it in a private S3-compatible bucket. It makes no backup, and the run fails, until every value below is configured.
+
+This repository is public, so the archive is never uploaded as a workflow artifact.
+
+### One-time setup
+
+1. On a trusted computer (not in CI), run `age-keygen -o ctg-backup.key`. Keep that file offline, with a second copy elsewhere. Whoever holds it can read every backup; if it is lost, no backup can be read. Never add it to GitHub or Git.
+2. Create a private bucket in a provider other than Supabase (for example Cloudflare R2), with an access key limited to that bucket. Set a retention or object-lock rule (suggested: 30 days, not deletable before expiry) and a lifecycle rule that expires older objects.
+3. In GitHub, under Settings > Secrets and variables > Actions:
+   - variables: `BACKUP_AGE_RECIPIENT` (the `age1...` public key), `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, and `BACKUP_S3_REGION` if the provider does not accept `auto`;
+   - secrets: `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY`.
+   The two `RECOVERY_PRODUCTION_*` secrets of the recovery drill are reused.
+4. Run the workflow once by hand and confirm that the object appears in the bucket.
+
+### Opening a backup
+
+```bash
+age -d -i ctg-backup.key backup.tar.gz.age | tar -xzf - -C restore-dir
+```
+
+`restore-dir` then holds `roles.sql`, `schema.sql`, `data.sql`, `storage/` (with `manifest.json`) and `git-sha.txt`. Restore only into an isolated target first, following the recovery boundaries below (sanitize `data.sql` with `scripts/sanitize-recovery-data-dump.mjs`). The recovery drill does not yet consume these archives: until one has been restored and reviewed, a stored backup is not verified recovery capability and the status above does not change.
+
 ## Manual Production Recovery Drill
 
 `.github/workflows/recovery-drill.yml` is deliberately **manual-only**. It must not run from `push`, `pull_request`, schedules or `workflow_run`.
