@@ -6,7 +6,7 @@ import { identityRecoveryReviewer } from '@/lib/auth/identity-recovery';
 import { canAccessIdentityReview } from '@/lib/auth/identity-review-access';
 import { KycReviewQueue } from '@/components/admin/KycReviewQueue';
 import { ServerPagination } from '@/components/admin/ServerPagination';
-import { AdminPageHeader, ErrorNotice, StatusChip } from '@/components/admin/AdminPageUi';
+import { AdminPageHeader, ErrorNotice, Notice, StatusChip, btn } from '@/components/admin/AdminPageUi';
 import { ADMIN_PAGE_SIZE, pageCount, pageRange, parsePageParam } from '@/lib/pagination';
 
 type SearchParams = Promise<{ page?: string | string[] }>;
@@ -129,16 +129,13 @@ export default async function AdminKycPage({ searchParams }: { searchParams: Sea
         ]}
         actions={
           <>
-            <Link href="/admin/kyc/recovery" className="inline-flex min-h-10 items-center rounded-xl border border-white/10 px-3 text-xs text-white transition hover:border-accent/40">Recuperación y alertas →</Link>
-            <Link href="/admin/kyc/provider" className="inline-flex min-h-10 items-center rounded-xl border border-white/10 px-3 text-xs text-white transition hover:border-accent/40">Resultados del proveedor →</Link>
+            <Link href="/admin/kyc/recovery" className={btn('ghost')}>Recuperación y alertas →</Link>
+            <Link href="/admin/kyc/provider" className={btn('ghost')}>Resultados del proveedor →</Link>
           </>
         }
       />
       {legacyIds.length > 0 && (
-        <div role="alert" className="mb-4 flex items-center gap-3 rounded-xl border border-amber-300/30 bg-amber-300/[.06] p-4 text-sm text-amber-200">
-          <StatusChip tone="pending">Atención</StatusChip>
-          Hay identidades anteriores pendientes de vinculación. Revísalas antes de aprobar nuevas solicitudes.
-        </div>
+        <div role="alert" className="mb-4"><Notice tone="danger"><StatusChip tone="pending">Atención</StatusChip> Hay identidades anteriores pendientes de vinculación. Revísalas antes de aprobar nuevas solicitudes.</Notice></div>
       )}
       <KycReviewQueue submissions={withSignedUrls as React.ComponentProps<typeof KycReviewQueue>['submissions']} />
       <ServerPagination

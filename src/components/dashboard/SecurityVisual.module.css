@@ -1,0 +1,15 @@
+/* Seguridad de la cuenta (área "identity"). Solo presentación: los formularios y sus validaciones no cambian. */
+.card { position: relative; overflow: hidden; border-radius: 1rem; border: 1px solid rgba(96,165,250,.22);
+  background: radial-gradient(ellipse at 100% 0%, rgba(96,165,250,.1), transparent 60%), linear-gradient(145deg, #182126, #101315);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045); animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+.card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, transparent, rgb(96,165,250), transparent); opacity: .55; }
+.danger { border-color: rgba(255,107,107,.3); background: radial-gradient(ellipse at 100% 0%, rgba(255,107,107,.09), transparent 60%), linear-gradient(145deg, #1f1719, #101315); }
+.danger::before { background: linear-gradient(90deg, transparent, #ff6b6b, transparent); }
+.head { display: flex; align-items: center; gap: .65rem; }
+.icon { display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; flex: none; border-radius: .65rem;
+  color: rgb(96,165,250); background: rgba(96,165,250,.12); border: 1px solid rgba(96,165,250,.35); }
+.danger .icon { color: #ff9b9b; background: rgba(255,107,107,.12); border-color: rgba(255,107,107,.4); }
+.hint { margin: 0; font-size: .8rem; color: rgba(255,255,255,.62); }
+@keyframes rise { from { opacity: 0; transform: translate3d(0,10px,0); } to { opacity: 1; transform: none; } }
+@media (forced-colors: active) { .card { border-color: CanvasText; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none !important; } }

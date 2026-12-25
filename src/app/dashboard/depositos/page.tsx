@@ -9,6 +9,7 @@ import { AccountSurface } from '@/components/dashboard/AccountSurface';
 import { WalletAccountContext } from '@/components/dashboard/WalletAccountContext';
 import { DirectCryptoTopupCard } from '@/components/dashboard/DirectCryptoTopupCard';
 import { TopupClaimsStatus } from '@/components/dashboard/TopupClaimsStatus';
+import { TopupHowTo } from '@/components/dashboard/TopupHowTo';
 import { useAuth } from '@/contexts/AuthContext';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import {
@@ -91,6 +92,8 @@ export default function DepositosPage() {
       {profile && !kycVerified && (
         <div className="accountNotice warning"><ShieldCheck size={17} /><div><strong>Verificación de identidad requerida</strong><p>Debes completar KYC antes de registrar una recarga.</p><Button href="/dashboard/kyc" variant="outline" size="sm" className="mt-3">Abrir Identity Layer</Button></div></div>
       )}
+
+      {WALLET_MANUAL_COP_TOPUP_CONFIGURED && kycVerified && <TopupHowTo />}
 
       <TopupClaimsStatus userId={userId} refreshKey={claimsRefresh} />
 

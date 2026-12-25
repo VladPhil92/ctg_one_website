@@ -6,6 +6,8 @@ import { ArrowRight, Bell, Check, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { filterNotifications, type ReadFilter, type KindFilter } from '@/lib/account/notification-filters';
 import { isNotificationInbox, notificationCopy, type NotificationInbox } from '@/lib/account/notification-inbox';
+import { EmptyState } from './AreaIllustrations';
+import styles from './NotificationVisual.module.css';
 
 export function DashboardNotificationInbox({ userId, expanded = false }: { userId: string | null; expanded?: boolean }) {
   const { locale } = useLanguage();
@@ -84,7 +86,7 @@ export function DashboardNotificationInbox({ userId, expanded = false }: { userI
     {busy ? <p role="status" className="text-sm text-white/65">Consultando notificaciones…</p>
       : error ? <p role="alert" className="text-sm text-amber-200">No fue posible consultar las notificaciones. Reintenta.</p>
       : visible.length ? <ul className="divide-y divide-white/10">
-        {visible.map(item => <li key={item.id} className="flex flex-wrap items-center gap-3 py-3">
+        {visible.map(item => <li key={item.id} data-unread={!item.readAt} className={`${styles.row} flex flex-wrap items-center gap-3 py-3`}>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">{notificationCopy[item.kind].title} <span className="text-xs font-normal text-white/55">· {item.readAt ? 'Leída' : 'Sin leer'}</span></p>
             <p className="mt-1 text-sm text-white/65">{notificationCopy[item.kind].detail}</p>
@@ -96,7 +98,11 @@ export function DashboardNotificationInbox({ userId, expanded = false }: { userI
             <Check size={15} aria-hidden="true" /> {pending === item.id ? 'Guardando…' : 'Marcar leída'}
           </button>}
         </li>)}
-      </ul> : <p className="mt-2 text-sm text-white/65" data-no-translate>{inbox?.items.length ? t("No hay notificaciones que coincidan con los filtros.", "No notifications match these filters.") : t("Aún no tienes notificaciones disponibles.", "No notifications available yet.")}</p>}
+      </ul> : (() => {
+        const message = inbox?.items.length ? t("No hay notificaciones que coincidan con los filtros.", "No notifications match these filters.") : t("Aún no tienes notificaciones disponibles.", "No notifications available yet.");
+        // The illustration is only for the full page; the compact preview on the home keeps its one line.
+        return expanded ? <div data-no-translate><EmptyState kind="activity" title={message} /></div> : <p className="mt-2 text-sm text-white/65" data-no-translate>{message}</p>;
+      })()}
     {writeError && <p role="alert" className="text-sm text-amber-200">No se pudo marcar como leída. Inténtalo de nuevo.</p>}
     {!expanded && <Link href="/dashboard/notificaciones" prefetch={false} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]" data-no-translate>{t("Ver centro de notificaciones", "View notification center")} <ArrowRight size={16} /></Link>}
     {expanded && inbox?.items.length === 50 && <p className="mt-2 text-xs text-white/55">Se muestran las 50 notificaciones más recientes.</p>}
