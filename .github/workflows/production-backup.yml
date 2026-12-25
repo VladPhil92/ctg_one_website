@@ -62,8 +62,21 @@ jobs:
         with:
           version: 2.111.0
 
-      - name: Install age
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      # The distribution package is too old for post-quantum (age1pq1...) recipients.
+      - name: Install age and prove the recipient works before touching production
+        shell: bash
+        env:
+          AGE_VERSION: v1.3.1
+          AGE_SHA256: bdc69c09cbdd6cf8b1f333d372a1f58247b3a33146406333e30c0f26e8f51377
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/age.tar.gz"
+          curl -sSfL --retry 3 -o "$archive" \
+            "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-amd64.tar.gz"
+          echo "${AGE_SHA256}  ${archive}" | sha256sum --check --quiet
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/age" >> "$GITHUB_PATH"
+          echo probe | "$RUNNER_TEMP/age/age" -r "$BACKUP_AGE_RECIPIENT" > /dev/null
 
       - name: Dump production database
         shell: bash

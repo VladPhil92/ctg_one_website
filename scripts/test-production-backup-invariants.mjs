@@ -16,6 +16,10 @@ assert.ok(workflow.indexOf('age -r') < workflow.indexOf('aws s3 cp'), 'Encryptio
 assert.doesNotMatch(workflow, /aws s3 cp (?!\.backup-work\/backup\.tar\.gz\.age)/, 'Only the encrypted archive may be uploaded.');
 assert.match(workflow, /if: always\(\)\s*\n\s*run: rm -rf \.backup-work/, 'Local material must be destroyed even on failure.');
 
+assert.doesNotMatch(workflow, /apt-get install[^\n]*\bage\b/, 'The distribution age cannot encrypt to post-quantum recipients.');
+assert.match(workflow, /AGE_SHA256: [0-9a-f]{64}[\s\S]*sha256sum --check/, 'The downloaded age release must be checksum-pinned.');
+assert.ok(workflow.indexOf('echo probe |') < workflow.indexOf('supabase db dump'), 'A bad recipient must fail before production is read.');
+
 const files = { 'docs/a.pdf': 'alpha', 'b.txt': 'beta' };
 const client = {
   storage: {
