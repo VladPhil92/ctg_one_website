@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0201",
-    "schemaMigrationName": "share_closed_placement_conditions",
-    "schemaMigrationCount": 200,
+    "schemaMigration": "0202",
+    "schemaMigrationName": "withdrawal_policy_gate",
+    "schemaMigrationCount": 201,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
