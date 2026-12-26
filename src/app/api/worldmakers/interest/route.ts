@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/security/client-ip';
 import { createHash } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -67,8 +68,7 @@ function isAllowedOrigin(request: NextRequest) {
 }
 
 function rateLimitKey(request: NextRequest) {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  const raw = forwarded || request.headers.get('x-real-ip')?.trim();
+  const raw = clientIp(request);
   if (!raw) return null;
   return createHash('sha256').update(raw).digest('hex');
 }

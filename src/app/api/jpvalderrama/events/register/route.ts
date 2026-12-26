@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/security/client-ip';
 import { createHmac } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -38,14 +39,9 @@ function hmacKey(secret: string, value: string) {
 }
 
 function networkIdentity(request: NextRequest) {
-  const cf = request.headers.get('cf-connecting-ip')?.trim() ?? '';
-  const real = request.headers.get('x-real-ip')?.trim() ?? '';
-  const forwarded = request.headers.get('x-forwarded-for')?.trim() ?? '';
-
-  // Keep the whole proxy-provided tuple inside a server-only HMAC. No raw
-  // network address is persisted, while a stable trusted header still keeps
-  // spoofable additions from becoming the only throttle dimension.
-  return [cf, real, forwarded].filter(Boolean).join('|') || 'unknown-network';
+  // Only the proxy-provided address: caller-supplied headers must not create new
+  // throttle buckets. No raw address is persisted (server-only HMAC).
+  return clientIp(request) || 'unknown-network';
 }
 
 async function readBoundedBody(request: NextRequest): Promise<string | null> {

@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/security/client-ip';
 import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { createAdminClient, createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
@@ -89,11 +90,10 @@ export async function POST(request: Request) {
     if (body?.accept !== true) return json({ ok: true, preview: true, contractText: contract.text.replace(reference, 'PISAO-(se asigna al firmar)').replace(bogotaTimestamp(acceptedAt), '(se fija al firmar)') });
 
     // Idempotent replay is resolved by the RPC from (user, key) before anything else is written.
-    const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '';
     const { data, error } = await admin.rpc('create_pisao_loan_server', {
       p_user_id: auth.user.id, p_amount_cop: selection.amount, p_term_months: selection.term,
       p_contract_version: contract.version, p_contract_sha256: contract.sha256, p_contract_snapshot: contract.text,
-      p_accepted_ip: forwarded.slice(0, 64), p_idempotency_key: idempotencyKey,
+      p_accepted_ip: clientIp(request), p_idempotency_key: idempotencyKey,
       p_payment_reference: reference, p_accepted_at: acceptedAt.toISOString(),
     });
     if (error) {
