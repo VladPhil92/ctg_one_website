@@ -175,3 +175,18 @@ console.log('PISÁO mutuo loans invariants: PASS');
   need(controls, 'sameOrigin(request)', 'controls route');
   console.log('PISÁO closed offer and rate ceiling invariants: PASS');
 }
+
+// --- Scheduled expiry: the 5-minute worker moves unpaid requests to EXPIRED without waiting for someone to open a panel ---
+{
+  const core = read('scripts/lib/interest-email-core.mjs');
+  const worker = read('scripts/send-interest-emails.mjs');
+  need(core, "client.rpc('expire_stale_pisao_loans_server')", 'worker core');
+  need(worker, 'await sweepExpiredPisaoLoans(', 'worker script');
+  assert.ok(worker.indexOf('await sweepExpiredPisaoLoans(') < worker.indexOf('await runAllQueues('), 'the expiry sweep runs before the email queues');
+  // The expiry function only ever touches requests still awaiting payment, and stays service_role-only.
+  const fn = /create function public\.expire_stale_pisao_loans_server\(\)[\s\S]*?end \$\$;/.exec(sql)?.[0] ?? '';
+  need(fn, "where status = 'AWAITING_PAYMENT' and expires_at < now()", 'expiry function');
+  assert.ok(!/PAYMENT_SUBMITTED|ACTIVE/.test(fn), 'expiry never touches a request that has a receipt or is active');
+  need(sql, 'grant execute on function public.expire_stale_pisao_loans_server() to service_role;', '0176');
+  console.log('PISÁO scheduled expiry invariants: PASS');
+}

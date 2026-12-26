@@ -1,7 +1,7 @@
 // Worker (scheduled by .github/workflows/interest-email-worker.yml, also runnable by hand): sends generic "your request changed" emails for visible admin
 // status changes of interest requests and admin decisions on PISAO mutuos. Service-role only. Fails closed without a provider key.
 import { createClient } from '@supabase/supabase-js';
-import { PROVIDER_TIMEOUT_MS, buildQueues, runAllQueues, sweepShareReservations } from './lib/interest-email-core.mjs';
+import { PROVIDER_TIMEOUT_MS, buildQueues, runAllQueues, sweepShareReservations, sweepExpiredPisaoLoans } from './lib/interest-email-core.mjs';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -46,6 +46,8 @@ const client = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshTo
 // is logged and the others still run; the job then exits non-zero so the scheduler surfaces it.
 // Antes de enviar: libera reservas de acciones vencidas para que su aviso salga en esta misma corrida.
 await sweepShareReservations({ client, log: (o) => console.log(JSON.stringify(o)) });
+// Igual con los mutuos PISÁO que no recibieron comprobante a tiempo: pasan a EXPIRED sin esperar a que alguien abra el panel.
+await sweepExpiredPisaoLoans({ client, log: (o) => console.log(JSON.stringify(o)) });
 const errors = await runAllQueues(buildQueues(siteUrl), {
   client, fetchImpl: fetch, resendKey, from, limit, log: (o) => console.log(JSON.stringify(o)),
 });
