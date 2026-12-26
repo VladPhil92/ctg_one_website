@@ -1,3 +1,4 @@
+import { SESSION_SEEN_COOKIE, seenCookieOptions } from '@/lib/security/session-policy';
 import type { NextResponse } from 'next/server';
 
 // Shared by both the BFF route handlers (Node runtime) and the middleware
@@ -84,13 +85,6 @@ export function isExpiredOrUnreadable(token: string | undefined, skewMs = 5_000)
   return expiryMs - skewMs <= Date.now();
 }
 
-function cookieMaxAgeSeconds(token: string, fallbackSeconds: number): number {
-  const expiryMs = decodeJwtExpiryMs(token);
-  if (expiryMs === null) return fallbackSeconds;
-  const seconds = Math.floor((expiryMs - Date.now()) / 1000);
-  return seconds > 0 ? seconds : fallbackSeconds;
-}
-
 export function setNvetSessionCookies(response: NextResponse, tokens: NvetTokens): void {
   const isProd = process.env.NODE_ENV === 'production';
   response.cookies.set(NVET_ACCESS_COOKIE, tokens.accessToken, {
@@ -98,15 +92,14 @@ export function setNvetSessionCookies(response: NextResponse, tokens: NvetTokens
     secure: isProd,
     sameSite: 'lax',
     path: '/',
-    maxAge: cookieMaxAgeSeconds(tokens.accessToken, 15 * 60),
   });
   response.cookies.set(NVET_REFRESH_COOKIE, tokens.refreshToken, {
     httpOnly: true,
     secure: isProd,
     sameSite: 'lax',
     path: '/',
-    maxAge: cookieMaxAgeSeconds(tokens.refreshToken, 7 * 24 * 60 * 60),
   });
+  response.cookies.set(SESSION_SEEN_COOKIE, String(Date.now()), seenCookieOptions());
 }
 
 /**
@@ -122,7 +115,6 @@ export function setNvetRoleModeCookie(response: NextResponse, mode: NvetRootRole
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: 8 * 60 * 60,
   });
 }
 

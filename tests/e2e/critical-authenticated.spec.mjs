@@ -9,6 +9,33 @@ const localSupabaseServiceRoleKey = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
 test.describe('CTG One authenticated critical journey', () => {
   test.skip(!runAuthenticatedSuite, 'Requires the isolated local Supabase stack from CI.');
 
+  test('a web session ends with the browser and after being left unused', async ({ page, context }) => {
+    const admin = createClient(localSupabaseUrl, localSupabaseServiceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const email = `e2e-session-${Date.now()}@example.com`;
+    const password = 'E2E-Safe-Password!123';
+    expect((await admin.auth.admin.createUser({ email, password, email_confirm: true })).error).toBeNull();
+
+    await page.goto('/iniciar-sesion');
+    await page.getByLabel('Correo electrónico').fill(email);
+    await page.getByLabel('Contraseña').first().fill(password);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    // Cookies without expiry are discarded when the browser closes.
+    const session = (await context.cookies()).filter(({ name }) => /^sb-.+-auth-token(\.\d+)?$|^ctg_session_seen$/.test(name));
+    expect(session.length).toBeGreaterThan(1);
+    expect(session.every(({ expires }) => expires === -1)).toBe(true);
+
+    // A restored tab whose session was left unused must sign in again.
+    const origin = new URL(page.url()).origin;
+    // Leave the app first: requests still in flight would record new activity.
+    await page.goto('about:blank');
+    await context.addCookies([{ name: 'ctg_session_seen', value: '1', url: origin }]);
+    await page.goto(`${origin}/dashboard`);
+    await expect(page).toHaveURL(/\/iniciar-sesion/);
+    expect((await context.cookies()).some(({ name }) => /^sb-.+-auth-token(\.\d+)?$/.test(name))).toBe(false);
+  });
+
   test('recovery link works in a new browser without a PKCE cookie and cannot be reused', async ({ page, browser }) => {
     const admin = createClient(localSupabaseUrl, localSupabaseServiceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },

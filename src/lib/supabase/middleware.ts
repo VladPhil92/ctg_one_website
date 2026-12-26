@@ -8,6 +8,7 @@ import {
   setNvetSessionCookies,
 } from '@/lib/nvetcareapp/session';
 
+import { sessionCookieOptions } from '@/lib/security/session-policy';
 import { ADMIN_MFA_ENROLLMENT_PATH, ADMIN_MFA_REQUIRED_BODY, adminMfaSurface, sessionHasMfa } from '@/lib/auth/admin-mfa';
 import { IDENTITY_REVIEW_ROLES, IDENTITY_REVIEW_ROUTE_PREFIXES } from '@/lib/auth/identity-review-access';
 
@@ -77,7 +78,7 @@ export async function updateSession(request: NextRequest) {
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, sessionCookieOptions(name, options)));
       },
     },
   });
