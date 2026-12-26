@@ -60,4 +60,9 @@ El abogado Andrés Valderrama Cogollo emitió concepto **aprobado con condicione
 
 Sigue en `null` a propósito (el contrato no se genera y la oferta no abre): calidad en que vende cada sociedad (emisora o cedente, según acta), NIT de las sociedades distintas de Grupo PISÁO y la compensación de la plataforma. CTG Craft Beer PUB Sincelejo no tiene vendedor definido.
 
-Condiciones del concepto que **aún no están construidas**: invitación cerrada con tope de 100 destinatarios por sociedad, doble aprobación del pago (más de 10 SMMLV o 10 % o más del capital) y carga del comprobante de devolución. Su condición 4 exige que él valide esta versión antes de abrir la primera oferta; la aprobación en `/admin/acciones` sigue siendo del superadmin.
+Condiciones técnicas del concepto (migración 0201, apagadas por defecto):
+
+- **Invitación cerrada.** Solo reserva quien fue invitado a esa oferta desde `/admin/acciones`. Tope de 99 destinatarios distintos por sociedad receptora del pago (el abogado fija "menos de 100"); quien fue invitado cuenta aunque se le retire la invitación. Se agrupa por sociedad receptora (más estricto que por emisora, porque CTG Craft Beer paga a PISÁO). La ficha informativa sigue visible para cualquier usuario con sesión: decidir con el abogado si también debe restringirse (promoción abierta).
+- **Doble aprobación.** Pagos de 10 % o más del capital, o de 10 o más SMMLV, necesitan dos superadmins distintos. El SMMLV lo carga la administración (nunca se asume); sin SMMLV se exige a todo pago. Se puede desactivar con motivo (auditado) porque el concepto la "recomienda". Mientras haya un solo superadmin, un pago que la exija no puede confirmarse.
+- **Devolución.** Revertir una compra confirmada exige referencia del reintegro bancario, monto igual al pago y fecha; quedan guardados y no se editan. No se calcula el plazo de 10 días hábiles ni se sube archivo del comprobante.
+
