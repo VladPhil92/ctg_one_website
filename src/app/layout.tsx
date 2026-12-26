@@ -4,6 +4,7 @@ import './globals.css';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { SessionActivity } from '@/components/security/SessionActivity';
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
 
 const outfit = Outfit({
@@ -139,6 +140,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </LanguageProvider>
         </ErrorBoundary>
         <ServiceWorkerRegistration />
+        <SessionActivity />
       </body>
     </html>
   );
