@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import {
   clearNvetRoleModeCookie,
   getNvetApiUrl,
+  markNvetSignIn,
   setNvetSessionCookies,
 } from '@/lib/nvetcareapp/session';
 
@@ -66,6 +67,7 @@ export async function POST(request: NextRequest) {
     requiresEmailVerification: data.requiresEmailVerification,
   });
   setNvetSessionCookies(response, { accessToken: data.accessToken, refreshToken: data.refreshToken });
+  markNvetSignIn(response);
   clearNvetRoleModeCookie(response);
   return response;
 }

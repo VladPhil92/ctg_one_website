@@ -85,6 +85,11 @@ export function isExpiredOrUnreadable(token: string | undefined, skewMs = 5_000)
   return expiryMs - skewMs <= Date.now();
 }
 
+/** Starts the idle clock: call on sign-in, not on token refresh. */
+export function markNvetSignIn(response: NextResponse): void {
+  response.cookies.set(SESSION_SEEN_COOKIE, String(Date.now()), seenCookieOptions());
+}
+
 export function setNvetSessionCookies(response: NextResponse, tokens: NvetTokens): void {
   const isProd = process.env.NODE_ENV === 'production';
   response.cookies.set(NVET_ACCESS_COOKIE, tokens.accessToken, {
@@ -99,7 +104,6 @@ export function setNvetSessionCookies(response: NextResponse, tokens: NvetTokens
     sameSite: 'lax',
     path: '/',
   });
-  response.cookies.set(SESSION_SEEN_COOKIE, String(Date.now()), seenCookieOptions());
 }
 
 /**

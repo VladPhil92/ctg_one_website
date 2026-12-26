@@ -20,4 +20,10 @@ assert.equal(policy.isSessionFresh(String(now - policy.SESSION_IDLE_LIMIT_MS - 1
 for (const file of ['src/proxy.ts', 'src/lib/supabase/client.ts', 'src/lib/supabase/server.ts', 'src/lib/supabase/middleware.ts']) {
   assert.match(readFileSync(file, 'utf8'), /session-policy/, `${file} must apply the session policy`);
 }
+// Token refreshes and background requests must not count as use.
+assert.match(readFileSync('src/lib/supabase/client.ts', 'utf8'), /writesSession && !signedIn\)/);
+assert.match(readFileSync('src/lib/supabase/server.ts', 'utf8'), /!signedIn && cookiesToSet\.some/);
+assert.match(readFileSync('src/proxy.ts', 'utf8'), /sec-fetch-user/);
+assert.match(readFileSync('src/app/layout.tsx', 'utf8'), /<SessionActivity \/>/);
+
 console.log('Session policy invariants passed.');
