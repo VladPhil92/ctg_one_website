@@ -84,9 +84,10 @@ assert.ok(!/wallet|ledger/i.test(sqlC.replace(/--.*$/gm, '')), 'no wallet/ledger
 assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 197, 'schema contract covers migration 0197 or later');
 // El contrato es borrador: sin datos de hecho no se genera (fail closed) y cada oferta arranca con todo pendiente.
 assert.match(contractLib, /if \(!offer \|\| pendingShareContractFields\(input\.offeringId\)\.length > 0\) return null;/);
-assert.match(contractLib, /SHARE_CONTRACT_VERSION = 'acciones-v0-borrador'/);
-assert.match(contractLib, /shareOfferings\.map\(o => \[o\.id, unset\(\)\]\)/, 'every offering starts with all contract facts unset');
-assert.ok(!/sellerName: '/.test(contractLib) && !/sellerNit: '/.test(contractLib), 'no seller identity is invented');
+assert.match(contractLib, /SHARE_CONTRACT_VERSION = 'acciones-v1\.0'/);
+assert.match(contractLib, /sellerCapacity: null/, 'the capacity in which each company sells (issuer or assignor) comes from its corporate act and stays unset');
+assert.match(contractLib, /platformCompensation: null/, 'platform compensation is decided by the administration and stays unset');
+assert.deepEqual([...contractLib.matchAll(/'(\d{3}\.\d{3}\.\d{3})'/g)].map(m => m[1]), ['902.061.027', '902.061.027'], 'only the NIT supplied by the lawyer appears');
 assert.match(userRoute, /pendingShareContractFields/, 'offering is closed while contract facts are pending');
 assert.match(userRoute, /contractApproved/, 'offering is closed without an approved contract version');
 assert.match(userRoute, /p_contract_sha256: contract\.sha256/, 'the hash of the exact signed text is stored');

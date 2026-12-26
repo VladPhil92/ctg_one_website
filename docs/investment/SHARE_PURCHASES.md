@@ -49,3 +49,15 @@ Que el abogado defina vendedor y modalidad (emisión nueva o cesión), complete 
 - **Barrido:** al inicio de cada corrida el worker llama `expire_stale_share_purchases_server`, así la reserva vencida se libera y se avisa aunque nadie entre a la plataforma. La liberación al consultar o reservar sigue existiendo: la disponibilidad nunca depende del worker.
 - **En la plataforma:** el centro de actividad (`/dashboard/actividad`) muestra el estado de cada compra (sin montos ni porcentajes). Una reserva sin comprobante cuenta como pendiente en la campana hasta que se pague, se rechace o venza.
 - El worker solo corre si está activa la variable `INTEREST_EMAIL_WORKER_ENABLED` y los secretos del proveedor de correo.
+
+## Contrato v1.0 y concepto jurídico del 25-dic-2026
+
+El abogado Andrés Valderrama Cogollo emitió concepto **aprobado con condiciones** (recibido como archivo; su autenticidad debe confirmarse directamente con él antes de abrir cualquier oferta). Qué quedó en el código (`share-purchase-contract.ts`, versión `acciones-v1.0`, riesgos `acciones-riesgo-v2`):
+
+- clase de acciones, formalización en 10 días hábiles, restricciones de transferencia y foro, tal como los fijó el abogado;
+- cláusulas nuevas: pago desde cuenta propia, condición suspensiva de la inscripción, garantías y saneamiento del vendedor, origen lícito de fondos y listas restrictivas, vinculación societaria, reintegro en 10 días hábiles con comprobante;
+- texto de riesgos con dilución, ausencia de mercado secundario, ausencia de garantía estatal o de FOGAFÍN y vínculo de CTG One con las emisoras.
+
+Sigue en `null` a propósito (el contrato no se genera y la oferta no abre): calidad en que vende cada sociedad (emisora o cedente, según acta), NIT de las sociedades distintas de Grupo PISÁO y la compensación de la plataforma. CTG Craft Beer PUB Sincelejo no tiene vendedor definido.
+
+Condiciones del concepto que **aún no están construidas**: invitación cerrada con tope de 100 destinatarios por sociedad, doble aprobación del pago (más de 10 SMMLV o 10 % o más del capital) y carga del comprobante de devolución. Su condición 4 exige que él valide esta versión antes de abrir la primera oferta; la aprobación en `/admin/acciones` sigue siendo del superadmin.
