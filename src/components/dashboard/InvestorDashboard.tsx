@@ -32,6 +32,8 @@ import { DashboardAttentionPanel } from './DashboardAttentionPanel';
 import { buildDashboardAttention } from '@/lib/account/dashboard-attention';
 import { buildDashboardShortcuts } from '@/lib/account/dashboard-shortcuts';
 import { formatCents } from '@/lib/format';
+import { buildInvestmentGrowth } from '@/lib/account/investment-growth';
+import { InvestmentGrowthCard } from './InvestmentGrowthCard';
 import visual from './DashboardVisual.module.css';
 
 const InvestmentRoutes = dynamic(() => import('./InvestmentRoutes').then(module => module.InvestmentRoutes), {
@@ -86,6 +88,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const financing = snapshot?.privateFinancing?.state === 'ready' ? snapshot.privateFinancing.data : null;
   const totalInvested = investment && financing ? investment.committedCents + financing.investedCents : null;
   const invested = investmentState === 'error' ? 'No disponible' : investmentState === 'loading' ? 'Cargando…' : totalInvested !== null && Number.isSafeInteger(totalInvested) ? formatCents(totalInvested, 'COP') : 'No disponible';
+  const growth = investment && financing ? buildInvestmentGrowth({ lotsCommittedCents: investment.committedCents, mutuoInvestedCents: financing.investedCents, interestPaidCents: financing.interestPaidCents, interestRemainingCents: financing.interestRemainingCents }) : null;
   const hasError = [walletState, investmentState, transactionState, education.state].includes('error');
   const contextsLoading = [walletState, investmentState, transactionState, education.state].includes('loading');
   const activation = buildAccountActivationPlan({
@@ -189,9 +192,11 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
               {userId && <DashboardTopupPreview key={userId} userId={userId} />}
             </div>
             <div data-dash-card data-dash-surface data-dash-financial-card data-dash-accent data-area="invest" className="rounded-2xl border border-white/10 bg-[#101315] p-5">
-              <p className="flex items-center gap-2 text-sm text-white/65"><span data-dash-icon className="grid h-8 w-8 place-items-center rounded-lg"><BarChart3 size={16} aria-hidden="true" /></span>Capital invertido acumulado</p><p className="mt-2 break-words font-outfit text-3xl font-semibold">{invested}</p>
-              <p className="mt-2 text-xs text-white/65">Lotes: {investment ? formatCents(investment.committedCents, 'COP') : 'No disponible'} · Mutuos: {financing ? formatCents(financing.investedCents, 'COP') : 'No disponible'}</p>
-              {financing && financing.positions.length > 0 && <p className="mt-2 text-xs text-white/65">PISÁO · Capital pendiente: {formatCents(financing.outstandingCents, 'COP')} · Intereses pagados: {formatCents(financing.interestPaidCents, 'COP')}</p>}
+              <p className="mb-3 flex items-center gap-2 text-sm text-white/65"><span data-dash-icon className="grid h-8 w-8 place-items-center rounded-lg"><BarChart3 size={16} aria-hidden="true" /></span>Mi inversión</p>
+              {growth ? <InvestmentGrowthCard growth={growth} /> : <>
+                <p className="text-sm text-white/65">Capital invertido acumulado</p><p className="mt-1 break-words font-outfit text-3xl font-semibold">{invested}</p>
+                <p className="mt-2 text-xs text-white/65">Lotes: {investment ? formatCents(investment.committedCents, 'COP') : 'No disponible'} · Mutuos: {financing ? formatCents(financing.investedCents, 'COP') : 'No disponible'}</p>
+              </>}
               <Link data-dash-link href="/dashboard/portafolio" prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]">Ver portafolio <ArrowRight size={16} /></Link>
             </div>
             </div>
