@@ -1,6 +1,6 @@
 // Behavioral tests for the notice-email worker core, with fake Supabase client and fake provider (no network).
 import assert from 'node:assert/strict';
-import { buildQueues, processQueue, runAllQueues, retryAfterSeconds, sweepShareReservations, DEFAULT_RETRY_SECONDS } from './lib/interest-email-core.mjs';
+import { buildQueues, processQueue, runAllQueues, retryAfterSeconds, sweepShareReservations, sweepExpiredPisaoLoans, DEFAULT_RETRY_SECONDS } from './lib/interest-email-core.mjs';
 
 const queues = buildQueues('https://ctgone.test');
 const interest = queues.find((q) => q.name === 'interest');
@@ -143,6 +143,15 @@ assert.equal(retryAfterSeconds(resp(429, {}, { 'retry-after': 'soon' })), DEFAUL
   assert.ok(ok.calls.some((c) => c.fn === 'expire_stale_share_purchases_server'));
   const bad = fakeClient({ claimErrors: { expire_stale_share_purchases_server: { code: 'XX000', message: 'boom' } } });
   const logs = []; assert.deepEqual(await sweepShareReservations({ client: bad, log: (o) => logs.push(o) }), { ok: false });
+  assert.ok(logs[0].error.includes('boom'));
+}
+// 11. The mutuo expiry sweep calls the expiry function, reports the count, and never stops the email run on failure.
+{
+  const ok = fakeClient();
+  assert.deepEqual(await sweepExpiredPisaoLoans({ client: ok }), { ok: true });
+  assert.ok(ok.calls.some((c) => c.fn === 'expire_stale_pisao_loans_server'));
+  const bad = fakeClient({ claimErrors: { expire_stale_pisao_loans_server: { code: 'XX000', message: 'boom' } } });
+  const logs = []; assert.deepEqual(await sweepExpiredPisaoLoans({ client: bad, log: (o) => logs.push(o) }), { ok: false });
   assert.ok(logs[0].error.includes('boom'));
 }
 console.log('interest email worker behavior tests passed');

@@ -102,6 +102,21 @@ export async function sweepShareReservations({ client, log = () => {} }) {
 }
 
 /**
+ * Marca como vencidos los mutuos PISÁO sin comprobante a tiempo (AWAITING_PAYMENT con expires_at pasado).
+ * La función de base de datos no toca nada con comprobante, es idempotente y deja el evento EXPIRED en el historial.
+ * Un fallo se registra y no detiene el envío de correos: el estado se corrige igual al abrir el dashboard o el panel.
+ */
+export async function sweepExpiredPisaoLoans({ client, log = () => {} }) {
+  const { data, error } = await client.rpc('expire_stale_pisao_loans_server');
+  if (error) {
+    log({ event: 'pisao_loan_expiry_sweep', error: String(error.message ?? error.code ?? error).slice(0, 300) });
+    return { ok: false };
+  }
+  log({ event: 'pisao_loan_expiry_sweep', ok: true, expired: Number.isInteger(data) ? data : null });
+  return { ok: true };
+}
+
+/**
  * Drains one queue. Returns {claimed, sent, skipped, failed} (or {skipped:'queue_not_migrated'}).
  * Per-row failures are recorded in the outbox with backoff and never abort the batch.
  * A failure to even claim throws, so the caller can isolate it from the other queues.
