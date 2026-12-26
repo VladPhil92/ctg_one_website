@@ -11,7 +11,7 @@ const money = (value: number) => formatCents(value, 'COP');
 export function PisaoPortfolioPanel({ owner }: { owner: string | null }) {
   const { state, refresh } = useOwnerScopedRead(owner, '/api/dashboard/private-financing', parsePisaoPortfolio);
   const data = state.data;
-  const growth = data ? buildInvestmentGrowth({ lotsCommittedCents: 0, mutuoInvestedCents: data.investedCents, interestPaidCents: data.interestPaidCents, interestRemainingCents: data.interestRemainingCents }) : null;
+  const growth = data ? buildInvestmentGrowth({ lotsCommittedCents: 0, mutuoInvestedCents: data.investedCents, interestPaidCents: data.interestPaidCents, interestRemainingCents: data.interestRemainingCents, interestTimeline: data.interestTimeline }) : null;
   return <section aria-labelledby="pisao-portfolio-title" className="my-5 rounded-2xl border border-[#e3b653]/25 bg-[#101315] p-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="pisao-portfolio-title" className="font-outfit text-xl font-semibold">Financiamiento privado · PISÁO</h2>

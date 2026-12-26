@@ -12,6 +12,7 @@ export type InvestmentGrowthInput = {
   mutuoInvestedCents: number;
   interestPaidCents: number;
   interestRemainingCents: number;
+  interestTimeline?: ReadonlyArray<{ date: string; cents: number }>;
 };
 export type InvestmentGrowth = {
   capitalCents: number;
@@ -22,6 +23,8 @@ export type InvestmentGrowth = {
   yieldBp: number | null;
   /** Basis points of the scheduled interest that is already paid; null when nothing is scheduled. */
   collectedBp: number | null;
+  /** Total over time when the paid-interest timeline reconciles; otherwise null (chart hidden). */
+  series: GrowthPoint[] | null;
 };
 
 const valid = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
@@ -36,6 +39,7 @@ export function buildInvestmentGrowth(input: InvestmentGrowthInput): InvestmentG
   return {
     capitalCents: capital, gainCents: paid, totalCents: total, pendingInterestCents: pending,
     yieldBp: ratioBp(paid, mutuo), collectedBp: ratioBp(paid, paid + pending),
+    series: buildGrowthSeries(capital, input.interestTimeline, paid),
   };
 }
 
@@ -43,4 +47,22 @@ export function buildInvestmentGrowth(input: InvestmentGrowthInput): InvestmentG
 export function formatBp(bp: number): string {
   const tenths = Math.floor(bp / 10);
   return `${Math.floor(tenths / 10)}${tenths % 10 ? ',' + (tenths % 10) : ''} %`;
+}
+
+export type GrowthPoint = { date: string | null; totalCents: number };
+/**
+ * Total over time: starts at the capital, then steps up with every day on which interest was registered as paid.
+ * Returns null unless the timeline reconciles exactly with the paid-interest figure (fail closed).
+ */
+export function buildGrowthSeries(capitalCents: number, timeline: ReadonlyArray<{ date: string; cents: number }> | undefined, gainCents: number): GrowthPoint[] | null {
+  if (!timeline || timeline.length === 0 || !valid(capitalCents) || !valid(gainCents)) return null;
+  const points: GrowthPoint[] = [{ date: null, totalCents: capitalCents }];
+  let running = capitalCents;
+  for (const e of timeline) {
+    if (!valid(e.cents) || e.cents === 0) return null;
+    running += e.cents;
+    if (!Number.isSafeInteger(running)) return null;
+    points.push({ date: e.date, totalCents: running });
+  }
+  return running === capitalCents + gainCents ? points : null;
 }

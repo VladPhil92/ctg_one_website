@@ -88,7 +88,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
   const financing = snapshot?.privateFinancing?.state === 'ready' ? snapshot.privateFinancing.data : null;
   const totalInvested = investment && financing ? investment.committedCents + financing.investedCents : null;
   const invested = investmentState === 'error' ? 'No disponible' : investmentState === 'loading' ? 'Cargando…' : totalInvested !== null && Number.isSafeInteger(totalInvested) ? formatCents(totalInvested, 'COP') : 'No disponible';
-  const growth = investment && financing ? buildInvestmentGrowth({ lotsCommittedCents: investment.committedCents, mutuoInvestedCents: financing.investedCents, interestPaidCents: financing.interestPaidCents, interestRemainingCents: financing.interestRemainingCents }) : null;
+  const growth = investment && financing ? buildInvestmentGrowth({ lotsCommittedCents: investment.committedCents, mutuoInvestedCents: financing.investedCents, interestPaidCents: financing.interestPaidCents, interestRemainingCents: financing.interestRemainingCents, interestTimeline: financing.interestTimeline }) : null;
   const hasError = [walletState, investmentState, transactionState, education.state].includes('error');
   const contextsLoading = [walletState, investmentState, transactionState, education.state].includes('loading');
   const activation = buildAccountActivationPlan({

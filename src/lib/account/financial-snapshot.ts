@@ -237,7 +237,14 @@ export type PisaoPosition = {
   interestPaidCents: number; interestRemainingCents: number; paidCount: number;
   nextDue: { date: string; interestCents: number; principalCents: number } | null;
 };
-export type PisaoPortfolio = { ownerId: string; positions: PisaoPosition[]; investedCents: number; outstandingCents: number; interestPaidCents: number; principalReturnedCents: number; interestRemainingCents: number };
+/** Interest registered as paid, summed per calendar day (UTC), ascending. Optional so older payloads still parse. */
+export type PisaoInterestPoint = { date: string; cents: number };
+export type PisaoPortfolio = { ownerId: string; positions: PisaoPosition[]; investedCents: number; outstandingCents: number; interestPaidCents: number; principalReturnedCents: number; interestRemainingCents: number; interestTimeline?: PisaoInterestPoint[] };
+const interestTimelineOf = (events: PisaoInterestPoint[]): PisaoInterestPoint[] => {
+  const byDay = new Map<string, number>();
+  for (const e of events) byDay.set(e.date, (byDay.get(e.date) ?? 0) + e.cents);
+  return [...byDay].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([date, cents]) => ({ date, cents }));
+};
 type PisaoLoanRow = { id: string; user_id: string; payment_reference: string; status: string; term_months: number; amount_cop: unknown; received_amount_cop: unknown; confirmed_at: string };
 type PisaoInstallmentRow = { loan_id: string; month_no: number; due_date: string; interest_cop: unknown; principal_cop: unknown; status: string; paid_at: string | null };
 const copCents = (value: unknown) => {
@@ -255,7 +262,7 @@ export function buildPisaoPortfolio(loans: PisaoLoanRow[], installments: PisaoIn
   if (!ownerId || loans.length > 500 || installments.length > 18000) return null;
   const ids = new Set(loans.map(l => l.id));
   if (ids.size !== loans.length || installments.some(i => !ids.has(i.loan_id))) return null;
-  const positions: PisaoPosition[] = [], activity: DashboardFinancialActivity[] = [];
+  const positions: PisaoPosition[] = [], activity: DashboardFinancialActivity[] = [], interestEvents: PisaoInterestPoint[] = [];
   for (const l of loans) {
     const amount = copCents(l.amount_cop);
     if (l.user_id !== ownerId || !l.id || !/^PISAO-[A-Z0-9]{8}$/.test(l.payment_reference) ||
@@ -280,7 +287,7 @@ export function buildPisaoPortfolio(loans: PisaoLoanRow[], installments: PisaoIn
       if (i.status === 'PAID') {
         if (nextDue || !i.paid_at || !Number.isFinite(Date.parse(i.paid_at)) || Date.parse(i.paid_at) < Date.parse(l.confirmed_at)) return null;
         paidCount++; principalPaid += capital; interestPaid += interest;
-        if (interest) event('pisao-interest-' + l.id + '-' + i.month_no, 'PISÁO · Interés pagado', interest, i.paid_at, 'credit');
+        if (interest) { event('pisao-interest-' + l.id + '-' + i.month_no, 'PISÁO · Interés pagado', interest, i.paid_at, 'credit'); interestEvents.push({ date: new Date(i.paid_at).toISOString().slice(0, 10), cents: interest }); }
         if (capital) event('pisao-principal-' + l.id + '-' + i.month_no, 'PISÁO · Capital devuelto', capital, i.paid_at, 'credit');
       } else {
         if (i.paid_at !== null) return null;
@@ -294,7 +301,7 @@ export function buildPisaoPortfolio(loans: PisaoLoanRow[], installments: PisaoIn
       outstandingCents:amount-principalPaid-reduced, principalReturnedCents:principalPaid, principalReducedCents:reduced, interestPaidCents:interestPaid, interestRemainingCents:interestRemaining, paidCount,nextDue });
   }
   const totals = positionTotals(positions);
-  return totals ? { portfolio: { ownerId, positions, ...totals }, activity } : null;
+  return totals ? { portfolio: { ownerId, positions, ...totals, interestTimeline: interestTimelineOf(interestEvents) }, activity } : null;
 }
 export function parsePisaoPortfolio(value: unknown, ownerId: string): PisaoPortfolio | null {
   if (!value || typeof value !== 'object') return null;
@@ -309,6 +316,12 @@ export function parsePisaoPortfolio(value: unknown, ownerId: string): PisaoPortf
           i.paidCount < i.term && !!i.nextDue && typeof i.nextDue.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(i.nextDue.date) &&
           cents(i.nextDue.interestCents) && cents(i.nextDue.principalCents))) ||
       new Set(p.positions.map(i => i.id)).size !== p.positions.length) return null;
+  if (p.interestTimeline !== undefined) {
+    const t = p.interestTimeline;
+    if (!Array.isArray(t) || t.length > 1000 || !t.every((e, n) => e && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
+        Number.isFinite(Date.parse(e.date)) && cents(e.cents) && e.cents > 0 && (n === 0 || t[n - 1].date < e.date))) return null;
+    if (sumCommittedCapital(t.map(e => e.cents)) !== p.interestPaidCents) return null;
+  }
   const totals = positionTotals(p.positions);
   return totals && Object.entries(totals).every(([k,v]) => p[k as keyof typeof totals] === v) ? p : null;
 }
