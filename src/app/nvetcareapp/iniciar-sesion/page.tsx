@@ -1,5 +1,11 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { SignInForm } from './sign-in-form';
+
+export const metadata: Metadata = {
+  title: 'Iniciar sesión | New Vets Care App',
+  robots: { index: false, follow: false },
+};
 
 // Sign-in for the New Vets Care App dashboard — its own session, separate from
 // ctgone.com's Supabase accounts (ADR-002). Deliberately outside

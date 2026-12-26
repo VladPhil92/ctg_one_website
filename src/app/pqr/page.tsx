@@ -5,7 +5,7 @@ import { PqrForm } from './PqrForm';
 export const metadata: Metadata = {
   title: 'Peticiones, quejas y reclamos | CTG One',
   description: 'Radica una petición, queja, reclamo o sugerencia ante CTG One y consulta su estado con tu número de radicado.',
-  alternates: { canonical: '/pqr' },
+  alternates: { canonical: 'https://ctgone.com/pqr' },
 };
 
 export default function PqrPage() {
