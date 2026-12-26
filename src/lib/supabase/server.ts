@@ -1,3 +1,4 @@
+import { SESSION_SEEN_COOKIE, isSessionCookie, seenCookieOptions, sessionCookieOptions } from '@/lib/security/session-policy';
 import 'server-only';
 
 import { createServerClient } from '@supabase/ssr';
@@ -25,8 +26,11 @@ export async function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
+              cookieStore.set(name, value, sessionCookieOptions(name, options))
             );
+            if (cookiesToSet.some(({ name, value }) => value && isSessionCookie(name))) {
+              cookieStore.set(SESSION_SEEN_COOKIE, String(Date.now()), seenCookieOptions());
+            }
           } catch {
             // setAll called from a Server Component — safe to ignore when
             // middleware is also refreshing the session on every request.

@@ -1,3 +1,4 @@
+import { SESSION_SEEN_COOKIE, isSessionCookie, isSessionFresh, seenCookieOptions } from '@/lib/security/session-policy';
 import { isCrossOriginCookieMutation } from '@/lib/security/request-origin';
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession, handleNvetSession } from '@/lib/supabase/middleware';
@@ -70,12 +71,24 @@ function handleWorldMakersSubdomain(request: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
+// Ends sessions left unused (see session-policy) before anything reads them.
 export async function proxy(request: NextRequest) {
-  // Keep Render's health probe outside branded static routing.
-  if (request.nextUrl.pathname === '/api/health') {
-    return NextResponse.next();
-  }
+  if (request.nextUrl.pathname === '/api/health') return NextResponse.next();
+  const sessionNames = request.cookies.getAll().map(({ name }) => name).filter(isSessionCookie);
+  const expired = sessionNames.length > 0 && !isSessionFresh(request.cookies.get(SESSION_SEEN_COOKIE)?.value);
+  if (expired) sessionNames.forEach(name => request.cookies.delete(name));
 
+  const response = await route(request);
+
+  if (expired) {
+    [...sessionNames, SESSION_SEEN_COOKIE].forEach(name => response.cookies.set(name, '', { path: '/', maxAge: 0 }));
+  } else if (sessionNames.length > 0 && response.status !== 403) {
+    response.cookies.set(SESSION_SEEN_COOKIE, String(Date.now()), seenCookieOptions());
+  }
+  return response;
+}
+
+async function route(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith('/api/') && isCrossOriginCookieMutation(request)) {
     return NextResponse.json({ error: 'INVALID_ORIGIN' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
   }

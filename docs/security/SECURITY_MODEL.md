@@ -10,6 +10,7 @@ This document records controls that are verifiable in the repository. It does no
 - PostgreSQL Row Level Security for protected data domains.
 - Server-side authorization for administrative and participant surfaces.
 - Administrative authority requires a second factor (AAL2): policy in `src/lib/auth/admin-mfa.ts`, enforced by the proxy and admin guards, and inside PostgreSQL by migration 0200.
+- Web sessions end when the browser closes (cookies without expiry) and after 8 hours without use (`src/lib/security/session-policy.ts`).
 - API mutations that carry a session cookie must come from the same origin (`src/proxy.ts`); client addresses come only from `clientIp()` (`src/lib/security/client-ip.ts`), never from the first `x-forwarded-for` entry.
 - Zod/input validation patterns in transactional flows.
 - Fail-closed investment feature flags: sensitive capabilities remain disabled unless explicitly set to `true`.
