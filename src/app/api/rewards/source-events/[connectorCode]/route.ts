@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/security/client-ip';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { sha256Hex, verifyRewardsSourceSignature } from '@/lib/rewards/source-signature';
@@ -112,8 +113,7 @@ function parsePayload(raw: string): SignedSourcePayload | null {
 }
 
 function requesterIdentity(request: NextRequest) {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || request.headers.get('x-real-ip')?.trim() || 'unknown';
+  return clientIp(request) || 'unknown';
 }
 
 async function consumeRateLimit(admin: SourceAdmin, scope: string, actorKey: string) {

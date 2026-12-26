@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/security/client-ip';
 import 'server-only';
 import { createHash, randomInt } from 'node:crypto';
 
@@ -13,7 +14,7 @@ export const sha256Hex = (value: string) => createHash('sha256').update(value).d
 
 // Only a salted hash of the network address is kept (abuse control), never the address itself.
 export function sourceHash(request: Request): string | null {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  const ip = clientIp(request);
   if (!ip) return null;
   return sha256Hex(`pqr-source:${process.env.PQR_SOURCE_SALT ?? 'ctgone'}:${ip}`);
 }

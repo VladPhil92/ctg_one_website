@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/security/client-ip';
 import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { createAdminClient, createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
@@ -98,10 +99,9 @@ export async function POST(request: Request) {
     const contract = build(reference, bogotaTimestamp(acceptedAt));
     if (!contract) return json({ error: 'CONTRACT_UNAVAILABLE' }, 409);
 
-    const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '';
     const { data, error } = await admin.rpc('create_share_purchase_server', {
       p_user_id: auth.user.id, p_offering_id: offeringId, p_tenths: tenths, p_idempotency_key: idempotencyKey,
-      p_payment_reference: reference, p_risk_ack_version: SHARE_RISK_ACK_VERSION, p_risk_ack_ip: forwarded.slice(0, 64),
+      p_payment_reference: reference, p_risk_ack_version: SHARE_RISK_ACK_VERSION, p_risk_ack_ip: clientIp(request),
       p_contract_version: contract.version, p_contract_sha256: contract.sha256, p_contract_snapshot: contract.text,
       p_accepted_at: acceptedAt.toISOString(),
     });

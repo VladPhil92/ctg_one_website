@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/security/client-ip';
 import { NextRequest, NextResponse } from 'next/server';
 import { logger } from '@/lib/observability/logger';
 import { CLIENT_ERROR_REPORT_MAX_BYTES, parseClientErrorReport } from '@/lib/observability/client-error-report';
@@ -10,7 +11,7 @@ const MAX_TRACKED = 2_000;
 const hits = new Map<string, { count: number; resetAt: number }>();
 
 function clientKey(request: NextRequest) {
-  return (request.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown').trim().slice(0, 64);
+  return clientIp(request) || 'unknown';
 }
 
 function limited(key: string, now: number) {

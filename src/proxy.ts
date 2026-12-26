@@ -1,3 +1,4 @@
+import { isCrossOriginCookieMutation } from '@/lib/security/request-origin';
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession, handleNvetSession } from '@/lib/supabase/middleware';
 
@@ -73,6 +74,10 @@ export async function proxy(request: NextRequest) {
   // Keep Render's health probe outside branded static routing.
   if (request.nextUrl.pathname === '/api/health') {
     return NextResponse.next();
+  }
+
+  if (request.nextUrl.pathname.startsWith('/api/') && isCrossOriginCookieMutation(request)) {
+    return NextResponse.json({ error: 'INVALID_ORIGIN' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
   }
 
   // Pause public access while the Learning Center remains preoperational.

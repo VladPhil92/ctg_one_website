@@ -1,3 +1,4 @@
+import { clientIp } from '@/lib/security/client-ip';
 import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { buildAccelerationConsent } from '@/lib/accelerate/credit-consent';
@@ -78,10 +79,9 @@ export async function POST(request: Request) {
     const consent = buildAccelerationConsent({ paymentReference: loan.payment_reference, amountCop: body.amountCop, acceptedAt });
     // Preview: the exact text the user will accept; nothing is stored until accept === true.
     if (body.accept !== true) return json({ ok: true, preview: true, consentText: consent.text });
-    const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '';
     const { data, error } = await admin.rpc('ctg_accelerate_request_application_server', {
       p_user_id: auth.user.id, p_loan_id: body.loanId, p_amount_cop: body.amountCop, p_consent_version: consent.version,
-      p_consent_sha256: consent.sha256, p_consent_snapshot: consent.text, p_accepted_ip: forwarded.slice(0, 64),
+      p_consent_sha256: consent.sha256, p_consent_snapshot: consent.text, p_accepted_ip: clientIp(request),
       p_idempotency_key: body.idempotencyKey,
     });
     if (error) return mapError(error.message);
