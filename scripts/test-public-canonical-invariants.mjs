@@ -42,4 +42,19 @@ assert.match(
   'Unknown lot slugs must be noindex so missing resources cannot create index noise.',
 );
 
+const robotsSource = await read('src/app/robots.ts');
+const authLayout = await read('src/app/(auth)/layout.tsx');
+assert.match(
+  authLayout,
+  /robots:\s*\{\s*index:\s*false,\s*follow:\s*false\s*\}/,
+  'Auth route group must be noindex so it cannot inherit the home canonical as an indexable page.',
+);
+for (const privatePath of ['/admin/', '/dashboard/', '/api/', '/iniciar-sesion', '/registro', '/recuperar-contrasena', '/restablecer-contrasena', '/verificar-correo', '/reset-password', '/nvetcareapp/dashboard/']) {
+  assert.ok(robotsSource.includes(`'${privatePath}'`), `robots.txt must disallow ${privatePath}.`);
+  assert.ok(!sitemapPaths.some((route) => route === privatePath || `${route}/` === privatePath), `Sitemap must not list ${privatePath}.`);
+}
+for (const route of sitemapPaths) {
+  assert.ok(!/^\/(admin|dashboard|api|iniciar-sesion|registro)(\/|$)/.test(route), `Sitemap route ${route} is private.`);
+}
+
 console.log(`Public canonical invariants: PASS (${sitemapPaths.length} sitemap routes + dynamic lot details).`);
