@@ -1,12 +1,17 @@
 import { randomBytes } from 'node:crypto';
 
 /** Versión del texto de riesgos que el comprador reconoce al reservar. Cambiar el texto exige cambiar la versión. */
-export const SHARE_RISK_ACK_VERSION = 'acciones-riesgo-v1';
+export const SHARE_RISK_ACK_VERSION = 'acciones-riesgo-v2';
 
 export const SHARE_RISK_TEXT =
   'Entiendo que adquirir acciones implica riesgo de pérdida total o parcial del capital, liquidez limitada y restricciones de transferencia; ' +
+  'que las sociedades pueden emitir nuevas acciones en el futuro y diluir mi participación; que no existe un mercado secundario organizado para venderlas; ' +
+  'que no cuentan con garantía del Estado ni de FOGAFÍN; que CTG One Technology S.A.S., que opera la plataforma, pertenece al mismo grupo empresarial que las sociedades ofrecidas; ' +
   'que la información publicada es de referencia y no es una promesa de rentabilidad; y que la compra solo se perfecciona cuando la sociedad ' +
   'confirma que recibió el pago y formaliza mi participación.';
+
+/** Concepto jurídico del 25-dic-2026: colocación privada con menos de 100 destinatarios por sociedad. La base de datos aplica el mismo tope. */
+export const SHARE_RECIPIENT_LIMIT = 99;
 
 export const SHARE_PAYMENT_ENTITIES = ['PISAO', 'CTG_SUITES', 'CTG_ONE_TECH'] as const;
 export type SharePaymentEntity = typeof SHARE_PAYMENT_ENTITIES[number];
@@ -53,6 +58,13 @@ export const SHARE_ERRORS: readonly (readonly [string, number, string])[] = [
   ['SHARE_PROFILE_UNCHANGED', 409, 'PROFILE_UNCHANGED'],
   ['SHARE_PROFILE_NOT_PUBLISHED', 409, 'PROFILE_NOT_PUBLISHED'],
   ['SHARE_IDEMPOTENCY_REQUIRED', 400, 'INVALID_REQUEST'],
+  ['SHARE_NOT_INVITED', 403, 'NOT_INVITED'],
+  ['SHARE_INVITE_LIMIT', 409, 'INVITE_LIMIT'],
+  ['SHARE_USER_NOT_FOUND', 404, 'USER_NOT_FOUND'],
+  ['SHARE_INVITATION_NOT_FOUND', 404, 'NOT_FOUND'],
+  ['SHARE_SECOND_APPROVER_REQUIRED', 409, 'SECOND_APPROVER_REQUIRED'],
+  ['SHARE_REFUND_PROOF_REQUIRED', 400, 'REFUND_PROOF_REQUIRED'],
+  ['SHARE_REFUND_AMOUNT_MISMATCH', 409, 'REFUND_AMOUNT_MISMATCH'],
   ['ADMIN_ACTOR_FORBIDDEN', 403, 'FORBIDDEN'],
 ];
 

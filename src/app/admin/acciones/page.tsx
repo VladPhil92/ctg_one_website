@@ -11,7 +11,9 @@ type Offering = { offering_id: string; max_tenths: number; confirmed_tenths: num
 type RegisterEntry = { id: string; offering_id: string; holder_name: string; entry_type: 'ISSUE' | 'REVERSAL'; tenths: number; created_at: string };
 type ContractInfo = { codeVersion: string; approvedVersion: string | null; reason: string | null };
 type Destination = { payment_entity: string; display_name: string; instructions: string | null; uses_pisao_qr: boolean; enabled: boolean };
-type Purchase = { id: string; buyer: string; offering_id: string; tenths: number; amount_cop: number; status: SharePurchaseStatus; payment_reference: string; payment_entity: string; proof_submitted_at: string | null; review_note: string | null };
+type Invitation = { offering_id: string; user_id: string; payment_entity: string; active: boolean; invited_at: string; name: string; email: string };
+type ApprovalPolicy = { smmlvCop: number | null; doubleApprovalEnabled: boolean; reason: string | null };
+type Purchase = { first_approver: string | null; refund_reference: string | null; id: string; buyer: string; offering_id: string; tenths: number; amount_cop: number; status: SharePurchaseStatus; payment_reference: string; payment_entity: string; proof_submitted_at: string | null; review_note: string | null };
 
 const cop = (n: number) => `COP ${Number(n).toLocaleString('es-CO')}`;
 const H = '/admin/acciones';
@@ -27,7 +29,12 @@ function purchaseSteps(st: SharePurchaseStatus): Array<{ label: string; state: S
 const ERRORS: Record<string, string> = {
   AMOUNT_MISMATCH: 'El monto declarado no coincide con el de la compra.', NOTE_REQUIRED: 'Escribe una nota (mínimo 5 caracteres).',
   REASON_REQUIRED: 'Escribe el motivo (mínimo 10 caracteres).', DESTINATION_REQUIRED: 'Primero configura y habilita el destino de pago de la sociedad.',
-  STATE_INVALID: 'La compra cambió de estado. Recarga.', INVALID_REQUEST: 'Revisa los datos (un destino habilitado necesita instrucciones o el QR de PISÁO).',
+  STATE_INVALID: 'La compra cambió de estado. Recarga.',
+  SECOND_APPROVER_REQUIRED: 'Esta compra ya tiene tu primera aprobación: la segunda debe darla otro superadmin.',
+  REFUND_PROOF_REQUIRED: 'Para revertir indica la referencia del reintegro bancario (mínimo 6 caracteres), su monto y su fecha.',
+  REFUND_AMOUNT_MISMATCH: 'El monto reintegrado debe ser igual al pago de la compra.',
+  INVITE_LIMIT: 'Esa sociedad receptora ya tiene 99 destinatarios: el concepto jurídico exige menos de 100.',
+  USER_NOT_FOUND: 'No hay una cuenta con ese correo (o hay más de una).', NOT_FOUND: 'No se encontró.', INVALID_REQUEST: 'Revisa los datos (un destino habilitado necesita instrucciones o el QR de PISÁO).',
 };
 
 async function act(body: Record<string, unknown>): Promise<string | null> {
@@ -38,11 +45,14 @@ async function act(body: Record<string, unknown>): Promise<string | null> {
 }
 
 export default function AdminSharePurchasesPage() {
-  const [data, setData] = useState<{ offerings: Offering[]; destinations: Destination[]; purchases: Purchase[]; contract: ContractInfo; register: RegisterEntry[] } | null>(null);
+  const [data, setData] = useState<{ offerings: Offering[]; destinations: Destination[]; purchases: Purchase[]; contract: ContractInfo; register: RegisterEntry[]; invitations: Invitation[]; recipientLimit: number; approvalPolicy: ApprovalPolicy } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [amounts, setAmounts] = useState<Record<string, string>>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [refunds, setRefunds] = useState<Record<string, { reference: string; amount: string; date: string }>>({});
+  const [invite, setInvite] = useState({ offeringId: '', email: '', note: '' });
+  const [policyForm, setPolicyForm] = useState({ smmlv: '', enabled: true, reason: '' });
 
   const load = useCallback(async () => {
     try {
@@ -80,6 +90,8 @@ export default function AdminSharePurchasesPage() {
             </div>
             <div className="mt-3"><StatusSteps href={H} label={`Avance de la compra ${p.payment_reference}`} steps={purchaseSteps(p.status)} /></div>
             {p.review_note && <p className="mt-2 text-xs text-text-muted">Nota: {p.review_note}</p>}
+            {p.status === 'PAYMENT_SUBMITTED' && p.first_approver && <p className="mt-2 text-xs text-amber-200">Primera aprobación de {p.first_approver}. Falta la segunda, de otro superadmin.</p>}
+            {p.refund_reference && <p className="mt-2 text-xs text-text-muted">Reintegro: {p.refund_reference}</p>}
             {(p.status === 'PAYMENT_SUBMITTED' || p.status === 'AWAITING_PAYMENT' || p.status === 'CONFIRMED') && <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
               {p.proof_submitted_at && <button className={btn('neutral')} type="button" onClick={() => void viewProof(p.id)}>Ver comprobante</button>}
               <div className="grid gap-3 sm:grid-cols-2">
@@ -87,15 +99,61 @@ export default function AdminSharePurchasesPage() {
                   {f => <input {...f} inputMode="numeric" value={amounts[p.id] ?? ''} onChange={e => setAmounts(s => ({ ...s, [p.id]: e.target.value.replace(/\D/g, '') }))} />}</Field>}
                 <Field id={`note-${p.id}`} label="Nota" help="Mínimo 5 caracteres.">
                   {f => <input {...f} value={notes[p.id] ?? ''} onChange={e => setNotes(s => ({ ...s, [p.id]: e.target.value }))} />}</Field>
+                {p.status === 'CONFIRMED' && <>
+                  <Field id={`rref-${p.id}`} label="Referencia del reintegro bancario" help="Número de la transferencia con la que se devolvió el dinero.">
+                    {f => <input {...f} value={refunds[p.id]?.reference ?? ''} onChange={e => setRefunds(r => ({ ...r, [p.id]: { reference: e.target.value, amount: r[p.id]?.amount ?? '', date: r[p.id]?.date ?? '' } }))} />}</Field>
+                  <Field id={`ramt-${p.id}`} label="Monto reintegrado" help="COP, igual al pago de la compra.">
+                    {f => <input {...f} inputMode="numeric" value={refunds[p.id]?.amount ?? ''} onChange={e => setRefunds(r => ({ ...r, [p.id]: { reference: r[p.id]?.reference ?? '', amount: e.target.value.replace(/\D/g, ''), date: r[p.id]?.date ?? '' } }))} />}</Field>
+                  <Field id={`rdate-${p.id}`} label="Fecha del reintegro" help="Máximo 10 días hábiles tras la reversión.">
+                    {f => <input {...f} type="date" value={refunds[p.id]?.date ?? ''} onChange={e => setRefunds(r => ({ ...r, [p.id]: { reference: r[p.id]?.reference ?? '', amount: r[p.id]?.amount ?? '', date: e.target.value } }))} />}</Field>
+                </>}
               </div>
               <div className="flex flex-wrap gap-2">
-                {p.status === 'PAYMENT_SUBMITTED' && <button className={btn('primary')} type="button" disabled={!amounts[p.id]} onClick={() => void run({ action: 'confirm', id: p.id, receivedAmountCop: Number(amounts[p.id]), note: notes[p.id] ?? '' })}>Confirmar pago recibido</button>}
+                {p.status === 'PAYMENT_SUBMITTED' && <button className={btn('primary')} type="button" disabled={!amounts[p.id]} onClick={() => void run({ action: 'confirm', id: p.id, receivedAmountCop: Number(amounts[p.id]), note: notes[p.id] ?? '' })}>{p.first_approver ? 'Dar segunda aprobación' : 'Confirmar pago recibido'}</button>}
                 {p.status !== 'CONFIRMED' && <button className={btn('warn')} type="button" onClick={() => void run({ action: 'reject', id: p.id, note: notes[p.id] ?? '' })}>Rechazar</button>}
-                {p.status === 'CONFIRMED' && <button className={btn('danger')} type="button" onClick={() => void run({ action: 'reverse', id: p.id, note: notes[p.id] ?? '' })}>Revertir (libera el porcentaje)</button>}
+                {p.status === 'CONFIRMED' && <button className={btn('danger')} type="button" disabled={!(refunds[p.id]?.reference && refunds[p.id]?.amount && refunds[p.id]?.date)} onClick={() => void run({ action: 'reverse', id: p.id, note: notes[p.id] ?? '', refundReference: refunds[p.id]?.reference ?? '', refundAmountCop: Number(refunds[p.id]?.amount), refundedAt: new Date(`${refunds[p.id]?.date}T12:00:00-05:00`).toISOString() })}>Revertir (libera el porcentaje)</button>}
               </div>
             </div>}
           </li>)}
         </ul>
+      </AdminPanel>
+
+      <AdminPanel href={H} title="Invitaciones (colocación privada cerrada)" hint="Solo compra quien fue invitado a la oferta. El concepto jurídico exige menos de 100 destinatarios por sociedad receptora: el tope es 99 y quien ya fue invitado cuenta aunque se retire la invitación.">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field id="inv-offering" label="Oferta">
+            {f => <select {...f} value={invite.offeringId} onChange={e => setInvite(v => ({ ...v, offeringId: e.target.value }))}><option value="">Elige una oferta</option>{data?.offerings.map(o => <option key={o.offering_id} value={o.offering_id}>{offeringLabel(o.offering_id)}</option>)}</select>}</Field>
+          <Field id="inv-email" label="Correo de la persona" help="Debe tener cuenta en ctgone.com.">
+            {f => <input {...f} type="email" value={invite.email} onChange={e => setInvite(v => ({ ...v, email: e.target.value }))} />}</Field>
+          <Field id="inv-note" label="Nota (opcional)">
+            {f => <input {...f} value={invite.note} onChange={e => setInvite(v => ({ ...v, note: e.target.value }))} />}</Field>
+        </div>
+        <div className="mt-3"><button className={btn('primary')} type="button" disabled={!invite.offeringId || !invite.email} onClick={() => void run({ action: 'set_invitation', offeringId: invite.offeringId, email: invite.email, invite: true, note: invite.note }).then(() => setInvite(v => ({ ...v, email: '', note: '' })))}>Invitar</button></div>
+        {data && <div className="mt-4 space-y-2 text-sm">
+          {(['PISAO', 'CTG_SUITES', 'CTG_ONE_TECH'] as const).map(entity => {
+            const rows = data.invitations.filter(i => i.payment_entity === entity);
+            const distinct = new Set(rows.map(i => i.user_id)).size;
+            return <div key={entity} className="rounded-xl border border-white/10 bg-black/20 p-3">
+              <p className="font-semibold">Sociedad receptora {entity === 'PISAO' ? 'PISÁO' : entity === 'CTG_SUITES' ? 'CTG Suites S.A.S.' : 'CTG One Technology S.A.S.'}: <span className="tabular-nums">{distinct} de {data.recipientLimit}</span> destinatarios</p>
+              {rows.length > 0 && <ul className="mt-2 space-y-1 text-xs text-text-muted">{rows.map(i => <li key={`${i.offering_id}-${i.user_id}`} className="flex flex-wrap items-center justify-between gap-2">
+                <span>{i.name} ({i.email}) · {offeringLabel(i.offering_id)} · {i.active ? 'invitado' : 'invitación retirada'}</span>
+                {i.active && <button className={btn('warn')} type="button" onClick={() => void run({ action: 'set_invitation', offeringId: i.offering_id, email: i.email, invite: false, note: 'retirada' })}>Retirar</button>}
+              </li>)}</ul>}
+            </div>;
+          })}
+        </div>}
+      </AdminPanel>
+
+      <AdminPanel href={H} title="Doble aprobación de pagos" hint="Un pago de 10 % o más del capital, o de 10 o más SMMLV, necesita dos superadmins distintos. Si no cargas el SMMLV, todo pago exige dos aprobadores. El concepto jurídico la recomienda; desactivarla queda auditado.">
+        {data && <p className="mb-3 text-sm text-text-muted">Estado actual: {data.approvalPolicy.doubleApprovalEnabled ? 'activa' : 'desactivada'} · SMMLV cargado: {data.approvalPolicy.smmlvCop ? cop(data.approvalPolicy.smmlvCop) : 'ninguno (se exige a todo pago)'}</p>}
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field id="pol-smmlv" label="SMMLV vigente (COP)" help="Entero. Déjalo vacío para exigir doble aprobación siempre.">
+            {f => <input {...f} inputMode="numeric" value={policyForm.smmlv} onChange={e => setPolicyForm(v => ({ ...v, smmlv: e.target.value.replace(/\D/g, '') }))} />}</Field>
+          <Field id="pol-enabled" label="Doble aprobación">
+            {f => <select {...f} value={policyForm.enabled ? 'on' : 'off'} onChange={e => setPolicyForm(v => ({ ...v, enabled: e.target.value === 'on' }))}><option value="on">Activa</option><option value="off">Desactivada</option></select>}</Field>
+          <Field id="pol-reason" label="Motivo" help="Mínimo 10 caracteres.">
+            {f => <input {...f} value={policyForm.reason} onChange={e => setPolicyForm(v => ({ ...v, reason: e.target.value }))} />}</Field>
+        </div>
+        <div className="mt-3"><button className={btn('primary')} type="button" onClick={() => void run({ action: 'set_approval_policy', smmlvCop: policyForm.smmlv ? Number(policyForm.smmlv) : null, enabled: policyForm.enabled, reason: policyForm.reason })}>Guardar</button></div>
       </AdminPanel>
 
       <AdminPanel href={H} title="Ofertas" hint="Máximo, vendido, reservado y disponible por sociedad.">

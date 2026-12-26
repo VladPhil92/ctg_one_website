@@ -84,9 +84,10 @@ assert.ok(!/wallet|ledger/i.test(sqlC.replace(/--.*$/gm, '')), 'no wallet/ledger
 assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 197, 'schema contract covers migration 0197 or later');
 // El contrato es borrador: sin datos de hecho no se genera (fail closed) y cada oferta arranca con todo pendiente.
 assert.match(contractLib, /if \(!offer \|\| pendingShareContractFields\(input\.offeringId\)\.length > 0\) return null;/);
-assert.match(contractLib, /SHARE_CONTRACT_VERSION = 'acciones-v0-borrador'/);
-assert.match(contractLib, /shareOfferings\.map\(o => \[o\.id, unset\(\)\]\)/, 'every offering starts with all contract facts unset');
-assert.ok(!/sellerName: '/.test(contractLib) && !/sellerNit: '/.test(contractLib), 'no seller identity is invented');
+assert.match(contractLib, /SHARE_CONTRACT_VERSION = 'acciones-v1\.0'/);
+assert.match(contractLib, /sellerCapacity: null/, 'the capacity in which each company sells (issuer or assignor) comes from its corporate act and stays unset');
+assert.match(contractLib, /platformCompensation: null/, 'platform compensation is decided by the administration and stays unset');
+assert.deepEqual([...contractLib.matchAll(/'(\d{3}\.\d{3}\.\d{3})'/g)].map(m => m[1]), ['902.061.027', '902.061.027'], 'only the NIT supplied by the lawyer appears');
 assert.match(userRoute, /pendingShareContractFields/, 'offering is closed while contract facts are pending');
 assert.match(userRoute, /contractApproved/, 'offering is closed without an approved contract version');
 assert.match(userRoute, /p_contract_sha256: contract\.sha256/, 'the hash of the exact signed text is stored');
@@ -176,3 +177,34 @@ assert.match(activityReader, /\.eq\('user_id', userId\)/, 'the server reader is 
 assert.ok(!/createAdminClient/.test(activityRoute), 'the service role lives in the bounded reader, not in the route');
 assert.ok(!/amount_cop|tenths/.test(activityLib.slice(activityLib.indexOf('eventsFromSharePurchases'), activityLib.indexOf('export type DocumentReminderInput'))), 'activity events never show amounts or percentages');
 console.log('Share purchase notifications (phase E) invariants passed.');
+
+// Fase F: condiciones técnicas del concepto jurídico del 25-dic-2026 (migración 0201).
+{
+  const dirF = new URL('../supabase/migrations/', import.meta.url);
+  const fileF = (await readdir(dirF)).find(f => f.includes('_0201_share_closed_placement_conditions'));
+  assert.ok(fileF, 'migration 0201 exists');
+  const [sqlF, userRouteF, adminRouteF, pageF, libF] = await Promise.all([
+    readFile(new URL(fileF, dirF), 'utf8'), read('src/app/api/dashboard/share-purchases/route.ts'),
+    read('src/app/api/admin/share-purchases/route.ts'), read('src/app/admin/acciones/page.tsx'), read('src/lib/investment/share-purchases.ts'),
+  ]);
+  assert.match(sqlF, /raise exception 'SHARE_NOT_INVITED'/, 'only invited people can reserve');
+  assert.match(sqlF, /v_count >= 99 then raise exception 'SHARE_INVITE_LIMIT'/, 'at most 99 recipients per receiving company');
+  assert.match(libF, /SHARE_RECIPIENT_LIMIT = 99/);
+  assert.match(sqlF, /count\(distinct i\.user_id\)[^;]*payment_entity/s, 'recipients are counted per person, not per invitation');
+  assert.match(sqlF, /p_tenths >= 100 or pol\.smmlv_cop is null or p_amount_cop >= pol\.smmlv_cop \* 10/, 'double approval at 10 percent, 10 SMMLV, or when the SMMLV is not loaded');
+  assert.match(sqlF, /SHARE_SECOND_APPROVER_REQUIRED/, 'the same admin cannot approve twice');
+  assert.match(sqlF, /SHARE_REFUND_PROOF_REQUIRED/);
+  assert.match(sqlF, /SHARE_REFUND_AMOUNT_MISMATCH/);
+  assert.match(sqlF, /drop function public\.close_share_purchase_server\(uuid, uuid, text, text\);/, 'the old reversal without refund proof no longer exists');
+  assert.ok(!/smmlv_cop\s+bigint[^,]*default\s+\d/i.test(sqlF), 'the SMMLV value is never invented');
+  assert.match(sqlF, /revoke all on public\.share_invitations, public\.share_approval_policy from public, anon, authenticated, service_role;/);
+  assert.ok(!/grant (insert|update|delete)[^;]*share_(invitations|approval_policy)/i.test(sqlF), 'no direct writes');
+  assert.match(userRouteF, /invited\.has\(String\(o\.offering_id\)\)/, 'the purchase panel opens only for invited people');
+  assert.match(adminRouteF, /set_invitation/);
+  assert.match(adminRouteF, /set_approval_policy/);
+  assert.match(adminRouteF, /p_refund_reference/);
+  assert.match(pageF, /Dar segunda aprobación/);
+  assert.ok(!/window\.(prompt|alert|confirm)/.test(pageF), 'no browser dialogs in the admin page');
+  assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 201, 'schema contract covers migration 0201 or later');
+  console.log('Share closed placement conditions (phase F) invariants passed.');
+}
