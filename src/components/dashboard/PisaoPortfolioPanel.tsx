@@ -4,11 +4,14 @@ import Link from 'next/link';
 import { useOwnerScopedRead } from '@/hooks/useOwnerScopedRead';
 import { parsePisaoPortfolio } from '@/lib/account/financial-snapshot';
 import { formatCents } from '@/lib/format';
+import { buildInvestmentGrowth } from '@/lib/account/investment-growth';
+import { InvestmentGrowthCard } from './InvestmentGrowthCard';
 
 const money = (value: number) => formatCents(value, 'COP');
 export function PisaoPortfolioPanel({ owner }: { owner: string | null }) {
   const { state, refresh } = useOwnerScopedRead(owner, '/api/dashboard/private-financing', parsePisaoPortfolio);
   const data = state.data;
+  const growth = data ? buildInvestmentGrowth({ lotsCommittedCents: 0, mutuoInvestedCents: data.investedCents, interestPaidCents: data.interestPaidCents, interestRemainingCents: data.interestRemainingCents }) : null;
   return <section aria-labelledby="pisao-portfolio-title" className="my-5 rounded-2xl border border-[#e3b653]/25 bg-[#101315] p-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="pisao-portfolio-title" className="font-outfit text-xl font-semibold">Financiamiento privado · PISÁO</h2>
@@ -18,9 +21,10 @@ export function PisaoPortfolioPanel({ owner }: { owner: string | null }) {
       !data ? <p role="alert" className="text-sm text-amber-200">No fue posible confirmar los datos de financiamiento. Reintenta.</p> :
       data.positions.length === 0 ? <p className="text-sm text-white/65">Aún no tienes mutuos confirmados. Las solicitudes pendientes no se suman a tu capital invertido.</p> :
       <>
+        {growth && <div className="mt-4 rounded-xl border border-[#e3b653]/20 bg-black/20 p-4"><InvestmentGrowthCard growth={growth} headingLevel="h3" /><p className="mt-3 text-xs text-white/55">Aquí solo se cuentan tus mutuos PISÁO; los lotes están más abajo.</p></div>}
         <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            ['Capital invertido acumulado', data.investedCents],
+            ['Capital invertido en mutuos', data.investedCents],
             ['Capital pendiente de devolución', data.outstandingCents],
             ['Capital devuelto', data.principalReturnedCents],
             ['Intereses registrados como pagados', data.interestPaidCents],
