@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import ts from 'typescript';
 const src = ts.transpile(await readFile('src/lib/account/investment-growth.ts', 'utf8'), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
-const { buildInvestmentGrowth, formatBp } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+const { buildInvestmentGrowth, buildGrowthSeries, formatBp } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 
 // Pablo's real case: $100.000 mutuo, $6.000 interest paid (cents).
 const g = buildInvestmentGrowth({ lotsCommittedCents: 0, mutuoInvestedCents: 10_000_000, interestPaidCents: 600_000, interestRemainingCents: 1_400_000 });
@@ -26,4 +26,12 @@ for (const bad of [-1, 1.5, NaN, Number.MAX_SAFE_INTEGER + 2, '1', null])
 assert.equal(buildInvestmentGrowth({ lotsCommittedCents: Number.MAX_SAFE_INTEGER, mutuoInvestedCents: 1, interestPaidCents: 0, interestRemainingCents: 0 }), null);
 // Pending interest is never part of the total.
 assert.equal(g.totalCents, g.capitalCents + g.gainCents);
+// Series: starts at capital, steps with each paid day, must reconcile exactly.
+const tl = [{ date: '2026-11-20', cents: 300_000 }, { date: '2026-12-20', cents: 300_000 }];
+const gs = buildInvestmentGrowth({ lotsCommittedCents: 0, mutuoInvestedCents: 10_000_000, interestPaidCents: 600_000, interestRemainingCents: 1_400_000, interestTimeline: tl });
+assert.deepEqual(gs.series.map(p => p.totalCents), [10_000_000, 10_300_000, 10_600_000]);
+assert.equal(gs.series[0].date, null);
+assert.equal(g.series, null); // no timeline -> no chart
+assert.equal(buildGrowthSeries(10_000_000, tl, 500_000), null); // does not reconcile -> hidden
+assert.equal(buildGrowthSeries(10_000_000, [{ date: '2026-11-20', cents: 0 }], 0), null);
 console.log('Investment growth card: PASS');
