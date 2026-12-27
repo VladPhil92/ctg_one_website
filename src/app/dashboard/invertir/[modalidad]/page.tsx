@@ -9,6 +9,7 @@ import { PrivateFinancingSimulator } from '@/components/investment/PrivateFinanc
 import { ShareOfferingCatalog } from '@/components/dashboard/ShareOfferingCatalog';
 import { InterestRequestForm } from '@/components/dashboard/InterestRequestForm';
 import { PisaoLoanFlow } from '@/components/dashboard/PisaoLoanFlow';
+import { PisaoPhotoGallery } from '@/components/pisao/PisaoPhotos';
 import styles from '@/components/dashboard/AreaPage.module.css';
 import { FinancingInterestRequest } from '@/components/dashboard/FinancingInterestRequest';
 
@@ -39,6 +40,7 @@ export default async function CommercialFichePage({ params, searchParams }: { pa
         </div>
         <header className={`${styles.hero} ${styles.rise} mt-5 p-6 sm:p-8`}><h1 className="font-outfit text-3xl font-semibold sm:text-4xl">{fiche.title}</h1>
         <p className="mt-3 text-base leading-7 text-white/70">{fiche.summary}</p></header>
+        {(modalidad === 'financiamiento' || modalidad === 'acciones') && <PisaoPhotoGallery className="mt-7" />}
         {modalidad === 'financiamiento' && <div className="mt-7"><PrivateFinancingSimulator inPanel initialAmount={initial?.amount} initialTerm={initial?.term} /></div>}
         {modalidad === 'financiamiento' && <PisaoLoanFlow initialAmount={initial?.amount} initialTerm={initial?.term} />}
         {modalidad === 'acciones' ? <>
