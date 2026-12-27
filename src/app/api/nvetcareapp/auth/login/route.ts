@@ -1,3 +1,5 @@
+import { clientIp } from '@/lib/security/client-ip';
+import { overLimit } from '@/lib/security/memory-rate-limit';
 import { NextResponse, type NextRequest } from 'next/server';
 import {
   clearNvetRoleModeCookie,
@@ -5,6 +7,8 @@ import {
   markNvetSignIn,
   setNvetSessionCookies,
 } from '@/lib/nvetcareapp/session';
+
+const WINDOW_MS = 15 * 60 * 1000;
 
 // Proxies to NestJS POST /auth/login server-side and turns the returned
 // access/refresh tokens into httpOnly cookies — the browser never holds
@@ -20,6 +24,12 @@ export async function POST(request: NextRequest) {
   const { email, password, twoFactorCode } = body;
   if (!email || !password) {
     return NextResponse.json({ message: 'Correo y contraseña requeridos' }, { status: 400 });
+  }
+
+  // Per address, and per address and account, so nobody can lock another person out.
+  const ip = clientIp(request) || 'unknown';
+  if (overLimit(`nvet-login:${ip}`, 30, WINDOW_MS) || overLimit(`nvet-login:${ip}:${String(email).toLowerCase()}`, 10, WINDOW_MS)) {
+    return NextResponse.json({ message: 'Demasiados intentos. Espera unos minutos.' }, { status: 429 });
   }
 
   let upstream: Response;

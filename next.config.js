@@ -66,6 +66,7 @@ const nextConfig = {
   // product namespace because checkout, legal, traceability and indexed URLs
   // already depend on it. English aliases improve discoverability without
   // breaking that product contract. Auth routes remain stable utility paths.
+  poweredByHeader: false,
   async redirects() {
     return [
       { source: '/privacidad', destination: '/privacy', permanent: true },

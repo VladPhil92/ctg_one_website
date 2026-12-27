@@ -120,6 +120,11 @@ jobs:
             -v ON_ERROR_STOP=1 \
             -f scripts/activity-center-read-state-db-test.sql
 
+      - name: Storage and profile hardening contract (migration 0203)
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -v ON_ERROR_STOP=1 -f scripts/platform-hardening-db-test.sql
+
       - name: Admin MFA assurance PostgreSQL contract (migration 0200)
         run: |
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \

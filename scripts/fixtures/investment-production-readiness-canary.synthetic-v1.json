@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0202",
-  "expectedMigrationName": "withdrawal_policy_gate",
-  "expectedMigrationCount": 201,
+  "expectedMigration": "0203",
+  "expectedMigrationName": "storage_and_profile_hardening",
+  "expectedMigrationCount": 202,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

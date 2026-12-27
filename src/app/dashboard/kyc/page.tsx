@@ -1,5 +1,6 @@
 'use client';
 
+import { asKycUpload } from '@/lib/kyc/upload-file';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -64,6 +65,11 @@ export default function KycUploadPage() {
       return;
     }
 
+    if ((kind === 'cedula' ? [frontFile, backFile] : [passportFile]).some(file => file && !asKycUpload(file))) {
+      setError('Usa una foto (JPG, PNG, WebP o HEIC) o un PDF.');
+      return;
+    }
+
     if (!consent) { setError('Debes autorizar el tratamiento de tus datos para continuar.'); return; }
     setIsSubmitting(true);
     try {
@@ -91,13 +97,14 @@ export default function KycUploadPage() {
         ? [{ documentType: 'cedula_front', file: frontFile! }, { documentType: 'cedula_back', file: backFile! }]
         : [{ documentType: 'passport_bio', file: passportFile! }];
 
-      for (const { documentType, file } of uploads) {
+      for (const { documentType, file: selected } of uploads) {
+        const file = asKycUpload(selected)!;
         const path = `${userId}/${submissionId}/${documentType}`;
         const { error: uploadError } = await supabase.storage
           .from('kyc-documents')
           .upload(path, file, {
             cacheControl: '3600',
-            contentType: file.type || undefined,
+            contentType: file.type,
             upsert: false,
           });
 
