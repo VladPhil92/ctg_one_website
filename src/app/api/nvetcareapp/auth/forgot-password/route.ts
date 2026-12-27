@@ -1,3 +1,5 @@
+import { clientIp } from '@/lib/security/client-ip';
+import { overLimit } from '@/lib/security/memory-rate-limit';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getNvetApiUrl } from '@/lib/nvetcareapp/session';
 
@@ -6,6 +8,10 @@ export async function POST(request: NextRequest) {
   const email = typeof raw?.email === 'string' ? raw.email.trim() : '';
   if (!email || email.length > 254) {
     return NextResponse.json({ message: 'Correo inválido' }, { status: 400 });
+  }
+
+  if (overLimit(`nvet-forgot:${clientIp(request) || 'unknown'}`, 5, 15 * 60 * 1000)) {
+    return NextResponse.json({ message: 'Demasiados intentos. Espera unos minutos.' }, { status: 429 });
   }
 
   try {
