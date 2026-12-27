@@ -8,6 +8,11 @@ import { AdminPageHeader, EmptyState, StatusChip } from '@/components/admin/Admi
 const NOTE_MIN = 10;
 const DECIMAL_AMOUNT = /^\d{1,22}(\.\d{1,18})?$/;
 
+type Readiness = {
+  assets: { asset: string; offered: boolean; validationReady: boolean; missing: string[] }[];
+  optional: { name: string; set: boolean; effect: string }[];
+};
+
 type Claim = {
   id: string;
   user_label: string;
@@ -60,6 +65,7 @@ function explorerUrl(claim: Claim) {
 export default function CryptoTopupsPage() {
   const [pending, setPending] = useState<Claim[]>([]);
   const [recent, setRecent] = useState<Claim[]>([]);
+  const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [received, setReceived] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -74,6 +80,7 @@ export default function CryptoTopupsPage() {
       if (!res.ok) throw new Error(ERRORS[body.error] ?? 'No se pudo leer la cola.');
       setPending(body.pending ?? []);
       setRecent(body.recent ?? []);
+      setReadiness(body.readiness ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo leer la cola.');
     }
@@ -127,6 +134,31 @@ export default function CryptoTopupsPage() {
           style={{ borderColor: error ? 'rgba(239,68,68,.3)' : 'rgba(34,197,94,.25)', background: error ? 'rgba(239,68,68,.06)' : 'rgba(34,197,94,.05)', color: error ? '#fca5a5' : '#86efac' }}>
           {error ?? message}
         </div>
+      )}
+
+      {readiness && (
+        <section aria-label="Estado de la validación en cadena" className="rounded-2xl border border-white/10 p-5 space-y-3" style={{ background: 'rgba(255,255,255,.02)' }}>
+          <h2 className="text-sm font-semibold text-white">Validación automática en cadena</h2>
+          <p className="text-xs text-text-muted">
+            Si un activo no está listo, sus recargas igual llegan a esta cola y las concilias a mano. La acreditación automática además exige una dirección propia por usuario;
+            mientras no existan, toda recarga pasa por aquí.
+          </p>
+          <ul className="space-y-1.5 text-sm">
+            {readiness.assets.map(item => (
+              <li key={item.asset} className="flex flex-wrap items-center gap-2">
+                <span className="font-medium text-white w-12">{item.asset}</span>
+                <StatusChip tone={item.validationReady ? 'success' : 'pending'}>{item.validationReady ? 'Lista' : 'Falta configurar'}</StatusChip>
+                {!item.offered && <span className="text-xs text-text-dim">No se ofrece a los usuarios</span>}
+                {item.missing.length > 0 && <span className="text-xs text-text-muted">Falta: <span className="font-mono">{item.missing.join(', ')}</span></span>}
+              </li>
+            ))}
+          </ul>
+          <ul className="space-y-1 text-xs text-text-muted">
+            {readiness.optional.map(item => (
+              <li key={item.name}><span className="font-mono">{item.name}</span>: {item.set ? 'configurada' : 'sin configurar'}. {item.effect}</li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <div className="flex justify-end">

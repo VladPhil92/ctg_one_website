@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient, createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
+import { WALLET_CRYPTO_DESTINATIONS } from '@/lib/wallet-crypto-topups';
+import { walletCryptoReadiness } from '@/lib/wallet-crypto-readiness';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,7 +74,9 @@ export async function GET(request: NextRequest) {
     for (const profile of profiles ?? []) names.set(profile.id, profile.full_name || profile.email || profile.id);
   }
   const decorate = (rows: unknown) => (rows as Array<{ user_id: string }>).map(row => ({ ...row, user_label: names.get(row.user_id) ?? row.user_id }));
-  return json({ pending: decorate(pending ?? []), recent: decorate(recent ?? []) });
+  // Names of missing configuration only, never values.
+  const readiness = walletCryptoReadiness(process.env, WALLET_CRYPTO_DESTINATIONS.map((item) => item.asset));
+  return json({ pending: decorate(pending ?? []), recent: decorate(recent ?? []), readiness });
 }
 
 export async function POST(request: NextRequest) {
