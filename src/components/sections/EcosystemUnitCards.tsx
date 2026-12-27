@@ -9,6 +9,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { ECOSYSTEM_TECHNOLOGY_UNITS, type EcosystemTechnologyUnit, type TechnologyStatus } from '@/data/ecosystem-technology';
 import { ECOSYSTEM_PROCESSES } from '@/data/ecosystem-processes';
 import { EcosystemUnitArt } from './EcosystemUnitArt';
+import { PisaoPhotoCover } from '@/components/pisao/PisaoPhotos';
 import styles from './EcosystemEvolution.module.css';
 
 const LOGOS: Record<string, { src: string; w: number; h: number }> = {
@@ -84,6 +85,8 @@ const UnitCard: React.FC<{ unit: EcosystemTechnologyUnit; es: boolean }> = ({ un
         </span>
         <span className={`${styles.chip} ${chipClass[unit.status]}`}>{unit.status}</span>
       </div>
+
+      {unit.id === 'gastrobar' && <PisaoPhotoCover id="festival-patacon-equipo" aspect="16 / 10" sizes="(min-width: 1024px) 520px, 100vw" />}
 
       <div className={styles.body}>
         <div>
