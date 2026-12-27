@@ -3,7 +3,6 @@ import { createBrowserClient, parseCookieHeader, serializeCookieHeader } from '@
 import {
   SESSION_SEEN_COOKIE,
   isSessionCookie,
-  isSessionFresh,
   seenCookieOptions,
   sessionCookieOptions,
 } from '@/lib/security/session-policy';
@@ -29,13 +28,12 @@ export function createClient() {
           if (typeof document === 'undefined') return;
           const current = readCookies();
           const signedIn = current.some(({ name }) => isSessionCookie(name));
-          const seen = current.find(({ name }) => name === SESSION_SEEN_COOKIE)?.value;
           cookiesToSet.forEach(({ name, value, options }) => {
             document.cookie = serializeCookieHeader(name, value, sessionCookieOptions(name, options));
           });
-          // A new sign-in starts the clock; refreshing an idle session must not revive it.
+          // A new sign-in starts the clock. Token refreshes are not use (see SessionActivity).
           const writesSession = cookiesToSet.some(({ name, value }) => value && isSessionCookie(name));
-          if (writesSession && (!signedIn || isSessionFresh(seen))) {
+          if (writesSession && !signedIn) {
             document.cookie = serializeCookieHeader(SESSION_SEEN_COOKIE, String(Date.now()), seenCookieOptions());
           }
         },

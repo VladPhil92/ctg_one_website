@@ -25,10 +25,11 @@ export async function createClient() {
         },
         setAll(cookiesToSet) {
           try {
+            const signedIn = cookieStore.getAll().some(({ name }) => isSessionCookie(name));
             cookiesToSet.forEach(({ name, value, options }) =>
               cookieStore.set(name, value, sessionCookieOptions(name, options))
             );
-            if (cookiesToSet.some(({ name, value }) => value && isSessionCookie(name))) {
+            if (!signedIn && cookiesToSet.some(({ name, value }) => value && isSessionCookie(name))) {
               cookieStore.set(SESSION_SEEN_COOKIE, String(Date.now()), seenCookieOptions());
             }
           } catch {

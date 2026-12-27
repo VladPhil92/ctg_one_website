@@ -26,6 +26,15 @@ test.describe('CTG One authenticated critical journey', () => {
     expect(session.length).toBeGreaterThan(1);
     expect(session.every(({ expires }) => expires === -1)).toBe(true);
 
+    // An open tab left unused ends by itself and input cannot revive it.
+    await context.addCookies([{ name: 'ctg_session_seen', value: '1', url: new URL(page.url()).origin }]);
+    await page.keyboard.press('Shift');
+    await expect(page).toHaveURL(/\/iniciar-sesion/);
+    await page.getByLabel('Correo electrónico').fill(email);
+    await page.getByLabel('Contraseña').first().fill(password);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+
     // A restored tab whose session was left unused must sign in again.
     const origin = new URL(page.url()).origin;
     // Leave the app first: requests still in flight would record new activity.

@@ -82,7 +82,8 @@ export async function proxy(request: NextRequest) {
 
   if (expired) {
     [...sessionNames, SESSION_SEEN_COOKIE].forEach(name => response.cookies.set(name, '', { path: '/', maxAge: 0 }));
-  } else if (sessionNames.length > 0 && response.status !== 403) {
+  } else if (sessionNames.length > 0 && request.headers.get('sec-fetch-user') === '?1') {
+    // A navigation the person started; background requests are not use.
     response.cookies.set(SESSION_SEEN_COOKIE, String(Date.now()), seenCookieOptions());
   }
   return response;
