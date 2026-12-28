@@ -5,7 +5,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, BarChart3, CircleHelp, Home, Landmark, Menu, ShieldCheck, UserRound, WalletCards, AlertTriangle, RefreshCw, Settings2 } from 'lucide-react';
+import { ArrowRight, BarChart3, CircleHelp, HandCoins, Home, Landmark, Menu, ShieldCheck, UserRound, WalletCards, AlertTriangle, RefreshCw, Settings2 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useDashboardPreferences } from '@/contexts/DashboardPreferencesContext';
@@ -50,6 +50,7 @@ const DashboardSecurityOverview = dynamic(() => import('./DashboardSecurityOverv
 
 const navigation = [
   { href: '/dashboard', label: 'Inicio', hint: 'Tu resumen de hoy', area: 'home', icon: Home },
+  { href: '/dashboard/creditos', label: 'Créditos', hint: 'Libranza con Vantage', area: 'money', icon: HandCoins },
   { href: '/dashboard/invertir', label: 'Invertir', hint: 'Haz crecer tu dinero', area: 'invest', icon: Landmark },
   { href: '/dashboard/portafolio', label: 'Mi portafolio', hint: 'Lo que ya tienes', area: 'portfolio', icon: BarChart3 },
   { href: '/dashboard/wallet', label: 'Mi dinero', hint: 'Saldo y movimientos', area: 'money', icon: WalletCards },
@@ -216,7 +217,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
           </div>
         </main>
       </div>
-      <nav aria-label="Navegación móvil" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/10 bg-[#101315] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Navegación móvil" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 border-t border-white/10 bg-[#101315] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
         {navigation.map(({ href, label, area, icon: Icon }) => <Link data-dash-tab data-area={area} key={href} href={href} aria-current={href === '/dashboard' ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${href === '/dashboard' ? 'text-[#e3b653]' : 'text-white/65'}`}>
           <Icon size={20} aria-hidden="true" />{label === 'Mi portafolio' ? 'Portafolio' : label === 'Mi dinero' ? 'Dinero' : label === 'Mi cuenta' ? 'Cuenta' : label}
         </Link>)}

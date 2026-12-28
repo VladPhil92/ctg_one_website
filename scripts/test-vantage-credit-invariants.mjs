@@ -94,4 +94,21 @@ assert.equal(mod.evaluateVantageEligibility(teacher).status, 'preliminary_eligib
 assert.equal(mod.evaluateVantageEligibility({ ...teacher, appointedByContest: false }).status, 'not_eligible');
 assert.equal(mod.evaluateVantageEligibility({ ...teacher, entity: 'Colpensiones' }).status, 'not_eligible');
 assert.match(mod.buildVantageWhatsappUrl(base), /^https:\/\/wa\.me\/573186428218\?text=/);
+// Posición privilegiada en los menús y aviso temprano de KYC.
+const [constantsSrc, translationsSrc, investorDash, quickActions] = await Promise.all([
+  read('src/lib/constants.ts'), read('src/i18n/translations.ts'),
+  read('src/components/dashboard/InvestorDashboard.tsx'), read('src/components/dashboard/DashboardQuickActions.tsx'),
+]);
+const primaryNav = constantsSrc.match(/export const PRIMARY_NAV_ITEMS = \[([\s\S]*?)\] as const;/)[1];
+assert.ok(primaryNav.indexOf("href: CTG_WALLET_URL") < primaryNav.indexOf("href: '/credito-vantage'") && primaryNav.indexOf("href: '/credito-vantage'") < primaryNav.indexOf("href: '/products'"), 'Crédito va en el menú superior, justo después de Wallet y antes de Productos.');
+assert.match(translationsSrc, /en: 'Credit', es: 'Créditos'/, 'La etiqueta del menú tiene traducción.');
+const dashNav = investorDash.match(/const navigation = \[([\s\S]*?)\];/)[1];
+const dashHrefs = [...dashNav.matchAll(/href: '([^']+)'/g)].map((m) => m[1]);
+assert.deepEqual(dashHrefs.slice(0, 2), ['/dashboard', '/dashboard/creditos'], 'Créditos es la primera opción del menú del dashboard, justo tras Inicio.');
+assert.match(investorDash, /grid grid-cols-6/, 'La barra móvil reserva una columna para cada opción.');
+assert.match(quickActions, /href: '\/dashboard\/creditos'/, 'Créditos está entre los atajos de inicio.');
+assert.match(userApi, /kyc_status/, 'La lectura informa si falta KYC para avisar antes de pedir documentos.');
+assert.match(panel, /Primero verifica tu identidad/, 'El panel avisa de KYC antes de mostrar el formulario.');
+assert.match(sitemap, /\/credito-vantage', changeFrequency: 'monthly' as const, priority: 0\.9/, 'La página pública tiene prioridad alta en el sitemap.');
+
 console.log('vantage credit invariants ok');

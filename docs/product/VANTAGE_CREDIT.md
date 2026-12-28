@@ -24,5 +24,9 @@ Para enviar la solicitud: nombre completo, cédula por ambos lados (se vuelve a 
 - El usuario nunca recibe URLs; el superadmin los abre con URL firmada de 2 minutos y cada apertura queda en `admin_audit_log`.
 - Pendiente de abogado: plazo de retención y borrado de estos documentos, y autorización de tratamiento de datos sensibles.
 
+## Posición en los menús
+Es un servicio de primer nivel: en el menú superior público aparece como **Créditos**, justo después de Wallet y antes de Productos (`PRIMARY_NAV_ITEMS`), y en el dashboard del usuario es la primera opción tras Inicio, además de atajo de inicio y barra móvil. La página pública tiene prioridad 0.9 en el sitemap. Que sea visible no cambia su madurez: sigue en `DEVELOPMENT` y la solicitud en línea apagada hasta cumplir lo pendiente.
+Antes de pedir documentos, el panel avisa si falta verificar la identidad (`kycVerified` en `GET /api/credit/vantage`); es solo informativo: la base de datos exige KYC en cada subida y en la solicitud.
+
 ## Pendiente
 Avisos por correo de estado, y antes de encender: concepto del abogado (habeas data, centrales de riesgo, publicidad de crédito, texto del consentimiento v1 es borrador) y confirmación de Vantage (marca y listas).
