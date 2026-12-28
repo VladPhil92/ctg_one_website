@@ -50,9 +50,13 @@ export function VantageCreditCarousel({ slides }: { slides: readonly VantageSlid
         {slides.map((slide, i) => (
           <li key={slide.file} aria-roledescription="diapositiva" aria-label={`${i + 1} de ${slides.length}: ${slide.label}`}
             className="w-full shrink-0 snap-start">
-            <Image src={`/images/credito-vantage/${slide.file}.webp`} alt={slide.alt} width={960} height={1200}
-              sizes="(min-width:540px) 464px, 92vw"
-              className="h-auto w-full rounded-2xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,.45)]" />
+            <a href={`/images/credito-vantage/${slide.file}.webp`} target="_blank" rel="noopener noreferrer"
+              className="block cursor-zoom-in rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-black">
+              <span className="sr-only">Abrir en tamaño completo en otra pestaña. </span>
+              <Image src={`/images/credito-vantage/${slide.file}.webp`} alt={slide.alt} width={960} height={1200}
+                sizes="(min-width:540px) 464px, 92vw"
+                className="h-auto w-full rounded-2xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,.45)]" />
+            </a>
           </li>
         ))}
       </ul>
