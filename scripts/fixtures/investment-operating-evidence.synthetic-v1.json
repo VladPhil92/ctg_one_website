@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0203",
-    "schemaMigrationName": "storage_and_profile_hardening",
-    "schemaMigrationCount": 202,
+    "schemaMigration": "0204",
+    "schemaMigrationName": "vantage_credit_requests",
+    "schemaMigrationCount": 203,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

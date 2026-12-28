@@ -6,6 +6,7 @@ import { Landmark } from 'lucide-react';
 
 import { AccountSurface } from '@/components/dashboard/AccountSurface';
 import { VantageCreditOverview } from '@/components/credit/VantageCreditOverview';
+import { VantageRequestPanel } from '@/components/credit/VantageRequestPanel';
 import { VantageEligibilityChecker } from '@/components/credit/VantageEligibilityChecker';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -28,12 +29,13 @@ export default function CreditosDashboardPage() {
       description="Solicita el estudio de un crédito por libranza en convenio con Vantage Libranza Plus, para pensionados y docentes del sector público. El capital y el cobro por libranza son de Vantage."
       icon={<Landmark size={21} aria-hidden="true" />}
     >
+      <VantageRequestPanel />
       <section className="accountPanel">
         <div className="accountNotice warning">
           <Landmark size={18} aria-hidden="true" />
           <div>
-            <strong>Tu solicitud se gestiona por WhatsApp con un asesor de CTG One.</strong>
-            <p>Aún no se guarda el estado de tu solicitud en la cuenta ni se acredita ningún desembolso en tu Wallet: el crédito lo desembolsa y cobra Vantage Libranza Plus.</p>
+            <strong>Un asesor de CTG One gestiona tu estudio, también por WhatsApp.</strong>
+            <p>Ningún desembolso se acredita en tu Wallet: el crédito lo desembolsa y cobra Vantage Libranza Plus.</p>
           </div>
         </div>
         <VantageEligibilityChecker />

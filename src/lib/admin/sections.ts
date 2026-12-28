@@ -68,6 +68,7 @@ export const SECTION_DESCRIPTIONS: Record<string, string> = {
   '/admin/operations/labels': 'Etiquetas y códigos QR.',
   '/admin/operations/settlement': 'Liquidación de ventas.',
   '/admin/referidos': 'Crédito de aceleración por referidos.',
+  '/admin/creditos': 'Solicitudes de estudio de Crédito Vantage (libranza).',
   '/admin/misiones': 'Misiones y recompensas de la comunidad.',
   '/admin/rewards': 'Laboratorio de rewards y fuentes.',
   '/admin/rewards/shadow': 'Motor en modo sombra.',
@@ -151,6 +152,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     summary: 'Rewards, referidos, misiones, World Makers, conocimiento y PQR.',
     items: [
       { href: '/admin/referidos', label: 'Referidos (Accelerate)', roles: ['SUPER_ADMIN'] },
+      { href: '/admin/creditos', label: 'Créditos Vantage', roles: ['SUPER_ADMIN'] },
       { href: '/admin/misiones', label: 'Misiones', roles: ['SUPER_ADMIN'] },
       { href: '/admin/rewards', label: 'Rewards Lab', roles: ['SUPER_ADMIN'] },
       { href: '/admin/rewards/shadow', label: 'Rewards Shadow', roles: ['SUPER_ADMIN'] },

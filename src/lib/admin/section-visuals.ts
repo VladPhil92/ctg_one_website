@@ -50,6 +50,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/operations/labels': Tags,
   '/admin/operations/settlement': Receipt,
   '/admin/referidos': Gift,
+  '/admin/creditos': Landmark,
   '/admin/misiones': Target,
   '/admin/rewards': FlaskConical,
   '/admin/rewards/shadow': Layers,
