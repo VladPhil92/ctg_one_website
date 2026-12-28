@@ -30,13 +30,24 @@ const pending = (paymentEntity: OfferingInfo['paymentEntity'], issuerLegalName: 
 });
 
 export const offeringInfo: Record<string, OfferingInfo> = {
-  'pisao-mall-plaza': pending('PISÁO'),
+  'pisao-mall-plaza': pending('PISÁO', 'Grupo PISÁO Food & Drinks S.A.S.'),
   'pisao-bocagrande': pending('PISÁO'),
   'ctg-pub-sincelejo': pending('PISÁO'),
   'ctg-suites-floridablanca': pending('CTG Suites S.A.S.'),
   'worldmakers': pending('CTG One Technology S.A.S.', 'CTG One Technology S.A.S.'),
   'big-day-tota': pending('CTG Suites S.A.S.', 'CTG Suites S.A.S.'),
 };
+
+/**
+ * Documentos públicos de registro que el equipo ya entregó y que se anexan a la ficha desde el código.
+ * Son certificados de la Cámara de Comercio con fecha de expedición; no sustituyen la validación del abogado.
+ * Los documentos que el superadmin publique en la ficha se suman a estos (no los reemplazan).
+ */
+const GRUPO_PISAO_DOCS: LegalDocument[] = [
+  { label: 'Certificado de existencia y representación legal · Grupo PISÁO Food & Drinks S.A.S. (Cámara de Comercio de Cartagena)', href: '/documents/grupo-pisao/certificado-existencia-representacion-legal-2026-04-28.pdf', asOf: '2026-04-28' },
+  { label: 'Certificado de matrícula mercantil · Grupo PISÁO Food & Drinks S.A.S. (Cámara de Comercio de Cartagena)', href: '/documents/grupo-pisao/matricula-mercantil-2026-04-28.pdf', asOf: '2026-04-28' },
+];
+const registryDocuments: Record<string, LegalDocument[]> = { 'pisao-mall-plaza': GRUPO_PISAO_DOCS };
 
 export type InfoSections = { showSales: boolean; showProjection: boolean };
 
@@ -48,7 +59,7 @@ export function infoSections(info: OfferingInfo): InfoSections {
 export function getOfferingInfo(id: string) {
   const offer = shareOfferings.find(o => o.id === id);
   const info = offeringInfo[id];
-  return offer && info ? { offer, info } : null;
+  return offer && info ? { offer, info: { ...info, documents: [...registryDocuments[id] ?? [], ...info.documents] } } : null;
 }
 
 /** Los enlaces de documentos solo pueden ser HTTPS o rutas internas. */
@@ -138,5 +149,5 @@ export function mergePublishedProfile(base: OfferingInfo, published: unknown): O
   if (published == null) return base;
   const p = parseOfferingProfile(published);
   if (!p) return base;
-  return { ...base, issuerLegalName: p.issuerLegalName ?? base.issuerLegalName, stage: p.stage, documents: p.documents, valuation: p.valuation, sales: p.sales, projection: p.projection };
+  return { ...base, issuerLegalName: p.issuerLegalName ?? base.issuerLegalName, stage: p.stage, documents: [...base.documents, ...p.documents.filter(d => !base.documents.some(b => b.href === d.href))], valuation: p.valuation, sales: p.sales, projection: p.projection };
 }

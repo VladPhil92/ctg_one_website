@@ -31,4 +31,13 @@ assert.match(page, /Comprar acciones/);
 assert.match(page, /no es una oferta pública ni una promesa de rentabilidad/);
 assert.match(page, /robots: \{ index: false/);
 assert.match(catalog, /\/dashboard\/invertir\/acciones\/\$\{offer\.id\}/, 'catalog links to the info page');
+
+// Chamber of Commerce certificates attached to the Mall Plaza sheet: files exist and are merged, not replaced.
+const { access } = await import('node:fs/promises');
+for (const f of ['certificado-existencia-representacion-legal-2026-04-28.pdf', 'matricula-mercantil-2026-04-28.pdf']) {
+  await access(new URL(`../public/documents/grupo-pisao/${f}`, import.meta.url));
+  assert.ok(info.includes(`/documents/grupo-pisao/${f}`), `${f} referenced`);
+}
+assert.match(info, /registryDocuments: Record<string, LegalDocument\[\]> = \{ 'pisao-mall-plaza': GRUPO_PISAO_DOCS \}/);
+assert.match(info, /documents: \[\.\.\.base\.documents,/, 'published profile adds to registry documents');
 console.log('Share offering info invariants passed.');
