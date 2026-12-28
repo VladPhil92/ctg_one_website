@@ -62,6 +62,9 @@ for (const fn of ['vantage_credit_set_settings_server', 'vantage_credit_request_
 assert.match(mig, /_pisao_assert_super_admin/, 'Decisiones solo SUPER_ADMIN.');
 assert.match(userApi, /sameOrigin/); assert.match(userApi, /auth\.transport !== 'cookie'/);
 assert.match(userApi, /accept !== true\) return json\(\{ ok: true, preview: true/, 'Vista previa antes de guardar.');
+assert.match(userApi, /body\.accept === true && \(typeof body\.idempotencyKey/, 'La vista previa no exige idempotencyKey.');
+assert.match(userApi, /CONSENT_EXPIRED/, 'Aceptar reutiliza el instante de la vista previa.');
+assert.match(adminApi, /\['REQUESTED', 'IN_STUDY'\]/, 'La cola admin siempre lista las abiertas.');
 assert.match(adminApi, /requireSuperAdmin/); assert.match(adminApi, /sameOrigin/);
 assert.match(consent, /VANTAGE-CONSENT-v1/); assert.match(mig, /VANTAGE-CONSENT-v1/, 'Versión de consentimiento alineada.');
 assert.match(consent, /no es una aprobación/i);

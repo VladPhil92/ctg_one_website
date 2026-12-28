@@ -23,6 +23,7 @@ const ERRORS: Record<string, string> = {
   GARNISHMENT_BLOCKED: 'No puedes solicitar el crédito si tienes embargos.',
   CONTEST_REQUIRED: 'Solo aplica a docentes nombrados por concurso.',
   OPEN_REQUEST: 'Ya tienes una solicitud abierta.',
+  CONSENT_EXPIRED: 'El consentimiento expiró. Revísalo de nuevo.',
   INVALID_REQUEST: 'Revisa los datos: nombre completo, monto, teléfono de 10 dígitos y entidad.',
   DOCUMENTS_REQUIRED: 'Faltan documentos: cédula por ambos lados y los 3 últimos desprendibles.',
   UNSUPPORTED_TYPE: 'Sube una imagen (JPG, PNG, WebP) o un PDF.',
@@ -47,6 +48,7 @@ export function VantageRequestPanel() {
   const [amount, setAmount] = useState('');
   const [phone, setPhone] = useState('');
   const [consentText, setConsentText] = useState<string | null>(null);
+  const [acceptedAt, setAcceptedAt] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -80,11 +82,11 @@ export function VantageRequestPanel() {
     setBusy(true); setMsg(null);
     const r = await post(payload);
     setBusy(false);
-    if (r.ok && r.body.consentText) { setConsentText(r.body.consentText); setAccepted(false); } else setMsg(ERRORS[r.body.error] ?? 'No pudimos preparar la solicitud.');
+    if (r.ok && r.body.consentText) { setConsentText(r.body.consentText); setAcceptedAt(r.body.acceptedAt ?? null); setAccepted(false); } else setMsg(ERRORS[r.body.error] ?? 'No pudimos preparar la solicitud.');
   }
   async function submit() {
     setBusy(true);
-    const r = await post({ ...payload, accept: true, idempotencyKey: crypto.randomUUID() });
+    const r = await post({ ...payload, accept: true, acceptedAt, idempotencyKey: crypto.randomUUID() });
     setBusy(false);
     if (r.ok) { setConsentText(null); setAmount(''); setMsg('Solicitud recibida. Un asesor de CTG One te contactará por WhatsApp.'); await load(); } else setMsg(ERRORS[r.body.error] ?? 'No pudimos enviar la solicitud.');
   }

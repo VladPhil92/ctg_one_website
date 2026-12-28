@@ -75,18 +75,27 @@ export async function POST(request: Request) {
         || (profile === 'docente' && body.appointedByContest !== true)
         || typeof body.amountCop !== 'number' || !Number.isSafeInteger(body.amountCop) || body.amountCop < 1 || body.amountCop > VANTAGE_MAX_AMOUNT_COP
         || !/^[0-9]{10}$/.test(phone)
-        || typeof body.idempotencyKey !== 'string' || body.idempotencyKey.length < 8 || body.idempotencyKey.length > 100) {
+        || (body.accept === true && (typeof body.idempotencyKey !== 'string' || body.idempotencyKey.length < 8 || body.idempotencyKey.length > 100))) {
       return json({ error: 'INVALID_REQUEST' }, 400);
     }
     if (body.hasGarnishments) return json({ error: 'GARNISHMENT_BLOCKED' }, 409);
 
+    // The preview fixes the acceptance instant; accepting must echo it so the stored text and hash are exactly what
+    // the user read. Only a recent, non-future instant is honoured.
+    let acceptedAt = new Date();
+    if (body.accept === true) {
+      const echoed = typeof body.acceptedAt === 'string' ? new Date(body.acceptedAt) : null;
+      const age = echoed ? Date.now() - echoed.getTime() : NaN;
+      if (!echoed || !Number.isFinite(age) || age < -5_000 || age > 30 * 60_000) return json({ error: 'CONSENT_EXPIRED' }, 409);
+      acceptedAt = echoed;
+    }
     const consent = buildVantageConsent({
       fullName,
       profileLabel: profile === 'pensionado' ? 'Pensionado' : 'Docente del sector público',
-      entity, amountCop: body.amountCop, hasOtherCredits: body.hasOtherCredits, acceptedAt: new Date(),
+      entity, amountCop: body.amountCop, hasOtherCredits: body.hasOtherCredits, acceptedAt,
     });
     // Preview: the exact text the user will accept; nothing is stored until accept === true.
-    if (body.accept !== true) return json({ ok: true, preview: true, consentText: consent.text });
+    if (body.accept !== true) return json({ ok: true, preview: true, consentText: consent.text, acceptedAt: acceptedAt.toISOString() });
     const { data, error } = await admin.rpc('vantage_credit_request_server', {
       p_user_id: auth.user.id, p_full_name: fullName, p_profile_kind: profile === 'pensionado' ? 'PENSIONADO' : 'DOCENTE', p_entity: entity,
       p_appointed_by_contest: profile === 'docente' ? true : null, p_has_garnishments: false,
