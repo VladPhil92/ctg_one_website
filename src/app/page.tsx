@@ -10,6 +10,7 @@ import { HeroSection } from '@/components/sections/HeroSection';
 // server-rendered HTML (SEO and no-JS intact) but their JavaScript is fetched
 // in separate chunks instead of the initial bundle.
 const ShareOfferingsSection = dynamic(() => import('@/components/sections/ShareOfferingsSection').then((m) => m.ShareOfferingsSection));
+const PataconFestivalGallery = dynamic(() => import('@/components/sections/PataconFestivalGallery').then((m) => m.PataconFestivalGallery));
 const AccountValueSection = dynamic(() => import('@/components/sections/AccountValueSection').then((m) => m.AccountValueSection));
 const PrivateFinancingSection = dynamic(() => import('@/components/sections/PrivateFinancingSection').then((m) => m.PrivateFinancingSection));
 const WalletCardsSection = dynamic(() => import('@/components/sections/WalletCardsSection').then((m) => m.WalletCardsSection));
@@ -31,6 +32,7 @@ export default function Home() {
       >
         <HeroSection />
         <ShareOfferingsSection />
+        <PataconFestivalGallery />
         <AccountValueSection />
         <PrivateFinancingSection />
         <WalletCardsSection />

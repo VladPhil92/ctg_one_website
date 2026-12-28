@@ -15,7 +15,7 @@ assert.equal(new Set(PISAO_PHOTOS.map((p) => p.id)).size, PISAO_PHOTOS.length, '
 
 for (const photo of PISAO_PHOTOS) {
   assert.ok(photo.alt.length >= 30, `${photo.id} has a real description, not an empty alt`);
-  assert.match(photo.src, /^\/images\/pisao\/[a-z0-9-]+\.webp$/);
+  assert.match(photo.src, /^\/images\/offerings\/pisao-[a-z0-9-]+\.webp$/);
   const file = await stat(new URL(`public${photo.src}`, root));
   // Optimized derivatives only: the originals are multi-megabyte PNGs and must never ship to the browser.
   assert.ok(file.size > 20_000 && file.size < 400_000, `${photo.id} must be an optimized WebP under 400 KB (is ${file.size})`);
@@ -30,6 +30,11 @@ const [cards, fiche, gallery] = await Promise.all([
   read('src/components/pisao/PisaoPhotos.tsx'),
 ]);
 assert.match(cards, /unit\.id === 'gastrobar' && <PisaoPhotoCover id="festival-patacon-equipo"/, 'the public PISÁO card shows a PISÁO photo');
-assert.match(fiche, /\(modalidad === 'financiamiento' \|\| modalidad === 'acciones'\) && <PisaoPhotoGallery/, 'the PISÁO mutuo and shares pages show the gallery');
+assert.match(fiche, /modalidad === 'financiamiento' && <PisaoPhotoGallery/, 'the PISÁO mutuo page shows the gallery');
+assert.doesNotMatch(fiche, /modalidad === 'acciones'\) && <PisaoPhotoGallery/, 'the shares page shows the photos inside the Mall Plaza offer card, not as a loose gallery');
+const galleries = await read('src/lib/investment/offering-galleries.ts');
+for (const photo of PISAO_PHOTOS) assert.ok(galleries.includes(photo.src.split('/').pop().replace('.webp', '')), `${photo.id} is in the Mall Plaza offer gallery`);
+const home = await read('src/app/page.tsx');
+assert.ok(home.indexOf('<ShareOfferingsSection />') < home.indexOf('<PataconFestivalGallery />') && home.indexOf('<PataconFestivalGallery />') < home.indexOf('<AccountValueSection />'), 'festival photos sit between "Hazte socio" and "Un ecosistema"');
 assert.match(gallery, /alt=\{photo\.alt\}/, 'every image renders its description');
 console.log('PISÁO photos invariants passed');
