@@ -1,91 +1,53 @@
-import Image from 'next/image';
-import { BadgeCheck, Handshake, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, BadgeCheck, Banknote, ChevronDown, Handshake, Images } from 'lucide-react';
+import { VANTAGE_LEGAL_NOTICE, VANTAGE_MAX_AMOUNT_COP, VANTAGE_PARTNER_NAME, formatCop } from '@/lib/credit/vantage-credit';
+import { VantageCreditCarousel, type VantageSlide } from '@/components/sections/VantageCreditCarousel';
+import { VantageDirectory } from './VantageDirectory';
+import styles from './Vantage.module.css';
 
-import {
-  VANTAGE_EDUCATION_SECRETARIATS,
-  VANTAGE_LEGAL_NOTICE,
-  VANTAGE_MAX_AMOUNT_COP,
-  VANTAGE_PARTNER_NAME,
-  VANTAGE_PENSION_PAYERS,
-  VANTAGE_REQUIREMENTS,
-  VANTAGE_WHATSAPP_DISPLAY,
-  formatCop,
-} from '@/lib/credit/vantage-credit';
+const SLIDES: readonly VantageSlide[] = [
+  { file: 'pensionados', label: 'Libranza para pensionados', alt: 'Libranza para pensionados: ahora te toca disfrutar. Sin codeudor, descuento directo de tu mesada y requisitos mínimos.' },
+  { file: 'docentes', label: 'Libranza para docentes', alt: 'Libranza para docentes: hoy es tu turno. Tasas especiales, asesoría personal y acompañamiento; pagas por descuento de nómina.' },
+  { file: 'ampliacion', label: 'Ampliación de libranza', alt: 'Ampliación de libranza: consulta cuánto podrías ampliar tu crédito según tu capacidad de pago. Los porcentajes de aumento de la mesada en 2027 son una proyección.' },
+  { file: 'convenios', label: 'Convenios activos', alt: 'Convenios activos con pagadurías de pensionados y secretarías de educación.' },
+];
 
-/** Contenido informativo compartido por la página pública y el dashboard. */
-export function VantageCreditOverview({ showPieces = true }: { showPieces?: boolean }) {
+const steps = [
+  { icon: BadgeCheck, title: 'Estudio de crédito', text: 'CTG One Technology revisa tu capacidad de pago y los requisitos de tu convenio con autorización de Vantage.' },
+  { icon: Banknote, title: 'Pago por libranza', text: `${VANTAGE_PARTNER_NAME} otorga el crédito y cobra las cuotas mediante descuentos de tu mesada o nómina.` },
+  { icon: Handshake, title: 'Compra de cartera', text: 'Si tienes créditos con otras entidades, pregunta si puedes incluirlos. Depende del estudio y del convenio vigente.' },
+];
+
+export function VantageCreditOverview({ showPieces = true, home = false }: { showPieces?: boolean; home?: boolean }) {
   return (
     <div className="space-y-8 text-white">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#e3b653]/35 bg-[#e3b653]/[0.06] p-5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#e3b653]">Monto</p>
-          <p className="mt-1 font-outfit text-3xl font-semibold text-[#e3b653]">Hasta {formatCop(VANTAGE_MAX_AMOUNT_COP)}</p>
-          <p className="mt-2 text-xs text-white/65">Según estudio de crédito.</p>
-        </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <Handshake size={20} className="text-[#e3b653]" aria-hidden="true" />
-          <p className="mt-3 font-semibold">En convenio con {VANTAGE_PARTNER_NAME}</p>
-          <p className="mt-1 text-xs text-white/65">Vantage aporta el capital y cobra por libranza.</p>
-        </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <BadgeCheck size={20} className="text-[#e3b653]" aria-hidden="true" />
-          <p className="mt-3 font-semibold">Estudio por CTG One</p>
-          <p className="mt-1 text-xs text-white/65">CTG One Technology promueve el crédito y procesa el estudio con código autorizado por Vantage.</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className={styles.subtitle}>¿Cómo funciona la libranza?</h2>
+        {showPieces ? (
+          <Link href="/dashboard/creditos" className={styles.secondary}>Ir a mis créditos <ArrowRight size={18} aria-hidden="true" /></Link>
+        ) : (
+          <p className="text-[#f1cb81]">Hasta {formatCop(VANTAGE_MAX_AMOUNT_COP)} COP según estudio</p>
+        )}
       </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {(['pensionado', 'docente'] as const).map((profile) => (
-          <section key={profile} className="rounded-2xl border border-white/10 bg-white/[0.025] p-5" aria-labelledby={`req-${profile}`}>
-            <h3 id={`req-${profile}`} className="font-outfit text-lg font-semibold">
-              {profile === 'pensionado' ? 'Libranza para pensionados' : 'Libranza para docentes'}
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-white/75">
-              {VANTAGE_REQUIREMENTS[profile].map((r) => (
-                <li key={r} className="flex gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#e3b653]" aria-hidden="true" />{r}</li>
-              ))}
-            </ul>
-          </section>
+      <div className="grid gap-7 md:grid-cols-3">
+        {steps.map(({ icon: Icon, title, text }) => (
+          <div key={title} className="border-t border-white/15 pt-5">
+            <Icon className="mb-4 text-[#f1cb81]" strokeWidth={1.5} size={32} aria-hidden="true" />
+            <h3 className="text-xl font-semibold">{title}</h3>
+            <p className="mt-2 text-[.96rem] leading-relaxed text-slate-300">{text}</p>
+          </div>
         ))}
       </div>
-
-      <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-5" aria-labelledby="vantage-portfolio">
-        <h3 id="vantage-portfolio" className="font-outfit text-lg font-semibold">Compra de cartera</h3>
-        <p className="mt-2 text-sm text-white/75">Si ya tienes créditos con otras entidades, puedes consultar la compra de cartera durante el estudio de crédito. Su viabilidad la define el estudio y el convenio vigente.</p>
-      </section>
-
-      <section aria-labelledby="vantage-convenios">
-        <h3 id="vantage-convenios" className="font-outfit text-lg font-semibold">Convenios activos</h3>
-        <div className="mt-3 grid gap-6 sm:grid-cols-2">
-          <div>
-            <p className="text-sm font-semibold text-[#e3b653]">Pagadurías de pensionados</p>
-            <ul className="mt-2 grid gap-1 text-sm text-white/75">{VANTAGE_PENSION_PAYERS.map((n) => <li key={n}>{n}</li>)}</ul>
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-[#e3b653]">Secretarías de Educación</p>
-            <ul className="mt-2 grid grid-cols-2 gap-1 text-sm text-white/75">{VANTAGE_EDUCATION_SECRETARIATS.map((n) => <li key={n}>{n}</li>)}</ul>
-          </div>
-        </div>
-        <p className="mt-3 text-xs text-white/55">¿Tu entidad no aparece? Escríbenos al WhatsApp {VANTAGE_WHATSAPP_DISPLAY} para verificarla.</p>
-      </section>
-
-      {showPieces ? (
-        <section aria-labelledby="vantage-pieces" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <h3 id="vantage-pieces" className="sr-only">Material informativo</h3>
-          {[
-            ['pensionados', 'Libranza para pensionados: ahora te toca disfrutar'],
-            ['docentes', 'Libranza para docentes: hoy es tu turno'],
-            ['ampliacion', 'Ampliación de libranza: ¿aumenta tu mesada? Proyección 2027, no garantizada'],
-            ['convenios', 'Convenios activos de Crédito Vantage'],
-          ].map(([file, alt]) => (
-            <Image key={file} src={`/images/credito-vantage/${file}.webp`} alt={alt} width={960} height={1200} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="h-auto w-full rounded-2xl border border-white/10" />
-          ))}
-        </section>
-      ) : null}
-
-      <p className="text-xs leading-relaxed text-white/55">
-        {VANTAGE_LEGAL_NOTICE} Los porcentajes de ampliación de mesada para 2027 mostrados en el material son proyecciones y no una garantía.
-      </p>
+      {home && <Link href="/credito-vantage#verificar" className="inline-flex min-h-11 items-center gap-2 font-semibold text-[#f1cb81]">Verificar los requisitos de mi perfil <ArrowRight size={18} aria-hidden="true" /></Link>}
+      <VantageDirectory />
+      {showPieces && (
+        <details className={styles.gallery}>
+          <summary><Images aria-hidden="true" size={22} /> Guías de Crédito Vantage <ChevronDown aria-hidden="true" className="ml-auto" /></summary>
+          <p className="mb-5 text-sm text-slate-300">Los porcentajes de aumento de la mesada para 2027 son proyecciones y no una garantía.</p>
+          <VantageCreditCarousel slides={SLIDES} />
+        </details>
+      )}
+      <p className="text-sm leading-relaxed text-slate-400">{VANTAGE_LEGAL_NOTICE}</p>
     </div>
   );
 }
