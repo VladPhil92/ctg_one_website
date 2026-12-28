@@ -40,6 +40,11 @@ export const offeringGalleries: Record<string, OfferingImage[]> = {
   ],
   'pisao-mall-plaza': [
     image('pisao-concepto', 'Concepto de PISÁO Gastrobar'),
+    image('pisao-festival-patacon-equipo', 'Festival del Patacón 2026 · El equipo de PISÁO en el stand 8'),
+    image('pisao-festival-patacon-degustacion', 'Festival del Patacón 2026 · Degustación en el stand de PISÁO'),
+    image('pisao-mall-plaza-servicio', 'Sede Mall Plaza · Atención a clientes'),
+    image('pisao-mall-plaza-barra', 'Sede Mall Plaza · La barra'),
+    image('pisao-mall-plaza-terraza', 'Sede Mall Plaza · La terraza'),
   ],
   'pisao-bocagrande': [
     image('pisao-bocagrande', 'Local Bocagrande'),
