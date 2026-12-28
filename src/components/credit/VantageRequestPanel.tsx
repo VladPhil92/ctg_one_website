@@ -15,7 +15,7 @@ import {
 } from '@/lib/credit/vantage-credit';
 
 type Req = { id: string; profile_kind: string; entity: string; requested_amount_cop: number; portfolio_purchase_requested: boolean; status: string; created_at: string };
-type State = { enabled: boolean; requests: Req[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
+type State = { enabled: boolean; kycVerified?: boolean; requests: Req[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
 const STATUS: Record<string, string> = { REQUESTED: 'Recibida', IN_STUDY: 'En estudio', APPROVED: 'Aprobada en estudio', REJECTED: 'No aprobada', CANCELLED: 'Cancelada' };
 const ERRORS: Record<string, string> = {
   DISABLED: 'La solicitud en línea aún no está activa. Escríbenos por WhatsApp.',
@@ -127,7 +127,14 @@ export function VantageRequestPanel() {
         <p>Queda registrada en tu cuenta con tu consentimiento. No es una aprobación: depende del estudio y del convenio vigente.</p>
       </div></div>
       {msg && <p role="status" className="mb-3 text-sm text-[#f0c668]">{msg}</p>}
-      {!hasOpen && (
+      {!hasOpen && state.kycVerified === false && (
+        <div role="status" className="rounded-2xl border border-[#e3b653]/30 bg-[#e3b653]/[.06] p-4 text-sm text-white/85">
+          <strong className="block text-[#f0c668]">Primero verifica tu identidad</strong>
+          <p className="mt-1">Para solicitar el estudio en línea necesitas la identidad verificada en tu cuenta. Es un solo paso y evita que subas documentos que luego no podamos recibir.</p>
+          <a href="/dashboard/kyc" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Verificar mi identidad</a>
+        </div>
+      )}
+      {!hasOpen && state.kycVerified !== false && (
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-xs sm:col-span-2">Nombre completo (como aparece en tu cédula)
             <input className={input} autoComplete="name" value={fullName} onChange={(e) => { setFullName(e.target.value.slice(0, 120)); setConsentText(null); }} /></label>

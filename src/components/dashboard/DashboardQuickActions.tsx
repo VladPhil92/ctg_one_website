@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { BarChart3, Landmark, ShieldCheck, WalletCards } from 'lucide-react';
+import { BarChart3, HandCoins, Landmark, ShieldCheck, WalletCards } from 'lucide-react';
 
 // Atajos de presentación hacia rutas existentes; no leen ni modifican datos.
 const ACTIONS = [
   { href: '/dashboard/depositos', title: 'Agregar fondos', hint: 'Recarga tu saldo', area: 'money', icon: WalletCards },
+  { href: '/dashboard/creditos', title: 'Créditos', hint: 'Libranza con Vantage', area: 'money', icon: HandCoins },
   { href: '/dashboard/invertir', title: 'Invertir', hint: 'Mira las oportunidades', area: 'invest', icon: Landmark },
   { href: '/dashboard/portafolio', title: 'Mi portafolio', hint: 'Revisa tus participaciones', area: 'portfolio', icon: BarChart3 },
   { href: '/dashboard/kyc', title: 'Mi identidad', hint: 'Verifica tu cuenta', area: 'identity', icon: ShieldCheck },
@@ -13,7 +14,7 @@ export function DashboardQuickActions() {
   return (
     <section aria-labelledby="quick-actions-title">
       <h2 id="quick-actions-title" className="font-outfit text-lg font-semibold">¿Qué quieres hacer hoy?</h2>
-      <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {ACTIONS.map(({ href, title, hint, area, icon: Icon }) => (
           <li key={href} className="min-w-0">
             <Link data-dash-card data-dash-interactive data-dash-quick data-area={area} href={href} prefetch={false}

@@ -18,7 +18,9 @@ const block = (name) => {
 };
 
 const primary = block('PRIMARY_NAV_ITEMS').map((item) => item.label);
-assert.deepEqual(primary, ['Home', 'Wallet', 'Products', 'About', 'Contact'], 'Top bar holds only broad categories; Explore is the dropdown between About and Contact.');
+assert.deepEqual(primary, ['Home', 'Wallet', 'Credit', 'Products', 'About', 'Contact'], 'Top bar holds only broad categories; Credit (Vantage) sits in the privileged slot right after Wallet; Explore is the dropdown between About and Contact.');
+const credit = block('PRIMARY_NAV_ITEMS').find((item) => item.label === 'Credit');
+assert.equal(credit?.href.replace(/^'|'$/g, ''), '/credito-vantage', 'Credit must open the Vantage page.');
 assert.ok(!primary.includes('New Vets Care App'), 'Nvet must not be a top-level item.');
 
 const products = block('PRODUCT_NAV_ITEMS');

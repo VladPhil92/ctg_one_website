@@ -29,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/changelog', changeFrequency: 'weekly' as const, priority: 0.6 },
     { path: '/labs', changeFrequency: 'monthly' as const, priority: 0.5 },
     { path: '/ai', changeFrequency: 'monthly' as const, priority: 0.7 },
-    { path: '/credito-vantage', changeFrequency: 'monthly' as const, priority: 0.7 },
+    { path: '/credito-vantage', changeFrequency: 'monthly' as const, priority: 0.9 },
     { path: '/rewards', changeFrequency: 'monthly' as const, priority: 0.4 },
     { path: '/token', changeFrequency: 'monthly' as const, priority: 0.3 },
     { path: '/ctgotoken', changeFrequency: 'monthly' as const, priority: 0.7 },
