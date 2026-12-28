@@ -51,6 +51,17 @@ export const VANTAGE_EDUCATION_SECRETARIATS = [
   'Yopal',
 ] as const;
 
+/** Documentos obligatorios de cada solicitud, aunque el usuario ya haya pasado KYC. */
+export const VANTAGE_DOCUMENT_KINDS = ['CEDULA_FRENTE', 'CEDULA_REVERSO', 'DESPRENDIBLE_1', 'DESPRENDIBLE_2', 'DESPRENDIBLE_3'] as const;
+export type VantageDocumentKind = (typeof VANTAGE_DOCUMENT_KINDS)[number];
+export const VANTAGE_DOCUMENT_LABELS: Readonly<Record<VantageDocumentKind, string>> = {
+  CEDULA_FRENTE: 'Cédula, lado frontal',
+  CEDULA_REVERSO: 'Cédula, lado posterior',
+  DESPRENDIBLE_1: 'Desprendible de pago más reciente',
+  DESPRENDIBLE_2: 'Desprendible de pago anterior',
+  DESPRENDIBLE_3: 'Desprendible de pago de hace 3 meses',
+};
+
 export type VantageProfile = 'pensionado' | 'docente';
 
 export const VANTAGE_REQUIREMENTS: Readonly<Record<VantageProfile, readonly string[]>> = {

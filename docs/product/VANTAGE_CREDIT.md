@@ -1,6 +1,6 @@
 # Crédito Vantage (libranza)
 
-Estado: **Fase 1 — informativa y verificador preliminar, sin persistencia** (sin migración).
+Estado: **Fase 1** informativa y verificador preliminar (fusionada). **Fase 2** solicitud persistida y panel admin, migración 0204, apagada por defecto.
 
 ## Modelo de negocio
 CTG One Technology promueve el crédito en convenio con Vantage Libranza Plus. Vantage aporta el capital y cobra por libranza; CTG One procesa el estudio con código autorizado por Vantage. El desembolso **no** pasa por Saldo CTG / Wallet ni por el ledger canónico.
@@ -11,8 +11,18 @@ CTG One Technology promueve el crédito en convenio con Vantage Libranza Plus. V
 - Verificador declarativo (nada se guarda): pensionado de pagaduría con convenio o docente público nombrado por concurso de secretaría con convenio; sin embargos; compra de cartera si declara otros créditos.
 - Contacto: WhatsApp +57 318 642 8218.
 
-## Pendiente (fase 2, requiere migración y OK de Pablo)
-Solicitud persistida con estado, consentimiento de tratamiento de datos y consulta a centrales de riesgo, documentos privados, panel de administración y notificaciones.
+## Fase 2: solicitud persistida (migración 0204, apagada)
+- Tablas `vantage_credit_settings` (interruptor, apagado) y `vantage_credit_requests` (hechos inmutables, sin DELETE, una solicitud abierta por usuario, tope 1..150.000.000 COP). RLS sin grants directos; solo funciones `*_server` ejecutables por `service_role`.
+- Reglas en SQL: KYC verificado, embargos declarados bloquean (no se guarda), docente exige nombramiento por concurso, compra de cartera = declara otros créditos, consentimiento versionado con hash y texto exacto (`VANTAGE-CONSENT-v1`), idempotencia.
+- Estados: `REQUESTED`, `IN_STUDY`, `APPROVED` (aprobada en el estudio), `REJECTED`, `CANCELLED`. Solo SUPER_ADMIN decide, con nota y auditoría en `admin_audit_log`. No se registra desembolso ni se toca Wallet/ledger/CTGO; no se modelan tasas, plazos ni cuotas.
+- Superficies: `POST/GET /api/credit/vantage`, `/api/admin/vantage-credit`, panel en `/dashboard/creditos` (oculto hasta encender), `/admin/creditos`.
+- Probada en Postgres 16 local con stubs (idempotencia, bloqueos, estados terminales, inmutabilidad, auditoría).
 
-## Pendiente de abogado
-Aviso de riesgo y publicidad de crédito, habeas data/centrales de riesgo, consentimiento de libranza, y confirmar con Vantage el uso del nombre/marca y las listas de convenio vigentes. Los porcentajes de ampliación 2027 del material son proyección, no garantía.
+## Datos y documentos obligatorios (incluidos en 0204)
+Para enviar la solicitud: nombre completo, cédula por ambos lados (se vuelve a subir aunque ya haya pasado KYC) y los 3 últimos desprendibles de pago. Sin los 5 archivos la base de datos rechaza la solicitud (`VANTAGE_DOCUMENTS_REQUIRED`).
+- Bucket privado `vantage-credit-documents` (8 MB, JPG/PNG/WebP/PDF, sin políticas para navegador); el servidor valida tipo por firma y tamaño. Los archivos se suben a un borrador por casilla, se ligan a la solicitud al enviarla y quedan inmutables.
+- El usuario nunca recibe URLs; el superadmin los abre con URL firmada de 2 minutos y cada apertura queda en `admin_audit_log`.
+- Pendiente de abogado: plazo de retención y borrado de estos documentos, y autorización de tratamiento de datos sensibles.
+
+## Pendiente
+Avisos por correo de estado, y antes de encender: concepto del abogado (habeas data, centrales de riesgo, publicidad de crédito, texto del consentimiento v1 es borrador) y confirmación de Vantage (marca y listas).

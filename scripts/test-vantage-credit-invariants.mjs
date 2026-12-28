@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const [lib, checker, overview, publicPage, dashboardPage, services, sitemap, home, wallet] = await Promise.all([
@@ -30,6 +30,54 @@ assert.match(services, /vantage-credit[\s\S]*status: 'DEVELOPMENT'/, 'No se prom
 assert.match(sitemap, /\/credito-vantage/);
 assert.match(home, /VantageCreditSection/);
 assert.match(wallet, /\/dashboard\/creditos/);
+
+// Fase 2: migración, rutas y paneles.
+const migDir = new URL('../supabase/migrations/', import.meta.url);
+const migFile = (await readdir(migDir)).find((f) => f.includes('_0204_vantage_credit_requests'));
+assert.ok(migFile, 'migración 0204 existe');
+const [docsApi, adminDoc] = await Promise.all([read('src/app/api/credit/vantage/documents/route.ts'), read('src/app/api/admin/vantage-credit/documents/[id]/route.ts')]);
+const [mig, userApi, adminApi, consent, panel, schema] = await Promise.all([
+  readFile(new URL(migFile, migDir), 'utf8'),
+  read('src/app/api/credit/vantage/route.ts'),
+  read('src/app/api/admin/vantage-credit/route.ts'),
+  read('src/lib/credit/vantage-consent.ts'),
+  read('src/components/credit/VantageRequestPanel.tsx'),
+  read('src/lib/observability/schema-version.ts'),
+]);
+for (const t of ['vantage_credit_settings', 'vantage_credit_requests']) {
+  assert.match(mig, new RegExp(`alter table public\\.${t} enable row level security`), `${t} con RLS`);
+  assert.match(mig, new RegExp(`revoke all on table[^;]*public\\.${t}[^;]*from public, anon, authenticated, service_role`), `${t} fail closed`);
+}
+assert.doesNotMatch(mig, /grant[^;]*(insert|update|delete)[^;]*(authenticated|service_role)/i, 'Sin escritura directa.');
+assert.match(mig, /enabled boolean not null default false/, 'Apagado por defecto.');
+assert.match(mig, /VANTAGE_GARNISHMENT_BLOCKED/, 'Embargos bloquean en SQL.');
+assert.match(mig, /kyc_status = 'verified'/, 'Exige KYC verificado.');
+assert.match(mig, /vantage_one_open_request_per_user/, 'Una solicitud abierta por usuario.');
+assert.match(mig, /append-only/, 'Hechos inmutables.');
+assert.doesNotMatch(mig, /insert into public\.(wallet|ledger)/i, 'No toca wallet ni ledger.');
+assert.doesNotMatch(mig, /interest_rate|tasa|installment|plazo/i, 'No modela tasas ni plazos.');
+for (const fn of ['vantage_credit_set_settings_server', 'vantage_credit_request_server', 'vantage_credit_cancel_server', 'vantage_credit_decide_server']) {
+  assert.match(mig, new RegExp(`grant execute on function public\\.${fn}\\([^)]*\\) to service_role`), `${fn} solo service_role`);
+}
+assert.match(mig, /_pisao_assert_super_admin/, 'Decisiones solo SUPER_ADMIN.');
+assert.match(userApi, /sameOrigin/); assert.match(userApi, /auth\.transport !== 'cookie'/);
+assert.match(userApi, /accept !== true\) return json\(\{ ok: true, preview: true/, 'Vista previa antes de guardar.');
+assert.match(userApi, /body\.accept === true && \(typeof body\.idempotencyKey/, 'La vista previa no exige idempotencyKey.');
+assert.match(userApi, /CONSENT_EXPIRED/, 'Aceptar reutiliza el instante de la vista previa.');
+assert.match(adminApi, /\['REQUESTED', 'IN_STUDY'\]/, 'La cola admin siempre lista las abiertas.');
+assert.match(adminApi, /requireSuperAdmin/); assert.match(adminApi, /sameOrigin/);
+assert.match(consent, /VANTAGE-CONSENT-v1/); assert.match(mig, /VANTAGE-CONSENT-v1/, 'Versión de consentimiento alineada.');
+assert.match(consent, /no es una aprobación/i);
+assert.match(mig, /'vantage-credit-documents', 'vantage-credit-documents', false/, 'Bucket privado.');
+assert.doesNotMatch(mig, /create policy[^;]*storage\.objects/i, 'Sin políticas de storage para roles de navegador.');
+assert.match(mig, /VANTAGE_DOCUMENTS_REQUIRED/, 'Sin los 5 documentos no se envía.');
+for (const k of ['CEDULA_FRENTE', 'CEDULA_REVERSO', 'DESPRENDIBLE_1', 'DESPRENDIBLE_2', 'DESPRENDIBLE_3']) assert.ok(mig.includes(k) && lib.includes(k), `documento ${k}`);
+assert.match(mig, /full_name text not null/, 'Nombre completo obligatorio.');
+assert.match(docsApi, /sameOrigin/); assert.match(docsApi, /matchesDeclaredFileType/); assert.match(docsApi, /MAX_FILE_BYTES = 8 \* 1024 \* 1024/);
+assert.match(adminDoc, /requireSuperAdmin/); assert.match(adminDoc, /createSignedUrl\([^)]*120\)/); assert.match(adminDoc, /view_vantage_credit_document/, 'Ver documento se audita.');
+assert.doesNotMatch(userApi, /createSignedUrl/, 'El usuario no recibe URLs de documentos.');
+assert.match(panel, /return null/, 'El panel se oculta hasta encender.');
+assert.ok(Number(schema.match(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/)[1]) >= 204, 'esquema esperado >= 0204');
 
 // Comportamiento de la elegibilidad: se transpila el módulo TS real.
 import ts from 'typescript';
