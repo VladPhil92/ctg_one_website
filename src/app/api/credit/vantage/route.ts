@@ -24,7 +24,7 @@ const ERRORS: Array<[string, number, string]> = [
   ['VANTAGE_DISABLED', 409, 'DISABLED'], ['VANTAGE_KYC_REQUIRED', 403, 'KYC_REQUIRED'],
   ['VANTAGE_GARNISHMENT_BLOCKED', 409, 'GARNISHMENT_BLOCKED'], ['VANTAGE_CONTEST_REQUIRED', 409, 'CONTEST_REQUIRED'],
   ['VANTAGE_OPEN_REQUEST', 409, 'OPEN_REQUEST'], ['VANTAGE_STATE_INVALID', 409, 'STATE_INVALID'],
-  ['VANTAGE_NOT_FOUND', 404, 'NOT_FOUND'], ['VANTAGE_REQUEST_INVALID', 400, 'INVALID_REQUEST'],
+  ['VANTAGE_NOT_FOUND', 404, 'NOT_FOUND'], ['VANTAGE_DOCUMENTS_REQUIRED', 409, 'DOCUMENTS_REQUIRED'], ['VANTAGE_REQUEST_INVALID', 400, 'INVALID_REQUEST'],
 ];
 function mapError(message: string) {
   for (const [code, status, key] of ERRORS) if (message.includes(code)) return json({ error: key }, status);
@@ -37,14 +37,15 @@ export async function GET(request: Request) {
     const auth = await authenticate(request);
     if (auth instanceof NextResponse) return auth;
     const admin = createAdminClient();
-    const [settings, requests] = await Promise.all([
+    const [settings, requests, pending] = await Promise.all([
       admin.from('vantage_credit_settings').select('enabled').eq('id', true).maybeSingle(),
       admin.from('vantage_credit_requests')
         .select('id, profile_kind, entity, requested_amount_cop, portfolio_purchase_requested, status, created_at, decided_at')
         .eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(20),
+      admin.from('vantage_credit_documents').select('kind, original_name').eq('user_id', auth.user.id).is('request_id', null).limit(10),
     ]);
-    if (settings.error || !settings.data || requests.error) return json({ error: 'UNAVAILABLE' }, 503);
-    return json({ enabled: settings.data.enabled, requests: requests.data ?? [] });
+    if (settings.error || !settings.data || requests.error || pending.error) return json({ error: 'UNAVAILABLE' }, 503);
+    return json({ enabled: settings.data.enabled, requests: requests.data ?? [], pendingDocuments: pending.data ?? [] });
   } catch { return json({ error: 'UNAVAILABLE' }, 503); }
 }
 
@@ -67,8 +68,9 @@ export async function POST(request: Request) {
 
     const profile = body?.profile === 'pensionado' || body?.profile === 'docente' ? body.profile : null;
     const entity = typeof body?.entity === 'string' ? body.entity : '';
+    const fullName = typeof body?.fullName === 'string' ? body.fullName.replace(/\s+/g, ' ').trim() : '';
     const phone = typeof body?.contactPhone === 'string' ? body.contactPhone.replace(/\s+/g, '') : '';
-    if (body?.action !== 'request' || !profile || !entitiesFor(profile).includes(entity)
+    if (body?.action !== 'request' || !profile || fullName.length < 5 || fullName.length > 120 || !entitiesFor(profile).includes(entity)
         || typeof body.hasGarnishments !== 'boolean' || typeof body.hasOtherCredits !== 'boolean'
         || (profile === 'docente' && body.appointedByContest !== true)
         || typeof body.amountCop !== 'number' || !Number.isSafeInteger(body.amountCop) || body.amountCop < 1 || body.amountCop > VANTAGE_MAX_AMOUNT_COP
@@ -79,13 +81,14 @@ export async function POST(request: Request) {
     if (body.hasGarnishments) return json({ error: 'GARNISHMENT_BLOCKED' }, 409);
 
     const consent = buildVantageConsent({
+      fullName,
       profileLabel: profile === 'pensionado' ? 'Pensionado' : 'Docente del sector público',
       entity, amountCop: body.amountCop, hasOtherCredits: body.hasOtherCredits, acceptedAt: new Date(),
     });
     // Preview: the exact text the user will accept; nothing is stored until accept === true.
     if (body.accept !== true) return json({ ok: true, preview: true, consentText: consent.text });
     const { data, error } = await admin.rpc('vantage_credit_request_server', {
-      p_user_id: auth.user.id, p_profile_kind: profile === 'pensionado' ? 'PENSIONADO' : 'DOCENTE', p_entity: entity,
+      p_user_id: auth.user.id, p_full_name: fullName, p_profile_kind: profile === 'pensionado' ? 'PENSIONADO' : 'DOCENTE', p_entity: entity,
       p_appointed_by_contest: profile === 'docente' ? true : null, p_has_garnishments: false,
       p_has_other_credits: body.hasOtherCredits, p_amount_cop: body.amountCop, p_contact_phone: phone,
       p_consent_version: consent.version, p_consent_sha256: consent.sha256, p_consent_snapshot: consent.text,

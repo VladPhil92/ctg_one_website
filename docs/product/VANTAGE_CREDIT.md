@@ -18,5 +18,11 @@ CTG One Technology promueve el crédito en convenio con Vantage Libranza Plus. V
 - Superficies: `POST/GET /api/credit/vantage`, `/api/admin/vantage-credit`, panel en `/dashboard/creditos` (oculto hasta encender), `/admin/creditos`.
 - Probada en Postgres 16 local con stubs (idempotencia, bloqueos, estados terminales, inmutabilidad, auditoría).
 
+## Datos y documentos obligatorios (incluidos en 0204)
+Para enviar la solicitud: nombre completo, cédula por ambos lados (se vuelve a subir aunque ya haya pasado KYC) y los 3 últimos desprendibles de pago. Sin los 5 archivos la base de datos rechaza la solicitud (`VANTAGE_DOCUMENTS_REQUIRED`).
+- Bucket privado `vantage-credit-documents` (8 MB, JPG/PNG/WebP/PDF, sin políticas para navegador); el servidor valida tipo por firma y tamaño. Los archivos se suben a un borrador por casilla, se ligan a la solicitud al enviarla y quedan inmutables.
+- El usuario nunca recibe URLs; el superadmin los abre con URL firmada de 2 minutos y cada apertura queda en `admin_audit_log`.
+- Pendiente de abogado: plazo de retención y borrado de estos documentos, y autorización de tratamiento de datos sensibles.
+
 ## Pendiente
-Documentos (fase 3: bucket privado, tipos y tamaño), avisos por correo de estado, y antes de encender: concepto del abogado (habeas data, centrales de riesgo, publicidad de crédito, texto del consentimiento v1 es borrador) y confirmación de Vantage (marca y listas).
+Avisos por correo de estado, y antes de encender: concepto del abogado (habeas data, centrales de riesgo, publicidad de crédito, texto del consentimiento v1 es borrador) y confirmación de Vantage (marca y listas).

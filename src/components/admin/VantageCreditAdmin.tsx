@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { formatCop } from '@/lib/credit/vantage-credit';
+import { VANTAGE_DOCUMENT_LABELS, formatCop, type VantageDocumentKind } from '@/lib/credit/vantage-credit';
 
 type Settings = { enabled: boolean; reason: string | null };
+type Doc = { id: string; request_id: string; kind: VantageDocumentKind };
 type Req = {
-  id: string; profile_kind: string; entity: string; appointed_by_contest: boolean | null; has_other_credits: boolean;
+  id: string; full_name: string; profile_kind: string; entity: string; appointed_by_contest: boolean | null; has_other_credits: boolean;
   requested_amount_cop: number; contact_phone: string; status: string; study_reference: string | null; created_at: string;
 };
 
@@ -14,6 +15,7 @@ type Req = {
 export function VantageCreditAdmin() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [requests, setRequests] = useState<Req[]>([]);
+  const [documents, setDocuments] = useState<Doc[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -21,7 +23,7 @@ export function VantageCreditAdmin() {
       const res = await fetch('/api/admin/vantage-credit', { credentials: 'same-origin', cache: 'no-store' });
       if (!res.ok) throw new Error('read');
       const d = await res.json();
-      setSettings(d.settings); setRequests(d.requests);
+      setSettings(d.settings); setRequests(d.requests); setDocuments(d.documents ?? []);
     } catch { setMsg('No se pudo cargar Crédito Vantage (solo superadmin).'); }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -31,6 +33,11 @@ export function VantageCreditAdmin() {
     const data = await res.json().catch(() => ({}));
     setMsg(res.ok ? 'Guardado.' : `La acción falló${data.error ? `: ${data.error}` : ''}.`);
     await load();
+  }
+  async function viewDocument(id: string) {
+    const res = await fetch(`/api/admin/vantage-credit/documents/${id}`, { credentials: 'same-origin', cache: 'no-store' });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.url) window.open(data.url, '_blank', 'noopener,noreferrer'); else setMsg('No se pudo abrir el documento.');
   }
   const ask = (label: string) => window.prompt(label)?.trim() || null;
 
@@ -51,9 +58,14 @@ export function VantageCreditAdmin() {
         {requests.map((r) => (
           <div key={r.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-sm">
             <span>
-              {formatCop(r.requested_amount_cop)} · {r.profile_kind === 'PENSIONADO' ? 'Pensionado' : 'Docente'} · {r.entity} · {r.status}
+              {r.full_name} · {formatCop(r.requested_amount_cop)} · {r.profile_kind === 'PENSIONADO' ? 'Pensionado' : 'Docente'} · {r.entity} · {r.status}
               {r.has_other_credits ? ' · compra de cartera' : ''} · cel. {r.contact_phone} · {new Date(r.created_at).toLocaleDateString('es-CO')}
               {r.study_reference ? ` · ref. ${r.study_reference}` : ''}
+            </span>
+            <span className="flex w-full flex-wrap gap-2">
+              {documents.filter((d) => d.request_id === r.id).map((d) => (
+                <button key={d.id} type="button" className="min-h-11 rounded-lg border border-white/15 px-3 text-xs" onClick={() => void viewDocument(d.id)}>Ver: {VANTAGE_DOCUMENT_LABELS[d.kind]}</button>
+              ))}
             </span>
             <span className="flex gap-2">
               {r.status === 'REQUESTED' && <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => { const ref = ask('Referencia de Vantage (opcional, puede ir vacía)'); void post({ action: 'decide', id: r.id, status: 'IN_STUDY', studyReference: ref ?? '', note: '' }); }}>Pasar a estudio</button>}

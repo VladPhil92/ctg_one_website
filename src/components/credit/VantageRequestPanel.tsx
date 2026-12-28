@@ -4,15 +4,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FileText } from 'lucide-react';
 
 import {
+  VANTAGE_DOCUMENT_KINDS,
+  VANTAGE_DOCUMENT_LABELS,
   VANTAGE_MAX_AMOUNT_COP,
   entitiesFor,
   evaluateVantageEligibility,
   formatCop,
+  type VantageDocumentKind,
   type VantageProfile,
 } from '@/lib/credit/vantage-credit';
 
 type Req = { id: string; profile_kind: string; entity: string; requested_amount_cop: number; portfolio_purchase_requested: boolean; status: string; created_at: string };
-type State = { enabled: boolean; requests: Req[] };
+type State = { enabled: boolean; requests: Req[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
 const STATUS: Record<string, string> = { REQUESTED: 'Recibida', IN_STUDY: 'En estudio', APPROVED: 'Aprobada en estudio', REJECTED: 'No aprobada', CANCELLED: 'Cancelada' };
 const ERRORS: Record<string, string> = {
   DISABLED: 'La solicitud en línea aún no está activa. Escríbenos por WhatsApp.',
@@ -20,7 +23,13 @@ const ERRORS: Record<string, string> = {
   GARNISHMENT_BLOCKED: 'No puedes solicitar el crédito si tienes embargos.',
   CONTEST_REQUIRED: 'Solo aplica a docentes nombrados por concurso.',
   OPEN_REQUEST: 'Ya tienes una solicitud abierta.',
-  INVALID_REQUEST: 'Revisa los datos: monto, teléfono de 10 dígitos y entidad.',
+  INVALID_REQUEST: 'Revisa los datos: nombre completo, monto, teléfono de 10 dígitos y entidad.',
+  DOCUMENTS_REQUIRED: 'Faltan documentos: cédula por ambos lados y los 3 últimos desprendibles.',
+  UNSUPPORTED_TYPE: 'Sube una imagen (JPG, PNG, WebP) o un PDF.',
+  TYPE_MISMATCH: 'El archivo no coincide con su tipo. Prueba con otro.',
+  TOO_LARGE: 'El archivo supera 8 MB.',
+  TOO_LARGE_OR_EMPTY: 'El archivo está vacío o supera 8 MB.',
+  RATE_LIMITED: 'Demasiados intentos. Espera unos minutos.',
 };
 const input = 'mt-1 block min-h-11 w-full rounded-lg border border-white/10 bg-black/30 p-2 text-sm text-white';
 
@@ -28,6 +37,8 @@ const input = 'mt-1 block min-h-11 w-full rounded-lg border border-white/10 bg-b
 export function VantageRequestPanel() {
   const [state, setState] = useState<State | null>(null);
   const [failed, setFailed] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [uploading, setUploading] = useState<VantageDocumentKind | null>(null);
   const [profile, setProfile] = useState<VantageProfile | ''>('');
   const [entity, setEntity] = useState('');
   const [contest, setContest] = useState<boolean | null>(null);
@@ -58,9 +69,12 @@ export function VantageRequestPanel() {
   const eligibility = useMemo(() => evaluateVantageEligibility({
     profile: profile || null, entity, appointedByContest: contest, hasGarnishments: garnish, hasOtherCredits: others,
   }), [profile, entity, contest, garnish, others]);
-  const valid = eligibility.status === 'preliminary_eligible' && Number.isSafeInteger(amountCop) && amountCop >= 1
+  const uploaded = new Set((state?.pendingDocuments ?? []).map((d) => d.kind));
+  const docsComplete = VANTAGE_DOCUMENT_KINDS.every((k) => uploaded.has(k));
+  const nameOk = fullName.trim().split(/\s+/).length >= 2 && fullName.trim().length >= 5;
+  const valid = docsComplete && nameOk && eligibility.status === 'preliminary_eligible' && Number.isSafeInteger(amountCop) && amountCop >= 1
     && amountCop <= VANTAGE_MAX_AMOUNT_COP && /^[0-9]{10}$/.test(phone);
-  const payload = { action: 'request', profile, entity, appointedByContest: contest === true, hasGarnishments: garnish === true, hasOtherCredits: others === true, amountCop, contactPhone: phone };
+  const payload = { action: 'request', fullName: fullName.trim(), profile, entity, appointedByContest: contest === true, hasGarnishments: garnish === true, hasOtherCredits: others === true, amountCop, contactPhone: phone };
 
   async function preview() {
     setBusy(true); setMsg(null);
@@ -73,6 +87,19 @@ export function VantageRequestPanel() {
     const r = await post({ ...payload, accept: true, idempotencyKey: crypto.randomUUID() });
     setBusy(false);
     if (r.ok) { setConsentText(null); setAmount(''); setMsg('Solicitud recibida. Un asesor de CTG One te contactará por WhatsApp.'); await load(); } else setMsg(ERRORS[r.body.error] ?? 'No pudimos enviar la solicitud.');
+  }
+  async function upload(kind: VantageDocumentKind, file: File | undefined) {
+    if (!file) return;
+    setUploading(kind); setMsg(null); setConsentText(null);
+    try {
+      const res = await fetch('/api/credit/vantage/documents', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': file.type, 'x-document-kind': kind, 'x-file-name': file.name }, body: file,
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) setMsg(ERRORS[body.error] ?? 'No pudimos subir el archivo.');
+      await load();
+    } catch { setMsg('No pudimos subir el archivo.'); } finally { setUploading(null); }
   }
   async function cancel(id: string) {
     const r = await post({ action: 'cancel', id });
@@ -100,6 +127,8 @@ export function VantageRequestPanel() {
       {msg && <p role="status" className="mb-3 text-sm text-[#f0c668]">{msg}</p>}
       {!hasOpen && (
         <div className="grid gap-4 sm:grid-cols-2">
+          <label className="text-xs sm:col-span-2">Nombre completo (como aparece en tu cédula)
+            <input className={input} autoComplete="name" value={fullName} onChange={(e) => { setFullName(e.target.value.slice(0, 120)); setConsentText(null); }} /></label>
           <label className="text-xs">Soy
             <select className={input} value={profile} onChange={(e) => { setProfile(e.target.value as VantageProfile | ''); setEntity(''); setContest(null); setConsentText(null); }}>
               <option value="">Elige…</option><option value="pensionado">Pensionado</option><option value="docente">Docente del sector público</option>
@@ -117,6 +146,20 @@ export function VantageRequestPanel() {
             <input className={input} inputMode="numeric" value={amount} onChange={(e) => { setAmount(e.target.value.replace(/\D/g, '')); setConsentText(null); }} /></label>
           <label className="text-xs">Celular de contacto (10 dígitos)
             <input className={input} inputMode="numeric" value={phone} onChange={(e) => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); setConsentText(null); }} /></label>
+          <div className="sm:col-span-2">
+            <p className="text-sm font-medium text-white/85">Documentos obligatorios</p>
+            <p className="mt-1 text-xs text-white/60">Aunque ya verificaste tu identidad, en esta solicitud debes subir de nuevo tu cédula por ambos lados y tus 3 últimos desprendibles de pago. JPG, PNG, WebP o PDF, hasta 8 MB cada uno. Se guardan en un espacio privado, visible solo para ti y CTG One.</p>
+            <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+              {VANTAGE_DOCUMENT_KINDS.map((kind) => (
+                <li key={kind} className="rounded-xl border border-white/10 p-3 text-xs">
+                  <span className="block font-medium text-white/85">{VANTAGE_DOCUMENT_LABELS[kind]} {uploaded.has(kind) ? '· ✓ cargado' : '· pendiente'}</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={uploading !== null}
+                    aria-label={`Subir: ${VANTAGE_DOCUMENT_LABELS[kind]}`} className="mt-2 block w-full text-xs"
+                    onChange={(e) => { void upload(kind, e.target.files?.[0]); e.target.value = ''; }} />
+                </li>
+              ))}
+            </ul>
+          </div>
           {eligibility.status === 'not_eligible' ? <p className="text-sm text-amber-300 sm:col-span-2" role="status">{eligibility.reasons.join(' ')}</p> : null}
           <button type="button" disabled={!valid || busy} onClick={() => void preview()} className="min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207] disabled:opacity-50 sm:col-span-2">Revisar consentimiento</button>
         </div>

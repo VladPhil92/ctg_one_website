@@ -35,6 +35,7 @@ assert.match(wallet, /\/dashboard\/creditos/);
 const migDir = new URL('../supabase/migrations/', import.meta.url);
 const migFile = (await readdir(migDir)).find((f) => f.includes('_0204_vantage_credit_requests'));
 assert.ok(migFile, 'migración 0204 existe');
+const [docsApi, adminDoc] = await Promise.all([read('src/app/api/credit/vantage/documents/route.ts'), read('src/app/api/admin/vantage-credit/documents/[id]/route.ts')]);
 const [mig, userApi, adminApi, consent, panel, schema] = await Promise.all([
   readFile(new URL(migFile, migDir), 'utf8'),
   read('src/app/api/credit/vantage/route.ts'),
@@ -64,6 +65,14 @@ assert.match(userApi, /accept !== true\) return json\(\{ ok: true, preview: true
 assert.match(adminApi, /requireSuperAdmin/); assert.match(adminApi, /sameOrigin/);
 assert.match(consent, /VANTAGE-CONSENT-v1/); assert.match(mig, /VANTAGE-CONSENT-v1/, 'Versión de consentimiento alineada.');
 assert.match(consent, /no es una aprobación/i);
+assert.match(mig, /'vantage-credit-documents', 'vantage-credit-documents', false/, 'Bucket privado.');
+assert.doesNotMatch(mig, /create policy[^;]*storage\.objects/i, 'Sin políticas de storage para roles de navegador.');
+assert.match(mig, /VANTAGE_DOCUMENTS_REQUIRED/, 'Sin los 5 documentos no se envía.');
+for (const k of ['CEDULA_FRENTE', 'CEDULA_REVERSO', 'DESPRENDIBLE_1', 'DESPRENDIBLE_2', 'DESPRENDIBLE_3']) assert.ok(mig.includes(k) && lib.includes(k), `documento ${k}`);
+assert.match(mig, /full_name text not null/, 'Nombre completo obligatorio.');
+assert.match(docsApi, /sameOrigin/); assert.match(docsApi, /matchesDeclaredFileType/); assert.match(docsApi, /MAX_FILE_BYTES = 8 \* 1024 \* 1024/);
+assert.match(adminDoc, /requireSuperAdmin/); assert.match(adminDoc, /createSignedUrl\([^)]*120\)/); assert.match(adminDoc, /view_vantage_credit_document/, 'Ver documento se audita.');
+assert.doesNotMatch(userApi, /createSignedUrl/, 'El usuario no recibe URLs de documentos.');
 assert.match(panel, /return null/, 'El panel se oculta hasta encender.');
 assert.ok(Number(schema.match(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/)[1]) >= 204, 'esquema esperado >= 0204');
 
