@@ -232,7 +232,7 @@ export default function WalletDashboardPage() {
             </article>
           </section>
 
-          <section className={`${visual.rise} grid sm:grid-cols-3 gap-3`}>
+          <section className={`${visual.rise} grid sm:grid-cols-4 gap-3`}>
             <Link href="/dashboard/depositos" className={`${visual.card} ${visual.tap} p-4 block`}>
               <p className="text-sm font-medium">Añadir fondos</p>
               <p className="text-xs text-white/55 mt-1">Canales COP reconciliados</p>
@@ -241,6 +241,11 @@ export default function WalletDashboardPage() {
             <Link href="/dashboard/inversion" className={`${visual.card} ${visual.tap} p-4 block`}>
               <p className="text-sm font-medium">Inversiones</p>
               <p className="text-xs text-white/55 mt-1">Ledger contractual independiente</p>
+              <ArrowRight size={14} className={`${visual.tint} mt-4`} />
+            </Link>
+            <Link href="/dashboard/creditos" className={`${visual.card} ${visual.tap} p-4 block`}>
+              <p className="text-sm font-medium">Créditos Vantage</p>
+              <p className="text-xs text-white/55 mt-1">Libranza; el desembolso no pasa por tu Wallet</p>
               <ArrowRight size={14} className={`${visual.tint} mt-4`} />
             </Link>
             <Link href="/dashboard/kyc" className={`${visual.card} ${visual.tap} p-4 block`}>
