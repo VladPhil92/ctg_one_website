@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0204",
-    "schemaMigrationName": "vantage_credit_requests",
-    "schemaMigrationCount": 203,
+    "schemaMigration": "0205",
+    "schemaMigrationName": "vantage_credit_email_outbox",
+    "schemaMigrationCount": 204,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

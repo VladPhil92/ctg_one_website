@@ -111,4 +111,35 @@ assert.match(userApi, /kyc_status/, 'La lectura informa si falta KYC para avisar
 assert.match(panel, /Primero verifica tu identidad/, 'El panel avisa de KYC antes de mostrar el formulario.');
 assert.match(sitemap, /\/credito-vantage', changeFrequency: 'monthly' as const, priority: 0\.9/, 'La página pública tiene prioridad alta en el sitemap.');
 
+// Avisos por correo (migración 0205): mismo patrón que recargas y compra de acciones, genéricos y aislados.
+const emailMig = (await readdir(migDir)).find((f) => f.includes('_0205_vantage_credit_email_outbox'));
+assert.ok(emailMig, 'migración 0205 existe');
+const emailSql = (await readFile(new URL(emailMig, migDir), 'utf8')).replace(/--.*$/gm, '');
+const outboxTable = emailSql.split('create table public.vantage_credit_email_outbox')[1].split(');')[0];
+assert.match(outboxTable, /event_type text not null check \(event_type in \('REQUESTED', 'IN_STUDY', 'APPROVED', 'REJECTED'\)\)/, 'CANCELLED nunca envía correo.');
+assert.match(outboxTable, /unique \(request_id, event_type, recipient_user_id\)/, 'Una intención por solicitud, evento y destinatario.');
+assert.match(outboxTable, /audience = 'APPLICANT' or event_type = 'REQUESTED'/, 'Al administrador solo le avisa la llegada de una solicitud.');
+assert.doesNotMatch(outboxTable, /amount|entity|decision|note|phone|profile_kind|full_name|document/i, 'La cola no guarda montos, decisión, notas, teléfono ni documentos.');
+assert.match(emailSql, /revoke all on public\.vantage_credit_email_outbox from public, anon, authenticated, service_role/);
+assert.match(emailSql, /enable row level security/);
+for (const fn of ['claim_vantage_credit_emails(integer, integer)', 'complete_vantage_credit_email(uuid, uuid, text)', 'fail_vantage_credit_email(uuid, uuid, text, integer)']) {
+  assert.ok(emailSql.includes(`grant execute on function public.${fn} to service_role`), `${fn} solo service_role`);
+}
+assert.equal((emailSql.match(/security definer set search_path = ''/g) ?? []).length, 4, 'Las cuatro funciones son security definer con search_path vacío.');
+assert.match(emailSql, /after insert or update of status on public\.vantage_credit_requests/, 'Es un trigger AFTER: no puede bloquear la solicitud.');
+assert.doesNotMatch(emailSql, /update public\.vantage_credit_requests|insert into public\.(wallet|ledger|transactions)\w*/i, 'No modifica solicitudes, wallet ni ledger.');
+assert.match(emailSql, /on conflict \(request_id, event_type, recipient_user_id\) do nothing/, 'Idempotente.');
+const core = await read('scripts/lib/interest-email-core.mjs');
+const vantageBlock = core.split("name: 'vantage_credit'")[1].split(/\n    \{\n      name: '/)[0];
+const vantageCode = vantageBlock.replace(/^\s*\/\/.*$/gm, '');
+assert.ok(vantageBlock.includes("claim: 'claim_vantage_credit_emails'") && vantageBlock.includes('optionalUntilMigrated: true'), 'El worker usa la cola y no rompe si falta la migración.');
+assert.doesNotMatch(vantageCode, /monto|amount|aprobad|rechazad|\$\{c\??\.(?!audience|event_type)/i, 'El correo es genérico: ni monto, ni resultado, ni datos de la solicitud.');
+assert.match(vantageBlock, /\/admin\/creditos/);
+assert.match(vantageBlock, /Esto no es una aprobación/, 'El acuse deja claro que no es una aprobación.');
+assert.ok(Number(schema.match(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/)[1]) >= 205, 'esquema esperado >= 0205');
+
+const [ciYml, emailDbTest] = await Promise.all([read('.github/workflows/ci.yml'), read('scripts/vantage-credit-email-db-test.sql')]);
+assert.match(ciYml, /scripts\/vantage-credit-email-db-test\.sql/, 'La prueba contra PostgreSQL real corre en CI.');
+assert.match(emailDbTest, /rollback;/, 'La prueba de base de datos no deja datos.');
+
 console.log('vantage credit invariants ok');
