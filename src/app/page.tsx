@@ -13,6 +13,7 @@ const ShareOfferingsSection = dynamic(() => import('@/components/sections/ShareO
 const PataconFestivalGallery = dynamic(() => import('@/components/sections/PataconFestivalGallery').then((m) => m.PataconFestivalGallery));
 const AccountValueSection = dynamic(() => import('@/components/sections/AccountValueSection').then((m) => m.AccountValueSection));
 const PrivateFinancingSection = dynamic(() => import('@/components/sections/PrivateFinancingSection').then((m) => m.PrivateFinancingSection));
+const VantageCreditSection = dynamic(() => import('@/components/sections/VantageCreditSection').then((m) => m.VantageCreditSection));
 const WalletCardsSection = dynamic(() => import('@/components/sections/WalletCardsSection').then((m) => m.WalletCardsSection));
 const TechnologyDevelopmentIntro = dynamic(() => import('@/components/sections/TechnologyDevelopmentIntro').then((m) => m.TechnologyDevelopmentIntro));
 const WorldMakersFeaturedSection = dynamic(() => import('@/components/sections/WorldMakersFeaturedSection').then((m) => m.WorldMakersFeaturedSection));
@@ -36,6 +37,7 @@ export default function Home() {
         <AccountValueSection />
         <PrivateFinancingSection />
         <WalletCardsSection />
+        <VantageCreditSection />
         <HomeProductShowcases mode="business" />
         <section id="desarrollo-tecnologico" aria-labelledby="technology-development-title" className="scroll-mt-28 bg-[#05080d]">
           <TechnologyDevelopmentIntro />
