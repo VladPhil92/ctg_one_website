@@ -45,6 +45,8 @@ export const offeringGalleries: Record<string, OfferingImage[]> = {
     image('pisao-mall-plaza-servicio', 'Sede Mall Plaza · Atención a clientes'),
     image('pisao-mall-plaza-barra', 'Sede Mall Plaza · La barra'),
     image('pisao-mall-plaza-terraza', 'Sede Mall Plaza · La terraza'),
+    image('pisao-mall-plaza-patacon', 'Sede Mall Plaza · Patacón de la casa'),
+    image('pisao-mall-plaza-minihamburguesas', 'Sede Mall Plaza · Mini hamburguesas'),
   ],
   'pisao-bocagrande': [
     image('pisao-bocagrande', 'Local Bocagrande'),

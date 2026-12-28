@@ -7,8 +7,8 @@ const read = (path) => readFile(new URL(path, root), 'utf8');
 const js = ts.transpile(await read('src/data/pisao-photos.ts'), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
 const { PISAO_PHOTOS, PISAO_PHOTO_GROUP_LABEL } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 
-assert.equal(PISAO_PHOTOS.length, 5, 'five PISÁO photos: two from the festival and three from the Mall Plaza venue');
-assert.deepEqual(PISAO_PHOTOS.map((p) => p.group), ['festival', 'festival', 'sede', 'sede', 'sede']);
+assert.equal(PISAO_PHOTOS.length, 7, 'seven PISÁO photos: two from the festival and five from the Mall Plaza venue');
+assert.deepEqual(PISAO_PHOTOS.map((p) => p.group), ['festival', 'festival', 'sede', 'sede', 'sede', 'sede', 'sede']);
 assert.equal(PISAO_PHOTO_GROUP_LABEL.festival, 'Festival del Patacón 2026');
 assert.equal(PISAO_PHOTO_GROUP_LABEL.sede, 'Nuestra sede en Mall Plaza');
 assert.equal(new Set(PISAO_PHOTOS.map((p) => p.id)).size, PISAO_PHOTOS.length, 'unique ids');
