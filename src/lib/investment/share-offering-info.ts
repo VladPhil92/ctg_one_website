@@ -30,7 +30,7 @@ const pending = (paymentEntity: OfferingInfo['paymentEntity'], issuerLegalName: 
 });
 
 export const offeringInfo: Record<string, OfferingInfo> = {
-  'pisao-mall-plaza': pending('PISÁO'),
+  'pisao-mall-plaza': pending('PISÁO', 'Grupo PISÁO Food & Drinks S.A.S.'),
   'pisao-bocagrande': pending('PISÁO'),
   'ctg-pub-sincelejo': pending('PISÁO'),
   'ctg-suites-floridablanca': pending('CTG Suites S.A.S.'),
