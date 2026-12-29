@@ -49,6 +49,9 @@ need(read('src/components/dashboard/PisaoLoanFlow.tsx'), 'PISAO_AFFILIATION_DISC
 need(read('src/components/dashboard/PisaoLoanFlow.tsx'), 'PISAO_RISK_WARNINGS_ES', 'UI shows risk warnings before acceptance');
 need(read('src/components/admin/PisaoOfferControls.tsx'), 'certificationHealth', 'admin sees the monthly certification status');
 
+assert.equal(k.PISAO_WITHHOLDING_RATE_PCT, 4, 'retención sobre intereses fijada en 4 % por el administrador (29-dic-2026)');
+need(read('src/app/admin/inversion/mutuos/page.tsx'), 'PISAO_WITHHOLDING_RATE_PCT', 'el panel muestra la tarifa de retención');
+
 // Nada cambia el interruptor ni agrega migraciones en este paquete.
 assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(read('src/lib/observability/schema-version.ts'))?.[1]) >= 194, 'el contrato de esquema no retrocede de la migración 0194');
 console.log('PISÁO compliance invariants (concepto Fase 03): PASS');

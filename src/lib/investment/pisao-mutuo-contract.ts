@@ -6,9 +6,9 @@ import { PISAO_AFFILIATION_DISCLOSURE, formatBp, type ProductiveClassification }
 // (Mutuario). El texto jurídico está redactado aquí; solo los DATOS DE HECHO que el código no puede conocer
 // quedan en null. Mientras alguno siga en null el contrato no se genera y el cobro no puede habilitarse
 // (fail closed). Monto, tasa, plazo, fechas, referencia y calendario los fija la plataforma, nunca el navegador.
-// v1.2 (BORRADOR para revisión del abogado, concepto Fase 03 del 22-dic-2026): revela la vinculación societaria,
-// quita la redacción de independencia de la cláusula 1 y registra la clasificación de crédito productivo urbano.
-// Mientras no se apruebe, el interruptor de producción queda en la versión aprobada anterior y no admite solicitudes.
+// v1.2 (aprobada por el abogado de Pablo, concepto Fase 03 del 22-dic-2026; vigente en producción desde el 24-dic-2026):
+// revela la vinculación societaria, quita la redacción de independencia de la cláusula 1 y registra la clasificación
+// de crédito productivo urbano.
 export const PISAO_MUTUO_CONTRACT_VERSION = 'v1.2';
 
 export const PISAO_MUTUO_TERMS = {
