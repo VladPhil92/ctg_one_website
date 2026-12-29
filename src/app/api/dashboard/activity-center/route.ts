@@ -57,7 +57,7 @@ export async function GET(request: Request) {
         const history = buildFinancialHistory({ ledger: ledger.data, credits: credits.data, allocations: allocations.data, privateFinancing: [] }, user.id, asOf);
         return history ? eventsFromFinancialHistory(history.items, N) : null;
       }),
-      // Compras de acciones: la tabla no tiene acceso desde navegadores; el lector del servidor está acotado al usuario.
+      // Participaciones en utilidades: la tabla no tiene acceso desde navegadores; el lector del servidor está acotado al usuario.
       settle(async () => process.env.SUPABASE_SERVICE_ROLE_KEY ? readShareActivity(user.id, N) : null),
       settle(async () => {
         const { data, error } = await supabase.rpc('my_account_validation_status');

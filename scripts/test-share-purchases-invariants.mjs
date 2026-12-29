@@ -84,8 +84,8 @@ assert.ok(!/wallet|ledger/i.test(sqlC.replace(/--.*$/gm, '')), 'no wallet/ledger
 assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 197, 'schema contract covers migration 0197 or later');
 // El contrato es borrador: sin datos de hecho no se genera (fail closed) y cada oferta arranca con todo pendiente.
 assert.match(contractLib, /if \(!offer \|\| pendingShareContractFields\(input\.offeringId\)\.length > 0\) return null;/);
-assert.match(contractLib, /SHARE_CONTRACT_VERSION = 'acciones-v1\.0'/);
-assert.match(contractLib, /sellerCapacity: null/, 'the capacity in which each company sells (issuer or assignor) comes from its corporate act and stays unset');
+assert.match(contractLib, /SHARE_CONTRACT_VERSION = 'participacion-v1\.0'/);
+assert.match(contractLib, /profitBase: null, paymentPeriodicity: null, term: null/, 'profit base, periodicity and term come from the administration and stay unset');
 assert.match(contractLib, /platformCompensation: null/, 'platform compensation is decided by the administration and stays unset');
 assert.deepEqual([...contractLib.matchAll(/'(\d{3}\.\d{3}\.\d{3})'/g)].map(m => m[1]), ['902.061.027', '902.061.027'], 'only the NIT supplied by the lawyer appears');
 assert.match(userRoute, /pendingShareContractFields/, 'offering is closed while contract facts are pending');
@@ -97,7 +97,7 @@ assert.match(panelC, /Firmar y reservar/);
 assert.match(panelC, /contractState\?\.percentage === percentage/, 'a changed percentage invalidates the shown contract');
 console.log('Share purchase contract (phase C) invariants passed.');
 
-// ---- Fase D1: "Mis acciones" en el portafolio ----
+// ---- Fase D1: "Mis participaciones" en el portafolio ----
 const [portfolioPanel, dashPortfolio] = await Promise.all([
   read('src/components/dashboard/SharePortfolioPanel.tsx'),
   read('src/components/dashboard/DashboardPortfolio.tsx'),
@@ -108,7 +108,7 @@ assert.match(lib, /if \(p\.status === 'CONFIRMED'\)/, 'only CONFIRMED purchases 
 assert.match(lib, /Number\.isSafeInteger\(p\.tenths\)/, 'integer tenths only');
 assert.ok(!/parseFloat|toFixed|Math\.round/.test(portfolioPanel + lib.slice(lib.indexOf('parseSharePortfolio'))), 'no floating point for holdings');
 assert.match(portfolioPanel, /Reservas en curso \(aún no son participación\)/, 'open reservations are never presented as holdings');
-assert.match(portfolioPanel, /no reemplaza el libro oficial de accionistas/);
+assert.match(portfolioPanel, /no es una acción ni te hace socio/);
 assert.match(dashPortfolio, /<SharePortfolioPanel owner=\{owner\} \/>/);
 console.log('Share portfolio (phase D1) invariants passed.');
 
@@ -208,3 +208,12 @@ console.log('Share purchase notifications (phase E) invariants passed.');
   assert.ok(Number(/EXPECTED_DATABASE_MIGRATION = '(\d+)'/.exec(schema)?.[1]) >= 201, 'schema contract covers migration 0201 or later');
   console.log('Share closed placement conditions (phase F) invariants passed.');
 }
+
+// ---- Participación en utilidades (sin venta de acciones) ----
+assert.ok(!/compraventa de acciones|CONTRATO DE COMPRAVENTA|Comprar acciones|libro de registro de accionistas/i.test(contractLib), 'contract text no longer sells shares');
+assert.match(contractLib, /CONTRATO DE PARTICIPACIÓN EN UTILIDADES/);
+assert.match(contractLib, /no vende ni transfiere acciones/);
+for (const f of ['src/components/dashboard/SharePurchasePanel.tsx', 'src/components/dashboard/ShareOfferingCatalog.tsx', 'src/lib/investment/share-purchases.ts', 'src/lib/investment/commercial-fiches.ts', 'scripts/lib/interest-email-core.mjs']) {
+  assert.ok(!/compra de acciones|comprar acciones|venta de acciones|adquirir acciones/i.test(await read(f)), `${f} uses profit-participation language`);
+}
+console.log('Share profit-participation language invariants passed.');

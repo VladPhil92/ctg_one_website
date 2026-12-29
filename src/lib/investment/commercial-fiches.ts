@@ -1,10 +1,10 @@
 export const commercialFiches = {
   acciones: {
-    title: 'Acciones de negocios',
-    summary: 'Consulta paquetes de participación societaria en empresas de la red CTG One.',
+    title: 'Participación en utilidades',
+    summary: 'Participa en las utilidades de unidades de negocio de la red CTG One.',
     options: ['Restaurantes y bares', 'Hoteles y hostales', 'Aplicaciones y software'],
-    details: 'Antes de adquirir un paquete, revisa la sociedad emisora, el número y clase de acciones, los derechos económicos y políticos, las restricciones de transferencia y los riesgos.',
-    action: 'Consultar paquetes',
+    details: 'Antes de participar, revisa la sociedad responsable, el porcentaje de utilidades que adquieres, cómo se calculan y cuándo se pagan, el plazo, las restricciones de cesión y los riesgos. Es un derecho económico: no te hace socio ni accionista.',
+    action: 'Consultar participaciones',
   },
   franquicias: {
     title: 'Franquicias',

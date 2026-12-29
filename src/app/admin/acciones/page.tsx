@@ -71,7 +71,7 @@ export default function AdminSharePurchasesPage() {
 
   return (
     <div className="text-white">
-      <AdminPageHeader href={H} title="Compra de acciones" description="Todo arranca apagado. Para habilitar una oferta, primero configura y habilita el destino de pago de su sociedad."
+      <AdminPageHeader href={H} title="Participación en utilidades" description="Todo arranca apagado. Para habilitar una oferta, primero configura y habilita el destino de pago de su sociedad."
         stats={data ? [
           { label: 'Por validar', value: data.purchases.filter(p => p.status === 'PAYMENT_SUBMITTED').length, tone: data.purchases.some(p => p.status === 'PAYMENT_SUBMITTED') ? 'pending' : 'success' },
           { label: 'Ofertas habilitadas', value: data.offerings.filter(o => o.enabled).length, tone: 'info' },
@@ -163,7 +163,7 @@ export default function AdminSharePurchasesPage() {
               <p className="font-semibold">{offeringLabel(o.offering_id)}</p>
               <StatusChip tone={o.enabled ? 'success' : 'neutral'}>{o.enabled ? 'Compra habilitada' : 'Apagada'}</StatusChip>
             </div>
-            {o.contract_pending.length > 0 && <div className="mt-3"><Notice>Contrato: faltan datos por definir con el abogado ({o.contract_pending.join(', ')}). La compra no se abre hasta completarlos.</Notice></div>}
+            {o.contract_pending.length > 0 && <div className="mt-3"><Notice>Contrato: faltan datos por cargar ({o.contract_pending.join(', ')}). La oferta no se abre hasta completarlos.</Notice></div>}
             <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
               {([['Máximo', `${formatSharePercent(o.max_tenths)} %`], ['Vendido', `${formatSharePercent(o.confirmed_tenths)} %`], ['Reservado', `${formatSharePercent(o.reserved_tenths)} %`], ['Disponible', `${formatSharePercent(o.available_tenths)} %`], ['Precio por 1 %', cop(o.price_per_percent_cop)]] as const).map(([k, v]) =>
                 <div key={k} className="rounded-xl border border-white/10 px-3 py-2"><dt className="text-[10px] uppercase tracking-wider text-text-dim">{k}</dt><dd className="mt-0.5 font-semibold tabular-nums text-white">{v}</dd></div>)}
@@ -196,7 +196,7 @@ export default function AdminSharePurchasesPage() {
         </div>
       </AdminPanel>
 
-      <AdminPanel href={H} title="Contrato de compraventa" hint="Aprueba la versión solo cuando tu abogado haya revisado ese texto y estén completos sus datos de hecho (ver cada oferta).">
+      <AdminPanel href={H} title="Contrato de participación en utilidades" hint="Aprueba la versión cuando estén completos los datos de cada oferta (razón social, NIT, base de cálculo, periodicidad y plazo).">
         {data && <div className="text-sm">
           <p className="text-text-muted">Versión del texto en el código: <strong className="text-white">{data.contract.codeVersion}</strong> · versión aprobada: <strong className="text-white">{data.contract.approvedVersion ?? 'ninguna (compra cerrada)'}</strong></p>
           <div className="mt-3 max-w-xl"><Field id="contract-reason" label="Motivo" help="Mínimo 10 caracteres, queda en auditoría.">
@@ -210,7 +210,7 @@ export default function AdminSharePurchasesPage() {
 
       <ShareProfileEditor />
 
-      <AdminPanel href={H} title="Constancia de participación" hint="Registro operativo de pagos confirmados y reversados. No reemplaza el libro de registro de accionistas de la sociedad.">
+      <AdminPanel href={H} title="Constancia de participación" hint="Registro operativo de pagos confirmados y reversados. No es una acción ni hace socio al participante.">
         {data && !data.register.length ? <p className="text-sm text-text-muted">Aún no hay entradas.</p> : data && <DataTable href={H} caption="Constancia de participación" compact>
           <thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Titular</th><th scope="col">Oferta</th><th scope="col">Porcentaje</th></tr></thead>
           <tbody>{data.register.map(r => <tr key={r.id}>

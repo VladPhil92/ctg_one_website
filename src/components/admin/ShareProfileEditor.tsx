@@ -107,7 +107,7 @@ export function ShareProfileEditor() {
       {row.draft_updated_at ? ` · borrador guardado ${new Date(row.draft_updated_at).toLocaleString('es-CO', { timeZone: 'America/Bogota' })}` : ''}</p>}
 
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-      <label className="text-sm">Razón social de la emisora<input className={field} value={form.issuer} maxLength={200} onChange={e => set('issuer', e.target.value)} /></label>
+      <label className="text-sm">Razón social de la sociedad responsable<input className={field} value={form.issuer} maxLength={200} onChange={e => set('issuer', e.target.value)} /></label>
       <label className="text-sm">Estado del negocio
         <select className={field} value={form.stage} onChange={e => set('stage', e.target.value as Form['stage'])}>
           <option value="">Sin definir</option><option value="OPERATING">En operación (muestra ventas)</option><option value="NOT_DEPLOYED">En desarrollo (muestra proyecciones)</option>

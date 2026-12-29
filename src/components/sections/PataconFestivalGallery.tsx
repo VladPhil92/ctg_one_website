@@ -6,7 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 
 const IDS = ['festival-patacon-equipo', 'festival-patacon-degustacion'] as const;
 
-/** Franja de fotos propias del Festival del Patacón 2026, entre «Hazte socio» y «Un ecosistema». Sin cifras ni promesas. */
+/** Franja de fotos propias del Festival del Patacón 2026, entre «Participa en las utilidades» y «Un ecosistema». Sin cifras ni promesas. */
 export function PataconFestivalGallery() {
   const { locale } = useLanguage();
   const es = locale === 'es';
