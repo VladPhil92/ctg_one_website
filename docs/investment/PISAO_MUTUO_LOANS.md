@@ -53,8 +53,8 @@ copying the figures from the official resolution; the migration seeds none, so i
 
 Not covered: the ceiling is checked when the request is signed, not at later installments, and existing schedules are
 not recalculated. The bands assume urban productive credit. Also pending from the legal opinion: contract wording and
-disclosure, 7 % withholding, signature reinforcements and the registrations with third parties.
+disclosure, withholding (set to 4 % on 2026-12-29, see `PISAO_WITHHOLDING_RATE_PCT`), signature reinforcements and the registrations with third parties.
 
 ## Concepto jurídico Fase 03 (22-dic-2026)
 
-El texto del contrato pasó a `v1.2` (borrador pendiente de revisión del abogado): revela la vinculación PISÁO–CTG One, registra la clasificación de crédito productivo urbano (rango en SMMLV, tope certificado) y menciona la retención en la fuente. El campo `platformCompensation` de `PISAO_MUTUO_TERMS` declara la comisión confirmada por Pablo el 2026-12-23 (2 % del monto de cada mutuo, pagada por PISÁO); si vuelve a `null` el contrato no se genera. Detalle, mapa de condiciones y dependencias de terceros: `docs/compliance/PISAO_FASE03_CONCEPTO_JURIDICO.md`.
+El texto del contrato pasó a `v1.2` (aprobada por el abogado de Pablo; vigente en producción desde 2026-12-24; retención fijada en 4 % el 2026-12-29): revela la vinculación PISÁO–CTG One, registra la clasificación de crédito productivo urbano (rango en SMMLV, tope certificado) y menciona la retención en la fuente. El campo `platformCompensation` de `PISAO_MUTUO_TERMS` declara la comisión confirmada por Pablo el 2026-12-23 (2 % del monto de cada mutuo, pagada por PISÁO); si vuelve a `null` el contrato no se genera. Detalle, mapa de condiciones y dependencias de terceros: `docs/compliance/PISAO_FASE03_CONCEPTO_JURIDICO.md`.
