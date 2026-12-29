@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0206",
-    "schemaMigrationName": "vantage_credit_retention",
-    "schemaMigrationCount": 205,
+    "schemaMigration": "0207",
+    "schemaMigrationName": "wallet_withdrawals",
+    "schemaMigrationCount": 206,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

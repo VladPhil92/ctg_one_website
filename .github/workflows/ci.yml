@@ -378,6 +378,10 @@ jobs:
         run: |
           psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/financial-fund-holds-db-test.sql
           PSQL_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres' bash scripts/financial-fund-holds-concurrency-test.sh
+      - name: Verify Saldo CTG withdrawals (migration 0207) on real PostgreSQL
+        env:
+          PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
+        run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/wallet-withdrawals-db-test.sql
       - name: Verify isolated phase 03 wallet mutuo candidate (not a migration)
         env:
           PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
