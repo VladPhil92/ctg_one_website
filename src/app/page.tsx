@@ -33,11 +33,11 @@ export default function Home() {
       >
         <HeroSection />
         <ShareOfferingsSection />
+        <VantageCreditSection />
         <PataconFestivalGallery />
         <AccountValueSection />
         <PrivateFinancingSection />
         <WalletCardsSection />
-        <VantageCreditSection />
         <HomeProductShowcases mode="business" />
         <section id="desarrollo-tecnologico" aria-labelledby="technology-development-title" className="scroll-mt-28 bg-[#05080d]">
           <TechnologyDevelopmentIntro />
