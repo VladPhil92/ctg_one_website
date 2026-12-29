@@ -27,6 +27,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
   '/admin/depositos': Banknote,
   '/admin/finance/crypto-topups': Coins,
   '/admin/finance/topup-single-operator': QrCode,
+  '/admin/finance/withdrawal-policy': Banknote,
   '/admin/finance/crypto-address-pool': Network,
   '/admin/finance/wallet-health': HeartPulse,
   '/admin/finance/rails': Cable,

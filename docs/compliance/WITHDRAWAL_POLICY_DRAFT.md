@@ -1,6 +1,6 @@
 # Política de retiros (borrador técnico)
 
-Estado: borrador. Migración 0202 construida, apagada y pendiente de aprobación de Pablo antes de aplicarla. Los límites y plazos son decisiones de negocio de Pablo y no están definidos; los puntos jurídicos requieren validación del abogado. La propuesta completa (flujo, brechas, canales, decisiones) vive en el documento de política compartido con Pablo.
+Estado: borrador. Migración 0202 construida, apagada y pendiente de aprobación de Pablo antes de aplicarla. Los límites y plazos son decisiones de negocio de Pablo y no están definidos; Pablo confirmó el 29-dic-2026 que el marco legal está aprobado, por lo que esta política no depende de revisión del abogado. La propuesta completa (flujo, brechas, canales, decisiones) vive en el documento de política compartido con Pablo.
 
 ## Qué agrega la migración 0202 (retiro de inversión)
 
@@ -11,9 +11,14 @@ Estado: borrador. Migración 0202 construida, apagada y pendiente de aprobación
 - `expire_stale_withdrawals_server()` (service_role): cancela solicitudes REQUESTED vencidas y libera la reserva. Falta programarla.
 - `set_withdrawal_policy_server()` y `verify_payout_destination_server()` (service_role): solo SUPER_ADMIN, o SUPER_ADMIN/FINANCE_ADMIN para verificar; motivo obligatorio; auditoría; nadie verifica su propio destino.
 
+## Fase 2B (sin migración)
+
+- `/admin/finance/withdrawal-policy` (solo SUPER_ADMIN con MFA): fijar cifras, encender o apagar la política y verificar destinos, con motivo obligatorio y auditoría. Botón «Cargar valores propuestos» con las cifras confirmadas por Pablo el 29-dic-2026 (mínimo $50.000, $5.000.000 por solicitud, $10.000.000 por 24 horas, $30.000.000 por 30 días, 48 h de espera, 7 días de caducidad). Nada se enciende solo.
+- Inversor: botón «Cancelar solicitud» mientras esté en REQUESTED y mensajes claros cuando una regla bloquea el retiro.
+
 ## Pendiente (fases siguientes)
 
-- Rutas y pantallas: política en /admin, verificación de destino, botón cancelar, comprobante y avisos.
+- Comprobante y avisos por correo.
 - Doble aprobación y modo operador único para retiros.
 - Función de saldo retirable (ganancias y depósitos menos bloqueos) y reverso de pagos devueltos por el banco.
 - Retiros del Saldo CTG y canales Bre-B, Polygon, Bitcoin: dependen de socio financiero, custodio y abogado.
