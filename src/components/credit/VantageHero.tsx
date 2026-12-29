@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
 import { VANTAGE_MAX_AMOUNT_COP, VANTAGE_PARTNER_NAME, VANTAGE_WHATSAPP_E164, formatCop } from '@/lib/credit/vantage-credit';
+import { VantageShowcase } from './VantageShowcase';
 import styles from './Vantage.module.css';
 
 const portraits = [
@@ -33,13 +34,17 @@ export function VantageHero({ home = false }: { home?: boolean }) {
   const portrait = portraits[index];
   const Heading = home ? 'h2' : 'h1';
   return (
-    <div className={styles.hero}>
-      <div className={styles.scene}>
-        <Image key={portrait.file} src={`/images/credito-vantage/${portrait.file}.webp`} alt={portrait.alt}
-          fill sizes="(max-width: 760px) 100vw, (min-width: 1376px) 870px, 64vw"
-          fetchPriority={!home && index === 0 ? 'high' : undefined} loading={home ? 'lazy' : 'eager'} />
-      </div>
-      <Coastline />
+    <div className={home ? `${styles.hero} ${styles.campaign}` : styles.hero}>
+      {home ? <VantageShowcase portraits={portraits} /> : (
+        <>
+          <div className={styles.scene}>
+            <Image key={portrait.file} src={`/images/credito-vantage/${portrait.file}.webp`} alt={portrait.alt}
+              fill sizes="(max-width: 760px) 100vw, (min-width: 1376px) 870px, 64vw"
+              fetchPriority={index === 0 ? 'high' : undefined} loading="eager" />
+          </div>
+          <Coastline />
+        </>
+      )}
       <div className={styles.copy}>
         <p className={styles.kicker}>{VANTAGE_PARTNER_NAME}</p>
         <Heading id="vantage-credit-title" className={styles.title}>Crédito por <em>libranza</em></Heading>
@@ -48,21 +53,27 @@ export function VantageHero({ home = false }: { home?: boolean }) {
         <p className="text-sm text-slate-300">Según estudio de crédito y capacidad de pago.</p>
         <div className={styles.actions}>
           {home ? (
-            <Link href="/credito-vantage" className={styles.primary}>Explorar crédito <ArrowRight size={19} aria-hidden="true" /></Link>
+            <Link href="/credito-vantage" className={styles.primary}>Ver requisitos y convenios <ArrowRight size={19} aria-hidden="true" /></Link>
           ) : (
             <a href="#verificar" className={styles.primary}>Verificar requisitos <ArrowDown size={18} aria-hidden="true" /></a>
           )}
-          <a className={styles.secondary} href="#vantage-convenios">Ver convenios</a>
+          {home ? (
+            <Link className={styles.secondary} href="/dashboard/creditos">Solicitar desde mi cuenta</Link>
+          ) : (
+            <a className={styles.secondary} href="#vantage-convenios">Ver convenios</a>
+          )}
         </div>
         <a className={styles.contact} href={`https://wa.me/${VANTAGE_WHATSAPP_E164}`} target="_blank" rel="noopener noreferrer">
           <MessageCircle size={18} aria-hidden="true" /> Hablar con un asesor por WhatsApp
         </a>
       </div>
-      <fieldset className={styles.controls} aria-label="Fotografías de Crédito Vantage">
-        <span aria-live="polite" aria-atomic="true"><b>0{index + 1}</b> {portrait.title}</span>
-        <button type="button" aria-label="Foto anterior" onClick={() => setIndex((index + portraits.length - 1) % portraits.length)}><ChevronLeft aria-hidden="true" /></button>
-        <button type="button" aria-label="Foto siguiente" onClick={() => setIndex((index + 1) % portraits.length)}><ChevronRight aria-hidden="true" /></button>
-      </fieldset>
+      {!home && (
+        <fieldset className={styles.controls} aria-label="Fotografías de Crédito Vantage">
+          <span aria-live="polite" aria-atomic="true"><b>0{index + 1}</b> {portrait.title}</span>
+          <button type="button" aria-label="Foto anterior" onClick={() => setIndex((index + portraits.length - 1) % portraits.length)}><ChevronLeft aria-hidden="true" /></button>
+          <button type="button" aria-label="Foto siguiente" onClick={() => setIndex((index + 1) % portraits.length)}><ChevronRight aria-hidden="true" /></button>
+        </fieldset>
+      )}
     </div>
   );
 }
