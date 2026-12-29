@@ -9,6 +9,9 @@
 --    ID-card images kept with no request behind them.
 --  * Facts stay append-only for every normal path. The guards allow a DELETE only inside the purge function (it sets
 --    a transaction-local flag) AND only when the row is already past its retention. Nothing else can delete.
+--  * Each upload owns its storage object (the path carries a random id), so deleting one application's file never
+--    touches another's. A draft older than 30 days cannot be attached to a request (guard), so the sweep and a
+--    late submission cannot cross.
 --  * Files are removed from the private bucket by the worker BEFORE the rows are deleted; a failed file removal
 --    keeps the row so the next run retries (no orphaned file without a row to find it).
 --  * consent v2 replaces the disbursement and retention wording. v1 requests already stored keep their snapshot.
@@ -49,6 +52,10 @@ begin
     raise exception 'submitted vantage documents are append-only';
   end if;
   if old.request_id is not null then raise exception 'submitted vantage documents are immutable'; end if;
+  -- A draft older than its 30-day retention can no longer be submitted: the sweep may already be deleting its file.
+  if new.request_id is not null and old.created_at < now() - interval '30 days' then
+    raise exception 'VANTAGE_DOCUMENTS_REQUIRED';
+  end if;
   if new.user_id <> old.user_id or new.kind <> old.kind or new.storage_path <> old.storage_path
      or new.sha256 <> old.sha256 or new.mime <> old.mime or new.size_bytes <> old.size_bytes or new.created_at <> old.created_at then
     raise exception 'vantage document facts are immutable';

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { sameOrigin } from '@/lib/auth/account-security';
@@ -64,16 +64,16 @@ export async function POST(request: NextRequest) {
   const sha = createHash('sha256').update(bytes).digest('hex');
   const originalName = (request.headers.get('x-file-name') ?? '').replace(/[\r\n]/g, ' ').split(/[\\/]/).pop()?.trim().slice(0, 180) || `${kind.toLowerCase()}.${extension}`;
   const admin = createAdminClient();
-  const storagePath = `${user.id}/${kind}/${sha}.${extension}`;
+  // Cada subida tiene su propio objeto (id aleatorio): borrar el archivo de una solicitud nunca toca el de otra.
+  const storagePath = `${user.id}/${kind}/${sha}-${randomUUID()}.${extension}`;
   const { error: uploadError } = await admin.storage.from(BUCKET).upload(storagePath, bytes, { contentType: mime, upsert: false });
-  const created = !uploadError;
-  if (uploadError && !/already exists|duplicate/i.test(uploadError.message)) return json({ error: 'UPLOAD_FAILED' }, 400);
+  if (uploadError) return json({ error: 'UPLOAD_FAILED' }, 400);
 
   const { data, error } = await admin.rpc('vantage_credit_attach_document_server', {
     p_user_id: user.id, p_kind: kind, p_storage_path: storagePath, p_sha256: sha, p_mime: mime, p_size_bytes: bytes.length, p_original_name: originalName,
   });
   if (error) {
-    if (created) await admin.storage.from(BUCKET).remove([storagePath]);
+    await admin.storage.from(BUCKET).remove([storagePath]);
     for (const [code, status, key] of ERRORS) if (error.message.includes(code)) return json({ error: key }, status);
     return json({ error: 'UNAVAILABLE' }, 503);
   }
