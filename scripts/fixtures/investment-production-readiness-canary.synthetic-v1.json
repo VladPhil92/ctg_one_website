@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0204",
-  "expectedMigrationName": "vantage_credit_requests",
-  "expectedMigrationCount": 203,
+  "expectedMigration": "0205",
+  "expectedMigrationName": "vantage_credit_email_outbox",
+  "expectedMigrationCount": 204,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

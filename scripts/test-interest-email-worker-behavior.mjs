@@ -136,6 +136,39 @@ assert.equal(retryAfterSeconds(resp(429, {}, { 'retry-after': 'soon' })), DEFAUL
   assert.deepEqual(await processQueue(sp, { ...base, client: notMigrated, fetchImpl: async () => resp(200) }), { skipped: 'queue_not_migrated' });
 }
 
+// 9b. Vantage credit: generic text per audience/event; nothing about the amount, the entity or the study outcome.
+{
+  const vq = queues.find((q) => q.name === 'vantage_credit');
+  assert.ok(vq, 'the Vantage credit queue is registered');
+  const sent = [];
+  const rows = [
+    { ...row('v1', 'u1'), audience: 'ADMIN', event_type: 'REQUESTED' },
+    { ...row('v2', 'u1'), audience: 'APPLICANT', event_type: 'REQUESTED' },
+    { ...row('v3', 'u1'), audience: 'APPLICANT', event_type: 'IN_STUDY' },
+    { ...row('v4', 'u1'), audience: 'APPLICANT', event_type: 'APPROVED' },
+    { ...row('v5', 'u1'), audience: 'APPLICANT', event_type: 'REJECTED' },
+  ];
+  const client = fakeClient({ claims: { claim_vantage_credit_emails: rows }, users: user });
+  const r = await processQueue(vq, { ...base, client, fetchImpl: async (url, init) => { sent.push(JSON.parse(init.body)); return resp(200, { id: 'vm' }); } });
+  assert.deepEqual(r, { claimed: 5, sent: 5, skipped: 0, failed: 0 });
+  assert.match(sent[0].subject, /por revisar/); assert.ok(sent[0].text.includes('https://ctgone.test/admin/creditos'));
+  assert.match(sent[1].subject, /Recibimos tu solicitud/); assert.ok(sent[1].text.includes('/dashboard/creditos') && /no es una aprobación/.test(sent[1].text));
+  for (const i of [2, 3, 4]) { assert.match(sent[i].subject, /novedades en tu solicitud de crédito/); assert.ok(sent[i].text.includes('/dashboard/creditos')); }
+  // Approved and rejected read exactly the same: the outcome is only visible inside the account.
+  assert.equal(sent[3].text, sent[4].text); assert.equal(sent[3].subject, sent[4].subject);
+  for (const m of sent) assert.ok(!/\$|COP|\d+\s?%|aprobad|rechazad/i.test(m.text + m.subject), 'Vantage emails never carry amounts or the outcome');
+  assert.ok(client.calls.some((c) => c.fn === 'complete_vantage_credit_email'));
+  const k = []; await processQueue(vq, { ...base, client: fakeClient({ claims: { claim_vantage_credit_emails: [rows[0]] }, users: user }), fetchImpl: async (u, i) => { k.push(i.headers['Idempotency-Key']); return resp(200, { id: 'x' }); } });
+  assert.deepEqual(k, ['vantage-credit-email-v1']);
+  // Before migration 0205 is applied the queue is skipped instead of failing the whole worker.
+  const notMigrated = fakeClient({ claimErrors: { claim_vantage_credit_emails: { code: 'PGRST202' } } });
+  assert.deepEqual(await processQueue(vq, { ...base, client: notMigrated, fetchImpl: async () => resp(200) }), { skipped: 'queue_not_migrated' });
+  // A user who opted out of notices is respected without calling the provider.
+  const optOut = fakeClient({ claims: { claim_vantage_credit_emails: [rows[1]] }, users: { 'u1': { email: 'a@b.co', user_metadata: { dashboard_preferences: { emailInterestNotices: false } } } } });
+  let called = 0; const o = await processQueue(vq, { ...base, client: optOut, fetchImpl: async () => { called += 1; return resp(200); } });
+  assert.equal(o.skipped, 1); assert.equal(called, 0);
+}
+
 // 10. The reservation sweep never stops the email run, even if the database call fails.
 {
   const ok = fakeClient();
