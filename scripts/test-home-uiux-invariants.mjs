@@ -124,6 +124,8 @@ assert.doesNotMatch(layout, /fonts\.googleapis\.com|fonts\.gstatic\.com/, 'Root 
 assert.match(hero, /href="\/registro"/, 'Hero must retain CTG One account registration.');
 assert.doesNotMatch(hero, /Portal multiservicios|Multi-service portal/, 'Hero must not duplicate its title with a floating eyebrow.');
 assert.match(hero, /Con una cuenta, explora las oportunidades de inversión y servicios/, 'Hero must retain the unified consumer-facing account proposition.');
+assert.match(hero, /crédito por libranza para pensionados y docentes del sector público/, 'Hero must explain the loan audience.');
+assert.match(hero, /href="\/credito-vantage"[^>]*>\s*\{es \? 'Ver créditos' : 'View loans'\}/, 'Hero must provide a dedicated link to the public loan page in both languages.');
 assert.match(hero, /href="#oportunidades-societarias"/, 'General business-investment CTA must target the public business showcase, not the beer-only route.');
 assert.doesNotMatch(hero, /href="\/inversion"/, 'Hero must not misrepresent the beer-only investment route as a general investment catalog.');
 const shareOfferings = await read('src/components/sections/ShareOfferingsSection.tsx');
