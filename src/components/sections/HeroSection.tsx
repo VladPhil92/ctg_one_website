@@ -60,8 +60,8 @@ export const HeroSection: React.FC = () => {
   const aiStatus = getPublicProofStatus(getCapabilityProof('ai-layer'));
 
   const description = es
-    ? 'Desarrollamos marcas y negocios en gastronomía, bebidas, hospitalidad y tecnología. Con una cuenta, explora las oportunidades de inversión y servicios.'
-    : 'We develop brands and businesses in dining, beverages, hospitality and technology. With one account, explore the investment opportunities and services.';
+    ? 'Desarrollamos marcas y negocios en gastronomía, bebidas, hospitalidad y tecnología. Con una cuenta, explora las oportunidades de inversión y servicios como el crédito por libranza para pensionados y docentes del sector público.'
+    : 'We develop brands and businesses in dining, beverages, hospitality and technology. With one account, explore investment opportunities and services such as payroll and pension loans for public school teachers and pensioners.';
 
   return (
     <section
@@ -90,8 +90,8 @@ export const HeroSection: React.FC = () => {
               <p className={styles.heroDescription}>{description}</p>
             </FadeInSection>
 
-            <FadeInSection delay={0.2}>
-              <div className={`${styles.heroActions} grid gap-2.5 sm:flex sm:flex-row sm:flex-wrap sm:gap-4`}>
+            <FadeInSection delay={0.2} className={styles.heroActionArea}>
+              <div className={styles.heroActions}>
                 <Button
                   href="#oportunidades-societarias"
                   variant="primary"
@@ -100,6 +100,15 @@ export const HeroSection: React.FC = () => {
                   className="min-h-12 rounded-full border border-[#ffd56a]/30 bg-[#d6ae56] px-6 shadow-[0_8px_28px_rgba(214,174,86,.12)] hover:bg-[#f1c75b]"
                 >
                   {es ? 'Ver negocios para invertir' : 'Explore business investments'}
+                </Button>
+                <Button
+                  href="/credito-vantage"
+                  variant="outline"
+                  size="md"
+                  arrow
+                  className="min-h-12 rounded-full border-accent/60 text-accent-light"
+                >
+                  {es ? 'Ver créditos' : 'View loans'}
                 </Button>
                 <Button
                   href="/registro"

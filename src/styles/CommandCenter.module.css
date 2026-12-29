@@ -108,8 +108,20 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+.heroActionArea { container-type: inline-size; }
+.heroActions { display: grid; gap: .75rem; }
 .heroActions a { text-transform: none; letter-spacing: .015em; font-size: .9rem; text-align: center; }
 .heroActions a svg { flex-shrink: 0; }
+@container (min-width: 25rem) {
+  .heroActions { grid-template-columns: 1fr 1fr; }
+  .heroActions a:first-child { grid-column: 1 / -1; }
+  .heroActions a { padding-inline: .75rem; }
+}
+@container (min-width: 39rem) {
+  .heroActions { grid-template-columns: auto auto auto; justify-content: start; }
+  .heroActions a:first-child { grid-column: auto; }
+  .heroActions a { padding-inline: 1rem; }
+}
 .heroDescription {
   max-width: 48ch;
   margin-bottom: 1.8rem;
