@@ -45,7 +45,7 @@ export function VantageCreditAdmin() {
     <div className="space-y-6 text-white">
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="text-lg font-semibold text-[#f0c668]">Solicitudes en línea · {settings?.enabled ? 'ENCENDIDO' : 'APAGADO'}</h2>
-        <p className="mt-1 text-xs text-white/60">Registra solicitudes de estudio de Crédito Vantage. No mueve dinero ni registra desembolsos: Vantage desembolsa y cobra. Antes de encender: concepto del abogado (habeas data, centrales de riesgo, publicidad) y confirmación de Vantage.</p>
+        <p className="mt-1 text-xs text-white/60">Registra solicitudes de estudio de Crédito Vantage. No mueve dinero ni registra desembolsos: Vantage desembolsa en la cuenta de pagaduría del cliente y cobra por libranza. Los datos y documentos se eliminan automáticamente 1 año después de la solicitud.</p>
         {msg && <p role="status" className="mt-2 text-sm text-[#f0c668]">{msg}</p>}
         <div className="mt-3 flex gap-3">
           <button type="button" className="min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]" onClick={() => { const r = ask('Motivo para encender (mínimo 10 caracteres)'); if (r) void post({ action: 'settings', enabled: true, note: r }); }}>Encender</button>

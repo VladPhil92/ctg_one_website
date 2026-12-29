@@ -22,7 +22,8 @@ CTG One Technology promueve el crédito en convenio con Vantage Libranza Plus. V
 Para enviar la solicitud: nombre completo, cédula por ambos lados (se vuelve a subir aunque ya haya pasado KYC) y los 3 últimos desprendibles de pago. Sin los 5 archivos la base de datos rechaza la solicitud (`VANTAGE_DOCUMENTS_REQUIRED`).
 - Bucket privado `vantage-credit-documents` (8 MB, JPG/PNG/WebP/PDF, sin políticas para navegador); el servidor valida tipo por firma y tamaño. Los archivos se suben a un borrador por casilla, se ligan a la solicitud al enviarla y quedan inmutables.
 - El usuario nunca recibe URLs; el superadmin los abre con URL firmada de 2 minutos y cada apertura queda en `admin_audit_log`.
-- Pendiente de abogado: plazo de retención y borrado de estos documentos, y autorización de tratamiento de datos sensibles.
+- Retención (migración 0206, decisión de Pablo 2026-12-29): los datos, el consentimiento, los documentos y los correos en cola de una solicitud se eliminan 1 año después de enviarla; los documentos subidos y no enviados, a los 30 días. El worker de avisos (`scripts/send-interest-emails.mjs`, cada 5 minutos) borra primero los archivos del bucket y solo después las filas; si el borrado de archivos falla, conserva las filas y reintenta. El borrado solo es posible dentro de `vantage_credit_purge_expired_server` y solo para filas ya vencidas.
+- Desembolso: si se aprueba, Vantage desembolsa directamente en la cuenta de pagaduría del cliente (pensión o mesada) y cobra por libranza; no pasa por Wallet ni Saldo CTG. Consentimiento `VANTAGE-CONSENT-v2`.
 
 ## Posición en los menús
 Es un servicio de primer nivel: en el menú superior público aparece como **Créditos**, justo después de Wallet y antes de Productos (`PRIMARY_NAV_ITEMS`), y en el dashboard del usuario es la primera opción tras Inicio, además de atajo de inicio y barra móvil. La página pública tiene prioridad 0.9 en el sitemap. Que sea visible no cambia su madurez: sigue en `DEVELOPMENT` y la solicitud en línea apagada hasta cumplir lo pendiente.
@@ -32,5 +33,5 @@ Antes de pedir documentos, el panel avisa si falta verificar la identidad (`kycV
 Bandeja de salida idempotente `vantage_credit_email_outbox`, mismo patrón que recargas (0194) y compra de acciones (0199), enviada por el worker `scripts/send-interest-emails.mjs`. Avisa al solicitante cuando se **recibe** su solicitud (aclarando que no es una aprobación), cuando pasa **a estudio** y cuando hay **resultado**, y avisa a cada SUPER_ADMIN cuando **llega** una solicitud. Cancelar nunca envía correo.
 Los correos son genéricos: ni monto, ni entidad, ni teléfono, ni documentos, ni nota de decisión, y aprobada y no aprobada se leen igual; el resultado se consulta dentro de la cuenta. Se respeta la preferencia de no recibir avisos. Es inocuo con el servicio apagado: sin solicitudes no se encola nada. El worker corre solo si la variable de GitHub `INTEREST_EMAIL_WORKER_ENABLED` es `true` y hay credenciales del proveedor de correo; si la migración aún no está aplicada, esta cola se omite sin afectar a las demás.
 
-## Pendiente
-Antes de encender: concepto del abogado (habeas data, centrales de riesgo, publicidad de crédito, texto del consentimiento v1 es borrador) y confirmación de Vantage (marca y listas).
+## Estado
+La función está encendida. CTG One cuenta con código en la plataforma de Vantage para estudiar y solicitar aprobaciones; convenio y requisitos legales confirmados por Pablo (2026-12-29).

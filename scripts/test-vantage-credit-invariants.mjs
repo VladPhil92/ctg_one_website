@@ -66,7 +66,15 @@ assert.match(userApi, /body\.accept === true && \(typeof body\.idempotencyKey/, 
 assert.match(userApi, /CONSENT_EXPIRED/, 'Aceptar reutiliza el instante de la vista previa.');
 assert.match(adminApi, /\['REQUESTED', 'IN_STUDY'\]/, 'La cola admin siempre lista las abiertas.');
 assert.match(adminApi, /requireSuperAdmin/); assert.match(adminApi, /sameOrigin/);
-assert.match(consent, /VANTAGE-CONSENT-v1/); assert.match(mig, /VANTAGE-CONSENT-v1/, 'Versión de consentimiento alineada.');
+assert.match(consent, /VANTAGE-CONSENT-v2/);
+const retMig = await readFile(new URL((await readdir(migDir)).find((f) => f.includes('_0206_vantage_credit_retention')), migDir), 'utf8');
+assert.match(retMig, /consent_version = 'VANTAGE-CONSENT-v2'/, 'Versión de consentimiento alineada (0206).');
+assert.match(retMig, /interval '1 year'/, 'Retención de 1 año.');
+assert.match(retMig, /app\.vantage_purge/, 'El borrado solo se permite dentro de la función de purga.');
+assert.match(retMig, /grant execute on function public\.vantage_credit_purge_expired_server\(uuid\[\]\) to service_role/);
+assert.doesNotMatch(retMig, /grant[^;]*(authenticated|anon)/i, 'Sin acceso de navegador.');
+assert.match(consent, /1 año/, 'El consentimiento informa la retención.');
+assert.match(consent, /cuenta de pagaduría/, 'El consentimiento informa el desembolso.');
 assert.match(consent, /no es una aprobación/i);
 assert.match(mig, /'vantage-credit-documents', 'vantage-credit-documents', false/, 'Bucket privado.');
 assert.doesNotMatch(mig, /create policy[^;]*storage\.objects/i, 'Sin políticas de storage para roles de navegador.');

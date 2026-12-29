@@ -35,7 +35,7 @@ export default function CreditosDashboardPage() {
           <Landmark size={18} aria-hidden="true" />
           <div>
             <strong>Un asesor de CTG One gestiona tu estudio, también por WhatsApp.</strong>
-            <p>Ningún desembolso se acredita en tu Wallet: el crédito lo desembolsa y cobra Vantage Libranza Plus.</p>
+            <p>Si se aprueba, Vantage Libranza Plus desembolsa el crédito directamente en tu cuenta de pagaduría (pensión o mesada) y cobra por libranza. No pasa por tu Wallet.</p>
           </div>
         </div>
         <VantageEligibilityChecker />
