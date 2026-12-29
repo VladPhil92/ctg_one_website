@@ -1,6 +1,6 @@
 # Crédito Vantage (libranza)
 
-Estado: **Fase 1** informativa y verificador preliminar (fusionada). **Fase 2** solicitud persistida y panel admin, migración 0204, apagada por defecto.
+Estado: **Fase 1** informativa y verificador preliminar (fusionada). **Fase 2** solicitud persistida y panel admin, migración 0204, apagada por defecto. **Avisos por correo**, migración 0205.
 
 ## Modelo de negocio
 CTG One Technology promueve el crédito en convenio con Vantage Libranza Plus. Vantage aporta el capital y cobra por libranza; CTG One procesa el estudio con código autorizado por Vantage. El desembolso **no** pasa por Saldo CTG / Wallet ni por el ledger canónico.
@@ -28,5 +28,9 @@ Para enviar la solicitud: nombre completo, cédula por ambos lados (se vuelve a 
 Es un servicio de primer nivel: en el menú superior público aparece como **Créditos**, justo después de Wallet y antes de Productos (`PRIMARY_NAV_ITEMS`), y en el dashboard del usuario es la primera opción tras Inicio, además de atajo de inicio y barra móvil. La página pública tiene prioridad 0.9 en el sitemap. Que sea visible no cambia su madurez: sigue en `DEVELOPMENT` y la solicitud en línea apagada hasta cumplir lo pendiente.
 Antes de pedir documentos, el panel avisa si falta verificar la identidad (`kycVerified` en `GET /api/credit/vantage`); es solo informativo: la base de datos exige KYC en cada subida y en la solicitud.
 
+## Avisos por correo (migración 0205)
+Bandeja de salida idempotente `vantage_credit_email_outbox`, mismo patrón que recargas (0194) y compra de acciones (0199), enviada por el worker `scripts/send-interest-emails.mjs`. Avisa al solicitante cuando se **recibe** su solicitud (aclarando que no es una aprobación), cuando pasa **a estudio** y cuando hay **resultado**, y avisa a cada SUPER_ADMIN cuando **llega** una solicitud. Cancelar nunca envía correo.
+Los correos son genéricos: ni monto, ni entidad, ni teléfono, ni documentos, ni nota de decisión, y aprobada y no aprobada se leen igual; el resultado se consulta dentro de la cuenta. Se respeta la preferencia de no recibir avisos. Es inocuo con el servicio apagado: sin solicitudes no se encola nada. El worker corre solo si la variable de GitHub `INTEREST_EMAIL_WORKER_ENABLED` es `true` y hay credenciales del proveedor de correo; si la migración aún no está aplicada, esta cola se omite sin afectar a las demás.
+
 ## Pendiente
-Avisos por correo de estado, y antes de encender: concepto del abogado (habeas data, centrales de riesgo, publicidad de crédito, texto del consentimiento v1 es borrador) y confirmación de Vantage (marca y listas).
+Antes de encender: concepto del abogado (habeas data, centrales de riesgo, publicidad de crédito, texto del consentimiento v1 es borrador) y confirmación de Vantage (marca y listas).

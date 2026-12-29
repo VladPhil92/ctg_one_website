@@ -401,6 +401,10 @@ jobs:
         env:
           PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
         run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/wallet-topup-single-operator-db-test.sql
+      - name: Verify Vantage credit email outbox (migration 0205) on real PostgreSQL
+        env:
+          PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
+        run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/vantage-credit-email-db-test.sql
       - name: Dispose local test database
         if: always()
         run: supabase stop --no-backup
