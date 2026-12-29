@@ -45,3 +45,22 @@ assert.match(schema, /EXPECTED_DATABASE_MIGRATION = '(\d{4})'/);
 assert.ok(Number(schema.match(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/)[1]) >= 202, 'expected schema is at least 0202');
 
 console.log('withdrawal policy invariants: ok');
+
+// Admin surface (fase 2B): SUPER_ADMIN + MFA, server-only RPCs, reason required, wired into nav and middleware.
+const [route, page, nav, middleware] = await Promise.all([
+  readFile(new URL('../src/app/api/admin/withdrawal-policy/route.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/app/admin/finance/withdrawal-policy/page.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../src/lib/admin/sections.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/lib/supabase/middleware.ts', import.meta.url), 'utf8'),
+]);
+assert.match(route, /SUPER_ADMIN/);
+assert.match(route, /sessionHasMfa/, 'route requires MFA');
+assert.match(route, /set_withdrawal_policy_server/);
+assert.match(route, /verify_payout_destination_server/);
+assert.match(route, /REASON_MIN = 10/, 'reason is mandatory');
+assert.match(route, /Cache-Control', 'private, no-store'/);
+assert.ok(!/NEXT_PUBLIC/.test(route), 'no public env in server route');
+assert.match(page, /\/api\/admin\/withdrawal-policy/, 'page uses the API route');
+assert.ok(!/createAdminClient|SERVICE_ROLE/.test(page), 'no service role in browser code');
+assert.match(nav, /'\/admin\/finance\/withdrawal-policy'/, 'nav entry');
+assert.match(middleware, /prefix:'\/admin\/finance\/withdrawal-policy', roles:\['SUPER_ADMIN'\]/, 'middleware gate');
