@@ -133,14 +133,19 @@ select pg_temp.expect_error($$select public.request_wallet_withdrawal_server('34
 -- Request r1 (400M) and r2 (300M): funds reserved in ledger and cache, replay is idempotent, conflict is refused.
 -- Other triggers (e.g. verification side effects) may touch the cache row; this test is about holds, so realign it with the ledger.
 reset role; update public.wallets set balance_cents = public._wallet_ledger_balance_cents('34000000-0000-0000-0000-000000000001') where user_id = '34000000-0000-0000-0000-000000000001'; set local role service_role;
+-- Verification may post side-effect credits; every later balance check is relative to this baseline (nominal fixture 2,000,000,000).
+create temp table base as select pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001') b;
+grant select on base to service_role;
+create function pg_temp.want(d bigint) returns text language sql security definer as $$ select (b + d)::text from pg_temp.base $$;
+grant execute on function pg_temp.want(bigint) to service_role;
 select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.cache_bal('34000000-0000-0000-0000-000000000001')::text, 'fixture ledger equals cache before first request');
 -- Separate statements: a STABLE ledger read inside one statement would not see the first reservation's postings.
 create temp table r(r1 text, r2 text);
 insert into r(r1) select public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',400000000,'wd-key-0001-aa')->>'requestId';
 update r set r2 = public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',300000000,'wd-key-0002-aa')->>'requestId';
 grant select on r to service_role;
-select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, '1300000000', 'ledger reduced by both reservations');
-select pg_temp.expect(pg_temp.cache_bal('34000000-0000-0000-0000-000000000001')::text, '1300000000', 'cache equals ledger');
+select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-700000000), 'ledger reduced by both reservations');
+select pg_temp.expect(pg_temp.cache_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-700000000), 'cache equals ledger');
 select pg_temp.expect((public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',400000000,'wd-key-0001-aa')->>'idempotentReplay'), 'true', 'replay');
 select pg_temp.expect_error($$select public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',410000000,'wd-key-0001-aa')$$,'WITHDRAWAL_REPLAY_CONFLICT');
 -- 24 h window: 400 + 300 + 200 > 800.
@@ -149,7 +154,7 @@ select pg_temp.expect_error($$select public.request_wallet_withdrawal_server('34
 -- Holder cancels r2 (only while REQUESTED): funds come back.
 select public.cancel_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001', (select r2::uuid from r));
 select pg_temp.expect(pg_temp.status_of((select r2 from r)), 'CANCELLED', 'r2 cancelled');
-select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, '1600000000', 'cancel releases funds');
+select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-400000000), 'cancel releases funds');
 select pg_temp.expect_error(format($$select public.cancel_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001','%s')$$, (select r2 from r)), 'WITHDRAWAL_NOT_CANCELLABLE');
 select pg_temp.expect_error(format($$select public.cancel_wallet_withdrawal_server('34000000-0000-0000-0000-000000000003','%s')$$, (select r1 from r)), 'WITHDRAWAL_NOT_FOUND');
 
@@ -160,13 +165,13 @@ select pg_temp.expect_error(format($$select public.review_wallet_withdrawal_serv
 select pg_temp.expect_error(format($$select public.confirm_wallet_withdrawal_server('34000000-0000-0000-0000-000000000002','%s','bank-ref-0001',now())$$, (select r1 from r)), 'WITHDRAWAL_NOT_APPROVED');
 select public.review_wallet_withdrawal_server('34000000-0000-0000-0000-000000000002', (select r1::uuid from r), true, null);
 select pg_temp.expect(pg_temp.status_of((select r1 from r)), 'APPROVED', 'r1 approved');
-select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, '1600000000', 'approval moves no money');
+select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-400000000), 'approval moves no money');
 -- Payment confirmation needs a valid reference; the debit is permanent only now.
 select pg_temp.expect_error(format($$select public.confirm_wallet_withdrawal_server('34000000-0000-0000-0000-000000000002','%s','Ref con espacios',now())$$, (select r1 from r)), 'WITHDRAWAL_REFERENCE_INVALID');
 select pg_temp.expect_error(format($$select public.confirm_wallet_withdrawal_server('34000000-0000-0000-0000-000000000002','%s','bank-ref-0001',now() + interval '1 day')$$, (select r1 from r)), 'WITHDRAWAL_REFERENCE_INVALID');
 select public.confirm_wallet_withdrawal_server('34000000-0000-0000-0000-000000000002', (select r1::uuid from r), 'BANK-REF-0001', now());
 select pg_temp.expect(pg_temp.status_of((select r1 from r)), 'PAID', 'r1 paid');
-select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, '1600000000', 'captured funds stay out of the available balance');
+select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-400000000), 'captured funds stay out of the available balance');
 select pg_temp.expect((public.confirm_wallet_withdrawal_server('34000000-0000-0000-0000-000000000002', (select r1::uuid from r), 'bank-ref-0001', now())->>'idempotentReplay'), 'true', 'confirm replay');
 select pg_temp.expect_error(format($$select public.confirm_wallet_withdrawal_server('34000000-0000-0000-0000-000000000002','%s','bank-ref-9999',now())$$, (select r1 from r)), 'WITHDRAWAL_REPLAY_CONFLICT');
 select pg_temp.expect_error(format($$select public.fail_wallet_withdrawal_server('34000000-0000-0000-0000-000000000002','%s','intento sobre pago confirmado')$$, (select r1 from r)), 'WITHDRAWAL_NOT_APPROVED');
@@ -179,12 +184,12 @@ select public.review_wallet_withdrawal_server('34000000-0000-0000-0000-000000000
 select pg_temp.expect_error(format($$select public.fail_wallet_withdrawal_server('34000000-0000-0000-0000-000000000003','%s','x')$$, (select id from r3)), 'WITHDRAWAL_REASON_REQUIRED');
 select public.fail_wallet_withdrawal_server('34000000-0000-0000-0000-000000000003', (select id::uuid from r3), 'el banco rechazo la transferencia');
 select pg_temp.expect(pg_temp.status_of((select id from r3)), 'FAILED', 'r3 failed');
-select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, '1600000000', 'failed payment releases funds');
+select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-400000000), 'failed payment releases funds');
 
 -- r4: unreviewed request past its deadline is released by the sweep (time-travel done as the table owner).
 create temp table r4 as select public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',100000000,'wd-key-0004-aa')->>'requestId' id;
 grant select on r4 to service_role;
-select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, '1500000000', 'r4 reserved');
+select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-500000000), 'r4 reserved');
 reset role;
 alter table public.wallet_withdrawal_requests disable trigger wallet_withdrawal_requests_guard;
 alter table public.wallet_fund_holds_v2 disable trigger wallet_fund_holds_v2_guard;
@@ -196,7 +201,7 @@ set local role service_role;
 select pg_temp.expect(public.get_wallet_withdrawal_reconciliation_server()->>'requested_past_deadline', '1', 'overdue visible in reconciliation');
 select pg_temp.expect(public.expire_wallet_withdrawals_server(10)::text, '1', 'sweep expires one request');
 select pg_temp.expect(pg_temp.status_of((select id from r4)), 'EXPIRED', 'r4 expired');
-select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, '1600000000', 'expiry releases funds');
+select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-400000000), 'expiry releases funds');
 
 -- Separate payer: when required, the approver cannot also confirm; a bank reference can never be reused.
 select public.set_wallet_withdrawal_gate_server('34000000-0000-0000-0000-000000000002',true,true,'exigir pagador distinto');
@@ -207,11 +212,11 @@ select pg_temp.expect_error(format($$select public.confirm_wallet_withdrawal_ser
 select pg_temp.expect_sqlstate(format($$select public.confirm_wallet_withdrawal_server('34000000-0000-0000-0000-000000000003','%s','bank-ref-0001',now())$$, (select id from r5)), '23505');
 select public.confirm_wallet_withdrawal_server('34000000-0000-0000-0000-000000000003', (select id::uuid from r5), 'bank-ref-0005', now());
 select pg_temp.expect(pg_temp.status_of((select id from r5)), 'PAID', 'r5 paid by a different operator');
-select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, '1500000000', 'second payment debits');
+select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-500000000), 'second payment debits');
 
 -- Reconciliation is clean, ledger equals cache, and every action left an event.
 select pg_temp.expect((public.get_wallet_withdrawal_reconciliation_server() = '{"paid_without_captured_hold": 0, "captured_hold_not_paid": 0, "released_hold_still_open": 0, "requested_past_deadline": 0, "approved_older_than_3_days": 0}'::jsonb)::text, 'true', 'reconciliation clean');
-select pg_temp.expect(pg_temp.cache_bal('34000000-0000-0000-0000-000000000001')::text, '1500000000', 'cache equals ledger at the end');
+select pg_temp.expect(pg_temp.cache_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.want(-500000000), 'cache equals ledger at the end');
 reset role;
 do $e$ begin
   if (select count(*) from public.wallet_withdrawal_events) < 13 then raise exception 'events missing'; end if;
