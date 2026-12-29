@@ -16,6 +16,14 @@ Estado: borrador. Migración 0202 construida, apagada y pendiente de aprobación
 - `/admin/finance/withdrawal-policy` (solo SUPER_ADMIN con MFA): fijar cifras, encender o apagar la política y verificar destinos, con motivo obligatorio y auditoría. Botón «Cargar valores propuestos» con las cifras confirmadas por Pablo el 29-dic-2026 (mínimo $50.000, $5.000.000 por solicitud, $10.000.000 por 24 horas, $30.000.000 por 30 días, 48 h de espera, 7 días de caducidad). Nada se enciende solo.
 - Inversor: botón «Cancelar solicitud» mientras esté en REQUESTED y mensajes claros cuando una regla bloquea el retiro.
 
+## Retiro del Saldo CTG (migración 0207, apagada)
+
+- Flujo: solicitud → reserva en el registro de reservas (0188, rail `cop_transfer`) → aprobación → pago confirmado con referencia bancaria → captura (el único débito). Rechazo, cancelación, pago fallido y caducidad liberan los fondos. Nada se borra; cada paso deja un evento.
+- Requiere tres interruptores: `wallet_withdrawal_gate.enabled` (propio, apagado), `investment_withdrawal_policy.enforced` (la misma política y los mismos límites del retiro de inversión, contados en conjunto) y `wallet_fund_hold_gate_v2.enabled` (0188, afecta todos los rieles de reservas).
+- KYC verificado (`profiles.kyc_status`), destino del titular verificado por un operador, espera tras cambio de destino. Opción `require_separate_payer`: quien aprueba no puede confirmar el pago.
+- Todo es solo servidor (service_role). Falta: rutas, pantallas del usuario y de operador, avisos y programar el barrido de caducidad.
+- Prueba en base de datos real: `scripts/wallet-withdrawals-db-test.sql` (corre en CI).
+
 ## Pendiente (fases siguientes)
 
 - Comprobante y avisos por correo.
