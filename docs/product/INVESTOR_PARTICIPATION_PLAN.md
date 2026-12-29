@@ -19,9 +19,9 @@ Ninguna migración se aplica sin aprobación explícita de Pablo.
 
 ## Lista de encendido (todo está apagado por defecto)
 Antes de encender cada interruptor, Pablo debe cerrar lo que le corresponde:
-1. **Referidos** (`/admin/referidos`): consulta con su abogado sobre recompensas ligadas a traer inversores; decidir crédito por referido y tope.
-2. **Aplicar crédito a mutuos** (0185): consentimiento del usuario, contrato que lo permita, presupuesto financiado y visto bueno legal.
-3. **Misiones** (`/admin/misiones`): dirección real del contrato CTGO, montos por misión y tope de presupuesto; la entrega on-chain (fase 2b) sigue pendiente de revisión legal.
+1. **Referidos** (`/admin/referidos`): decidir crédito por referido y tope.
+2. **Aplicar crédito a mutuos** (0185): consentimiento del usuario, contrato que lo permita y presupuesto financiado.
+3. **Misiones** (`/admin/misiones`): dirección real del contrato CTGO, montos por misión y tope de presupuesto; la entrega on-chain (fase 2b) sigue pendiente.
 4. **Transparencia** (`/admin/transparencia`): cargar la primera novedad y cifras de impacto verificadas; moderar los comentarios.
 5. **Beneficios por rango** (fase 5): no construida; necesita acuerdos comerciales (PISÁO, Nvet).
 

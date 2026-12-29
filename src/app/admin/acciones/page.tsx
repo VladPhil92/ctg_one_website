@@ -33,7 +33,7 @@ const ERRORS: Record<string, string> = {
   SECOND_APPROVER_REQUIRED: 'Esta compra ya tiene tu primera aprobación: la segunda debe darla otro superadmin.',
   REFUND_PROOF_REQUIRED: 'Para revertir indica la referencia del reintegro bancario (mínimo 6 caracteres), su monto y su fecha.',
   REFUND_AMOUNT_MISMATCH: 'El monto reintegrado debe ser igual al pago de la compra.',
-  INVITE_LIMIT: 'Esa sociedad receptora ya tiene 99 destinatarios: el concepto jurídico exige menos de 100.',
+  INVITE_LIMIT: 'Esa sociedad receptora ya tiene 99 destinatarios: la plataforma admite menos de 100.',
   USER_NOT_FOUND: 'No hay una cuenta con ese correo (o hay más de una).', NOT_FOUND: 'No se encontró.', INVALID_REQUEST: 'Revisa los datos (un destino habilitado necesita instrucciones o el QR de PISÁO).',
 };
 
@@ -118,7 +118,7 @@ export default function AdminSharePurchasesPage() {
         </ul>
       </AdminPanel>
 
-      <AdminPanel href={H} title="Invitaciones (colocación privada cerrada)" hint="Solo compra quien fue invitado a la oferta. El concepto jurídico exige menos de 100 destinatarios por sociedad receptora: el tope es 99 y quien ya fue invitado cuenta aunque se retire la invitación.">
+      <AdminPanel href={H} title="Invitaciones (colocación privada cerrada)" hint="Solo compra quien fue invitado a la oferta. La plataforma admite menos de 100 destinatarios por sociedad receptora: el tope es 99 y quien ya fue invitado cuenta aunque se retire la invitación.">
         <div className="grid gap-3 sm:grid-cols-3">
           <Field id="inv-offering" label="Oferta">
             {f => <select {...f} value={invite.offeringId} onChange={e => setInvite(v => ({ ...v, offeringId: e.target.value }))}><option value="">Elige una oferta</option>{data?.offerings.map(o => <option key={o.offering_id} value={o.offering_id}>{offeringLabel(o.offering_id)}</option>)}</select>}</Field>
@@ -143,7 +143,7 @@ export default function AdminSharePurchasesPage() {
         </div>}
       </AdminPanel>
 
-      <AdminPanel href={H} title="Doble aprobación de pagos" hint="Un pago de 10 % o más del capital, o de 10 o más SMMLV, necesita dos superadmins distintos. Si no cargas el SMMLV, todo pago exige dos aprobadores. El concepto jurídico la recomienda; desactivarla queda auditado.">
+      <AdminPanel href={H} title="Doble aprobación de pagos" hint="Un pago de 10 % o más del capital, o de 10 o más SMMLV, necesita dos superadmins distintos. Si no cargas el SMMLV, todo pago exige dos aprobadores. Desactivarla queda auditado.">
         {data && <p className="mb-3 text-sm text-text-muted">Estado actual: {data.approvalPolicy.doubleApprovalEnabled ? 'activa' : 'desactivada'} · SMMLV cargado: {data.approvalPolicy.smmlvCop ? cop(data.approvalPolicy.smmlvCop) : 'ninguno (se exige a todo pago)'}</p>}
         <div className="grid gap-3 sm:grid-cols-3">
           <Field id="pol-smmlv" label="SMMLV vigente (COP)" help="Entero. Déjalo vacío para exigir doble aprobación siempre.">

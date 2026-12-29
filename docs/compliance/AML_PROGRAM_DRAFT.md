@@ -35,4 +35,4 @@
 Estado KYC, fechas de verificación, movimientos confirmados del libro mayor, recargas y su conciliación, reservas de fondos (0188, apagadas). Los umbrales numéricos **no están definidos** y requieren decisión del oficial de cumplimiento.
 
 ## 5. Siguiente paso técnico (tras aprobación)
-Cola de alertas en superadmin con aprobación de un segundo rol, sin bloquear ni mover saldos automáticamente. No se implementa hasta que el abogado defina umbrales y responsables.
+Cola de alertas en superadmin con aprobación de un segundo rol, sin bloquear ni mover saldos automáticamente. No se implementa hasta que Pablo defina umbrales y responsables.

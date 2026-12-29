@@ -36,7 +36,7 @@ export default function AdminCtgoMissionsPage() {
 
   return (
     <div className="space-y-8 text-white">
-      <AdminPageHeader href="/admin/misiones" title="Misiones con CTGO" stats={[{ label: program?.enabled ? 'Programa encendido' : 'Programa apagado', value: program?.enabled ? 'Sí' : 'No', tone: program?.enabled ? 'success' : 'neutral' }]} description="Registra cuántos CTGO enteros debería el programa a quien completa una misión. No transfiere tokens, no acredita saldos y no toca contratos. Los montos son configuración, no una tarifa aprobada. Consulta con tu abogado antes de encender." />
+      <AdminPageHeader href="/admin/misiones" title="Misiones con CTGO" stats={[{ label: program?.enabled ? 'Programa encendido' : 'Programa apagado', value: program?.enabled ? 'Sí' : 'No', tone: program?.enabled ? 'success' : 'neutral' }]} description="Registra cuántos CTGO enteros debería el programa a quien completa una misión. No transfiere tokens, no acredita saldos y no toca contratos. Los montos son configuración, no una tarifa aprobada." />
       {msg && <p role="status" className="text-sm text-[#f0c668]">{msg}</p>}
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="text-lg font-semibold text-[#f0c668]">Programa (versión {program?.version ?? '—'}) · {program?.enabled ? 'ENCENDIDO' : 'APAGADO'}</h2>

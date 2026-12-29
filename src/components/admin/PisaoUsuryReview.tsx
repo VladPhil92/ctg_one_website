@@ -42,7 +42,7 @@ export function PisaoUsuryReview() {
   const ALERT: Partial<Record<Data['state'], string>> = {
     NEVER_RUN: 'Hay mutuos vigentes y nunca se ha revisado el tope de usura cuota a cuota. Ejecuta la revisión.',
     STALE: 'Se registró una certificación después de la última revisión. Ejecuta la revisión otra vez.',
-    EXCESS: 'Hay cuotas con intereses por encima del tope de usura certificado. Según la cláusula 5 el exceso se reduce de pleno derecho; el sistema no lo corrige ni lo cobra: decide con el abogado.',
+    EXCESS: 'Hay cuotas con intereses por encima del tope de usura certificado. Según la cláusula 5 el exceso se reduce de pleno derecho; el sistema no lo corrige ni lo cobra: decídelo tú.',
   };
   return <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-4" aria-label="Revisión de usura por cuota">
     <h2 className="font-outfit text-lg font-semibold">Tope de usura por cuota (mutuos vigentes)</h2>

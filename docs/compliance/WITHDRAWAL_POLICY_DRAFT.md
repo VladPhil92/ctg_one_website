@@ -21,5 +21,5 @@ Estado: borrador. Migración 0202 construida, apagada y pendiente de aprobación
 - Comprobante y avisos por correo.
 - Doble aprobación y modo operador único para retiros.
 - Función de saldo retirable (ganancias y depósitos menos bloqueos) y reverso de pagos devueltos por el banco.
-- Retiros del Saldo CTG y canales Bre-B, Polygon, Bitcoin: dependen de socio financiero, custodio y abogado.
+- Retiros del Saldo CTG y canales Bre-B, Polygon, Bitcoin: dependen de socio financiero y custodio.
 - Staking: solo cuando exista la tecnología e infraestructura para operarlo.
