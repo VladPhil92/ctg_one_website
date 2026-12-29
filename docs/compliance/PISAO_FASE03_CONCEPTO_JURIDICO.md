@@ -23,7 +23,7 @@ Fuente: concepto del 22-dic-2026 firmado por el abogado Andrés Valderrama Cogol
 | 11 | Advertencias de riesgo, ausencia de garantía estatal/FOGAFÍN, canal PQR | **Nuevo en este paquete** (advertencias antes de firmar). PQR ya existe (0190) | `PisaoLoanFlow.tsx`, `PQR_AND_DUAL_APPROVAL.md` |
 | 6 | Matriz de responsabilidades y separación patrimonial | **Contrato**: cláusula 12 (g)(h) agrega el derecho de crédito quirografario; la matriz completa va en v2.0 (borrador) | `CONTRATO_MUTUO_V2_BORRADOR.md` |
 | 9 | Contrato v2.0 (cláusulas 1, 4, 5, 6, 9) | **Borrador** para revisión del abogado; no está en código ni aprobado | `CONTRATO_MUTUO_V2_BORRADOR.md` |
-| 13 | Retención 7 %, certificados anuales, exógena, GMF | **Pendiente contable** (ver verificación de citas). El contrato menciona la retención sin fijar tarifa | borrador v2.0 |
+| 13 | Retención (Pablo fijó 4 % el 29-dic-2026), certificados anuales, exógena, GMF | **Tarifa fijada; certificados por contador** (ver verificación de citas). El contrato menciona la retención sin fijar tarifa | borrador v2.0 |
 | 4-5, 10, 12, 14 (registro) | Aliado vigilado, 2FA/OTP, pagaré DECEVAL, SARLAFT, grupo empresarial | **Dependen de terceros**; ver lista abajo. Nada de esto se simula en código |
 
 ## Qué depende de terceros o de decisiones de Pablo
