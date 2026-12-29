@@ -59,11 +59,11 @@ export function ShareOfferingsSection() {
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <h2 id="share-opportunities-title" className="font-outfit text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
-              {es ? 'Hazte socio de nuestros negocios' : 'Explore business ownership'}
+              {es ? 'Participa en las utilidades de nuestros negocios' : 'Share in the profits of our businesses'}
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70 sm:text-base">
-              {es ? 'Explora las oportunidades de participación y consulta las condiciones de cada negocio.'
-                : 'Explore participation opportunities and review the terms for each business.'}
+              {es ? 'Explora las oportunidades de participación en utilidades y consulta las condiciones de cada negocio. No te hace socio ni accionista.'
+                : 'Explore profit-participation opportunities and review the terms for each business. It does not make you a partner or shareholder.'}
             </p>
           </div>
           <div className="flex gap-2">

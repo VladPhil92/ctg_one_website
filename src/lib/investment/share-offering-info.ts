@@ -1,7 +1,7 @@
 import { shareOfferings } from '@/lib/investment/share-offerings';
 
 /**
- * Información legal y financiera por oferta de acciones (ficha informativa).
+ * Información legal y financiera por oferta de participación en utilidades (ficha informativa).
  *
  * Regla de contenido: aquí solo entra lo que Pablo / el equipo legal publique. Todo lo demás queda `null`
  * y la página lo muestra como "Pendiente de publicar". Nunca se infieren valoraciones, ventas ni proyecciones.
@@ -40,7 +40,7 @@ export const offeringInfo: Record<string, OfferingInfo> = {
 
 /**
  * Documentos públicos de registro que el equipo ya entregó y que se anexan a la ficha desde el código.
- * Son certificados de la Cámara de Comercio con fecha de expedición; no sustituyen la validación del abogado.
+ * Son certificados de la Cámara de Comercio con fecha de expedición; son soporte de la sociedad.
  * Los documentos que el superadmin publique en la ficha se suman a estos (no los reemplazan).
  */
 const GRUPO_PISAO_DOCS: LegalDocument[] = [

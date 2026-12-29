@@ -1,3 +1,7 @@
+# Participación en utilidades (antes «compra de acciones»)
+
+> **Actualización 2026-12-29.** Ninguna unidad de negocio vende acciones: el participante adquiere el derecho económico a un porcentaje de las utilidades de la unidad, sin calidad de socio ni derechos políticos. Cambió el lenguaje de sitio, dashboard, admin, correos y contrato (`participacion-v1.0`, riesgos `participacion-riesgo-v1`). Los identificadores técnicos (tablas `share_*`, ruta `/dashboard/invertir/acciones`, referencia `ACC-`) se conservan para no romper datos ni enlaces; no hubo migración. Los datos por unidad (razón social, NIT, base de cálculo del porcentaje, periodicidad de pago y plazo) están en `null` en `src/lib/investment/share-purchase-contract.ts` hasta que la administración los cargue; mientras falten, el contrato no se genera. La aprobación de la versión del contrato la da el SUPER_ADMIN en `/admin/acciones`. El texto de abajo describe la infraestructura original; donde diga «acciones», «compraventa» o «libro de accionistas», léase participación en utilidades.
+
 # Compra de acciones (Fase B)
 
 Estado: **construida y apagada.** Migración 0195 aplicada; 0197 (Fase C) pendiente de aplicar con aprobación de Pablo; no se enciende sin el concepto de su abogado. Este documento no es fuente de estado en runtime.

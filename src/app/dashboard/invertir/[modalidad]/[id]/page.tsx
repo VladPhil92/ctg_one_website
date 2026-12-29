@@ -45,14 +45,14 @@ export default async function ShareOfferingInfoPage({ params }: { params: Promis
             <div><dt className="text-white/60">Precio por 1 %</dt><dd className="mt-1 font-semibold">{cop(offer.pricePerPercentCOP)}</dd></div>
             <div><dt className="text-white/60">Oferta máxima</dt><dd className="mt-1 font-semibold">{offer.maxPercent} %</dd></div>
           </dl>
-          <Link href={buyHref} className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-5 text-sm font-bold text-[#171207]">Comprar acciones</Link>
-          <p className="mt-3 text-xs leading-5 text-white/60">Elige el porcentaje en el simulador de la oferta y registra tu solicitud. El pago en línea aún no está habilitado: confirmamos disponibilidad y condiciones antes de que pagues.</p>
+          <Link href={buyHref} className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-5 text-sm font-bold text-[#171207]">Participar en utilidades</Link>
+          <p className="mt-3 text-xs leading-5 text-white/60">Elige el porcentaje de utilidades en la oferta y registra tu solicitud o reserva. Es un derecho económico a un porcentaje de las utilidades: no te hace socio ni accionista.</p>
         </header>
 
         <div className="mt-6"><OfferingGallery offeringId={offer.id} /></div>
 
         <section className={`${styles.card} mt-5 p-5 sm:p-6`}>
-          <h2 className="font-outfit text-xl font-semibold">Sociedad emisora</h2>
+          <h2 className="font-outfit text-xl font-semibold">Sociedad responsable</h2>
           {info.issuerLegalName ? <p className="mt-3 text-sm text-white/80">{info.issuerLegalName}</p> : <Pending />}
         </section>
 
@@ -92,7 +92,7 @@ export default async function ShareOfferingInfoPage({ params }: { params: Promis
 
         <section className={`${styles.card} mt-5 p-5 sm:p-6`}>
           <h2 className="flex items-center gap-2 font-outfit text-xl font-semibold"><ShieldCheck size={20} className="text-[#e3b653]" /> Riesgos</h2>
-          <p className="mt-3 text-sm leading-6 text-white/70">Adquirir acciones implica riesgo de pérdida total o parcial del capital, liquidez limitada y restricciones de transferencia. Esta información es de referencia, no es una oferta pública ni una promesa de rentabilidad, y las cifras publicadas corresponden a la fecha de corte indicada.</p>
+          <p className="mt-3 text-sm leading-6 text-white/70">Participar en utilidades implica riesgo de pérdida total o parcial del capital, liquidez limitada y restricciones de cesión; el pago de utilidades depende de los resultados del negocio. Esta información es de referencia, no es una oferta pública ni una promesa de rentabilidad, y las cifras publicadas corresponden a la fecha de corte indicada.</p>
         </section>
       </div>
     </main>

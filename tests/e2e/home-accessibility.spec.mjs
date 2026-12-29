@@ -137,7 +137,7 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     const hero = page.locator('#home');
     await hero.getByRole('link', { name: 'Ver negocios para invertir' }).click();
     await expect(page).toHaveURL(/#oportunidades-societarias$/);
-    await expect(page.locator('#oportunidades-societarias').getByRole('heading', { name: 'Hazte socio de nuestros negocios' })).toBeInViewport();
+    await expect(page.locator('#oportunidades-societarias').getByRole('heading', { name: 'Participa en las utilidades de nuestros negocios' })).toBeInViewport();
     await page.getByRole('button', { name: 'Inglés' }).click();
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Invest in businesses from CTG One.');
     await expect(hero.getByRole('link', { name: 'Explore business investments' })).toHaveAttribute('href', '#oportunidades-societarias');

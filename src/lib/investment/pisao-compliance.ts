@@ -1,6 +1,10 @@
 // Controles de cumplimiento del mutuo PISÁO derivados del concepto jurídico de la Fase 03 (22-dic-2026).
-// Solo texto y funciones puras: ninguna decisión de dinero vive aquí. Los textos son BORRADOR hasta que el
-// abogado los revise (docs/compliance/PISAO_FASE03_CONCEPTO_JURIDICO.md).
+// Solo texto y funciones puras: ninguna decisión de dinero vive aquí. Textos aprobados por el abogado de Pablo
+// (docs/compliance/PISAO_FASE03_CONCEPTO_JURIDICO.md).
+
+// Tarifa de retención en la fuente sobre los intereses del mutuo, fijada por Pablo el 29-dic-2026. Es informativa:
+// el contrato dice «la que corresponda según la ley tributaria» y PISÁO practica la retención al pagar.
+export const PISAO_WITHHOLDING_RATE_PCT = 4;
 
 export const PISAO_AFFILIATION_DISCLOSURE =
   'Aviso de vinculación: Grupo PISÁO Food & Drinks S.A.S. (quien recibe tu dinero) y CTG One Technology S.A.S. ' +

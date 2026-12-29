@@ -18,9 +18,9 @@ function ShareCard({ offer, email, purchase, reload }: { offer: Offering; email:
   const [percentage, setPercentage] = useState('0,1');
   const tenths = parseShareTenths(percentage, offer.maxPercent);
   const amount = tenths === null ? null : sharePriceCOP(offer.pricePerPercentCOP, tenths);
-  const subject = inquirySubject('Acciones', `${offer.name} · ${offer.location}`);
+  const subject = inquirySubject('Participación en utilidades', `${offer.name} · ${offer.location}`);
   const body = tenths === null || amount === null ? '' :
-    `Hola, quisiera consultar la adquisición de ${formatSharePercent(tenths)} % de ${offer.name} · ${offer.location}${'issuer' in offer ? ` · Emisora: ${offer.issuer}` : ''}, por ${cop(amount)}. Agradezco confirmar disponibilidad y condiciones contractuales.`;
+    `Hola, quisiera consultar la participación en utilidades de ${formatSharePercent(tenths)} % de ${offer.name} · ${offer.location}${'issuer' in offer ? ` · Sociedad: ${offer.issuer}` : ''}, por ${cop(amount)}. Agradezco confirmar disponibilidad y condiciones contractuales.`;
   const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   return <article id={`oferta-${offer.id}`} className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#101315] p-5 sm:p-6">
     <OfferingGallery offeringId={offer.id} />
@@ -29,7 +29,7 @@ function ShareCard({ offer, email, purchase, reload }: { offer: Offering; email:
       <div className="min-w-0">
         <h2 className="font-outfit text-xl font-semibold">{offer.name}</h2>
         <p className="mt-1 text-sm text-white/65">{offer.location}</p>
-        {'issuer' in offer && offer.id !== 'worldmakers' && <p className="mt-1 text-sm text-white/65">Sociedad emisora propuesta · {offer.issuer}</p>}
+        {'issuer' in offer && offer.id !== 'worldmakers' && <p className="mt-1 text-sm text-white/65">Sociedad responsable propuesta · {offer.issuer}</p>}
       </div>
     </div>
     {'description' in offer && <p className="mt-4 text-sm leading-6 text-white/65">{offer.description}</p>}
@@ -38,7 +38,7 @@ function ShareCard({ offer, email, purchase, reload }: { offer: Offering; email:
       <div><dt className="text-white/60">Oferta máxima</dt><dd className="mt-1 font-semibold">{offer.maxPercent} %</dd></div>
     </dl>
     {offer.id === 'big-day-tota' && <p className="mt-4 text-sm leading-6 text-white/70">
-      Participación propuesta en la operación hotelera de CTG Suites S.A.S., mediante arrendamiento y acuerdos de uso de marca sujetos a formalización. El 50 % equivale a COP 265.000.000 al precio publicado. Los derechos societarios y económicos se definirán en los documentos definitivos.
+      Participación en las utilidades de la operación hotelera de CTG Suites S.A.S., mediante arrendamiento y acuerdos de uso de marca sujetos a formalización. El 50 % equivale a COP 265.000.000 al precio publicado. Las condiciones económicas constan en el contrato de participación en utilidades.
     </p>}
     <Link href={`/dashboard/invertir/acciones/${offer.id}`} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#e3b653]"><FileText size={16} aria-hidden="true" /> Ver información legal y financiera<span className="sr-only"> de {offer.name} · {offer.location}</span></Link>
     <div className="mt-5 border-t border-white/10 pt-4">

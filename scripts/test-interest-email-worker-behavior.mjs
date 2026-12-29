@@ -125,7 +125,7 @@ assert.equal(retryAfterSeconds(resp(429, {}, { 'retry-after': 'soon' })), DEFAUL
   assert.match(sent[0].subject, /por revisar/); assert.ok(sent[0].text.includes('https://ctgone.test/admin/acciones'));
   assert.match(sent[1].subject, /Confirmamos el pago/); assert.ok(sent[1].text.includes('/dashboard/portafolio'));
   assert.match(sent[2].subject, /Venció tu reserva/); assert.ok(sent[2].text.includes('/dashboard/invertir/acciones'));
-  for (const i of [3, 4]) { assert.match(sent[i].subject, /novedades en tu compra de acciones/); assert.ok(sent[i].text.includes('/dashboard/actividad?origen=correo&area=invest')); }
+  for (const i of [3, 4]) { assert.match(sent[i].subject, /novedades en tu participación en utilidades/); assert.ok(sent[i].text.includes('/dashboard/actividad?origen=correo&area=invest')); }
   for (const m of sent) assert.ok(!/\$|COP|\d+\s?%/.test(m.text), 'share emails never carry amounts or percentages');
   assert.ok(client.calls.some((c) => c.fn === 'complete_share_purchase_email'));
   // The idempotency key is per outbox row, so a retried send cannot duplicate the email at the provider.
