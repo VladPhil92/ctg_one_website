@@ -131,6 +131,7 @@ select pg_temp.expect_error($$select public.request_wallet_withdrawal_server('34
 select pg_temp.expect_error($$select public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',400000000,'short')$$,'WITHDRAWAL_INVALID');
 
 -- Request r1 (400M) and r2 (300M): funds reserved in ledger and cache, replay is idempotent, conflict is refused.
+select pg_temp.expect(pg_temp.ledger_bal('34000000-0000-0000-0000-000000000001')::text, pg_temp.cache_bal('34000000-0000-0000-0000-000000000001')::text, 'fixture ledger equals cache before first request');
 -- Separate statements: a STABLE ledger read inside one statement would not see the first reservation's postings.
 create temp table r(r1 text, r2 text);
 insert into r(r1) select public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',400000000,'wd-key-0001-aa')->>'requestId';
