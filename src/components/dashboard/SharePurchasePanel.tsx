@@ -14,9 +14,9 @@ export type ShareDestination = { paymentEntity: string; displayName: string; ins
 
 const cop = (n: number) => `COP ${n.toLocaleString('es-CO')}`;
 const ERRORS: Record<string, string> = {
-  KYC_REQUIRED: 'Necesitas la identidad verificada para comprar acciones.',
+  KYC_REQUIRED: 'Necesitas la identidad verificada para participar en utilidades.',
   DISABLED: 'La compra de esta oferta no está habilitada por ahora.',
-  OPEN_LIMIT: 'Ya tienes 3 compras abiertas. Termina o espera a que venza alguna.',
+  OPEN_LIMIT: 'Ya tienes 3 participaciones abiertas. Termina o espera a que venza alguna.',
   NOT_AVAILABLE: 'Ese porcentaje ya no está disponible. Revisa el disponible e intenta con menos.',
   RATE_LIMITED: 'Demasiados intentos. Intenta de nuevo más tarde.',
   EXPIRED: 'La reserva venció. Haz una nueva.',
@@ -71,7 +71,7 @@ export function SharePurchasePanel({ offeringId, percentage, tenths, amount, inv
   }
 
   return <div className="mt-5 rounded-xl border border-[#e3b653]/30 bg-[#e3b653]/[.04] p-4">
-    <h3 className="font-outfit text-lg font-semibold">Comprar acciones</h3>
+    <h3 className="font-outfit text-lg font-semibold">Participar en utilidades</h3>
     <p className="mt-1 text-sm text-white/70">Disponible hoy: <strong>{formatSharePercent(inventory.availableTenths)} %</strong> de {formatSharePercent(inventory.maxTenths)} %.</p>
 
     {mine.map(p => {
@@ -92,8 +92,8 @@ export function SharePurchasePanel({ offeringId, percentage, tenths, amount, inv
             <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={busy} className="sr-only" onChange={e => void upload(p.id, e.target.files?.[0])} />
           </label>
         </div>}
-        {p.status === 'PAYMENT_SUBMITTED' && <p className="mt-2 text-white/70">Recibimos tu comprobante. La sociedad confirmará el pago y formalizará tu participación; te avisamos aquí.</p>}
-        {p.status === 'CONFIRMED' && <p className="mt-2 text-white/70">Pago confirmado. La formalización de tu participación se hace con la sociedad emisora.</p>}
+        {p.status === 'PAYMENT_SUBMITTED' && <p className="mt-2 text-white/70">Recibimos tu comprobante. La sociedad confirmará el pago; te avisamos aquí.</p>}
+        {p.status === 'CONFIRMED' && <p className="mt-2 text-white/70">Pago confirmado. La sociedad te hará llegar tus utilidades según el contrato firmado.</p>}
       </div>;
     })}
 

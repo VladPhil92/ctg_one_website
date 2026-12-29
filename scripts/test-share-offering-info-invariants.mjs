@@ -27,7 +27,7 @@ assert.match(info, /https:\\\/\\\//, 'document links limited to https or interna
 
 assert.match(page, /isSupabaseConfigured/);
 assert.match(page, /redirect\(`\/iniciar-sesion/, 'auth required');
-assert.match(page, /Comprar acciones/);
+assert.match(page, /Participar en utilidades/);
 assert.match(page, /no es una oferta pública ni una promesa de rentabilidad/);
 assert.match(page, /robots: \{ index: false/);
 assert.match(catalog, /\/dashboard\/invertir\/acciones\/\$\{offer\.id\}/, 'catalog links to the info page');

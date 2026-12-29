@@ -85,23 +85,23 @@ export function buildQueues(siteUrl) {
       name: 'share_purchase', claim: 'claim_share_purchase_emails', complete: 'complete_share_purchase_email',
       fail: 'fail_share_purchase_email', keyPrefix: 'share-purchase-email', optionalUntilMigrated: true,
       // Genéricos: sin montos, porcentajes ni notas. El comprador va a su portafolio o al centro de actividad; el admin, a la revisión.
-      subject: (c) => c?.audience === 'ADMIN' ? 'Comprobante de compra de acciones por revisar | CTG One'
-        : c?.event_type === 'PAYMENT_CONFIRMED' ? 'Confirmamos el pago de tu compra de acciones | CTG One'
-        : c?.event_type === 'EXPIRED' ? 'Venció tu reserva de acciones | CTG One'
-        : 'Hay novedades en tu compra de acciones | CTG One',
+      subject: (c) => c?.audience === 'ADMIN' ? 'Comprobante de participación en utilidades por revisar | CTG One'
+        : c?.event_type === 'PAYMENT_CONFIRMED' ? 'Confirmamos el pago de tu participación en utilidades | CTG One'
+        : c?.event_type === 'EXPIRED' ? 'Venció tu reserva de participación en utilidades | CTG One'
+        : 'Hay novedades en tu participación en utilidades | CTG One',
       text: (c) => c?.audience === 'ADMIN'
-        ? `Hola,\n\nUn inversor subió un comprobante de pago de una compra de acciones. Revísalo y confirma o rechaza la compra aquí:\n${siteUrl}/admin/acciones\n\nCTG One`
+        ? `Hola,\n\nUn inversor subió un comprobante de pago de una participación en utilidades. Revísalo y confirma o rechaza aquí:\n${siteUrl}/admin/acciones\n\nCTG One`
         : c?.event_type === 'PAYMENT_CONFIRMED'
-          ? `Hola,\n\nConfirmamos el pago de tu compra de acciones. Ingresa a tu portafolio para ver tu participación:\n${siteUrl}/dashboard/portafolio\n\nCTG One`
+          ? `Hola,\n\nConfirmamos el pago de tu participación en utilidades. Ingresa a tu portafolio para ver tu participación:\n${siteUrl}/dashboard/portafolio\n\nCTG One`
           : c?.event_type === 'EXPIRED'
-            ? `Hola,\n\nTu reserva de acciones venció porque no recibimos el comprobante a tiempo, y el porcentaje volvió a quedar disponible. Si aún quieres comprar, puedes hacer una nueva reserva:\n${siteUrl}/dashboard/invertir/acciones\n\nCTG One`
-            : `Hola,\n\nTu compra de acciones tiene novedades. Ingresa a tu centro de actividad para verlas:\n${activityUrl('invest')}\n\nCTG One`,
+            ? `Hola,\n\nTu reserva de participación en utilidades venció porque no recibimos el comprobante a tiempo, y el porcentaje volvió a quedar disponible. Si aún quieres participar, puedes hacer una nueva reserva:\n${siteUrl}/dashboard/invertir/acciones\n\nCTG One`
+            : `Hola,\n\nTu participación en utilidades tiene novedades. Ingresa a tu centro de actividad para verlas:\n${activityUrl('invest')}\n\nCTG One`,
     },
   ];
 }
 
 /**
- * Libera las reservas de acciones vencidas (la base ya lo hace al consultar o reservar; esto lo hace aunque nadie entre)
+ * Libera las reservas de participación vencidas (la base ya lo hace al consultar o reservar; esto lo hace aunque nadie entre)
  * y deja encolado el aviso de vencimiento. Un fallo se registra y no detiene el envío de correos.
  */
 export async function sweepShareReservations({ client, log = () => {} }) {

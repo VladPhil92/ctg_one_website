@@ -70,7 +70,7 @@ export const eventsFromFinancialHistory = (items: readonly DashboardFinancialAct
 export type SharePurchaseActivityRow = { id: string; offering_id: string; status: string; expires_at: string | null; updated_at: string | null; created_at: string };
 
 /**
- * Compras de acciones del usuario. Sin montos ni porcentajes: solo el estado y qué sigue.
+ * Participaciones en utilidades del usuario. Sin montos ni porcentajes: solo el estado y qué sigue.
  * Una reserva sin comprobante es "pendiente" (cuenta en la campana) hasta que se pague, se rechace o venza.
  */
 export const eventsFromSharePurchases = (rows: readonly SharePurchaseActivityRow[]): ActivityEvent[] => rows.flatMap((r): ActivityEvent[] => {
@@ -82,13 +82,13 @@ export const eventsFromSharePurchases = (rows: readonly SharePurchaseActivityRow
     case 'AWAITING_PAYMENT': {
       const until = r.expires_at && Number.isFinite(Date.parse(r.expires_at))
         ? ` Vence el ${new Date(r.expires_at).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' }).replace(/\.$/, '')}.` : '';
-      return [{ ...base, tone: 'attention', pending: true, title: `Reserva de acciones: sube tu comprobante (${name})`, detail: `Reservamos el porcentaje mientras pagas y subes el comprobante.${until}` }];
+      return [{ ...base, tone: 'attention', pending: true, title: `Reserva de participación: sube tu comprobante (${name})`, detail: `Reservamos el porcentaje mientras pagas y subes el comprobante.${until}` }];
     }
-    case 'PAYMENT_SUBMITTED': return [{ ...base, tone: 'progress', title: `Comprobante de acciones recibido (${name})`, detail: 'Un administrador lo está revisando. Te avisaremos cuando se confirme.' }];
-    case 'CONFIRMED': return [{ ...base, tone: 'success', title: `Compra de acciones confirmada (${name})`, detail: 'Tu participación ya aparece en el portafolio.' }];
-    case 'REJECTED': return [{ ...base, tone: 'info', title: `Compra de acciones rechazada (${name})`, detail: 'El porcentaje volvió a quedar disponible. Revisa el motivo en la oferta.' }];
-    case 'EXPIRED': return [{ ...base, tone: 'info', title: `Reserva de acciones vencida (${name})`, detail: 'No recibimos el comprobante a tiempo. Puedes hacer una nueva reserva.' }];
-    case 'REVERSED': return [{ ...base, tone: 'info', title: `Compra de acciones revertida (${name})`, detail: 'La compra se revirtió y el porcentaje volvió a quedar disponible.' }];
+    case 'PAYMENT_SUBMITTED': return [{ ...base, tone: 'progress', title: `Comprobante de participación recibido (${name})`, detail: 'Un administrador lo está revisando. Te avisaremos cuando se confirme.' }];
+    case 'CONFIRMED': return [{ ...base, tone: 'success', title: `Participación en utilidades confirmada (${name})`, detail: 'Tu participación ya aparece en el portafolio.' }];
+    case 'REJECTED': return [{ ...base, tone: 'info', title: `Participación en utilidades rechazada (${name})`, detail: 'El porcentaje volvió a quedar disponible. Revisa el motivo en la oferta.' }];
+    case 'EXPIRED': return [{ ...base, tone: 'info', title: `Reserva de participación vencida (${name})`, detail: 'No recibimos el comprobante a tiempo. Puedes hacer una nueva reserva.' }];
+    case 'REVERSED': return [{ ...base, tone: 'info', title: `Participación en utilidades revertida (${name})`, detail: 'La participación se revirtió y el porcentaje volvió a quedar disponible.' }];
     default: return [];
   }
 });

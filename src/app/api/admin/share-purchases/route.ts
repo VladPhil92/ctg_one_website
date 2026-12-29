@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       p_actor_user_id: ctx.userId, p_offering_id: b.offeringId, p_enabled: b.enabled, p_reason: str(b.reason, 500),
     });
   } else if (b.action === 'set_contract_version') {
-    // Aprobar = declarar que el abogado revisó el texto de esa versión; null/vacío lo retira.
+    // Aprobar = declarar que el texto de esa versión está listo para usarse; null/vacío lo retira.
     const version = typeof b.version === 'string' ? b.version.trim().slice(0, 60) : '';
     result = await ctx.admin.rpc('set_share_contract_settings_server', {
       p_actor_user_id: ctx.userId, p_approved_contract_version: version, p_reason: str(b.reason, 500),

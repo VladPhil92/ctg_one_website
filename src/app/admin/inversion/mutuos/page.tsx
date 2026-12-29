@@ -156,7 +156,7 @@ export default function PisaoLoansAdminPage() {
       hint="Enciende o apaga la oferta de mutuos con el texto de contrato aprobado."
       aside={<StatusChip tone={settings?.enabled ? 'success' : 'neutral'}>{settings?.enabled ? 'HABILITADO' : 'APAGADO'}</StatusChip>}>
       <p className="text-sm text-text-muted">Cobro de mutuos: <strong className="text-white">{settings?.enabled ? 'HABILITADO' : 'APAGADO'}</strong>{settings?.approved_contract_version ? ` · contrato ${settings.approved_contract_version}` : ''}</p>
-      {pending.length > 0 && <div className="mt-3"><Notice>Campos del contrato sin completar: {pending.join(', ')}. No se puede habilitar hasta completarlos y que el abogado apruebe el texto.</Notice></div>}
+      {pending.length > 0 && <div className="mt-3"><Notice>Campos del contrato sin completar: {pending.join(', ')}. No se puede habilitar hasta completarlos.</Notice></div>}
       <div className="mt-3 max-w-xl"><Field id="pisao-reason" label="Motivo" help="Mínimo 10 caracteres.">{p => <input {...p} value={reason} onChange={e => setReason(e.target.value)} />}</Field></div>
       <button type="button" disabled={busy === 'settings'} onClick={() => void act('settings', { action: 'settings', enabled: !settings?.enabled, note: reason }, settings?.enabled ? 'Apagar el cobro de mutuos?' : 'Habilitar el cobro de mutuos con el texto de contrato actual?')}
         className={`mt-3 ${btn('ghost')}`}>{settings?.enabled ? 'Apagar' : 'Habilitar'}</button>

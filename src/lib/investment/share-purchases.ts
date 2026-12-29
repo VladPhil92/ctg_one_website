@@ -1,14 +1,14 @@
 import { randomBytes } from 'node:crypto';
 
-/** Versión del texto de riesgos que el comprador reconoce al reservar. Cambiar el texto exige cambiar la versión. */
-export const SHARE_RISK_ACK_VERSION = 'acciones-riesgo-v2';
+/** Versión del texto de riesgos que el participante reconoce al reservar. Cambiar el texto exige cambiar la versión. */
+export const SHARE_RISK_ACK_VERSION = 'participacion-riesgo-v1';
 
 export const SHARE_RISK_TEXT =
-  'Entiendo que adquirir acciones implica riesgo de pérdida total o parcial del capital, liquidez limitada y restricciones de transferencia; ' +
-  'que las sociedades pueden emitir nuevas acciones en el futuro y diluir mi participación; que no existe un mercado secundario organizado para venderlas; ' +
-  'que no cuentan con garantía del Estado ni de FOGAFÍN; que CTG One Technology S.A.S., que opera la plataforma, pertenece al mismo grupo empresarial que las sociedades ofrecidas; ' +
-  'que la información publicada es de referencia y no es una promesa de rentabilidad; y que la compra solo se perfecciona cuando la sociedad ' +
-  'confirma que recibió el pago y formaliza mi participación.';
+  'Entiendo que la participación en utilidades me da derecho a un porcentaje de las utilidades de la unidad de negocio, no me hace socio ni accionista y no me da derechos políticos; ' +
+  'que puedo no recibir utilidades y perder total o parcialmente mi aporte; que tiene liquidez limitada y restricciones de cesión, sin mercado secundario organizado; ' +
+  'que no cuenta con garantía del Estado ni de FOGAFÍN; que CTG One Technology S.A.S., que opera la plataforma, pertenece al mismo grupo empresarial que las sociedades ofrecidas; ' +
+  'que la información publicada es de referencia y no es una promesa de rentabilidad; y que mi participación solo se perfecciona cuando la sociedad ' +
+  'confirma que recibió el pago.';
 
 /** Concepto jurídico del 25-dic-2026: colocación privada con menos de 100 destinatarios por sociedad. La base de datos aplica el mismo tope. */
 export const SHARE_RECIPIENT_LIMIT = 99;
@@ -86,8 +86,8 @@ export type SharePortfolio = {
 const OPEN_STATUSES = ['AWAITING_PAYMENT', 'PAYMENT_SUBMITTED'];
 
 /**
- * Valida la respuesta de /api/dashboard/share-purchases y la reduce a "Mis acciones".
- * Solo las compras CONFIRMADAS cuentan como participación; las reservas abiertas se muestran aparte
+ * Valida la respuesta de /api/dashboard/share-purchases y la reduce a "Mis participaciones".
+ * Solo las participaciones CONFIRMADAS cuentan como participación; las reservas abiertas se muestran aparte
  * y nunca se suman. Pesos y décimas de porcentaje son enteros (sin punto flotante).
  */
 export function parseSharePortfolio(value: unknown, ownerId: string): SharePortfolio | null {

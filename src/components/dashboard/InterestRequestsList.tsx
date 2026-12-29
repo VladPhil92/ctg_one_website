@@ -7,7 +7,7 @@ import { INTEREST_SEEN_STORAGE_KEY, INTEREST_STATUS_LABEL, isOpenInterestStatus,
 import { formatCOP } from '@/lib/investment/interest-format';
 
 const fmt = (v: string) => new Date(v).toLocaleString('es-CO', { timeZone: 'America/Bogota' });
-const MODALITY: Record<string, string> = { acciones: 'Acciones', franquicias: 'Franquicia', financiamiento: 'Financiamiento privado' };
+const MODALITY: Record<string, string> = { acciones: 'Participación en utilidades', franquicias: 'Franquicia', financiamiento: 'Financiamiento privado' };
 
 export function InterestRequestsList({ ownerId }: { ownerId: string }) {
   const [items, setItems] = useState<InterestRequestView[] | null>(null);
