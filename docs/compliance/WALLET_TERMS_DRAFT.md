@@ -1,6 +1,6 @@
 # Términos del wallet y de la tarjeta CTG One — BORRADOR para revisión legal
 
-> **Estado: borrador sin valor jurídico.** No está publicado, no está enlazado desde la aplicación y no se puede presentar a usuarios hasta que el abogado de CTG One lo revise, lo ajuste y lo apruebe por escrito. Las normas aplicables, la estructura (aliado regulado, emisor, custodio) y la sociedad contratante están **pendientes de definición**. Los corchetes `[...]` son datos que no se deben inventar.
+> **Estado: borrador sin valor jurídico.** No está publicado, no está enlazado desde la aplicación y no se puede presentar a usuarios hasta que Pablo lo apruebe. Las normas aplicables, la estructura (aliado regulado, emisor, custodio) y la sociedad contratante están **pendientes de definición**. Los corchetes `[...]` son datos que no se deben inventar.
 
 Relación con el sistema: ver `docs/architecture/CTG_FINANCIAL_INTEGRATION_MASTER_PLAN.md`. La capacidad pública sigue gobernada por `src/data/technology-proof.ts`.
 
@@ -46,7 +46,7 @@ El usuario acepta la verificación, el monitoreo y los reportes que la ley exija
 [Ley colombiana; mecanismo de cambios con aviso previo; jurisdicción — por definir.]
 
 ## Pendientes antes de publicar
-- [ ] Estructura legal definida y aprobada por escrito por el abogado.
+- [ ] Estructura legal definida y aprobada por Pablo.
 - [ ] Sociedad con NIT definitivo.
 - [ ] Contrato del emisor o socio financiero firmado.
 - [ ] Texto de riesgos y quejas aprobado.

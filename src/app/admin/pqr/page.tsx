@@ -38,7 +38,7 @@ export default function AdminPqrPage() {
 
   return (
     <div className="space-y-6 text-white">
-      <AdminPageHeader href="/admin/pqr" title="PQR: peticiones, quejas y reclamos" stats={[{ label: 'Casos en la vista', value: rows.length, tone: 'info' }, { label: 'Fuera de plazo', value: rows.filter(x => x.status !== 'RESUELTO' && x.status !== 'CERRADO' && new Date(x.response_target_at) < new Date()).length, tone: 'danger' }]} description="Cada caso tiene radicado y el solicitante lo consulta con su código. El plazo objetivo de 15 días es una meta interna pendiente de confirmar con el abogado, no una promesa legal. Los datos de contacto son personales: úsalos solo para responder." />
+      <AdminPageHeader href="/admin/pqr" title="PQR: peticiones, quejas y reclamos" stats={[{ label: 'Casos en la vista', value: rows.length, tone: 'info' }, { label: 'Fuera de plazo', value: rows.filter(x => x.status !== 'RESUELTO' && x.status !== 'CERRADO' && new Date(x.response_target_at) < new Date()).length, tone: 'danger' }]} description="Cada caso tiene radicado y el solicitante lo consulta con su código. El plazo objetivo de 15 días es una meta interna, no una promesa legal. Los datos de contacto son personales: úsalos solo para responder." />
       {msg && <p role="status" className="text-sm text-[#f0c668]">{msg}</p>}
       <label className="block text-xs">Mostrar
         <select className={field} value={filter} onChange={e => setFilter(e.target.value)}>

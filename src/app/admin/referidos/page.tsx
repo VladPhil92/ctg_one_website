@@ -35,7 +35,7 @@ export default function AdminReferralRewardsPage() {
 
   return (
     <div className="space-y-8 text-white">
-      <AdminPageHeader href="/admin/referidos" title="Crédito de aceleración por referidos" stats={[{ label: policy?.enabled ? 'Política encendida' : 'Política apagada', value: policy?.enabled ? 'Sí' : 'No', tone: policy?.enabled ? 'success' : 'neutral' }, { label: 'Eventos', value: events.length, tone: 'info' }]} description="CTG Accelerate es el sistema oficial de referidos. Registra cuánto crédito de aceleración tendría quien invita. No lo aplica a contratos, saldo ni CTGO; la aplicación requiere aprobación contractual y presupuesto. Las cifras son configuración, no una tarifa aprobada. Consulta con tu abogado antes de encender." />
+      <AdminPageHeader href="/admin/referidos" title="Crédito de aceleración por referidos" stats={[{ label: policy?.enabled ? 'Política encendida' : 'Política apagada', value: policy?.enabled ? 'Sí' : 'No', tone: policy?.enabled ? 'success' : 'neutral' }, { label: 'Eventos', value: events.length, tone: 'info' }]} description="CTG Accelerate es el sistema oficial de referidos. Registra cuánto crédito de aceleración tendría quien invita. No lo aplica a contratos, saldo ni CTGO; la aplicación requiere aprobación contractual y presupuesto. Las cifras son configuración, no una tarifa aprobada." />
       {msg && <p role="status" className="text-sm text-[#f0c668]">{msg}</p>}
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="text-lg font-semibold text-[#f0c668]">Política (versión {policy?.version ?? '—'}) · {policy?.enabled ? 'ENCENDIDA' : 'APAGADA'}</h2>

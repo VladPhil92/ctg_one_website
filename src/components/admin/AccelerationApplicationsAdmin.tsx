@@ -39,7 +39,7 @@ export function AccelerationApplicationsAdmin() {
   return (
     <section className="rounded-2xl border border-white/10 p-5">
       <h2 className="text-lg font-semibold text-[#f0c668]">Aplicar crédito a mutuos · {settings?.enabled ? 'ENCENDIDO' : 'APAGADO'}</h2>
-      <p className="mt-1 text-xs text-white/60">Reduce el capital pendiente de un mutuo PISÁO que permita el prepago por acuerdo escrito. No mueve dinero ni CTGO. Consulta con tu abogado antes de encender.</p>
+      <p className="mt-1 text-xs text-white/60">Reduce el capital pendiente de un mutuo PISÁO que permita el prepago por acuerdo escrito. No mueve dinero ni CTGO.</p>
       {msg && <p role="status" className="mt-2 text-sm text-[#f0c668]">{msg}</p>}
       <p className="mt-3 text-sm">Presupuesto: {cop((settings?.budget_cents ?? 0) / 100)} COP · Comprometido: {cop(committed / 100)} COP</p>
       <label className="mt-3 block text-xs">Presupuesto total (COP)<input className={field} inputMode="numeric" value={budget} onChange={e => setBudget(e.target.value.replace(/\D/g, ''))} /></label>

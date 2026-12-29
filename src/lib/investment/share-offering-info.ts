@@ -47,7 +47,14 @@ const GRUPO_PISAO_DOCS: LegalDocument[] = [
   { label: 'Certificado de existencia y representación legal · Grupo PISÁO Food & Drinks S.A.S. (Cámara de Comercio de Cartagena)', href: '/documents/grupo-pisao/certificado-existencia-representacion-legal-2026-04-28.pdf', asOf: '2026-04-28' },
   { label: 'Certificado de matrícula mercantil · Grupo PISÁO Food & Drinks S.A.S. (Cámara de Comercio de Cartagena)', href: '/documents/grupo-pisao/matricula-mercantil-2026-04-28.pdf', asOf: '2026-04-28' },
 ];
-const registryDocuments: Record<string, LegalDocument[]> = { 'pisao-mall-plaza': GRUPO_PISAO_DOCS };
+const CTG_SUITES_DOCS: LegalDocument[] = [
+  { label: 'RUT · CTG Suites S.A.S. (DIAN)', href: '/api/dashboard/offering-documents/rut-ctg-suites-2025-11-19', asOf: '2025-11-19' },
+];
+const registryDocuments: Record<string, LegalDocument[]> = {
+  'pisao-mall-plaza': GRUPO_PISAO_DOCS,
+  'ctg-suites-floridablanca': CTG_SUITES_DOCS,
+  'big-day-tota': CTG_SUITES_DOCS,
+};
 
 export type InfoSections = { showSales: boolean; showProjection: boolean };
 

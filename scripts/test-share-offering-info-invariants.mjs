@@ -38,6 +38,13 @@ for (const f of ['certificado-existencia-representacion-legal-2026-04-28.pdf', '
   await access(new URL(`../public/documents/grupo-pisao/${f}`, import.meta.url));
   assert.ok(info.includes(`/documents/grupo-pisao/${f}`), `${f} referenced`);
 }
-assert.match(info, /registryDocuments: Record<string, LegalDocument\[\]> = \{ 'pisao-mall-plaza': GRUPO_PISAO_DOCS \}/);
+assert.match(info, /registryDocuments: Record<string, LegalDocument\[\]> = \{\s*'pisao-mall-plaza': GRUPO_PISAO_DOCS,/);
+// RUT de CTG Suites: contiene datos personales de contacto, por eso no está en /public y se sirve solo con sesión.
+await access(new URL('../private-documents/ctg-suites/rut-2025-11-19.pdf', import.meta.url));
+for (const id of ['ctg-suites-floridablanca', 'big-day-tota']) assert.match(info, new RegExp(`'${id}': CTG_SUITES_DOCS`), id);
+const docRoute = await read('src/app/api/dashboard/offering-documents/[name]/route.ts');
+assert.match(docRoute, /createAuthenticatedRequestContext/, 'documents route requires a session');
+assert.match(docRoute, /Object\.hasOwn\(DOCUMENTS, name\)/, 'documents route is allowlisted');
+assert.ok(!info.includes('/documents/ctg-suites'), 'RUT is not publicly hosted');
 assert.match(info, /documents: \[\.\.\.base\.documents,/, 'published profile adds to registry documents');
 console.log('Share offering info invariants passed.');

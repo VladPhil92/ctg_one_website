@@ -4,7 +4,7 @@
 
 # Compra de acciones (Fase B)
 
-Estado: **construida y apagada.** Migración 0195 aplicada; 0197 (Fase C) pendiente de aplicar con aprobación de Pablo; no se enciende sin el concepto de su abogado. Este documento no es fuente de estado en runtime.
+Estado: **construida y apagada.** Migración 0195 aplicada; 0197 (Fase C) pendiente de aplicar con aprobación de Pablo. Decisión de Pablo (2026-12-29): ningún concepto de abogado es requisito para avanzar ni para encender; los controles técnicos de la plataforma siguen vigentes. Este documento no es fuente de estado en runtime.
 
 ## Qué es
 Reserva del porcentaje (48 h), pago externo a la sociedad receptora, comprobante y confirmación del SUPER_ADMIN, con reverso. Independiente de Saldo CTG: no escribe en el libro mayor ni en wallets.
@@ -30,13 +30,13 @@ Reserva del porcentaje (48 h), pago externo a la sociedad receptora, comprobante
 
 ## Fase C: contrato y constancia (migración 0197, apagada)
 - `share_contract_settings`: versión de contrato aprobada por un SUPER_ADMIN (motivo ≥ 10 caracteres, auditado). **Sin versión aprobada no se puede reservar nada.** Cambiar el texto exige cambiar `SHARE_CONTRACT_VERSION` y volver a aprobar.
-- El contrato (`src/lib/investment/share-purchase-contract.ts`) es un **borrador para el abogado**: quién vende y en qué calidad, NIT, clase de acciones, procedimiento de formalización, restricciones de transferencia, compensación de la plataforma y foro están en `null`. Mientras alguno falte, el contrato no se genera y la oferta se cierra sola (fail closed). Pablo/el abogado los completan en ese archivo y se sube la versión.
+- El contrato (`src/lib/investment/share-purchase-contract.ts`) es un **borrador a completar por Pablo**: quién vende y en qué calidad, NIT, clase de acciones, procedimiento de formalización, restricciones de transferencia, compensación de la plataforma y foro están en `null`. Mientras alguno falte, el contrato no se genera y la oferta se cierra sola (fail closed). Pablo los completa en ese archivo y se sube la versión.
 - Aceptación: el comprador ve el texto exacto (vista previa sin guardar), lo firma electrónicamente, y la base guarda versión, hash, texto completo e instante (que debe ser reciente). El precio, el porcentaje y la referencia los fija el servidor.
 - `share_register_entries` (append-only): al confirmar el pago se escribe una entrada `ISSUE` y, si se revierte, una `REVERSAL`; con hash del contrato. Es una **constancia operativa** de la plataforma, no el libro oficial de accionistas.
 - Superadmin: sección "Contrato de compraventa" y "Constancia de participación" en `/admin/acciones`.
 
 ## Pendiente fuera del código
-Que el abogado defina vendedor y modalidad (emisión nueva o cesión), complete el texto y lo apruebe; y que la sociedad lleve su libro oficial de accionistas.
+Que Pablo defina vendedor y modalidad (emisión nueva o cesión) y complete el texto; y que la sociedad lleve su libro oficial de accionistas.
 
 ## Fase D1: "Mis acciones" en el portafolio (sin migración)
 `SharePortfolioPanel` (en `/dashboard/portafolio`) lee `/api/dashboard/share-purchases` y suma **solo compras CONFIRMADAS** por oferta (décimas de porcentaje y pesos enteros). Las reservas abiertas se listan aparte como "aún no son participación"; rechazadas, vencidas y revertidas no cuentan. La respuesta trae `ownerId` y el cliente descarta datos de otro usuario. Si no hay compras ni reservas, el panel no se muestra.
@@ -56,7 +56,7 @@ Que el abogado defina vendedor y modalidad (emisión nueva o cesión), complete 
 
 ## Contrato v1.0 y concepto jurídico del 25-dic-2026
 
-El abogado Andrés Valderrama Cogollo emitió concepto **aprobado con condiciones** (recibido como archivo; su autenticidad debe confirmarse directamente con él antes de abrir cualquier oferta). Qué quedó en el código (`share-purchase-contract.ts`, versión `acciones-v1.0`, riesgos `acciones-riesgo-v2`):
+El abogado Andrés Valderrama Cogollo emitió concepto **aprobado con condiciones** (recibido como archivo; antecedente histórico, ya no es requisito para abrir ofertas por decisión de Pablo del 2026-12-29). Qué quedó en el código (`share-purchase-contract.ts`, versión `acciones-v1.0`, riesgos `acciones-riesgo-v2`):
 
 - clase de acciones, formalización en 10 días hábiles, restricciones de transferencia y foro, tal como los fijó el abogado;
 - cláusulas nuevas: pago desde cuenta propia, condición suspensiva de la inscripción, garantías y saneamiento del vendedor, origen lícito de fondos y listas restrictivas, vinculación societaria, reintegro en 10 días hábiles con comprobante;

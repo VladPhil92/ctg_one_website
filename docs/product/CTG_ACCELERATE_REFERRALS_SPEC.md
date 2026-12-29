@@ -71,6 +71,6 @@ Implemented behind `ctg_accelerate_application_settings.enabled = false` (budget
 - **Reversal:** exact restore of the stored schedule snapshot, last-in-first-out, and only while none of the affected installments has been paid.
 - **No money moves:** no Saldo CTG, wallet, CTGO or investment ledger writes.
 
-Open commercial/legal points before switching on (not decided here): who economically funds the principal reduction from the marketing budget and how that is settled with PISÁO; the wording of the written addendum; and whether referral credit may be offered this way under applicable rules. Consult counsel first.
+Open commercial/legal points before switching on (not decided here): who economically funds the principal reduction from the marketing budget and how that is settled with PISÁO; the wording of the written addendum; and whether referral credit may be offered this way under applicable rules.
 
 Invariants: `scripts/test-accelerate-credit-application-invariants.mjs`.
