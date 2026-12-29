@@ -64,3 +64,19 @@ assert.match(page, /\/api\/admin\/withdrawal-policy/, 'page uses the API route')
 assert.ok(!/createAdminClient|SERVICE_ROLE/.test(page), 'no service role in browser code');
 assert.match(nav, /'\/admin\/finance\/withdrawal-policy'/, 'nav entry');
 assert.match(middleware, /prefix:'\/admin\/finance\/withdrawal-policy', roles:\['SUPER_ADMIN'\]/, 'middleware gate');
+
+// Saldo CTG withdrawals (migration 0207): server-only, off by default, money only through holds and the ledger.
+const wfile = (await readdir(dir)).find(f => f.includes('_0207_wallet_withdrawals'));
+assert.ok(wfile, 'migration 0207 exists');
+const wsql = await readFile(new URL(wfile, dir), 'utf8');
+assert.match(wsql, /enabled boolean not null default false/, 'wallet withdrawals are off by default');
+assert.ok(!/update public\.wallet_withdrawal_gate\s+set enabled = true/i.test(wsql.replace(/create function public\.set_wallet_withdrawal_gate_server[\s\S]*?end \$\$;/, '')), 'migration never turns the gate on');
+assert.ok(!/grant execute on function[^;]*to (anon|authenticated)/i.test(wsql), 'no browser role may execute withdrawal functions');
+assert.match(wsql, /reserve_wallet_funds_server\(p_user_id, 'cop_transfer'/, 'funds are reserved through the hold registry');
+assert.match(wsql, /transition_wallet_fund_hold_server\([^)]*'capture', 'bank', 'cop_withdrawal'/, 'debit only on captured bank evidence');
+assert.match(wsql, /WITHDRAWAL_POLICY_NOT_ENFORCED/, 'requires the shared policy');
+assert.match(wsql, /WITHDRAWAL_SEPARATE_PAYER_REQUIRED/);
+assert.ok(!/delete from public\.wallet_/i.test(wsql), 'no hard delete of withdrawal facts');
+assert.ok(!/update public\.wallets\b/i.test(wsql), 'wallet cache is touched only by the ledger/hold functions');
+const ci = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+assert.match(ci, /scripts\/wallet-withdrawals-db-test\.sql/, 'CI runs the database proof');
