@@ -41,6 +41,7 @@ insert into public.profiles(id,email) values
   ('34000000-0000-0000-0000-000000000001','wd-user@example.test'),
   ('34000000-0000-0000-0000-000000000002','wd-op@example.test'),
   ('34000000-0000-0000-0000-000000000003','wd-op2@example.test') on conflict do nothing;
+insert into private.verified_identity_people(fingerprint, user_id) values (lpad(to_hex(3401), 64, '0'), '34000000-0000-0000-0000-000000000001');
 update public.profiles set kyc_status = 'verified' where id = '34000000-0000-0000-0000-000000000001';
 update public.profiles set role = 'admin' where id = '34000000-0000-0000-0000-000000000002';
 insert into private.ctg_superadmin_owner(singleton, user_id) values (true, '34000000-0000-0000-0000-000000000002') on conflict do nothing;
