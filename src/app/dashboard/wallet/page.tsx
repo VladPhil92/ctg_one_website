@@ -245,7 +245,7 @@ export default function WalletDashboardPage() {
             </Link>
             <Link href="/dashboard/creditos" className={`${visual.card} ${visual.tap} p-4 block`}>
               <p className="text-sm font-medium">Créditos Vantage</p>
-              <p className="text-xs text-white/55 mt-1">Libranza; el desembolso no pasa por tu Wallet</p>
+              <p className="text-xs text-white/55 mt-1">Libranza; se desembolsa en tu cuenta de pagaduría</p>
               <ArrowRight size={14} className={`${visual.tint} mt-4`} />
             </Link>
             <Link href="/dashboard/kyc" className={`${visual.card} ${visual.tap} p-4 block`}>

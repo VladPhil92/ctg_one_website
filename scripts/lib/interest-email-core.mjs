@@ -130,6 +130,38 @@ export async function sweepExpiredPisaoLoans({ client, log = () => {} }) {
 }
 
 /**
+ * Retención de Crédito Vantage: 1 año desde la solicitud (borradores sin enviar: 30 días). Primero se borran los
+ * archivos del bucket privado y solo después las filas; si falla el borrado de archivos, las filas se conservan y
+ * la próxima corrida reintenta. Un fallo se registra y no detiene el envío de correos. El log no lleva datos personales.
+ */
+export async function sweepExpiredVantageData({ client, log = () => {}, bucket = 'vantage-credit-documents' }) {
+  const { data: expired, error } = await client.rpc('vantage_credit_expired_documents_server', { p_limit: 200 });
+  if (error) {
+    // La migración 0206 puede no estar aplicada todavía: se omite sin ruido.
+    if (['PGRST202', '42883'].includes(error.code)) { log({ event: 'vantage_retention_sweep', skipped: 'not_migrated' }); return { ok: true, skipped: true }; }
+    log({ event: 'vantage_retention_sweep', error: String(error.message ?? error.code ?? error).slice(0, 300) });
+    return { ok: false };
+  }
+  const docs = Array.isArray(expired) ? expired : [];
+  let deletableIds = [];
+  if (docs.length > 0) {
+    const removal = await client.storage.from(bucket).remove(docs.map((d) => d.storage_path));
+    if (removal.error) {
+      log({ event: 'vantage_retention_sweep', error: `storage_remove_failed: ${String(removal.error.message ?? removal.error).slice(0, 200)}` });
+      return { ok: false };
+    }
+    deletableIds = docs.map((d) => d.id);
+  }
+  const { data: purged, error: purgeError } = await client.rpc('vantage_credit_purge_expired_server', { p_document_ids: deletableIds });
+  if (purgeError) {
+    log({ event: 'vantage_retention_sweep', error: String(purgeError.message ?? purgeError.code ?? purgeError).slice(0, 300) });
+    return { ok: false };
+  }
+  log({ event: 'vantage_retention_sweep', ok: true, documentsDeleted: purged?.documentsDeleted ?? 0, requestsDeleted: purged?.requestsDeleted ?? 0 });
+  return { ok: true };
+}
+
+/**
  * Drains one queue. Returns {claimed, sent, skipped, failed} (or {skipped:'queue_not_migrated'}).
  * Per-row failures are recorded in the outbox with backoff and never abort the batch.
  * A failure to even claim throws, so the caller can isolate it from the other queues.

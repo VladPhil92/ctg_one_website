@@ -1,6 +1,6 @@
 // Behavioral tests for the notice-email worker core, with fake Supabase client and fake provider (no network).
 import assert from 'node:assert/strict';
-import { buildQueues, processQueue, runAllQueues, retryAfterSeconds, sweepShareReservations, sweepExpiredPisaoLoans, DEFAULT_RETRY_SECONDS } from './lib/interest-email-core.mjs';
+import { buildQueues, processQueue, runAllQueues, retryAfterSeconds, sweepShareReservations, sweepExpiredPisaoLoans, sweepExpiredVantageData, DEFAULT_RETRY_SECONDS } from './lib/interest-email-core.mjs';
 
 const queues = buildQueues('https://ctgone.test');
 const interest = queues.find((q) => q.name === 'interest');
@@ -188,3 +188,25 @@ assert.equal(retryAfterSeconds(resp(429, {}, { 'retry-after': 'soon' })), DEFAUL
   assert.ok(logs[0].error.includes('boom'));
 }
 console.log('interest email worker behavior tests passed');
+
+// 12. Vantage retention sweep: files are removed first, rows only afterwards; a storage failure keeps the rows.
+{
+  const calls = [];
+  const mk = ({ storageError = null, expired = [{ id: 'd1', storage_path: 'u/K/a.pdf' }] } = {}) => ({
+    rpc: async (fn, args) => {
+      calls.push(fn);
+      if (fn === 'vantage_credit_expired_documents_server') return { data: expired, error: null };
+      return { data: { documentsDeleted: args.p_document_ids.length, requestsDeleted: 1 }, error: null };
+    },
+    storage: { from: (b) => ({ remove: async (paths) => { calls.push(`remove:${b}:${paths.length}`); return { error: storageError }; } }) },
+  });
+  assert.deepEqual(await sweepExpiredVantageData({ client: mk() }), { ok: true });
+  assert.deepEqual(calls, ['vantage_credit_expired_documents_server', 'remove:vantage-credit-documents:1', 'vantage_credit_purge_expired_server']);
+  calls.length = 0;
+  const logs = [];
+  assert.deepEqual(await sweepExpiredVantageData({ client: mk({ storageError: { message: 'boom' } }), log: (o) => logs.push(o) }), { ok: false });
+  assert.ok(!calls.includes('vantage_credit_purge_expired_server'), 'rows must be kept when file removal fails');
+  assert.ok(!JSON.stringify(logs).includes('u/K/a.pdf'), 'logs must not carry storage paths');
+  const notMigrated = { rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'x' } }) };
+  assert.deepEqual(await sweepExpiredVantageData({ client: notMigrated }), { ok: true, skipped: true });
+}
