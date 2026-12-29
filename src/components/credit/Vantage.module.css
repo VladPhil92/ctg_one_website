@@ -206,3 +206,23 @@
 .gallery summary::-webkit-details-marker { display: none; }
 .gallery summary svg { color: #f1cb81; transition: transform .3s; }
 .gallery[open] summary svg:last-child { transform: rotate(180deg); }
+
+.campaign {
+  background: radial-gradient(ellipse at 40% 35%, #163650, transparent 60%), #06132a;
+  border: 1px solid #ebc68238;
+}
+.campaign .copy { position: relative; width: fit-content; max-width: 59%; animation: none; }
+.campaign .title { font-size: clamp(3.1rem, 6.1vw, 5.4rem); }
+.campaign .actions { gap: .65rem; }
+.campaign .actions a { padding-inline: 1rem; font-size: .9rem; }
+.campaign .secondary { background: #06132abb; }
+@media (max-width: 1130px) {
+  .campaign .copy { padding-inline: 3vw; }
+  .campaign .actions { flex-direction: column; align-items: stretch; width: min(100%, 19rem); }
+}
+@media (max-width: 760px) {
+  .campaign { background: #06132a; }
+  .campaign .copy { width: 100%; max-width: none; padding-inline: 5%; }
+  .campaign .title { font-size: clamp(2.7rem, 11vw, 3.5rem); }
+  .campaign .actions { width: 100%; }
+}
