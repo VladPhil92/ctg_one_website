@@ -153,4 +153,23 @@ const [ciYml, emailDbTest] = await Promise.all([read('.github/workflows/ci.yml')
 assert.match(ciYml, /scripts\/vantage-credit-email-db-test\.sql/, 'La prueba contra PostgreSQL real corre en CI.');
 assert.match(emailDbTest, /rollback;/, 'La prueba de base de datos no deja datos.');
 
+// Protagonismo visual: banner del dashboard, lugar en la home y tarjeta para compartir.
+const [banner, homePage, creditPage] = await Promise.all([
+  read('src/components/dashboard/DashboardCreditBanner.tsx'), read('src/app/page.tsx'), read('src/app/credito-vantage/page.tsx'),
+]);
+assert.match(banner, /href="\/dashboard\/creditos"/, 'El banner del dashboard lleva a Créditos.');
+assert.match(banner, /formatCop\(VANTAGE_MAX_AMOUNT_COP\)[\s\S]*según estudio de crédito y convenio vigente/, 'El tope se informa siempre según estudio y convenio vigente.');
+assert.doesNotMatch(banner, /fetch\(|supabase|useEffect|localStorage/, 'El banner es presentación pura: no lee ni modifica datos.');
+assert.doesNotMatch(banner.replace(/className="[^"]*"|sizes="[^"]*"/g, ''), /\d+(?:[.,]\d+)?\s?%|aprobaci[oó]n (?:inmediata|garantizada)|sin papeleo/i, 'El banner no inventa tasas ni promete aprobación (se ignoran las clases de estilo).');
+assert.ok(investorDash.indexOf('<DashboardQuickActions />') < investorDash.indexOf('<DashboardCreditBanner />'), 'El banner va justo después de los atajos, antes de las guías.');
+assert.ok(homePage.indexOf('<ShareOfferingsSection />') < homePage.indexOf('<VantageCreditSection />') && homePage.indexOf('<VantageCreditSection />') < homePage.indexOf('<PataconFestivalGallery />'), 'En la home, Crédito Vantage es el tercer bloque, justo después de las acciones.');
+assert.equal((homePage.match(/<VantageCreditSection \/>/g) ?? []).length, 1, 'La sección aparece una sola vez.');
+assert.match(creditPage, /openGraph:[\s\S]*alianza-ctg-vantage\.webp/, 'La página define imagen para compartir.');
+assert.match(creditPage, /twitter:/);
+assert.match(creditPage, /provider: \{ '@type': 'Organization', name: 'Vantage Libranza Plus' \}[\s\S]*broker: \{ '@type': 'Organization', name: 'CTG One Technology'/, 'Vantage concede el crédito y CTG One lo promueve.');
+assert.doesNotMatch(creditPage.split('const jsonLd')[1].split('export default')[0], /rate|interest|tasa|plazo|price|offers/i, 'Los datos estructurados no inventan tasas, plazos ni precios.');
+assert.match(creditPage, /replace\(\/<\/g, '\\\\u003c'\)/, 'El JSON-LD escapa «<».');
+const imgDir = new URL('../public/images/credito-vantage/', import.meta.url);
+for (const f of ['alianza-ctg-vantage.webp', 'pareja.webp']) assert.ok((await readdir(imgDir)).includes(f), `${f} existe`);
+
 console.log('vantage credit invariants ok');

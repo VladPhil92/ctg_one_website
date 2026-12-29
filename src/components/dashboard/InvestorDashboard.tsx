@@ -22,6 +22,7 @@ import { AccountGuide } from './AccountGuide';
 import { buildAccountGuide } from '@/lib/account/account-guide';
 import { DashboardShortcuts } from './DashboardShortcuts';
 import { DashboardQuickActions } from './DashboardQuickActions';
+import { DashboardCreditBanner } from './DashboardCreditBanner';
 import { DashboardMobileMenu } from './DashboardMobileMenu';
 import { DashboardNotificationInbox } from './DashboardNotificationInbox';
 import { StatusNoticesPanel } from './StatusNoticesPanel';
@@ -175,6 +176,7 @@ export default function InvestorDashboard({ adminEntry = null, adminUserId = nul
             <p className="mt-3 max-w-md text-sm leading-6 text-white/80 sm:text-base">Tu dinero y tus oportunidades de inversión.</p>
           </section>
           <DashboardQuickActions />
+          <DashboardCreditBanner />
           {contextsLoading
             ? <p role="status" className="text-sm text-white/65">Sincronizando el estado de tu cuenta…</p>
             : <AccountNextAction plan={activation} dataIncomplete={hasError} onRetry={() => void retry()} retrying={retrying} />}
