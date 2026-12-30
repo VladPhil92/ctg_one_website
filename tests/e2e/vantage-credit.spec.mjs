@@ -270,6 +270,28 @@ for (const profile of ['pensionado', 'docente']) {
         await expect(panel.getByText('Solicitud ' + id.slice(0, 8).toUpperCase())).toBeVisible();
         await expect(panel.locator('input[type=file]')).toHaveCount(0);
         expect((await postAdmin({ action: 'settings', enabled: true, note: 'Reactivar fixture aislado' })).status()).toBe(200);
+        const correctionId = randomUUID();
+        const correctionAdmin = data => admin.request.post(adminApi + '/corrections', { headers: { Origin: origin }, data });
+        const openCorrection = { action: 'open', correctionId, requestId: id, kind: 'CEDULA_FRENTE', reason: 'ILLEGIBLE', confirmed: true };
+        expect((await correctionAdmin(openCorrection)).status()).toBe(200);
+        expect((await correctionAdmin(openCorrection)).status()).toBe(200);
+        expect((await postAdmin({ action: 'decide', id, status: 'APPROVED', note: 'Nota interna de ensayo' })).status()).toBe(409);
+        await panel.getByRole('button', { name: 'Actualizar estado' }).click();
+        const correction = panel.getByRole('region', { name: 'Correcciones de documentos' });
+        await expect(correction).toBeVisible();
+        const correctedFile = Buffer.from('%PDF-1.4\nsynthetic revision\n%%EOF');
+        const correctionReceipt = page.waitForResponse(r => r.url() === origin + api + '/corrections' && r.request().method() === 'POST');
+        await correction.locator('input[type=file]').setInputFiles({ name: 'correccion.pdf', mimeType: 'application/pdf', buffer: correctedFile });
+        expect((await correctionReceipt).status()).toBe(201);
+        await expect(correction.locator('input[type=file]')).toHaveCount(0);
+        const beforeReview = await admin.request.get(adminApi + '?requestId=' + id).then(r => r.json());
+        expect(beforeReview.documents.find(d => d.kind === 'CEDULA_FRENTE').revision).toBe(0);
+        expect(beforeReview.corrections.find(c => c.id === correctionId)).toMatchObject({ status: 'SUBMITTED', revision: 1 });
+        expect((await correctionAdmin({ action:'review', correctionId, decision:'ACCEPTED', confirmed:true })).status()).toBe(200);
+        const afterReview = await admin.request.get(adminApi + '?requestId=' + id).then(r => r.json());
+        expect(afterReview.documents.find(d => d.kind === 'CEDULA_FRENTE').revision).toBe(1);
+        expect(afterReview.documents.filter(d => d.request_id === id)).toHaveLength(5);
+        expect(afterReview.corrections.find(c => c.id === correctionId).status).toBe('ACCEPTED');
         for (const [status, label] of [['IN_STUDY', 'En estudio'], ['APPROVED', 'Aprobada en estudio']]) {
           const result = await postAdmin({ action: 'decide', id, status, note: 'Nota interna de ensayo', studyReference: 'REF-TEST' });
           expect(result.status()).toBe(200);
@@ -332,7 +354,7 @@ for (const profile of ['pensionado', 'docente']) {
         expect((await (await prepare(preparation)).json()).result.replayed).toBe(true);
         expect(sql("select count(*) from private.vantage_credit_integration_preparations where request_id=:'id';", { id })).toBe('1');
         expect(sql("select count(*) from public.vantage_credit_provider_events where request_id=:'id';", { id })).toBe('0');
-        expect(notices().split('\n')).toHaveLength(4);
+        expect(notices().split('\n')).toHaveLength(7);
         await approvedCase.getByRole('button', { name: 'Registrar radicación' }).click();
         const modal = screen.getByRole('dialog', { name: 'Registrar radicación' });
         await modal.getByLabel('Referencia externa del expediente').fill(filing.providerReference);
@@ -373,7 +395,7 @@ for (const profile of ['pensionado', 'docente']) {
         expect(sql("select count(*) from public.vantage_credit_provider_events where request_id=:'id';", { id })).toBe('5');
         expect(sql("select count(*) from public.admin_audit_log where target_id in (select id from public.vantage_credit_provider_events where request_id=:'id') and action='vantage_provider_event_recorded';", { id })).toBe('5');
         // Every persisted external event produces one owner-only generic notice, including the correction.
-        expect(notices().split('\n')).toHaveLength(9);
+        expect(notices().split('\n')).toHaveLength(12);
         expect(notices().split('\n').filter(n => n.startsWith('APPLICANT/PROVIDER_UPDATE_')).sort()).toEqual([1,2,3,4,5].map(n => 'APPLICANT/PROVIDER_UPDATE_' + n));
         const monitored = await admin.request.get(adminApi + '?state=APPROVED&requestId=' + id).then(r => r.json());
         expect(monitored.operations.disbursed).toBeGreaterThanOrEqual(1);

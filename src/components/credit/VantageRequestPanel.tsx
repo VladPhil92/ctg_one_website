@@ -16,10 +16,12 @@ import {
   VANTAGE_EXCLUSION_NOTICE,
 } from '@/lib/credit/vantage-credit';
 
+import { VantageCorrectionRequest } from '@/components/credit/VantageCorrectionRequest';
+import type { VantageCorrection } from '@/lib/credit/vantage-corrections';
 import { PROVIDER_LABELS, type ProviderSummary } from '@/lib/credit/vantage-provider';
 
 type Req = { id: string; profile_kind: string; entity: string; requested_amount_cop: number; portfolio_purchase_requested: boolean; status: VantageRequestStatus; created_at: string; updated_at: string; decided_at: string | null; provider: ProviderSummary | null };
-type State = { enabled: boolean; kycVerified: boolean; requests: Req[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
+type State = { enabled: boolean; kycVerified: boolean; requests: Req[]; corrections: VantageCorrection[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
 const ERRORS: Record<string, string> = {
   DISABLED: 'La solicitud en línea aún no está activa. Escríbenos por WhatsApp.',
   KYC_REQUIRED: 'Necesitas la identidad verificada para solicitar el estudio.',
@@ -64,7 +66,7 @@ export function VantageRequestPanel() {
       const res = await fetch('/api/credit/vantage', { credentials: 'same-origin', cache: 'no-store' });
       if (!res.ok) throw new Error('read');
       const data: State = await res.json();
-      if (typeof data.enabled !== 'boolean' || typeof data.kycVerified !== 'boolean' || !Array.isArray(data.requests) || !Array.isArray(data.pendingDocuments)) throw new Error('incomplete');
+      if (typeof data.enabled !== 'boolean' || typeof data.kycVerified !== 'boolean' || !Array.isArray(data.requests) || !Array.isArray(data.pendingDocuments) || !Array.isArray(data.corrections)) throw new Error('incomplete');
       setState(data);
       setFailed(false);
     } catch { setFailed(true); } finally { setRefreshing(false); }
@@ -263,6 +265,7 @@ export function VantageRequestPanel() {
                 {r.provider && <p className="mt-1 text-xs text-white/65">Fecha informada: {r.provider.occurredOn}</p>}
                 <p className="mt-2 text-xs text-white/70">Información registrada manualmente por CTG One. Vantage confirma y realiza el desembolso directamente en tu cuenta de pagaduría; no se abona al Saldo CTG.</p>
               </div>}
+              <VantageCorrectionRequest rows={state.corrections.filter(c=>c.requestId===r.id)} open={isVantageOpen(r.status)} kycVerified={state.kycVerified} onChanged={load} />
               {isVantageOpen(r.status) && <button type="button" disabled={busy || refreshing} className="mt-3 min-h-11 rounded-lg border border-white/20 px-3 text-xs disabled:opacity-50" onClick={() => void cancel(r.id)}>Cancelar</button>}
             </article>
           ))}

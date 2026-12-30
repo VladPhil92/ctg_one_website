@@ -11,18 +11,20 @@ import {
 import { VantageProviderTracking } from '@/components/admin/VantageProviderTracking';
 import { VantageOperationsOverview } from '@/components/admin/VantageOperationsOverview';
 import { VantageIntegrationPreflight } from '@/components/admin/VantageIntegrationPreflight';
+import { VantageCorrectionPanel } from '@/components/admin/VantageCorrectionPanel';
+import { hasUnresolvedCorrections, type VantageCorrection } from '@/lib/credit/vantage-corrections';
 import type { VantagePreflight } from '@/lib/credit/vantage-integration';
 import type { VantageOperationsSnapshot } from '@/lib/credit/vantage-monitoring';
 import type { ProviderAdminEvent } from '@/lib/credit/vantage-provider';
 
 type Settings = { enabled: boolean; reason: string | null; updated_at: string };
-type Doc = { id: string; request_id: string; kind: VantageDocumentKind };
+type Doc = { id: string; request_id: string; kind: VantageDocumentKind; revision: number };
 type Req = {
   id: string; full_name: string; profile_kind: string; entity: string; appointed_by_contest: boolean | null; has_other_credits: boolean;
   requested_amount_cop: number; contact_phone: string; status: VantageRequestStatus; study_reference: string | null;
   decision_note: string | null; created_at: string; updated_at: string; decided_at: string | null;
 };
-type Data = { settings: Settings; requests: Req[]; documents: Doc[]; providerEvents: ProviderAdminEvent[]; operations: VantageOperationsSnapshot | null; preflights: VantagePreflight[] | null; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
+type Data = { settings: Settings; requests: Req[]; documents: Doc[]; corrections: VantageCorrection[]; providerEvents: ProviderAdminEvent[]; operations: VantageOperationsSnapshot | null; preflights: VantagePreflight[] | null; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
 type Action = { type: 'settings'; enabled: boolean } | { type: 'decide'; request: Req; status: 'IN_STUDY' | 'APPROVED' | 'REJECTED' };
 const queueLabel: Record<VantageQueueState, string> = { OPEN: 'Abiertas', CLOSED: 'Cerradas', ...VANTAGE_STATUS_LABELS };
 const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm disabled:opacity-40';
@@ -187,6 +189,7 @@ export function VantageCreditAdmin() {
           {data.requests.length === 0 && <p className="rounded-xl border border-white/10 p-5 text-sm text-white/65">No hay expedientes en esta página.</p>}
           {data.requests.map(r => {
             const docs = data.documents.filter(d => d.request_id === r.id);
+            const corrections = data.corrections?.filter(c => c.requestId === r.id) ?? [];
             return <article key={r.id} className="min-w-0 rounded-2xl border border-white/10 bg-[#111720] p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -212,15 +215,17 @@ export function VantageCreditAdmin() {
                   {VANTAGE_DOCUMENT_KINDS.map(kind => {
                     const doc = docs.find(d => d.kind === kind);
                     return <button key={kind} type="button" className={btn} disabled={!doc || busy}
-                      onClick={() => { if (doc) void viewDocument(doc.id); }}>{doc ? 'Ver: ' : 'No disponible: '}{VANTAGE_DOCUMENT_LABELS[kind]}</button>;
+                      onClick={() => { if (doc) void viewDocument(doc.id); }}>{doc ? 'Ver: ' : 'No disponible: '}{VANTAGE_DOCUMENT_LABELS[kind]}{doc?.revision ? ' · v'+doc.revision : ''}</button>;
                   })}
                 </div>
               </div>
+              <VantageCorrectionPanel requestId={r.id} rows={corrections} open={isVantageOpen(r.status)} disabled={controlsDisabled} onChanged={reload} onView={id=>void viewDocument(id)} />
               {r.status === 'APPROVED' && <VantageIntegrationPreflight preflight={data.preflights?.find(p => p.requestId === r.id)} disabled={controlsDisabled} onChanged={reload} />}
               {r.status === 'APPROVED' && <VantageProviderTracking requestId={r.id} history={data.providerEvents.filter(e => e.request_id === r.id)} disabled={busy} onChanged={reload} />}
+              {isVantageOpen(r.status) && hasUnresolvedCorrections(corrections) && <p className="mt-3 text-xs text-amber-200">Resuelve los requerimientos documentales antes de aprobar el estudio.</p>}
               {isVantageOpen(r.status) && <div className="mt-4 flex flex-wrap gap-2">
                 {r.status === 'REQUESTED' && <button type="button" className={primary} disabled={busy} onClick={() => begin({ type: 'decide', request: r, status: 'IN_STUDY' })}><Clock3 size={16} aria-hidden="true" /> Pasar a estudio</button>}
-                <button type="button" className={btn} disabled={busy} onClick={() => begin({ type: 'decide', request: r, status: 'APPROVED' })}>Registrar aprobación del estudio</button>
+                <button type="button" className={btn} disabled={busy || hasUnresolvedCorrections(corrections)} onClick={() => begin({ type: 'decide', request: r, status: 'APPROVED' })}>Registrar aprobación del estudio</button>
                 <button type="button" className={btn} disabled={busy} onClick={() => begin({ type: 'decide', request: r, status: 'REJECTED' })}>Registrar no aprobación</button>
               </div>}
             </article>;

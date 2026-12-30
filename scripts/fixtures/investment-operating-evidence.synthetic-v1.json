@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0211",
-    "schemaMigrationName": "vantage_integration_preflight",
-    "schemaMigrationCount": 210,
+    "schemaMigration": "0212",
+    "schemaMigrationName": "vantage_document_corrections",
+    "schemaMigrationCount": 211,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

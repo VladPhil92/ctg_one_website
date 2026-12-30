@@ -53,12 +53,15 @@ export async function GET(request: Request) {
       ? await admin.from('vantage_credit_provider_events').select('request_id, sequence, event_type, occurred_on, voids_sequence')
         .in('request_id', ids).limit(20 * PROVIDER_HISTORY_LIMIT)
       : { data: [], error: null };
-    if (providerEvents.error) return json({ error: 'UNAVAILABLE' }, 503);
+    const correctionData = ids.length ? await admin.rpc('vantage_credit_corrections_snapshot_server', {
+      p_requester_user_id: auth.user.id, p_request_ids: ids, p_admin: false,
+    }) : { data: { corrections: [] }, error: null };
+    if (providerEvents.error || correctionData.error || !Array.isArray(correctionData.data?.corrections)) return json({ error: 'UNAVAILABLE' }, 503);
     // Informational only, so the form can say up front that identity must be verified first. The database still
     // enforces KYC on every upload and on the request itself.
     return json({
       enabled: settings.data.enabled, kycVerified: profile.data?.kyc_status === 'verified',
-      requests: ownRequests.map(r => ({ ...r, provider: providerSummary((providerEvents.data ?? []).filter(e => e.request_id === r.id) as ProviderPublicEvent[]) })), pendingDocuments: pending.data ?? [],
+      corrections: correctionData.data.corrections, requests: ownRequests.map(r => ({ ...r, provider: providerSummary((providerEvents.data ?? []).filter(e => e.request_id === r.id) as ProviderPublicEvent[]) })), pendingDocuments: pending.data ?? [],
     });
   } catch { return json({ error: 'UNAVAILABLE' }, 503); }
 }

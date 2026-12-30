@@ -37,11 +37,12 @@ export async function GET(request: Request) {
     return json({ error: 'READ_FAILED' }, 503);
   }
   const ids = (requests.data ?? []).map(r => r.id);
-  // Fetch only document metadata for this page. Signed URLs still require the separate audited endpoint.
-  const documents = ids.length > 0
-    ? await ctx.admin.from('vantage_credit_documents').select('id, request_id, kind').in('request_id', ids).limit(VANTAGE_QUEUE_PAGE_SIZE * 5)
-    : { data: [], error: null };
-  if (documents.error) return json({ error: 'READ_FAILED' }, 503);
+  // Snapshot returns only effective document IDs, capped at VANTAGE_QUEUE_PAGE_SIZE * 5,
+  // and bounded correction history. Signed URL access remains separately audited.
+  const documents = ids.length ? await ctx.admin.rpc('vantage_credit_corrections_snapshot_server', {
+    p_requester_user_id: ctx.userId, p_request_ids: ids, p_admin: true,
+  }) : { data: {documents: [], corrections: []}, error: null };
+  if (documents.error || !Array.isArray(documents.data?.documents) || !Array.isArray(documents.data?.corrections)) return json({ error: 'READ_FAILED' }, 503);
   const providerEvents = ids.length > 0
     ? await ctx.admin.from('vantage_credit_provider_events')
       .select('request_id, sequence, event_type, provider_reference, evidence_reference, occurred_on, disbursed_amount_cop, voids_sequence, recorded_at')
@@ -53,7 +54,7 @@ export async function GET(request: Request) {
     ? await ctx.admin.rpc('vantage_credit_preflight_snapshot_server', { p_actor_user_id: ctx.userId, p_request_ids: approvedIds })
     : { data: [], error: null };
   const counts = Object.fromEntries(VANTAGE_REQUEST_STATUSES.map((status, index) => [status, totals[index].count]));
-  return json({ settings: settings.data, requests: requests.data ?? [], documents: documents.data ?? [], providerEvents: providerEvents.data ?? [], counts,
+  return json({ settings: settings.data, requests: requests.data ?? [], documents: documents.data.documents, corrections: documents.data.corrections, providerEvents: providerEvents.data ?? [], counts,
     operations: operations.error ? null : operations.data, preflights: preflights.error ? null : preflights.data,
     pagination: { page: filters.page, pageSize: VANTAGE_QUEUE_PAGE_SIZE, total: requests.count } });
 }
@@ -61,7 +62,7 @@ export async function GET(request: Request) {
 const ERROR_MAP: Array<[string, number, string]> = [
   ['ADMIN_ACTOR_FORBIDDEN', 403, 'FORBIDDEN'], ['VANTAGE_REASON_REQUIRED', 400, 'REASON_REQUIRED'],
   ['VANTAGE_NOTE_REQUIRED', 400, 'NOTE_REQUIRED'], ['VANTAGE_SETTINGS_INVALID', 400, 'INVALID_INPUT'],
-  ['VANTAGE_STATE_INVALID', 409, 'STATE_INVALID'], ['VANTAGE_NOT_FOUND', 404, 'NOT_FOUND'],
+  ['VANTAGE_CORRECTION_PENDING', 409, 'CORRECTION_PENDING'], ['VANTAGE_STATE_INVALID', 409, 'STATE_INVALID'], ['VANTAGE_NOT_FOUND', 404, 'NOT_FOUND'],
 ];
 
 export async function POST(request: Request) {
