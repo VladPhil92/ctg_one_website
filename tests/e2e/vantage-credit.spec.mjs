@@ -420,7 +420,8 @@ for (const profile of ['pensionado', 'docente']) {
         expect(sql("select count(*) from public.vantage_credit_provider_events where request_id=:'id';", { id })).toBe('5');
         expect(sql("select count(*) from public.admin_audit_log where target_id in (select id from public.vantage_credit_provider_events where request_id=:'id') and action='vantage_provider_event_recorded';", { id })).toBe('5');
         // Every persisted external event produces one owner-only generic notice, including the correction.
-        expect(notices().split('\n')).toHaveLength(12);
+        expect(notices().split('\n')).toHaveLength(14);
+        expect(notices().split('\n').filter(n => n.startsWith('APPLICANT/INCIDENT_'))).toHaveLength(2);
         expect(notices().split('\n').filter(n => n.startsWith('APPLICANT/PROVIDER_UPDATE_')).sort()).toEqual([1,2,3,4,5].map(n => 'APPLICANT/PROVIDER_UPDATE_' + n));
         const monitored = await admin.request.get(adminApi + '?state=APPROVED&requestId=' + id).then(r => r.json());
         expect(monitored.operations.disbursed).toBeGreaterThanOrEqual(1);

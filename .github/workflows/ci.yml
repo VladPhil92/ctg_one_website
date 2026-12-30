@@ -431,7 +431,7 @@ jobs:
         env:
           PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
         run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/vantage-document-corrections-db-test.sql
-      - name: Verify Vantage external incidents (migration 0213) on real PostgreSQL
+      - name: Verify Vantage external incidents and follow-up (migrations 0213–0214) on real PostgreSQL
         env:
           PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
         run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/vantage-external-incidents-db-test.sql

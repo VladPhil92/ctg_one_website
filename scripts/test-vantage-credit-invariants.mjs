@@ -309,3 +309,16 @@ assert.match(incidentRoute,/sameOrigin\(request\)/);
 assert.match(incidentRoute,/confirmed!==true/);
 assert.match(userApi,/pendingIncidentRequests/);
 console.log('vantage external incident invariants ok');
+
+const followupMigration=(await readdir(migDir)).find(f=>f.includes('_0214_vantage_followup_escalation'));
+assert.ok(followupMigration);
+const followupSql=await readFile(new URL(followupMigration,migDir),'utf8');
+assert.match(followupSql,/i.due_at<=now\(\)/);
+assert.match(followupSql,/e.recorded_at<=now\(\)-interval '120 hours'/);
+assert.match(followupSql,/private.ctg_superadmin_owner/);
+assert.match(followupSql,/on conflict on constraint vantage_email_unique_intent do nothing/);
+assert.match(followupSql,/skipped:no-longer-due/);
+assert.match(followupSql,/for update of o skip locked limit 50/);
+assert.match(followupSql,/revoke all on function private.vantage_followup_due\(\) from public,anon,authenticated,service_role/);
+assert.doesNotMatch(followupSql,/insert into public.vantage_credit_provider_events|update public.vantage_credit_requests|insert into storage.objects/i);
+console.log('vantage automated follow-up invariants ok');
