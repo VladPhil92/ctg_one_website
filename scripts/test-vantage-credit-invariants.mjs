@@ -197,3 +197,28 @@ assert.doesNotMatch(userApi.split('export async function POST')[0], /decision_no
 assert.match(panel, /state.enabled && !hasOpen && state.kycVerified/, 'La pausa impide mostrar la creación.');
 assert.match(panel, /Actualizar estado/, 'El cliente puede consultar el estado actualizado.');
 console.log('vantage credit invariants ok');
+
+// External tracking is distinct from internal decisions; browser roles never get provider evidence.
+const providerMigration = (await readdir(migDir)).find(f => f.includes('_0208_vantage_provider_tracking'));
+assert.ok(providerMigration);
+const providerSql = await readFile(new URL(providerMigration, migDir), 'utf8');
+assert.match(providerSql, /enable row level security/);
+assert.match(providerSql, /revoke all on table public.vantage_credit_provider_events from public, anon, authenticated, service_role/);
+assert.match(providerSql, /references public.vantage_credit_requests\(id\) on delete cascade/);
+assert.match(providerSql, /for update/);
+assert.doesNotMatch(providerSql, /insert into public\.(wallet|ledger)|update public\.vantage_credit_requests/i);
+assert.doesNotMatch(providerSql, /grant[^;]*(insert|update|delete)[^;]*to service_role/i);
+const providerRoute = await read('src/app/api/admin/vantage-credit/provider/route.ts');
+assert.match(providerRoute, /requireSuperAdmin/);
+assert.match(providerRoute, /sameOrigin/);
+assert.match(providerRoute, /confirmed !== true/);
+assert.doesNotMatch(userApi.split('export async function POST')[0], /provider_reference|evidence_reference|disbursed_amount_cop|actor_user_id/);
+const providerModule = await read('src/lib/credit/vantage-provider.ts');
+const providerJS = ts.transpileModule(providerModule, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const { providerSummary, allowedProviderEvents } = await import(`data:text/javascript;base64,${Buffer.from(providerJS).toString('base64')}`);
+const ev = (sequence, event_type, voids_sequence = null) => ({ sequence, event_type, voids_sequence, occurred_on: '2026-12-29' });
+assert.equal(providerSummary([]), null);
+assert.deepEqual(providerSummary([ev(2,'PROVIDER_APPROVED'),ev(1,'FILED'),ev(3,'VOID_LAST',2)]), { status: 'FILED', occurredOn: '2026-12-29' });
+assert.deepEqual(allowedProviderEvents(ev(1,'FILED')), ['PROVIDER_APPROVED', 'PROVIDER_REJECTED', 'VOID_LAST']);
+assert.match(ciYml, /scripts\/vantage-provider-db-test\.sql/);
+console.log('vantage external tracking invariants ok');

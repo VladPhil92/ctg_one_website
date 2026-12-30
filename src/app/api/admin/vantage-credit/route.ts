@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { sameOrigin } from '@/lib/auth/account-security';
 import { VANTAGE_REQUEST_STATUSES, VANTAGE_QUEUE_PAGE_SIZE, parseVantageQueue } from '@/lib/credit/vantage-operations';
+import { PROVIDER_HISTORY_LIMIT } from '@/lib/credit/vantage-provider';
 import { adminJson as json, requireSuperAdmin } from '@/lib/investment/pisao-admin-auth';
 
 export const dynamic = 'force-dynamic';
@@ -33,8 +34,14 @@ export async function GET(request: Request) {
     ? await ctx.admin.from('vantage_credit_documents').select('id, request_id, kind').in('request_id', ids).limit(VANTAGE_QUEUE_PAGE_SIZE * 5)
     : { data: [], error: null };
   if (documents.error) return json({ error: 'READ_FAILED' }, 503);
+  const providerEvents = ids.length > 0
+    ? await ctx.admin.from('vantage_credit_provider_events')
+      .select('request_id, sequence, event_type, provider_reference, evidence_reference, occurred_on, disbursed_amount_cop, voids_sequence, recorded_at')
+      .in('request_id', ids).limit(VANTAGE_QUEUE_PAGE_SIZE * PROVIDER_HISTORY_LIMIT)
+    : { data: [], error: null };
+  if (providerEvents.error) return json({ error: 'READ_FAILED' }, 503);
   const counts = Object.fromEntries(VANTAGE_REQUEST_STATUSES.map((status, index) => [status, totals[index].count]));
-  return json({ settings: settings.data, requests: requests.data ?? [], documents: documents.data ?? [], counts,
+  return json({ settings: settings.data, requests: requests.data ?? [], documents: documents.data ?? [], providerEvents: providerEvents.data ?? [], counts,
     pagination: { page: filters.page, pageSize: VANTAGE_QUEUE_PAGE_SIZE, total: requests.count } });
 }
 

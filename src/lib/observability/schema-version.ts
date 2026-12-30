@@ -1,5 +1,6 @@
 export const EXPECTED_DATABASE_MIGRATION = '0208' as const;
 export const EXPECTED_DATABASE_MIGRATION_NAME = 'withdrawal_review_hardening' as const;
+export const EXPECTED_DATABASE_MIGRATION_NAME = 'vantage_provider_tracking' as const;
 export const EXPECTED_DATABASE_MIGRATION_COUNT = 207 as const;
 
 // Wallet Canary V1 depends on migrations through 0091, but it remains compatible

@@ -9,6 +9,7 @@
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "schemaMigration": "0208",
     "schemaMigrationName": "withdrawal_review_hardening",
+    "schemaMigrationName": "vantage_provider_tracking",
     "schemaMigrationCount": 207,
     "schemaCompatible": true,
     "productionReadinessVerified": false

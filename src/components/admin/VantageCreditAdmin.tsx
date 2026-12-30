@@ -8,6 +8,9 @@ import {
   type VantageRequestStatus, type VantageQueueState, type VantageQueueProfile,
 } from '@/lib/credit/vantage-operations';
 
+import { VantageProviderTracking } from '@/components/admin/VantageProviderTracking';
+import type { ProviderAdminEvent } from '@/lib/credit/vantage-provider';
+
 type Settings = { enabled: boolean; reason: string | null; updated_at: string };
 type Doc = { id: string; request_id: string; kind: VantageDocumentKind };
 type Req = {
@@ -15,7 +18,7 @@ type Req = {
   requested_amount_cop: number; contact_phone: string; status: VantageRequestStatus; study_reference: string | null;
   decision_note: string | null; created_at: string; updated_at: string; decided_at: string | null;
 };
-type Data = { settings: Settings; requests: Req[]; documents: Doc[]; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
+type Data = { settings: Settings; requests: Req[]; documents: Doc[]; providerEvents: ProviderAdminEvent[]; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
 type Action = { type: 'settings'; enabled: boolean } | { type: 'decide'; request: Req; status: 'IN_STUDY' | 'APPROVED' | 'REJECTED' };
 const queueLabel: Record<VantageQueueState, string> = { OPEN: 'Abiertas', CLOSED: 'Cerradas', ...VANTAGE_STATUS_LABELS };
 const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm disabled:opacity-40';
@@ -120,7 +123,7 @@ export function VantageCreditAdmin() {
           <div>
             <p className="flex items-center gap-2 text-xs font-semibold text-[#e3b653]"><ShieldCheck size={16} aria-hidden="true" /> Operación protegida · Superadmin</p>
             <h2 className="mt-2 text-xl font-semibold">Bandeja de estudios</h2>
-            <p className="mt-2 max-w-3xl text-sm text-white/65">CTG One registra y estudia solicitudes; Vantage otorga y desembolsa directamente al cliente. Este panel no acredita desembolsos ni realiza movimientos de dinero.</p>
+            <p className="mt-2 max-w-3xl text-sm text-white/65">CTG One registra y estudia solicitudes; Vantage otorga y desembolsa directamente al cliente. Este panel registra constancias externas; no ejecuta desembolsos ni movimientos de dinero.</p>
           </div>
           {data && <span className={`rounded-full border px-3 py-1 text-sm ${data.settings.enabled ? 'border-emerald-400/30 text-emerald-200' : 'border-white/20 text-white/65'}`}>{data.settings.enabled ? 'Solicitudes activas' : 'Nuevas solicitudes pausadas'}</span>}
         </div>
@@ -190,6 +193,7 @@ export function VantageCreditAdmin() {
                   })}
                 </div>
               </div>
+              {r.status === 'APPROVED' && <VantageProviderTracking requestId={r.id} history={data.providerEvents.filter(e => e.request_id === r.id)} disabled={busy} onChanged={reload} />}
               {isVantageOpen(r.status) && <div className="mt-4 flex flex-wrap gap-2">
                 {r.status === 'REQUESTED' && <button type="button" className={primary} disabled={busy} onClick={() => begin({ type: 'decide', request: r, status: 'IN_STUDY' })}><Clock3 size={16} aria-hidden="true" /> Pasar a estudio</button>}
                 <button type="button" className={btn} disabled={busy} onClick={() => begin({ type: 'decide', request: r, status: 'APPROVED' })}>Registrar aprobación del estudio</button>

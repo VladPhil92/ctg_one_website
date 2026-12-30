@@ -62,3 +62,28 @@ real y TOTP (AAL2), comprueba el rechazo sin MFA y sin rol, filtros, metadatos p
 vista móvil de la bandeja, apertura firmada y auditada de documentos, pausa/reactivación y transiciones auditadas. En CI se reproducen únicamente los permisos de columnas de lectura de rol y de inserción de auditoría ya presentes en producción, sin cambiar RLS. El flujo de docente conserva la cancelación.
 La integración automática con el sistema de Vantage y la confirmación externa de
 radicaciones/desembolsos requieren un contrato de integración y evidencia del proveedor.
+
+## Fase de conciliación externa manual (migración 0208)
+
+La bandeja cerrada del superadmin incorpora seguimiento específico para estudios internos
+aprobados: radicación en Vantage, aprobación/no aprobación informada por Vantage y desembolso
+informado por Vantage. No se envía nada desde CTG One. El operador debe verificar una constancia
+en el canal autorizado de Vantage y registrar su código, referencia de expediente y fecha.
+Para el desembolso registra también el monto efectivamente informado en COP; no es una orden
+de pago ni un abono en Wallet. No se almacenan documentos adicionales, enlaces ni cuentas
+bancarias como referencias. Los resultados externos no modifican el estudio interno.
+La radicación es única por referencia externa activa, normalizada a mayúsculas; las respuestas
+deben pertenecer a ese expediente. El desembolso exige aprobación externa previa. Correcciones
+de registro anulan únicamente el último evento efectivo, mediante un nuevo evento auditable,
+con constancia de corrección del día; no modifican hechos en Vantage. Se permiten hasta 30
+eventos por solicitud; al alcanzar el límite se escala a soporte.
+El RPC de escritura está restringido a service_role y verifica el superadmin; la API exige MFA,
+origen válido, confirmación explícita, versión esperada y clave idempotente. La solicitud se
+bloquea durante la escritura para serializar cambios. El solicitante solo ve estado y fecha
+externos de sus propios expedientes, no códigos, operadores ni montos de constancias.
+Los eventos se eliminan con su solicitud al cumplirse el año; la auditoría mantiene únicamente
+el identificador aleatorio de evento, tipo y operador, sin referencias o montos.
+Las pruebas aisladas verifican permisos, transiciones, correcciones y retención; la prueba de
+navegador usa la sesión real TOTP y un expediente ficticio. Se conserva el estado de madurez
+DEVELOPMENT y el interruptor existente. La API, webhook, expedición automática, sincronización
+y envío de datos a Vantage requieren especificaciones, autorización y pruebas con el proveedor.
