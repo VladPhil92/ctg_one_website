@@ -40,7 +40,7 @@ export async function GET(request: Request) {
     const [settings, requests, pending, profile] = await Promise.all([
       admin.from('vantage_credit_settings').select('enabled').eq('id', true).maybeSingle(),
       admin.from('vantage_credit_requests')
-        .select('id, profile_kind, entity, requested_amount_cop, portfolio_purchase_requested, status, created_at, decided_at')
+        .select('id, profile_kind, entity, requested_amount_cop, portfolio_purchase_requested, status, created_at, updated_at, decided_at')
         .eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(20),
       admin.from('vantage_credit_documents').select('kind, original_name').eq('user_id', auth.user.id).is('request_id', null).limit(10),
       auth.supabase.from('profiles').select('kyc_status').eq('id', auth.user.id).maybeSingle(),

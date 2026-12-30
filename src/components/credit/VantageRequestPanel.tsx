@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { CheckCircle2, Clock3, FileText, RefreshCw } from 'lucide-react';
+import { VANTAGE_STATUS_LABELS, VANTAGE_STATUS_GUIDANCE, type VantageRequestStatus, isVantageOpen } from '@/lib/credit/vantage-operations';
 
 import {
   VANTAGE_DOCUMENT_KINDS,
@@ -14,9 +15,8 @@ import {
   type VantageProfile,
 } from '@/lib/credit/vantage-credit';
 
-type Req = { id: string; profile_kind: string; entity: string; requested_amount_cop: number; portfolio_purchase_requested: boolean; status: string; created_at: string };
+type Req = { id: string; profile_kind: string; entity: string; requested_amount_cop: number; portfolio_purchase_requested: boolean; status: VantageRequestStatus; created_at: string; updated_at: string; decided_at: string | null };
 type State = { enabled: boolean; kycVerified: boolean; requests: Req[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
-const STATUS: Record<string, string> = { REQUESTED: 'Recibida', IN_STUDY: 'En estudio', APPROVED: 'Aprobada en estudio', REJECTED: 'No aprobada', CANCELLED: 'Cancelada' };
 const ERRORS: Record<string, string> = {
   DISABLED: 'La solicitud en línea aún no está activa. Escríbenos por WhatsApp.',
   KYC_REQUIRED: 'Necesitas la identidad verificada para solicitar el estudio.',
@@ -39,6 +39,7 @@ const input = 'mt-1 block min-h-11 w-full rounded-lg border border-white/10 bg-b
 export function VantageRequestPanel() {
   const [state, setState] = useState<State | null>(null);
   const [failed, setFailed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [fullName, setFullName] = useState('');
   const [uploading, setUploading] = useState<VantageDocumentKind | null>(null);
   const [profile, setProfile] = useState<VantageProfile | ''>('');
@@ -55,6 +56,7 @@ export function VantageRequestPanel() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
+    setRefreshing(true);
     try {
       const res = await fetch('/api/credit/vantage', { credentials: 'same-origin', cache: 'no-store' });
       if (!res.ok) throw new Error('read');
@@ -62,7 +64,7 @@ export function VantageRequestPanel() {
       if (typeof data.enabled !== 'boolean' || typeof data.kycVerified !== 'boolean' || !Array.isArray(data.requests) || !Array.isArray(data.pendingDocuments)) throw new Error('incomplete');
       setState(data);
       setFailed(false);
-    } catch { setFailed(true); }
+    } catch { setFailed(true); } finally { setRefreshing(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -151,8 +153,8 @@ export function VantageRequestPanel() {
       <button type="button" className="mt-3 min-h-11 rounded-xl border border-white/30 px-4" onClick={() => void load()}>Reintentar consulta</button>
     </section>
   );
-  if (!state || !state.enabled) return null;
-  const hasOpen = state.requests.some((r) => r.status === 'REQUESTED' || r.status === 'IN_STUDY');
+  if (!state || (!state.enabled && state.requests.length === 0)) return null;
+  const hasOpen = state.requests.some((r) => isVantageOpen(r.status));
   const yesNo = (label: string, value: boolean | null, set: (v: boolean) => void) => (
     <fieldset className="text-xs"><legend>{label}</legend>
       <div className="mt-1 flex gap-2">{[true, false].map((v) => (
@@ -169,14 +171,15 @@ export function VantageRequestPanel() {
         <p>Queda registrada en tu cuenta con tu consentimiento. No es una aprobación: depende del estudio y del convenio vigente.</p>
       </div></div>
       {msg && <p role="status" className="mb-3 text-sm text-[#f0c668]">{msg}</p>}
-      {!hasOpen && !state.kycVerified && (
+      {!state.enabled && <p role="status" className="mb-3 rounded-xl border border-white/15 p-3 text-sm text-white/70">La recepción de nuevas solicitudes está pausada. Puedes seguir consultando tus expedientes existentes.</p>}
+      {state.enabled && !hasOpen && !state.kycVerified && (
         <div role="status" className="rounded-2xl border border-[#e3b653]/30 bg-[#e3b653]/[.06] p-4 text-sm text-white/85">
           <strong className="block text-[#f0c668]">Primero verifica tu identidad</strong>
           <p className="mt-1">Para solicitar el estudio en línea necesitas la identidad verificada en tu cuenta. Es un solo paso y evita que subas documentos que luego no podamos recibir.</p>
           <a href="/dashboard/kyc" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Verificar mi identidad</a>
         </div>
       )}
-      {!hasOpen && state.kycVerified && (
+      {state.enabled && !hasOpen && state.kycVerified && (
         <fieldset disabled={busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
           <label className="text-xs sm:col-span-2">Nombre completo (como aparece en tu cédula)
             <input className={input} autoComplete="name" value={fullName} onChange={(e) => { setFullName(e.target.value.slice(0, 120)); setConsentText(null); }} /></label>
@@ -215,7 +218,7 @@ export function VantageRequestPanel() {
           <button type="button" disabled={!valid || busy || !!uploading} onClick={() => void preview()} className="min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207] disabled:opacity-50 sm:col-span-2">Revisar consentimiento</button>
         </fieldset>
       )}
-      {!hasOpen && state.kycVerified && consentText && (
+      {state.enabled && !hasOpen && state.kycVerified && consentText && (
         <div className="mt-4 rounded-2xl border border-white/10 p-4">
           <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-xs leading-5 text-white/80">{consentText}</pre>
           <label className="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} /> Leí y acepto este consentimiento.</label>
@@ -223,16 +226,37 @@ export function VantageRequestPanel() {
         </div>
       )}
       {state.requests.length > 0 && (
-        <ul className="mt-4 space-y-2 text-sm">
+        <div className="mt-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-semibold">Mis solicitudes</h3>
+            <button type="button" disabled={busy || refreshing} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/20 px-3 text-xs disabled:opacity-50" onClick={() => void load()}>
+              <RefreshCw size={15} aria-hidden="true" /> {refreshing ? 'Actualizando…' : 'Actualizar estado'}
+            </button>
+          </div>
           {state.requests.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2">
-              <span><strong className="block text-[#f0c668]">Solicitud {r.id.slice(0, 8).toUpperCase()}</strong>{formatCop(r.requested_amount_cop)} · {r.entity} · {STATUS[r.status] ?? r.status}{r.portfolio_purchase_requested ? ' · compra de cartera' : ''} · {new Date(r.created_at).toLocaleDateString('es-CO')}
-                {r.status === 'APPROVED' && <small className="mt-1 block">La aprobación del estudio no confirma el desembolso. Vantage te indicará los siguientes pasos.</small>}
-              </span>
-              {(r.status === 'REQUESTED' || r.status === 'IN_STUDY') && <button type="button" disabled={busy} className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => void cancel(r.id)}>Cancelar</button>}
-            </li>
+            <article key={r.id} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 text-sm">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <strong className="block text-[#f0c668]">Solicitud {r.id.slice(0, 8).toUpperCase()}</strong>
+                  <p className="mt-1">{formatCop(r.requested_amount_cop)} · {r.entity} · {VANTAGE_STATUS_LABELS[r.status] ?? r.status}{r.portfolio_purchase_requested ? ' · compra de cartera' : ''}</p>
+                </div>
+                <span className="rounded-full border border-[#e3b653]/25 px-3 py-1 text-xs">{isVantageOpen(r.status) ? 'En trámite' : 'Finalizada'}</span>
+              </div>
+              <ol className="mt-4 grid gap-3 sm:grid-cols-2" aria-label="Seguimiento de solicitud">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={19} className="mt-0.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                  <div><strong className="block">Solicitud recibida</strong><span className="text-xs text-white/60">{new Date(r.created_at).toLocaleString('es-CO', { timeZone: 'America/Bogota' })}</span></div>
+                </li>
+                {r.status !== 'REQUESTED' && <li className="flex items-start gap-2">
+                  <Clock3 size={19} className="mt-0.5 shrink-0 text-[#e3b653]" aria-hidden="true" />
+                  <div><strong className="block">Última actualización</strong><span className="text-xs text-white/60">{new Date(r.decided_at ?? r.updated_at).toLocaleString('es-CO', { timeZone: 'America/Bogota' })}</span></div>
+                </li>}
+              </ol>
+              <p className="mt-3 text-sm text-white/75">{VANTAGE_STATUS_GUIDANCE[r.status]}</p>
+              {isVantageOpen(r.status) && <button type="button" disabled={busy || refreshing} className="mt-3 min-h-11 rounded-lg border border-white/20 px-3 text-xs disabled:opacity-50" onClick={() => void cancel(r.id)}>Cancelar</button>}
+            </article>
           ))}
-        </ul>
+        </div>
       )}
     </section>
   );

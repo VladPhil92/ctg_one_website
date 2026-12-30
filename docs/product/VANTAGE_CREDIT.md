@@ -42,3 +42,23 @@ La función está encendida. CTG One cuenta con código en la plataforma de Vant
 El trabajo de CI de navegador autenticado ejecuta `tests/e2e/vantage-credit.spec.mjs` exclusivamente en el entorno local desechable. Crea identidades ficticias, comprueba el bloqueo previo al KYC y utiliza perfiles de prueba verificados. Prueba los cinco archivos privados, la aceptación del texto revisado, los reintentos, la cancelación y el resultado del estudio. El código corto mostrado identifica visualmente la solicitud. Las operaciones usan siempre su UUID completo.
 
 La prueba de administración usa funciones de servidor en PostgreSQL. Las notificaciones se verifican en la cola local, sin entregar correos. El resultado del estudio no es constancia de desembolso ni de radicación externa en Vantage.
+
+## Fase operativa: bandeja de estudio y seguimiento
+
+La administración dispone de contadores globales por estado, filtros de perfil y estado,
+paginación en servidor de 20 expedientes, abiertas ordenadas de más antiguas a más nuevas
+y cerradas en sentido inverso. Solo se consultan documentos de la página visible. El panel
+permite revisar sus cinco documentos privados mediante el endpoint firmado y auditado, y
+confirmar cada cambio con un formulario explícito. La referencia opcional identifica el
+estudio declarado por el operador; no acredita radicación automática en Vantage.
+La API sigue exigiendo SUPER_ADMIN y MFA, origen válido en escrituras y las funciones SQL
+auditadas existentes. El usuario ve las fechas almacenadas y el estado de sus propias
+solicitudes, sin notas internas ni referencias privadas. Pausar nuevas solicitudes no oculta
+el seguimiento de expedientes existentes. No se altera el switch, el esquema, el ledger,
+el correo real ni el proveedor externo durante el despliegue.
+
+La prueba de CI del perfil pensionado valida la API administrativa con una sesión local
+real y TOTP (AAL2), comprueba el rechazo sin MFA y sin rol, filtros, metadatos privados,
+vista móvil de la bandeja, apertura firmada y auditada de documentos, pausa/reactivación y transiciones auditadas. En CI se reproducen únicamente los permisos de columnas de lectura de rol y de inserción de auditoría ya presentes en producción, sin cambiar RLS. El flujo de docente conserva la cancelación.
+La integración automática con el sistema de Vantage y la confirmación externa de
+radicaciones/desembolsos requieren un contrato de integración y evidencia del proveedor.
