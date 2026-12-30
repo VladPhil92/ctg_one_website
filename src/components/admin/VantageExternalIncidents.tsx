@@ -20,7 +20,7 @@ export function VantageIncidentOverview({snapshot,disabled,onOpen}:{snapshot:Van
         <div className="rounded-xl border border-white/10 p-3"><p className="text-xs text-white/65">Pendientes</p><strong className="text-2xl tabular-nums">{snapshot.pending}</strong></div>
         <div className="rounded-xl border border-amber-300/20 p-3"><p className="text-xs text-amber-200">Objetivo vencido</p><strong className="text-2xl tabular-nums text-amber-200">{snapshot.overdue}</strong></div>
       </div>
-      <p className="mt-2 text-xs text-white/60">Objetivo interno: 72 horas desde el registro; no es plazo de Vantage. No cambia decisiones ni desembolsos.</p>
+      <p className="mt-2 text-xs text-white/60">Objetivo interno: 72 horas desde el registro. Al vencer, se encola un aviso al superadministrador; no es plazo de Vantage ni cambia decisiones o desembolsos.</p>
       {snapshot.alerts.length>0&&<ul className="mt-3 space-y-2">{snapshot.alerts.map(a=><li key={a.requestId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 p-3 text-xs">
         <div><strong>Incidencia {a.requestId.slice(0,8).toUpperCase()}</strong><p className="mt-1 text-white/65">{a.caseCurrent?(a.overdue?'Vencida':'Pendiente'):'Radicación corregida · revisar'} · {date(a.dueAt)}</p></div>
         <button className={button} type="button" disabled={disabled} onClick={()=>onOpen(a.requestId)}>Abrir expediente</button>

@@ -149,18 +149,26 @@ assert.equal(retryAfterSeconds(resp(429, {}, { 'retry-after': 'soon' })), DEFAUL
     { ...row('v5', 'u1'), audience: 'APPLICANT', event_type: 'REJECTED' },
     { ...row('v6', 'u1'), audience: 'APPLICANT', event_type: 'PROVIDER_UPDATE_1', provider_reference: 'PRIVATE-REF', disbursed_amount_cop: 1000000 },
     { ...row('v7', 'u1'), audience: 'APPLICANT', event_type: 'PROVIDER_UPDATE_5' },
+    { ...row('v8', 'u1'), audience: 'APPLICANT', event_type: 'INCIDENT_OPEN_12345678-1234-1234-1234-123456789abc', evidence: 'PRIVATE-REF' },
+    { ...row('v9', 'u1'), audience: 'ADMIN', event_type: 'INCIDENT_OVERDUE_12345678-1234-1234-1234-123456789abc' },
+    { ...row('v10', 'u1'), audience: 'ADMIN', event_type: 'FOLLOWUP_PROVIDER_APPROVED_2' },
   ];
   const client = fakeClient({ claims: { claim_vantage_credit_emails: rows }, users: user });
   const r = await processQueue(vq, { ...base, client, fetchImpl: async (url, init) => { sent.push(JSON.parse(init.body)); return resp(200, { id: 'vm' }); } });
-  assert.deepEqual(r, { claimed: 7, sent: 7, skipped: 0, failed: 0 });
+  assert.deepEqual(r, { claimed: 10, sent: 10, skipped: 0, failed: 0 });
   assert.match(sent[0].subject, /por revisar/); assert.ok(sent[0].text.includes('https://ctgone.test/admin/creditos'));
   assert.match(sent[1].subject, /Recibimos tu solicitud/); assert.ok(sent[1].text.includes('/dashboard/creditos') && /no es una aprobación/.test(sent[1].text));
-  for (const i of [2, 3, 4, 5, 6]) { assert.match(sent[i].subject, /novedades en tu solicitud de crédito/); assert.ok(sent[i].text.includes('/dashboard/creditos')); }
+  for (const i of [2, 3, 4, 5, 6, 7]) { assert.match(sent[i].subject, /novedades en tu solicitud de crédito/); assert.ok(sent[i].text.includes('/dashboard/creditos')); }
   // Approved and rejected read exactly the same: the outcome is only visible inside the account.
   assert.equal(sent[3].text, sent[4].text); assert.equal(sent[3].subject, sent[4].subject);
   assert.equal(sent[5].text, sent[6].text);
   assert.ok(!JSON.stringify(sent).includes('PRIVATE-REF') && !JSON.stringify(sent).includes('1000000'));
   assert.equal(sent[5].subject, sent[6].subject);
+  for (const i of [8, 9]) {
+    assert.match(sent[i].subject, /Seguimiento de crédito pendiente/);
+    assert.ok(sent[i].text.includes('/admin/creditos'));
+    assert.ok(!JSON.stringify(sent[i]).includes('12345678'));
+  }
   for (const m of sent) assert.ok(!/\$|COP|\d+\s?%|aprobad|rechazad/i.test(m.text + m.subject), 'Vantage emails never carry amounts or the outcome');
   assert.ok(client.calls.some((c) => c.fn === 'complete_vantage_credit_email'));
   const k = []; await processQueue(vq, { ...base, client: fakeClient({ claims: { claim_vantage_credit_emails: [rows[0]] }, users: user }), fetchImpl: async (u, i) => { k.push(i.headers['Idempotency-Key']); return resp(200, { id: 'x' }); } });

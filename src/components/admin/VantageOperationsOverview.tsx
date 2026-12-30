@@ -70,7 +70,7 @@ export function VantageOperationsOverview({ snapshot, disabled, onOpen }: {
       </div>
       <div className={`rounded-xl border p-4 ${snapshot.overdue > 0 ? 'border-amber-400/30 bg-amber-400/[.035]' : 'border-white/10'}`}>
         <h3 className="flex items-center gap-2 text-sm font-semibold"><AlertTriangle size={18} className={snapshot.overdue ? 'text-amber-300' : 'text-white/55'} aria-hidden="true" /> Alertas de seguimiento · {integer(snapshot.overdue)}</h3>
-        <p className="mt-1 text-xs text-white/65">Objetivos internos de seguimiento (horas corridas), no plazos garantizados por Vantage.</p>
+        <p className="mt-1 text-xs text-white/65">Objetivos internos de seguimiento (horas corridas), no plazos garantizados por Vantage. Al superar 120 horas de espera de respuesta o desembolso, se encola un recordatorio interno.</p>
         {snapshot.alerts.length === 0 ? <p className="mt-4 text-sm text-white/70">No hay expedientes que superen los objetivos internos.</p> :
           <div className="mt-3 space-y-2">
             {snapshot.alerts.map(alert => <button type="button" key={alert.requestId} disabled={disabled} onClick={() => onOpen(alert)} className="flex min-h-12 w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 px-3 py-2 text-left text-xs hover:border-[#e3b653] disabled:opacity-50">
@@ -82,7 +82,7 @@ export function VantageOperationsOverview({ snapshot, disabled, onOpen }: {
       </div>
     </div>
     <div className="rounded-xl border border-white/10 p-4">
-      <h3 className="flex items-center gap-2 text-sm font-semibold"><Mail size={17} aria-hidden="true" /> Avisos automáticos de novedades externas</h3>
+      <h3 className="flex items-center gap-2 text-sm font-semibold"><Mail size={17} aria-hidden="true" /> Avisos automáticos y seguimiento externo</h3>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {([
           ['En cola', snapshot.notifications.queued],

@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0213",
-    "schemaMigrationName": "vantage_external_incidents",
-    "schemaMigrationCount": 212,
+    "schemaMigration": "0214",
+    "schemaMigrationName": "vantage_followup_escalation",
+    "schemaMigrationCount": 213,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

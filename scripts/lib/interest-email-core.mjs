@@ -72,7 +72,7 @@ export function buildQueues(siteUrl) {
       name: 'vantage_credit', claim: 'claim_vantage_credit_emails', complete: 'complete_vantage_credit_email',
       fail: 'fail_vantage_credit_email', keyPrefix: 'vantage-credit-email', optionalUntilMigrated: true,
       // Genéricos: sin monto, entidad, decisión ni notas. El resultado del estudio se lee dentro de la cuenta, nunca en el correo.
-      subject: (c) => c?.audience === 'ADMIN' ? (c?.event_type?.startsWith('CORRECTION_SUBMITTED_') ? 'Documento de crédito pendiente de revisión | CTG One' : 'Nueva solicitud de estudio de crédito por revisar | CTG One')
+      subject: (c) => c?.audience === 'ADMIN' ? (/^(INCIDENT_OVERDUE_|FOLLOWUP_)/.test(c?.event_type ?? '') ? 'Seguimiento de crédito pendiente | CTG One' : c?.event_type?.startsWith('CORRECTION_SUBMITTED_') ? 'Documento de crédito pendiente de revisión | CTG One' : 'Nueva solicitud de estudio de crédito por revisar | CTG One')
         : c?.event_type === 'REQUESTED' ? 'Recibimos tu solicitud de estudio de crédito | CTG One'
         : 'Hay novedades en tu solicitud de crédito | CTG One',
       text: (c) => c?.audience === 'ADMIN'

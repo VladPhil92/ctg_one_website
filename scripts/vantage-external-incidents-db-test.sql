@@ -57,17 +57,51 @@ begin
  snap:=public.vantage_credit_incidents_snapshot_server(applicant,array[r],false);
  perform pg_temp.expect(snap=jsonb_build_object('pendingRequestIds',jsonb_build_array(r)),'owner sees only own pending ID');
  perform pg_temp.expect(public.vantage_credit_incidents_snapshot_server(actor,array[r],false)=jsonb_build_object('pendingRequestIds','[]'::jsonb),'other owner no read');
+ -- 0214: no reminder before its deadline; repeated claims cannot duplicate an intent.
+ perform pg_temp.expect(not has_function_privilege('authenticated','private.vantage_followup_due()','EXECUTE')
+   and not has_function_privilege('anon','public.claim_vantage_credit_emails(integer,integer)','EXECUTE')
+   and has_function_privilege('service_role','public.claim_vantage_credit_emails(integer,integer)','EXECUTE'),'worker-only follow-up');
+ perform pg_temp.expect((select count(*)=1 from public.vantage_credit_email_outbox where request_id=r
+   and event_type='INCIDENT_OPEN_'||i::text and recipient_user_id=applicant and audience='APPLICANT'),'one generic incident notice after replay');
+ perform pg_temp.expect(not exists(select 1 from private.vantage_followup_due() d where d.request_id=r),'nothing due before deadline');
+ update private.vantage_credit_external_incidents set due_at=now()-interval '1 second' where id=i;
+ update public.vantage_credit_provider_events set recorded_at=now()-interval '120 hours 1 second' where request_id=r and sequence=1;
+ perform pg_temp.expect((select count(*)=2 from private.vantage_followup_due() d where d.request_id=r),'incident and response are due');
+ perform * from public.claim_vantage_credit_emails(100,120);
+ perform * from public.claim_vantage_credit_emails(100,120);
+ perform pg_temp.expect((select count(*)=2 from public.vantage_credit_email_outbox where request_id=r
+   and event_type ~ '^(INCIDENT_OVERDUE_|FOLLOWUP_)' and audience='ADMIN' and recipient_user_id=actor),'exactly two admin reminders across repeated runs');
+ perform pg_temp.expect(not exists(select 1 from public.vantage_credit_email_outbox where request_id=r
+   and event_type ~ '^(INCIDENT_OVERDUE_|FOLLOWUP_)' and (audience<>'ADMIN' or recipient_user_id<>actor)),'no owner or other recipient for escalation');
+ -- Simulate an expired lease; the now-obsolete response reminder must not be leased again.
+ update public.vantage_credit_email_outbox set lease_expires_at=now()-interval '1 second'
+   where request_id=r and event_type='FOLLOWUP_FILED_1' and status='PROCESSING';
  -- Genuine provider facts must still be recordable with a pending incidence.
  perform public.vantage_credit_record_provider_event_server(actor,r,'PROVIDER_APPROVED','INCIDENT-SYNTH','APPROVE-SYNTH',day,null,1,gen_random_uuid(),true);
+ perform * from public.claim_vantage_credit_emails(100,120);
+ perform pg_temp.expect((select status='SENT' and provider_message_id='skipped:no-longer-due'
+   from public.vantage_credit_email_outbox where request_id=r and event_type='FOLLOWUP_FILED_1'),'obsolete response intent skipped');
+ update public.vantage_credit_provider_events set recorded_at=now()-interval '120 hours 1 second' where request_id=r and sequence=2;
+ perform * from public.claim_vantage_credit_emails(100,120);
+ perform pg_temp.expect((select count(*)=1 from public.vantage_credit_email_outbox where request_id=r
+   and event_type='FOLLOWUP_PROVIDER_APPROVED_2' and recipient_user_id=actor),'new effective stage gets its own reminder');
  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_incident_server(%L,%L,%L,%L,null,%L,%L,1,true)',
   actor,r,i,'RESOLVED','SYNTH-CLOSED',day))='VANTAGE_INCIDENT_CONFLICT','stale provider version blocked');
  perform public.vantage_credit_record_incident_server(actor,r,i,'RESOLVED',null,'SYNTH-CLOSED',day,2,true);
  perform pg_temp.expect((public.vantage_credit_record_incident_server(actor,r,i,'RESOLVED',null,'SYNTH-CLOSED',day,2,true)->>'replayed')::boolean,'close idempotent');
  perform pg_temp.expect(public.vantage_credit_incidents_snapshot_server(applicant,array[r],false)=jsonb_build_object('pendingRequestIds','[]'::jsonb),'resolved owner notice cleared');
+ perform pg_temp.expect((select count(*)=1 from public.vantage_credit_email_outbox where request_id=r
+   and event_type='INCIDENT_RESOLVED_'||i::text and recipient_user_id=applicant),'close replay one owner notice');
+ update public.vantage_credit_email_outbox set lease_expires_at=now()-interval '1 second'
+   where request_id=r and event_type='INCIDENT_OVERDUE_'||i::text and status='PROCESSING';
+ perform * from public.claim_vantage_credit_emails(100,120);
+ perform pg_temp.expect((select provider_message_id='skipped:no-longer-due' from public.vantage_credit_email_outbox
+   where request_id=r and event_type='INCIDENT_OVERDUE_'||i::text),'closed incident escalation skipped');
  perform public.vantage_credit_record_incident_server(actor,r,i2,'OPEN','FOLLOWUP','SYNTH-FOLLOWUP',day,2,true);
  perform public.vantage_credit_record_provider_event_server(actor,r,'VOID_LAST','INCIDENT-SYNTH','VOID-APPROVAL',day,null,2,gen_random_uuid(),true);
  perform public.vantage_credit_record_provider_event_server(actor,r,'VOID_LAST','INCIDENT-SYNTH','VOID-FILING',day,null,3,gen_random_uuid(),true);
  perform pg_temp.expect(public.vantage_credit_incidents_snapshot_server(applicant,array[r],false)=jsonb_build_object('pendingRequestIds','[]'::jsonb),'void filing hides stale owner alert');
+ perform pg_temp.expect(not exists(select 1 from private.vantage_followup_due() d where d.request_id=r and d.event_type like 'FOLLOWUP_%'),'voided filing and approval never trigger external follow-up');
  snap:=public.vantage_credit_incidents_snapshot_server(actor,array[]::uuid[],true);
  perform pg_temp.expect((snap->>'pending')::int=1 and (snap->'alerts'->0->>'caseCurrent')::boolean=false,'stale filing stays in admin queue');
  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_incident_server(%L,%L,%L,%L,null,%L,%L,4,true)',
@@ -84,8 +118,9 @@ begin
  values(old_r,1,'FILED','HISTORICAL-SYNTH','HISTORICAL-PROOF',day-370,actor,gen_random_uuid());
  insert into private.vantage_credit_external_incidents(id,request_id,filing_sequence,opened_provider_version,kind,opened_evidence,occurred_on)
  values(gen_random_uuid(),old_r,1,1,'FOLLOWUP','HISTORICAL-CASE',day-370);
+ perform pg_temp.expect(not exists(select 1 from private.vantage_followup_due() d where d.request_id=old_r),'expired requests excluded');
  perform public.vantage_credit_purge_expired_server('{}');
  perform pg_temp.expect(not exists(select 1 from private.vantage_credit_external_incidents where request_id=old_r),'retention cascades');
 end $$;
 rollback;
-select 'Vantage external incidents PostgreSQL contract: PASS' as result;
+select 'Vantage external incidents and escalation PostgreSQL contract: PASS' as result;
