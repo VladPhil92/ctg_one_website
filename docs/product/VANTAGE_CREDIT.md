@@ -121,3 +121,43 @@ un aviso explícito, sin presentar ceros ficticios. Las pruebas de PostgreSQL y
 navegador son aisladas y los tests del worker simulan la entrega sin correo real.
 La integración automática con Vantage sigue dependiendo de documentación, autorización
 y pruebas del proveedor.
+
+## Fase de preparación y control previo de radicación manual (migración 0211)
+
+Vantage opera únicamente por portal autorizado o gestión manual (confirmación del
+usuario). La conexión externa continúa **deshabilitada**. No existe contrato de API
+autorizado, sandbox ni permiso específico confirmado para automatizar el
+intercambio de documentos (el consentimiento de estudio no demuestra autorización para
+esa transferencia). Esta fase no crea un endpoint de proveedor, webhook, cola despachable,
+URL de descarga, adaptador ficticio ni credencial; tampoco llama a Vantage.
+
+El superadmin con MFA revisa, en cada estudio aprobado, el estado de KYC vigente, la
+versión e integridad SHA-256 del consentimiento existente, los cinco documentos vinculados
+al titular y la presencia de sus objetos en Storage privado. La presencia no verifica
+el contenido de los archivos ni sustituye la revisión documental. No se copia el texto
+del consentimiento, rutas de almacenamiento, datos personales ni archivos. Una huella
+SHA-256 del manifiesto interno (versión de contrato, UUID, digest de consentimiento,
+metadatos inmutables de documentos y versión del historial externo) vincula la revisión
+a su estado exacto. Solo se persiste la huella, la versión, identificadores aleatorios y
+fecha, con auditoría mínima.
+
+El registro requiere confirmación explícita y el mismo bloqueo de solicitud que la
+conciliación manual. Una preparación repetida de la misma versión es idempotente;
+un expediente vencido, con KYC revocado, consentimiento incorrecto, objeto faltante,
+historial al límite o radicación externa vigente no se prepara. Una corrección externa
+cambia la versión y requiere una nueva revisión; nunca se vuelve a preparar de oficio.
+Las preparaciones caducan con el expediente (FK cascade); el historial de conciliación,
+notificaciones, solicitud y ledger no se modifican. No existe orden de transmisión.
+
+**Operación:** revisar el expediente en CTG, registrar la preparación interna, hacer
+la radicación manual en el portal autorizado y registrar la constancia en Seguimiento
+externo. El control previo no bloquea el registro manual de constancias ya existentes
+ni convierte la preparación en un nuevo estado del crédito.
+
+**Si el proveedor ofrece una API en el futuro:** antes de implementar un transporte real se requieren contrato
+oficial de API y sandbox de Vantage; confirmación de intercambio autorizado y campos
+mínimos (incluidas obligaciones de tratamiento/retención); autenticación, IPs y secretos
+por entorno; definición de idempotencia, acuses y errores; verificación de webhooks,
+prevención de replay, reconciliación y prueba de contingencia. Cualquier futura
+habilitación debe ser explícita, con interruptor independiente apagado por defecto y
+pruebas sintéticas aprobadas. Si solo existe portal autorizado, conservar el modo manual.

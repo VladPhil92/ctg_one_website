@@ -11,6 +11,7 @@ const api = '/api/credit/vantage';
 let actor = '';
 const adminApi = '/api/admin/vantage-credit';
 const providerApi = adminApi + '/provider';
+const integrationApi = adminApi + '/integration';
 const actorEmail = 'credit-admin@example.test';
 const actorPassword = 'Ejemplo!' + randomUUID() + 'Aa1';
 const enabled = process.env.E2E_AUTHENTICATED === '1' &&
@@ -37,6 +38,13 @@ test.beforeAll(async ({ baseURL }) => {
     : await service.auth.admin.createUser({ email: actorEmail, password: actorPassword, email_confirm: true });
   expect(admin.error).toBeNull();
   actor = admin.data.user.id;
+  // Each worker/retry enrolls its own real factor. Remove only the previous factor
+  // of the exact synthetic test actor on this loopback-only disposable stack.
+  const factors = await service.auth.admin.mfa.listFactors({ userId: actor });
+  expect(factors.error).toBeNull();
+  for (const factor of factors.data.factors) {
+    expect((await service.auth.admin.mfa.deleteFactor({ userId: actor, id: factor.id })).error).toBeNull();
+  }
   sql(`
     begin;
     insert into public.profiles(id,email) values (:'actor',:'actorEmail') on conflict (id) do nothing;
@@ -100,6 +108,7 @@ async function adminContext(browser) {
     await sync();
     expect((await context.request.get(adminApi, { maxRedirects: 0 })).status()).toBe(403);
     expect((await context.request.post(providerApi, { headers: { Origin: origin }, data: {} })).status()).toBe(403);
+    expect((await context.request.post(integrationApi, { headers: { Origin: origin }, data: {} })).status()).toBe(403);
     const factor = await auth.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Isolated Vantage ' + randomUUID() });
     expect(factor.error).toBeNull();
     const challenge = await auth.auth.mfa.challenge({ factorId: factor.data.id });
@@ -272,8 +281,20 @@ for (const profile of ['pensionado', 'docente']) {
         }
         const closed = await admin.request.get(adminApi + '?state=CLOSED&profile=PENSIONADO');
         expect(closed.status()).toBe(200);
-        expect((await closed.json()).requests).toEqual(expect.arrayContaining([expect.objectContaining({ id, status: 'APPROVED', study_reference: 'REF-TEST' })]));
+        const closedData = await closed.json();
+        expect(closedData.requests).toEqual(expect.arrayContaining([expect.objectContaining({ id, status: 'APPROVED', study_reference: 'REF-TEST' })]));
         expect(await admin.request.get(adminApi + '?state=OPEN').then(r => r.json()).then(d => d.requests.some(r => r.id === id))).toBe(false);
+        expect(Array.isArray(closedData.preflights)).toBe(true);
+        const preflight = closedData.preflights.find(p => p.requestId === id);
+        expect(preflight).toMatchObject({ state: 'READY', providerVersion: 0, kycVerified: true, studyConsentVerified: true, documentCount: 5, storageObjectCount: 5 });
+        expect(preflight.fingerprint).toMatch(/^[0-9a-f]{64}$/);
+        const preparation = { id, expectedVersion: 0, fingerprint: preflight.fingerprint, confirmed: true };
+        const prepare = data => admin.request.post(integrationApi, { headers: { Origin: origin }, data });
+        expect((await prepare({ ...preparation, confirmed: false })).status()).toBe(400);
+        expect((await prepare({ ...preparation, fingerprint: 'f'.repeat(64) })).status()).toBe(409);
+        expect((await admin.request.post(integrationApi, { headers: { Origin: 'https://example.test' }, data: preparation })).status()).toBe(403);
+        expect([401,403]).toContain((await page.request.post(integrationApi, { headers: { Origin: origin }, data: preparation })).status());
+
         // Internal approval is not an external filing. Require explicit confirmation and correct origin.
         expect((await record({ ...filing, confirmed: false })).status()).toBe(400);
         expect((await admin.request.post(providerApi, { headers: { Origin: 'https://example.test' }, data: filing })).status()).toBe(403);
@@ -301,7 +322,18 @@ for (const profile of ['pensionado', 'docente']) {
         await screen.getByRole('button', { name: 'Volver a todos los expedientes' }).click();
         await screen.getByRole('combobox', { name: 'Estado' }).selectOption('APPROVED');
         await expect(screen.getByText('Sin radicación registrada')).toBeVisible();
-        await screen.getByRole('button', { name: 'Registrar radicación' }).click();
+        const approvedCase = screen.locator('article').filter({ hasText: 'Solicitud ' + id.slice(0,8).toUpperCase() });
+        await expect(approvedCase.getByText('Disponible para preparación interna', { exact: true })).toBeVisible();
+        const prepButton = approvedCase.getByRole('button', { name: 'Registrar preparación interna' });
+        await expect(prepButton).toBeDisabled();
+        await approvedCase.getByLabel(/Confirmo registrar únicamente/).check();
+        await prepButton.click();
+        await expect(approvedCase.getByText('Preparación interna registrada', { exact: true })).toBeVisible();
+        expect((await (await prepare(preparation)).json()).result.replayed).toBe(true);
+        expect(sql("select count(*) from private.vantage_credit_integration_preparations where request_id=:'id';", { id })).toBe('1');
+        expect(sql("select count(*) from public.vantage_credit_provider_events where request_id=:'id';", { id })).toBe('0');
+        expect(notices().split('\n')).toHaveLength(4);
+        await approvedCase.getByRole('button', { name: 'Registrar radicación' }).click();
         const modal = screen.getByRole('dialog', { name: 'Registrar radicación' });
         await modal.getByLabel('Referencia externa del expediente').fill(filing.providerReference);
         await modal.getByLabel('Código de constancia de Vantage').fill(filing.evidenceReference);
@@ -312,6 +344,8 @@ for (const profile of ['pensionado', 'docente']) {
         expect(receipt.status()).toBe(200);
         const original = receipt.request().postDataJSON();
         await expect(screen.getByText('Radicación registrada', { exact: true })).toBeVisible();
+        await expect(approvedCase.getByText('Radicación ya registrada', { exact: true })).toBeVisible();
+        expect((await prepare(preparation)).status()).toBe(409);
         await screen.close();
         const replay = await record(original);
         expect((await replay.json()).result.replayed).toBe(true);
@@ -332,6 +366,8 @@ for (const profile of ['pensionado', 'docente']) {
         expect(own.provider).toEqual({ status: 'DISBURSED', occurredOn: day });
         expect(JSON.stringify(owned)).not.toContain(filing.providerReference.toUpperCase());
         expect(JSON.stringify(owned)).not.toContain('PROOF-');
+        expect(JSON.stringify(owned)).not.toContain(preflight.fingerprint);
+        expect(owned.preflights).toBeUndefined();
         await panel.getByRole('button', { name: 'Actualizar estado' }).click();
         await expect(panel.getByText('Desembolso informado por Vantage', { exact: true })).toBeVisible();
         expect(sql("select count(*) from public.vantage_credit_provider_events where request_id=:'id';", { id })).toBe('5');
