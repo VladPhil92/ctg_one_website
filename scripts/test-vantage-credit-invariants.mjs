@@ -64,7 +64,7 @@ assert.match(userApi, /sameOrigin/); assert.match(userApi, /auth\.transport !== 
 assert.match(userApi, /accept !== true\) return json\(\{ ok: true, preview: true/, 'Vista previa antes de guardar.');
 assert.match(userApi, /body\.accept === true && \(typeof body\.idempotencyKey/, 'La vista previa no exige idempotencyKey.');
 assert.match(userApi, /CONSENT_EXPIRED/, 'Aceptar reutiliza el instante de la vista previa.');
-assert.match(adminApi, /\['REQUESTED', 'IN_STUDY'\]/, 'La cola admin siempre lista las abiertas.');
+assert.match(adminApi, /parseVantageQueue/, 'La cola admin filtra y pagina en servidor.');
 assert.match(adminApi, /requireSuperAdmin/); assert.match(adminApi, /sameOrigin/);
 assert.match(consent, /VANTAGE-CONSENT-v2/);
 const retMig = await readFile(new URL((await readdir(migDir)).find((f) => f.includes('_0206_vantage_credit_retention')), migDir), 'utf8');
@@ -87,7 +87,7 @@ assert.match(mig, /full_name text not null/, 'Nombre completo obligatorio.');
 assert.match(docsApi, /sameOrigin/); assert.match(docsApi, /matchesDeclaredFileType/); assert.match(docsApi, /MAX_FILE_BYTES = 8 \* 1024 \* 1024/);
 assert.match(adminDoc, /requireSuperAdmin/); assert.match(adminDoc, /createSignedUrl\([^)]*120\)/); assert.match(adminDoc, /view_vantage_credit_document/, 'Ver documento se audita.');
 assert.doesNotMatch(userApi, /createSignedUrl/, 'El usuario no recibe URLs de documentos.');
-assert.match(panel, /return null/, 'El panel se oculta hasta encender.');
+assert.match(panel, /!state.enabled && state.requests.length === 0/, 'Pausar oculta nuevas solicitudes, no expedientes existentes.');
 assert.ok(Number(schema.match(/EXPECTED_DATABASE_MIGRATION = '(\d{4})'/)[1]) >= 204, 'esquema esperado >= 0204');
 
 // Comportamiento de la elegibilidad: se transpila el módulo TS real.
@@ -172,4 +172,28 @@ assert.match(creditPage, /replace\(\/<\/g, '\\\\u003c'\)/, 'El JSON-LD escapa «
 const imgDir = new URL('../public/images/credito-vantage/', import.meta.url);
 for (const f of ['alianza-ctg-vantage.webp', 'pareja.webp']) assert.ok((await readdir(imgDir)).includes(f), `${f} existe`);
 
+// Operación de la bandeja: filtros acotados, consulta paginada y fechas reales.
+const [ops, adminPanel] = await Promise.all([read('src/lib/credit/vantage-operations.ts'), read('src/components/admin/VantageCreditAdmin.tsx')]);
+const opsJS = ts.transpileModule(ops, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const { parseVantageQueue, VANTAGE_QUEUE_PAGE_SIZE, VANTAGE_STATUS_GUIDANCE } = await import(`data:text/javascript;base64,${Buffer.from(opsJS).toString('base64')}`);
+const parse = params => parseVantageQueue(new URLSearchParams(params));
+assert.deepEqual(parse('').statuses, ['REQUESTED', 'IN_STUDY']);
+assert.equal(parse('').oldestFirst, true);
+assert.equal(parse('state=CLOSED').oldestFirst, false);
+assert.deepEqual(parse('state=APPROVED&profile=DOCENTE&page=2'), {
+  state: 'APPROVED', profile: 'DOCENTE', page: 2, statuses: ['APPROVED'],
+  oldestFirst: false, from: VANTAGE_QUEUE_PAGE_SIZE, to: 2 * VANTAGE_QUEUE_PAGE_SIZE - 1,
+});
+for (const bad of ['page=0', 'page=-1', 'page=2.5', 'page=1000000', 'state=INVALID', 'profile=invalid']) assert.equal(parse(bad), null);
+assert.match(VANTAGE_STATUS_GUIDANCE.APPROVED, /no confirma el desembolso/);
+assert.match(adminApi, /range\(filters.from, filters.to\)/, 'Paginación real sobre PostgreSQL.');
+assert.match(adminApi, /count: 'exact', head: true/, 'Contadores no dependen de las filas mostradas.');
+assert.match(adminApi, /VANTAGE_QUEUE_PAGE_SIZE \* 5/, 'Metadatos de documentos limitados a la página.');
+assert.match(adminPanel, /showModal\(\)/, 'Confirmación modal antes de ejecutar cambios.');
+assert.match(adminPanel, /pending.current/, 'Evita acciones concurrentes desde la UI.');
+assert.doesNotMatch(adminPanel, /window.prompt/, 'Formularios explícitos sustituyen prompts nativos.');
+assert.match(userApi, /updated_at, decided_at/, 'El cliente recibe solo fechas de su propia solicitud.');
+assert.doesNotMatch(userApi.split('export async function POST')[0], /decision_note|study_reference|storage_path/, 'La lectura personal no incluye notas internas, referencias del estudio ni rutas privadas.');
+assert.match(panel, /state.enabled && !hasOpen && state.kycVerified/, 'La pausa impide mostrar la creación.');
+assert.match(panel, /Actualizar estado/, 'El cliente puede consultar el estado actualizado.');
 console.log('vantage credit invariants ok');

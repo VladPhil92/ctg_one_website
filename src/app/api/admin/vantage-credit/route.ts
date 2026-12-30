@@ -1,29 +1,41 @@
 import { NextResponse } from 'next/server';
 
 import { sameOrigin } from '@/lib/auth/account-security';
+import { VANTAGE_REQUEST_STATUSES, VANTAGE_QUEUE_PAGE_SIZE, parseVantageQueue } from '@/lib/credit/vantage-operations';
 import { adminJson as json, requireSuperAdmin } from '@/lib/investment/pisao-admin-auth';
 
 export const dynamic = 'force-dynamic';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export async function GET() {
+export async function GET(request: Request) {
   const ctx = await requireSuperAdmin();
   if (ctx instanceof NextResponse) return ctx;
-  const cols = 'id, user_id, full_name, profile_kind, entity, appointed_by_contest, has_other_credits, requested_amount_cop, contact_phone, status, study_reference, decision_note, created_at, decided_at';
-  const [settings, open, closed] = await Promise.all([
+  const filters = parseVantageQueue(new URL(request.url).searchParams);
+  if (!filters) return json({ error: 'INVALID_FILTER' }, 400);
+  const cols = 'id, full_name, profile_kind, entity, appointed_by_contest, has_other_credits, requested_amount_cop, contact_phone, status, study_reference, decision_note, created_at, updated_at, decided_at';
+  let queue = ctx.admin.from('vantage_credit_requests').select(cols, { count: 'exact' }).in('status', filters.statuses);
+  if (filters.profile !== 'ALL') queue = queue.eq('profile_kind', filters.profile);
+  const [settings, requests, ...totals] = await Promise.all([
     ctx.admin.from('vantage_credit_settings').select('enabled, reason, updated_at').eq('id', true).maybeSingle(),
-    // Open requests are always listed (never pushed out by closed ones); closed ones are the most recent 100.
-    ctx.admin.from('vantage_credit_requests').select(cols).in('status', ['REQUESTED', 'IN_STUDY']).order('created_at', { ascending: true }).limit(500),
-    ctx.admin.from('vantage_credit_requests').select(cols).in('status', ['APPROVED', 'REJECTED', 'CANCELLED']).order('created_at', { ascending: false }).limit(100),
+    queue.order('created_at', { ascending: filters.oldestFirst }).order('id', { ascending: filters.oldestFirst }).range(filters.from, filters.to),
+    ...VANTAGE_REQUEST_STATUSES.map(status => ctx.admin.from('vantage_credit_requests')
+      .select('id', { count: 'exact', head: true }).eq('status', status)),
   ]);
-  const requests = { data: [...(open.data ?? []), ...(closed.data ?? [])], error: open.error ?? closed.error };
-  if (settings.error || !settings.data || requests.error) return json({ error: 'READ_FAILED' }, 503);
-  const ids = requests.data.map((r) => r.id);
+  if (filters.page > 1 && (requests.error?.code === 'PGRST103' || (requests.count !== null && filters.from >= requests.count))) {
+    return json({ error: 'PAGE_OUT_OF_RANGE' }, 409);
+  }
+  if (settings.error || !settings.data || requests.error || requests.count === null || totals.some(r => r.error || r.count === null)) {
+    return json({ error: 'READ_FAILED' }, 503);
+  }
+  const ids = (requests.data ?? []).map(r => r.id);
+  // Fetch only document metadata for this page. Signed URLs still require the separate audited endpoint.
   const documents = ids.length > 0
-    ? await ctx.admin.from('vantage_credit_documents').select('id, request_id, kind, mime, original_name').in('request_id', ids).limit(3500)
+    ? await ctx.admin.from('vantage_credit_documents').select('id, request_id, kind').in('request_id', ids).limit(VANTAGE_QUEUE_PAGE_SIZE * 5)
     : { data: [], error: null };
   if (documents.error) return json({ error: 'READ_FAILED' }, 503);
-  return json({ settings: settings.data, requests: requests.data ?? [], documents: documents.data ?? [] });
+  const counts = Object.fromEntries(VANTAGE_REQUEST_STATUSES.map((status, index) => [status, totals[index].count]));
+  return json({ settings: settings.data, requests: requests.data ?? [], documents: documents.data ?? [], counts,
+    pagination: { page: filters.page, pageSize: VANTAGE_QUEUE_PAGE_SIZE, total: requests.count } });
 }
 
 const ERROR_MAP: Array<[string, number, string]> = [
@@ -37,10 +49,15 @@ export async function POST(request: Request) {
   const ctx = await requireSuperAdmin();
   if (ctx instanceof NextResponse) return ctx;
   let body: Record<string, unknown> | null = null;
-  try { body = JSON.parse(await request.text()); } catch { body = null; }
+  try {
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > 4096) return json({ error: 'INVALID_REQUEST' }, 400);
+    body = JSON.parse(raw);
+  } catch { body = null; }
   const id = typeof body?.id === 'string' && uuid.test(body.id) ? body.id : null;
-  const note = typeof body?.note === 'string' ? body.note : '';
-  const reference = typeof body?.studyReference === 'string' ? body.studyReference : null;
+  const note = typeof body?.note === 'string' ? body.note.trim() : '';
+  const reference = typeof body?.studyReference === 'string' ? body.studyReference.trim() : null;
+  if (note.length > 500 || (reference?.length ?? 0) > 120) return json({ error: 'INVALID_REQUEST' }, 400);
   let call;
   if (body?.action === 'settings' && typeof body.enabled === 'boolean') {
     call = ctx.admin.rpc('vantage_credit_set_settings_server', { p_actor_user_id: ctx.userId, p_enabled: body.enabled, p_reason: note });

@@ -1,13 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
+import { createServerClient } from '@supabase/ssr';
 import { execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 
 // This suite is confined to the disposable Supabase job. Never call the lender or send actual email.
 const url = 'http://127.0.0.1:54321';
 const origin = 'http://127.0.0.1:3000';
 const api = '/api/credit/vantage';
-const actor = '4a000000-0000-4000-8000-000000000204';
+let actor = '';
+const adminApi = '/api/admin/vantage-credit';
+const actorEmail = 'credit-admin@example.test';
+const actorPassword = 'Ejemplo!' + randomUUID() + 'Aa1';
 const enabled = process.env.E2E_AUTHENTICATED === '1' &&
   process.env.CTG_FINANCIAL_TEST_TARGET === 'local-ephemeral-supabase';
 test.skip(!enabled, 'Requires disposable Supabase and local Next.js.');
@@ -26,18 +30,28 @@ test.beforeAll(async ({ baseURL }) => {
   service = createClient(url, process.env.E2E_SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const existingActor = sql("select id from auth.users where email = :'actorEmail';", { actorEmail });
+  const admin = existingActor
+    ? await service.auth.admin.updateUserById(existingActor, { password: actorPassword, email_confirm: true })
+    : await service.auth.admin.createUser({ email: actorEmail, password: actorPassword, email_confirm: true });
+  expect(admin.error).toBeNull();
+  actor = admin.data.user.id;
   sql(`
     begin;
-    insert into auth.users(id,email) values (:'actor','credit-admin@example.test') on conflict (id) do nothing;
-    insert into public.profiles(id,email) values (:'actor','credit-admin@example.test') on conflict (id) do nothing;
+    insert into public.profiles(id,email) values (:'actor',:'actorEmail') on conflict (id) do nothing;
     update public.profiles set role='admin' where id=:'actor';
     insert into private.ctg_superadmin_owner(singleton,user_id) values (true,:'actor') on conflict do nothing;
     insert into public.investment_participant_profiles(user_id,investment_role) values (:'actor','SUPER_ADMIN')
       on conflict (user_id) do update set investment_role='SUPER_ADMIN';
+    -- Mirror only existing production column privileges for this disposable stack.
+    -- RLS remains enabled, and all role, MFA and audit checks remain in effect.
+    grant select (user_id, investment_role) on public.investment_participant_profiles to authenticated;
+    grant insert (admin_id, action, target_table, target_id, details) on public.admin_audit_log to service_role;
+    notify pgrst, 'reload schema';
     set local request.jwt.claim.role = 'service_role';
     select public.vantage_credit_set_settings_server(:'actor', true, 'Isolated Vantage fixture');
     commit;
-  `);
+  `, { actorEmail });
   for (const table of ['vantage_credit_settings', 'vantage_credit_requests', 'vantage_credit_documents']) {
     const { error } = await service.from(table).select('id').limit(1);
     expect(error, table + ' unavailable to the application server').toBeNull();
@@ -45,9 +59,60 @@ test.beforeAll(async ({ baseURL }) => {
 
 });
 
+// Exercise the real admin guard with an actual local TOTP assurance-level upgrade.
+// No shared or production credentials, and no test-only authentication bypass.
+function totp(secret) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bytes = [];
+  let bits = 0, accumulator = 0;
+  for (const char of secret.replace(/=+$/, '').toUpperCase()) {
+    const value = alphabet.indexOf(char);
+    if (value < 0) throw new Error('Invalid local TOTP fixture');
+    accumulator = (accumulator << 5) | value; bits += 5;
+    if (bits >= 8) { bits -= 8; bytes.push((accumulator >>> bits) & 255); }
+  }
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const digest = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
+  const offset = digest[digest.length - 1] & 15;
+  return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1000000).padStart(6, '0');
+}
+
+async function adminContext(browser) {
+  const jar = new Map();
+  const auth = createServerClient(url, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    cookies: {
+      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+      setAll: cookies => { for (const { name, value } of cookies) value ? jar.set(name, value) : jar.delete(name); },
+    },
+  });
+  const context = await browser.newContext({ baseURL: origin });
+  const sync = async () => {
+    await context.clearCookies();
+    await context.addCookies([
+      ...[...jar].map(([name, value]) => ({ name, value, url: origin })),
+      { name: 'ctg_session_seen', value: String(Date.now()), url: origin },
+    ]);
+  };
+  try {
+    expect((await auth.auth.signInWithPassword({ email: actorEmail, password: actorPassword })).error).toBeNull();
+    await sync();
+    expect((await context.request.get(adminApi, { maxRedirects: 0 })).status()).toBe(403);
+    const factor = await auth.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Isolated Vantage ' + randomUUID() });
+    expect(factor.error).toBeNull();
+    const challenge = await auth.auth.mfa.challenge({ factorId: factor.data.id });
+    expect(challenge.error).toBeNull();
+    const verified = await auth.auth.mfa.verify({ factorId: factor.data.id, challengeId: challenge.data.id, code: totp(factor.data.totp.secret) });
+    expect(verified.error).toBeNull();
+    expect((await auth.auth.mfa.getAuthenticatorAssuranceLevel()).data.currentLevel).toBe('aal2');
+    await sync();
+    return context;
+  } catch (error) { await context.close(); throw error; }
+}
+
 for (const profile of ['pensionado', 'docente']) {
-  test('Vantage · ' + profile + ' · KYC, five files, consent, receipt and status', async ({ page }) => {
-    test.setTimeout(100_000);
+  test('Vantage · ' + profile + ' · KYC, five files, consent, receipt and status', async ({ page, browser }) => {
+    test.setTimeout(130_000);
     const teacher = profile === 'docente';
     if (teacher) await page.setViewportSize({ width: 390, height: 844 });
     const email = 'credit-' + randomUUID() + '@example.com';
@@ -138,6 +203,8 @@ for (const profile of ['pensionado', 'docente']) {
     const file = await service.storage.from('vantage-credit-documents').download(docs.data[0].storage_path);
     expect(file.error).toBeNull();
     expect(Buffer.from(await file.data.arrayBuffer()).equals(png)).toBe(true);
+    const deniedQueue = await page.request.get(adminApi, { maxRedirects: 0 });
+    expect([401, 403]).toContain(deniedQueue.status());
     const forbidden = await page.request.get('/api/admin/vantage-credit/documents/' + docs.data[0].id, { maxRedirects: 0 });
     expect([401, 403]).toContain(forbidden.status());
     expect(sql("select consent_snapshot from public.vantage_credit_requests where id=:'id';", { id })).toBe(consent.trim());
@@ -148,16 +215,58 @@ for (const profile of ['pensionado', 'docente']) {
       await expect(panel.getByText(/· Cancelada/)).toBeVisible();
       expect(notices().split('\n')).toHaveLength(2);
     } else {
-      // Same audited server functions as the admin route, using synthetic data only.
-      for (const [status, label] of [['IN_STUDY', 'En estudio'], ['APPROVED', 'Aprobada en estudio']]) {
-        sql(`begin; set local request.jwt.claim.role = 'service_role';
-          select public.vantage_credit_decide_server(:'actor', :'id', :'status', 'Nota interna de ensayo', 'REF-TEST');
-          commit;`, { id, status });
+      const admin = await adminContext(browser);
+      try {
+        const queue = await admin.request.get(adminApi);
+        expect(queue.status()).toBe(200);
+        const data = await queue.json();
+        expect(data.counts.REQUESTED).toBeGreaterThanOrEqual(1);
+        expect(data.pagination).toMatchObject({ page: 1, pageSize: 20 });
+        expect(data.requests).toEqual(expect.arrayContaining([expect.objectContaining({ id, status: 'REQUESTED' })]));
+        expect(data.documents.filter(d => d.request_id === id)).toHaveLength(5);
+        expect(data.documents.some(d => 'storage_path' in d || 'url' in d)).toBe(false);
+        const document = await admin.request.get(adminApi + '/documents/' + docs.data[0].id);
+        expect(document.status()).toBe(200);
+        const signed = await document.json();
+        expect(signed.expiresInSeconds).toBe(120);
+        expect(new URL(signed.url).origin).toBe(url);
+        expect(sql("select count(*) from public.admin_audit_log where target_id=:'documentId' and action='view_vantage_credit_document';", { documentId: docs.data[0].id })).toBe('1');
+        const operator = await admin.newPage();
+        await operator.setViewportSize({ width: 390, height: 844 });
+        await operator.goto('/admin/creditos');
+        await expect(operator.getByRole('heading', { name: 'Bandeja de estudios' })).toBeVisible();
+        await expect(operator.getByText('Solicitud ' + id.slice(0, 8).toUpperCase())).toBeVisible();
+        await operator.getByRole('button', { name: 'Pasar a estudio' }).click();
+        await expect(operator.getByRole('dialog')).toBeVisible();
+        await operator.getByRole('dialog').getByRole('button', { name: 'Cancelar', exact: true }).click();
+        await expect(operator.getByRole('dialog')).toHaveCount(0);
+        await operator.close();
+        const filtered = await admin.request.get(adminApi + '?state=REQUESTED&profile=DOCENTE');
+        expect(filtered.status()).toBe(200);
+        expect((await filtered.json()).requests.some(r => r.id === id)).toBe(false);
+        expect((await admin.request.get(adminApi + '?page=0')).status()).toBe(400);
+        const postAdmin = data => admin.request.post(adminApi, { headers: { Origin: origin }, data });
+        const paused = await postAdmin({ action: 'settings', enabled: false, note: 'Pausa temporal fixture aislado' });
+        expect(paused.status()).toBe(200);
         await page.reload();
-        await expect(panel.getByText('· ' + label)).toBeVisible();
-        await expect(panel.getByText('Nota interna de ensayo')).toHaveCount(0);
-        expect(notices()).toContain('APPLICANT/' + status);
-      }
+        await expect(panel.getByText(/recepción de nuevas solicitudes está pausada/i)).toBeVisible();
+        await expect(panel.getByText('Solicitud ' + id.slice(0, 8).toUpperCase())).toBeVisible();
+        await expect(panel.locator('input[type=file]')).toHaveCount(0);
+        expect((await postAdmin({ action: 'settings', enabled: true, note: 'Reactivar fixture aislado' })).status()).toBe(200);
+        for (const [status, label] of [['IN_STUDY', 'En estudio'], ['APPROVED', 'Aprobada en estudio']]) {
+          const result = await postAdmin({ action: 'decide', id, status, note: 'Nota interna de ensayo', studyReference: 'REF-TEST' });
+          expect(result.status()).toBe(200);
+          await panel.getByRole('button', { name: 'Actualizar estado' }).click();
+          await expect(panel.getByText('· ' + label)).toBeVisible();
+          await expect(panel.getByText('Nota interna de ensayo')).toHaveCount(0);
+          await expect(panel.getByText('REF-TEST')).toHaveCount(0);
+          expect(notices()).toContain('APPLICANT/' + status);
+        }
+        const closed = await admin.request.get(adminApi + '?state=CLOSED&profile=PENSIONADO');
+        expect(closed.status()).toBe(200);
+        expect((await closed.json()).requests).toEqual(expect.arrayContaining([expect.objectContaining({ id, status: 'APPROVED', study_reference: 'REF-TEST' })]));
+        expect(await admin.request.get(adminApi + '?state=OPEN').then(r => r.json()).then(d => d.requests.some(r => r.id === id))).toBe(false);
+      } finally { await admin.close(); }
       expect(sql("select count(*) from public.admin_audit_log where target_id=:'id' and action='vantage_credit_decide';", { id })).toBe('2');
       await expect(panel.getByRole('button', { name: 'Cancelar', exact: true })).toHaveCount(0);
     }

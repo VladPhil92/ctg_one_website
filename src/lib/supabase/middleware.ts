@@ -16,6 +16,7 @@ type InvestmentRole = 'SUPER_ADMIN'|'FINANCE_ADMIN'|'PRODUCTION_MANAGER'|'INVENT
 
 const routeRoles: Array<{ prefix:string; roles:InvestmentRole[] }> = [
   { prefix:'/admin/system-health', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/creditos', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/analytics', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/rewards', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/worldmakers', roles:['SUPER_ADMIN'] },
