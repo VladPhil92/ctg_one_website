@@ -79,7 +79,7 @@ export function buildQueues(siteUrl) {
         ? `Hola,\n\nUn usuario envió una solicitud de estudio de crédito Vantage. Revísala y gestiona su estudio aquí:\n${siteUrl}/admin/creditos\n\nCTG One`
         : c?.event_type === 'REQUESTED'
           ? `Hola,\n\nRecibimos tu solicitud de estudio de crédito en convenio con Vantage Libranza Plus. Un asesor de CTG One te contactará por WhatsApp. Esto no es una aprobación: depende del estudio y del convenio vigente. Puedes seguirla aquí:\n${siteUrl}/dashboard/creditos\n\nCTG One`
-          : `Hola,\n\nTu solicitud de estudio de crédito tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/creditos\n\nCTG One`,
+          : `Hola,\n\nTu solicitud de crédito tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/creditos\n\nCTG One`,
     },
     {
       name: 'share_purchase', claim: 'claim_share_purchase_emails', complete: 'complete_share_purchase_email',

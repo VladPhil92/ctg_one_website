@@ -9,6 +9,8 @@ import {
 } from '@/lib/credit/vantage-operations';
 
 import { VantageProviderTracking } from '@/components/admin/VantageProviderTracking';
+import { VantageOperationsOverview } from '@/components/admin/VantageOperationsOverview';
+import type { VantageOperationsSnapshot } from '@/lib/credit/vantage-monitoring';
 import type { ProviderAdminEvent } from '@/lib/credit/vantage-provider';
 
 type Settings = { enabled: boolean; reason: string | null; updated_at: string };
@@ -18,7 +20,7 @@ type Req = {
   requested_amount_cop: number; contact_phone: string; status: VantageRequestStatus; study_reference: string | null;
   decision_note: string | null; created_at: string; updated_at: string; decided_at: string | null;
 };
-type Data = { settings: Settings; requests: Req[]; documents: Doc[]; providerEvents: ProviderAdminEvent[]; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
+type Data = { settings: Settings; requests: Req[]; documents: Doc[]; providerEvents: ProviderAdminEvent[]; operations: VantageOperationsSnapshot | null; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
 type Action = { type: 'settings'; enabled: boolean } | { type: 'decide'; request: Req; status: 'IN_STUDY' | 'APPROVED' | 'REJECTED' };
 const queueLabel: Record<VantageQueueState, string> = { OPEN: 'Abiertas', CLOSED: 'Cerradas', ...VANTAGE_STATUS_LABELS };
 const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm disabled:opacity-40';
@@ -38,6 +40,8 @@ export function VantageCreditAdmin() {
   const [data, setData] = useState<Data | null>(null);
   const [status, setStatus] = useState<VantageQueueState>('OPEN');
   const [profile, setProfile] = useState<VantageQueueProfile>('ALL');
+  const [selectedRequest, setSelectedRequest] = useState<string | null>(null);
+  const queueRef = useRef<HTMLElement>(null);
   const [page, setPage] = useState(1);
   const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -61,6 +65,7 @@ export function VantageCreditAdmin() {
       setLoading(true); setFailed(false);
       try {
         const query = new URLSearchParams({ state: status, profile, page: String(page) });
+        if (selectedRequest) query.set('requestId', selectedRequest);
         const res = await fetch('/api/admin/vantage-credit?' + query, { credentials: 'same-origin', cache: 'no-store', signal: ctrl.signal });
         if (res.status === 409 && page > 1 && !ctrl.signal.aborted) { setPage(1); return; }
         if (!res.ok) throw new Error('read');
@@ -72,14 +77,21 @@ export function VantageCreditAdmin() {
     }
     void read();
     return () => ctrl.abort();
-  }, [status, profile, page, refresh]);
+  }, [status, profile, page, refresh, selectedRequest]);
 
   const reload = () => { setLoading(true); setRefresh(n => n + 1); };
   const filter = (state: VantageQueueState, kind: VantageQueueProfile = profile) => {
     setAction(null);
-    if (state !== status || kind !== profile || page !== 1) setLoading(true);
+    if (state !== status || kind !== profile || page !== 1 || selectedRequest) setLoading(true);
+    setSelectedRequest(null);
     setStatus(state); setProfile(kind); setPage(1);
   };
+  function openPriority(alert: VantageOperationsSnapshot['alerts'][number]) {
+    setAction(null);
+    setLoading(true); setSelectedRequest(alert.requestId);
+    setStatus(alert.status); setProfile('ALL'); setPage(1); setRefresh(n => n + 1);
+    queueRef.current?.scrollIntoView({ block: 'start' });
+  }
   function begin(value: Action) {
     setAction(value); setNote(''); setReference(value.type === 'decide' ? value.request.study_reference ?? '' : ''); setMsg(null);
   }
@@ -133,6 +145,7 @@ export function VantageCreditAdmin() {
         </div>}
       </section>
       {msg && <p role="status" className="rounded-xl border border-[#e3b653]/30 p-3 text-sm text-[#f0c668]">{msg}</p>}
+      {data && <VantageOperationsOverview snapshot={data.operations} disabled={controlsDisabled} onOpen={openPriority} />}
       {data && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {VANTAGE_REQUEST_STATUSES.map(s => <button key={s} type="button" aria-pressed={status === s} disabled={controlsDisabled}
           onClick={() => filter(s, 'ALL')} className={`min-w-0 rounded-2xl border p-4 text-left hover:border-[#e3b653]/50 ${status === s ? 'border-[#e3b653] bg-[#e3b653]/10' : 'border-white/10 bg-[#111720]'}`}>
@@ -140,7 +153,7 @@ export function VantageCreditAdmin() {
           <strong className="mt-2 block text-2xl tabular-nums text-[#f0c668]">{data.counts[s]}</strong>
         </button>)}
       </div>}
-      <section className="space-y-4 rounded-2xl border border-white/10 p-4 sm:p-5">
+      <section ref={queueRef} className="scroll-mt-24 space-y-4 rounded-2xl border border-white/10 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold"><ClipboardList size={20} aria-hidden="true" /> Expedientes</h2>
           <button type="button" className={btn} disabled={controlsDisabled} onClick={reload}><RefreshCw size={16} aria-hidden="true" /> Actualizar</button>
@@ -157,10 +170,14 @@ export function VantageCreditAdmin() {
             </select>
           </label>
         </div>
+        {selectedRequest && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e3b653]/30 p-3 text-sm">
+          <span>Expediente prioritario {selectedRequest.slice(0, 8).toUpperCase()}</span>
+          <button type="button" className={btn} disabled={busy} onClick={() => filter('OPEN', 'ALL')}>Volver a todos los expedientes</button>
+        </div>}
         {loading && <p role="status" className="text-sm text-white/60">Consultando expedientes…</p>}
         {failed && <div role="alert" className="text-sm text-white/75">No se pudo consultar la bandeja. <button type="button" className={btn} onClick={reload}>Reintentar</button></div>}
         {!loading && data && <>
-          <p className="text-sm text-white/60">{data.pagination.total} expedientes según filtros · {isVantageOpen(status) || status === 'OPEN' ? 'Más antiguos primero' : 'Más recientes primero'}</p>
+          <p className="text-sm text-white/60">{data.pagination.total} {selectedRequest ? 'expediente seleccionado' : 'expedientes según filtros'} · {isVantageOpen(status) || status === 'OPEN' ? 'Más antiguos primero' : 'Más recientes primero'}</p>
           {data.requests.length === 0 && <p className="rounded-xl border border-white/10 p-5 text-sm text-white/65">No hay expedientes en esta página.</p>}
           {data.requests.map(r => {
             const docs = data.documents.filter(d => d.request_id === r.id);

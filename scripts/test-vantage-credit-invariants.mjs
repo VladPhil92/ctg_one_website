@@ -222,3 +222,26 @@ assert.deepEqual(providerSummary([ev(2,'PROVIDER_APPROVED'),ev(1,'FILED'),ev(3,'
 assert.deepEqual(allowedProviderEvents(ev(1,'FILED')), ['PROVIDER_APPROVED', 'PROVIDER_REJECTED', 'VOID_LAST']);
 assert.match(ciYml, /scripts\/vantage-provider-db-test\.sql/);
 console.log('vantage external tracking invariants ok');
+
+// 0210: generic provider notices and a bounded, global operational snapshot.
+const automationMigration = (await readdir(migDir)).find(f => f.includes('_0210_vantage_operational_automation'));
+assert.ok(automationMigration);
+const automationSql = await readFile(new URL(automationMigration, migDir), 'utf8');
+assert.match(automationSql, /after insert on public\.vantage_credit_provider_events/);
+assert.match(automationSql, /'PROVIDER_UPDATE_' \|\| new\.sequence::text, 'APPLICANT', r\.user_id/);
+assert.match(automationSql, /on conflict \(request_id, event_type, recipient_user_id\) do nothing/);
+assert.match(automationSql, /r\.created_at >= now\(\) - interval '1 year'/);
+assert.match(automationSql, /for update of o skip locked/);
+assert.match(automationSql, /perform public\._pisao_assert_super_admin\(p_actor_user_id\)/);
+assert.match(automationSql, /c\.voids_sequence = e\.sequence/);
+assert.match(automationSql, /order by elapsed_hours-target_hours desc,id limit 12/);
+assert.match(automationSql, /revoke all on function public\.vantage_credit_operations_snapshot_server\(uuid\) from public, anon, authenticated, service_role/);
+assert.doesNotMatch(automationSql, /insert into public\.(wallet|ledger)|update public\.vantage_credit_requests/i);
+assert.match(adminApi, /vantage_credit_operations_snapshot_server/);
+assert.match(adminApi, /queue\.eq\('id', requestId\)/);
+const monitor = await read('src/components/admin/VantageOperationsOverview.tsx');
+assert.match(monitor, /objetivos? internos/i);
+assert.match(monitor, /no plazos garantizados por Vantage/i);
+assert.match(monitor, /onOpen\(alert\)/);
+assert.match(adminPanel, /VantageOperationsOverview/);
+console.log('vantage operational automation invariants ok');

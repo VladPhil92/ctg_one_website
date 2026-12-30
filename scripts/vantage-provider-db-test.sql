@@ -23,7 +23,7 @@ do $$
 declare
   actor uuid := '4b000000-0000-0000-0000-000000000001';
   applicant uuid := '4b000000-0000-0000-0000-000000000002';
-  r1 uuid; r2 uuid; old_req uuid;
+  r1 uuid; r2 uuid; old_req uuid; pending_req uuid; expired_mail uuid; snapshot jsonb;
   day date := (now() at time zone 'America/Bogota')::date;
   k uuid := gen_random_uuid();
   f text := 'public.vantage_credit_record_provider_event_server(uuid,uuid,text,text,text,date,bigint,integer,uuid,boolean)';
@@ -58,6 +58,35 @@ begin
   perform pg_temp.expect((select status='APPROVED' from public.vantage_credit_requests where id=r2),'internal state untouched');
   perform pg_temp.expect((select count(*)=3 from public.vantage_credit_provider_events where request_id=r2),'three recorded events');
 
+  -- Phase 0210: each new event, including a correction, enqueues one generic applicant notice.
+  perform pg_temp.expect((select count(*)=2 from public.vantage_credit_email_outbox where request_id=r1 and event_type like 'PROVIDER_UPDATE_%'), 'filing + correction, not replay');
+  perform pg_temp.expect((select count(*)=3 from public.vantage_credit_email_outbox where request_id=r2 and event_type like 'PROVIDER_UPDATE_%'), 'one notice for each external update');
+  perform pg_temp.expect(not exists(select 1 from public.vantage_credit_email_outbox where event_type like 'PROVIDER_UPDATE_%' and (audience<>'APPLICANT' or recipient_user_id<>applicant)), 'only applicant receives update');
+  perform pg_temp.expect((select count(*)=1 from public.vantage_credit_email_outbox where request_id=r1 and event_type='PROVIDER_UPDATE_1'), 'replay does not enqueue another');
+  perform pg_temp.expect(not has_function_privilege('authenticated','public.vantage_credit_operations_snapshot_server(uuid)','EXECUTE')
+    and not has_function_privilege('anon','public.vantage_credit_operations_snapshot_server(uuid)','EXECUTE')
+    and has_function_privilege('service_role','public.vantage_credit_operations_snapshot_server(uuid)','EXECUTE'), 'snapshot server-only');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_operations_snapshot_server(%L)',applicant))='ADMIN_ACTOR_FORBIDDEN','nonadmin cannot read snapshot');
+  perform pg_temp.expect(not has_function_privilege('service_role','private.vantage_provider_enqueue_email()','EXECUTE'), 'trigger not executable from app');
+  insert into public.vantage_credit_requests(user_id,full_name,profile_kind,entity,has_other_credits,portfolio_purchase_requested,
+    requested_amount_cop,contact_phone,consent_version,consent_sha256,consent_snapshot,idempotency_key,created_at)
+  values (applicant,'Persona de Prueba','PENSIONADO','Colpensiones',false,false,1000000,'3001234567','VANTAGE-CONSENT-v2',repeat('a',64),repeat('x',80),'provider-pending-alert',now()-interval '3 days')
+  returning id into pending_req;
+  -- Add enough retained approved studies to prove aggregate counts and the bounded alert list.
+  insert into public.vantage_credit_requests(user_id,full_name,profile_kind,entity,has_other_credits,portfolio_purchase_requested,
+    requested_amount_cop,contact_phone,consent_version,consent_sha256,consent_snapshot,idempotency_key,created_at,status,decided_by,decided_at,decision_note)
+  select applicant,'Persona de Prueba','PENSIONADO','Colpensiones',false,false,1000000,'3001234567','VANTAGE-CONSENT-v2',repeat('a',64),repeat('x',80),
+    'provider-priority-'||n,now()-interval '8 days','APPROVED',actor,now()-interval '7 days','Resultado interno de prueba'
+  from generate_series(1,14) n;
+  snapshot := public.vantage_credit_operations_snapshot_server(actor);
+  perform pg_temp.expect((snapshot->>'total')::int=17 and (snapshot->>'pending')::int=16,'global retained case totals');
+  perform pg_temp.expect((snapshot->>'studyApproved')::int=16 and (snapshot->>'filed')::int=1 and (snapshot->>'providerApproved')::int=1 and (snapshot->>'disbursed')::int=1,'effective funnel, voided filing excluded');
+  perform pg_temp.expect((snapshot->>'disbursedCop')::bigint=1000000 and (snapshot->>'providerSample')::int=1 and (snapshot->>'averageProviderDays')::numeric=0,'amount and response time from effective events only');
+  perform pg_temp.expect((snapshot->>'overdue')::int=15 and jsonb_array_length(snapshot->'alerts')=12,'exact global alerts, top twelve list');
+  perform pg_temp.expect((snapshot->'stages'->>'AWAITING_FILING')::int=15 and (snapshot->'stages'->>'REQUESTED')::int=1,'pending stage counts');
+  perform pg_temp.expect((snapshot->'notifications'->>'queued')::int=5,'queue indicator reflects new provider notices only');
+  perform pg_temp.expect(snapshot::text not like '%CASE-01%' and snapshot::text not like '%EVID-%' and snapshot::text not like '%3001234567%','snapshot has no internal refs or personal data');
+
   -- An expired historical request with an event: production purge must remove both.
   insert into public.vantage_credit_requests(user_id,full_name,profile_kind,entity,has_other_credits,portfolio_purchase_requested,
     requested_amount_cop,contact_phone,consent_version,consent_sha256,consent_snapshot,idempotency_key,created_at,status,decided_by,decided_at,decision_note)
@@ -66,9 +95,17 @@ begin
   returning id into old_req;
   insert into public.vantage_credit_provider_events(request_id,sequence,event_type,provider_reference,evidence_reference,occurred_on,actor_user_id,idempotency_key)
   values (old_req,1,'FILED','EXPIRED-1','OLD-EVID',day-366,actor,gen_random_uuid());
+  perform pg_temp.expect(not exists(select 1 from public.vantage_credit_email_outbox where request_id=old_req and event_type like 'PROVIDER_UPDATE_%'),'expired record never enqueues');
+  -- A historical notice still in the queue because storage retention is delayed must not be claimed.
+  insert into public.vantage_credit_email_outbox(request_id,event_type,audience,recipient_user_id)
+    values (old_req,'PROVIDER_UPDATE_1','APPLICANT',applicant) returning id into expired_mail;
+  perform pg_temp.expect(not exists(select 1 from public.claim_vantage_credit_emails(100,120) where id=expired_mail),'expired notice not leased');
+  snapshot := public.vantage_credit_operations_snapshot_server(actor);
+  perform pg_temp.expect((snapshot->>'total')::int=17 and (snapshot->'notifications'->>'processing')::int=5,'expired requests excluded before purge and queue state updated');
   perform public.vantage_credit_purge_expired_server('{}');
   perform pg_temp.expect(not exists(select 1 from public.vantage_credit_requests where id=old_req),'expired request deleted');
   perform pg_temp.expect(not exists(select 1 from public.vantage_credit_provider_events where request_id=old_req),'external history deleted with parent');
+  perform pg_temp.expect(not exists(select 1 from public.vantage_credit_email_outbox where request_id=old_req),'notices deleted with parent');
   perform pg_temp.expect(exists(select 1 from public.vantage_credit_provider_events where request_id=r2),'active history retained');
 end $$;
 rollback;
