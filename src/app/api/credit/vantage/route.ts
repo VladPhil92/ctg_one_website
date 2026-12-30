@@ -43,7 +43,7 @@ export async function GET(request: Request) {
         .select('id, profile_kind, entity, requested_amount_cop, portfolio_purchase_requested, status, created_at, decided_at')
         .eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(20),
       admin.from('vantage_credit_documents').select('kind, original_name').eq('user_id', auth.user.id).is('request_id', null).limit(10),
-      admin.from('profiles').select('kyc_status').eq('id', auth.user.id).maybeSingle(),
+      auth.supabase.from('profiles').select('kyc_status').eq('id', auth.user.id).maybeSingle(),
     ]);
     if (settings.error || !settings.data || requests.error || pending.error || profile.error) return json({ error: 'UNAVAILABLE' }, 503);
     // Informational only, so the form can say up front that identity must be verified first. The database still

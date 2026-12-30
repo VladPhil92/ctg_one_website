@@ -38,6 +38,12 @@ test.beforeAll(async ({ baseURL }) => {
     select public.vantage_credit_set_settings_server(:'actor', true, 'Isolated Vantage fixture');
     commit;
   `);
+  for (const table of ['vantage_credit_settings', 'vantage_credit_requests', 'vantage_credit_documents']) {
+    const { error } = await service.from(table).select('id').limit(1);
+    expect(error, table + ' unavailable to the application server').toBeNull();
+  }
+  console.log('Local profile read access', sql(`select r,has_column_privilege(r,'public.profiles','kyc_status','select')
+    from unnest(array['authenticated','service_role']) r;`));
 });
 
 for (const profile of ['pensionado', 'docente']) {
@@ -50,6 +56,12 @@ for (const profile of ['pensionado', 'docente']) {
     const user = await service.auth.admin.createUser({ email, password, email_confirm: true });
     expect(user.error).toBeNull();
     const uid = user.data.user.id;
+    page.on('response', async response => {
+      if (response.url().startsWith(origin + api) && !response.ok()) {
+        const result = await response.json().catch(() => null);
+        console.log('Credit API', response.request().method(), response.status(), result?.error ?? 'no response body');
+      }
+    });
     await page.goto('/iniciar-sesion?next=/dashboard/creditos');
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Contraseña').first().fill(password);
@@ -60,7 +72,7 @@ for (const profile of ['pensionado', 'docente']) {
     await expect(panel.getByText('Primero verifica tu identidad')).toBeVisible();
     await expect(files).toHaveCount(0);
     // The identity verification journey is covered separately. Here we test the KYC gate.
-    sql("update public.profiles set kyc_status='verified' where id=:'uid';", { uid });
+    expect(sql("update public.profiles set kyc_status='verified' where id=:'uid' returning kyc_status;", { uid })).toBe('verified');
     await page.route('**/api/credit/vantage', route => route.fulfill({ status: 503, json: { error: 'UNAVAILABLE' } }), { times: 1 });
     await page.reload();
     await page.getByRole('button', { name: 'Reintentar consulta' }).click();
