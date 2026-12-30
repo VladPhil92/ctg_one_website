@@ -72,11 +72,11 @@ export function buildQueues(siteUrl) {
       name: 'vantage_credit', claim: 'claim_vantage_credit_emails', complete: 'complete_vantage_credit_email',
       fail: 'fail_vantage_credit_email', keyPrefix: 'vantage-credit-email', optionalUntilMigrated: true,
       // Genéricos: sin monto, entidad, decisión ni notas. El resultado del estudio se lee dentro de la cuenta, nunca en el correo.
-      subject: (c) => c?.audience === 'ADMIN' ? 'Nueva solicitud de estudio de crédito por revisar | CTG One'
+      subject: (c) => c?.audience === 'ADMIN' ? (c?.event_type?.startsWith('CORRECTION_SUBMITTED_') ? 'Documento de crédito pendiente de revisión | CTG One' : 'Nueva solicitud de estudio de crédito por revisar | CTG One')
         : c?.event_type === 'REQUESTED' ? 'Recibimos tu solicitud de estudio de crédito | CTG One'
         : 'Hay novedades en tu solicitud de crédito | CTG One',
       text: (c) => c?.audience === 'ADMIN'
-        ? `Hola,\n\nUn usuario envió una solicitud de estudio de crédito Vantage. Revísala y gestiona su estudio aquí:\n${siteUrl}/admin/creditos\n\nCTG One`
+        ? `Hola,\n\nHay novedades de una solicitud de estudio de crédito Vantage. Revisa la bandeja protegida aquí:\n${siteUrl}/admin/creditos\n\nCTG One`
         : c?.event_type === 'REQUESTED'
           ? `Hola,\n\nRecibimos tu solicitud de estudio de crédito en convenio con Vantage Libranza Plus. Un asesor de CTG One te contactará por WhatsApp. Esto no es una aprobación: depende del estudio y del convenio vigente. Puedes seguirla aquí:\n${siteUrl}/dashboard/creditos\n\nCTG One`
           : `Hola,\n\nTu solicitud de crédito tiene novedades. Ingresa a tu cuenta para verlas:\n${siteUrl}/dashboard/creditos\n\nCTG One`,

@@ -188,7 +188,7 @@ for (const bad of ['page=0', 'page=-1', 'page=2.5', 'page=1000000', 'state=INVAL
 assert.match(VANTAGE_STATUS_GUIDANCE.APPROVED, /no confirma el desembolso/);
 assert.match(adminApi, /range\(filters.from, filters.to\)/, 'Paginación real sobre PostgreSQL.');
 assert.match(adminApi, /count: 'exact', head: true/, 'Contadores no dependen de las filas mostradas.');
-assert.match(adminApi, /VANTAGE_QUEUE_PAGE_SIZE \* 5/, 'Metadatos de documentos limitados a la página.');
+assert.match(adminApi, /vantage_credit_corrections_snapshot_server/, 'Metadatos efectivos se consultan con RPC acotada.');
 assert.match(adminPanel, /showModal\(\)/, 'Confirmación modal antes de ejecutar cambios.');
 assert.match(adminPanel, /pending.current/, 'Evita acciones concurrentes desde la UI.');
 assert.doesNotMatch(adminPanel, /window.prompt/, 'Formularios explícitos sustituyen prompts nativos.');
@@ -274,3 +274,19 @@ assert.match(adminPanel,/VantageIntegrationPreflight/);
 assert.doesNotMatch(userApi,/vantage_credit_preflight|vantage_credit_prepare_integration/);
 assert.match(ciYml,/scripts\/vantage-integration-preflight-db-test\.sql/);
 console.log('vantage integration preparation invariants ok');
+
+const correctionMigration = (await readdir(migDir)).find(f => f.includes('_0212_vantage_document_corrections'));
+assert.ok(correctionMigration);
+const correctionSql = await readFile(new URL(correctionMigration, migDir), 'utf8');
+assert.match(correctionSql, /cardinality\(p_request_ids\)>20/);
+assert.match(correctionSql, /select distinct on \(d.kind\) d.\*/);
+assert.match(correctionSql, /revision between 1 and 5/);
+assert.match(correctionSql, /status='ACCEPTED'/);
+assert.match(correctionSql, /VANTAGE_CORRECTION_PENDING/);
+const correctionRoute = await read('src/app/api/credit/vantage/corrections/route.ts');
+assert.match(correctionRoute, /sameOrigin\(request\)/);
+assert.match(correctionRoute, /auth.transport !== 'cookie'/);
+assert.match(correctionRoute, /upsert:false/);
+assert.ok(correctionRoute.indexOf('vantage_credit_reserve_correction_server') < correctionRoute.indexOf('.upload('));
+assert.ok(correctionRoute.indexOf('.upload(') < correctionRoute.indexOf('vantage_credit_submit_correction_server'));
+console.log('vantage document corrections invariants ok');

@@ -161,3 +161,11 @@ por entorno; definición de idempotencia, acuses y errores; verificación de web
 prevención de replay, reconciliación y prueba de contingencia. Cualquier futura
 habilitación debe ser explícita, con interruptor independiente apagado por defecto y
 pruebas sintéticas aprobadas. Si solo existe portal autorizado, conservar el modo manual.
+
+### 0212 — Subsanación documental supervisada
+
+Durante REQUESTED o IN_STUDY, el superadministrador solicita la corrección de uno de los cinco documentos con un motivo normalizado (ilegible, incompleto, desactualizado o incorrecto). El solicitante autenticado con identidad verificada carga el reemplazo (PDF, JPG, PNG o WebP; máximo 8 MB) desde su seguimiento. No se transmite a Vantage. El operador revisa y acepta, rechaza o retira explícitamente el requerimiento; la aprobación interna se bloquea mientras exista un requerimiento abierto, enviado o rechazado sin resolver. El retiro mantiene la última versión aceptada.
+
+Los originales y las revisiones no se sobrescriben. La reserva registra la ruta y el digest antes de subir el objeto, de forma que un intento interrumpido se pueda reintentar con el mismo archivo y la retención existente pueda eliminarlo. Si necesita cambiar ese archivo antes de completar la carga, el operador retira el requerimiento y abre uno nuevo. Máximo cinco revisiones por documento; siete días es un objetivo operativo (no un plazo de caducidad). Para evitar carreras con la purga, la reserva se cierra una hora antes de la retención anual. No se habilitan correcciones una vez aprobado el estudio. La preparación manual usa exactamente cinco documentos efectivos: originales o últimas versiones aceptadas.
+
+La cola de avisos transaccionales comunica novedades sin adjuntos, motivos, notas ni datos de la solicitud en el correo. El historial completo permanece en la zona privada. Cada actuación del superadministrador se audita; las rutas comprueban sesión, origen y MFA del operador. Se aplica la misma retención anual del expediente, incluso a versiones reservadas no enviadas. Las pruebas únicamente utilizan documentos sintéticos en el entorno desechable de CI.

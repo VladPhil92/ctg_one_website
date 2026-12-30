@@ -38,6 +38,7 @@ const databaseCountKeys = [
   'kycSubmissions',
   'kycDocuments',
   'adminAuditEntries',
+  'vantageDocumentCorrections',
   'vantageIntegrationPreparations',
   'investmentParticipantProfiles',
   'investmentFormulaVersions',
