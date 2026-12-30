@@ -38,6 +38,13 @@ test.beforeAll(async ({ baseURL }) => {
     : await service.auth.admin.createUser({ email: actorEmail, password: actorPassword, email_confirm: true });
   expect(admin.error).toBeNull();
   actor = admin.data.user.id;
+  // Each worker/retry enrolls its own real factor. Remove only the previous factor
+  // of the exact synthetic test actor on this loopback-only disposable stack.
+  const factors = await service.auth.admin.mfa.listFactors({ userId: actor });
+  expect(factors.error).toBeNull();
+  for (const factor of factors.data.factors) {
+    expect((await service.auth.admin.mfa.deleteFactor({ userId: actor, id: factor.id })).error).toBeNull();
+  }
   sql(`
     begin;
     insert into public.profiles(id,email) values (:'actor',:'actorEmail') on conflict (id) do nothing;
@@ -274,9 +281,11 @@ for (const profile of ['pensionado', 'docente']) {
         }
         const closed = await admin.request.get(adminApi + '?state=CLOSED&profile=PENSIONADO');
         expect(closed.status()).toBe(200);
-        expect((await closed.json()).requests).toEqual(expect.arrayContaining([expect.objectContaining({ id, status: 'APPROVED', study_reference: 'REF-TEST' })]));
+        const closedData = await closed.json();
+        expect(closedData.requests).toEqual(expect.arrayContaining([expect.objectContaining({ id, status: 'APPROVED', study_reference: 'REF-TEST' })]));
         expect(await admin.request.get(adminApi + '?state=OPEN').then(r => r.json()).then(d => d.requests.some(r => r.id === id))).toBe(false);
-        const preflight = closed.preflights.find(p => p.requestId === id);
+        expect(Array.isArray(closedData.preflights)).toBe(true);
+        const preflight = closedData.preflights.find(p => p.requestId === id);
         expect(preflight).toMatchObject({ state: 'READY', providerVersion: 0, kycVerified: true, studyConsentVerified: true, documentCount: 5, storageObjectCount: 5 });
         expect(preflight.fingerprint).toMatch(/^[0-9a-f]{64}$/);
         const preparation = { id, expectedVersion: 0, fingerprint: preflight.fingerprint, confirmed: true };

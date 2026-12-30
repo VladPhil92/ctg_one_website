@@ -26,6 +26,10 @@ test.describe('CTG One authenticated critical journey', () => {
     expect(session.length).toBeGreaterThan(1);
     expect(session.every(({ expires }) => expires === -1)).toBe(true);
 
+    // Ensure the signed-in navigation and hydration have finished before
+    // simulating expiry. Otherwise a pending navigation can overwrite the
+    // intentionally expired test cookie with its fresh activity timestamp.
+    await page.waitForLoadState('networkidle');
     // An open tab left unused ends by itself and input cannot revive it.
     await context.addCookies([{ name: 'ctg_session_seen', value: '1', url: new URL(page.url()).origin }]);
     await page.keyboard.press('Shift');
