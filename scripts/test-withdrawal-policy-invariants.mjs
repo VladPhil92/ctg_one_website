@@ -112,16 +112,16 @@ assert.match(nav, /'\/admin\/finance\/wallet-withdrawals'/, 'nav entry for the w
 assert.match(middleware, /prefix:'\/admin\/finance\/wallet-withdrawals', roles:\['SUPER_ADMIN','FINANCE_ADMIN'\]/, 'middleware gate for the wallet queue');
 assert.match(sweep, /sweepExpiredWithdrawals/, 'expiry sweep runs in the scheduled worker');
 
-// Review hardening (migration 0208): verification bound to the reviewed destination, readable status, SQL-side queues.
-const hfile = (await readdir(dir)).find(f => f.includes('_0208_withdrawal_review_hardening'));
-assert.ok(hfile, 'migration 0208 exists');
+// Review hardening (migration 0209): verification bound to the reviewed destination, readable status, SQL-side queues.
+const hfile = (await readdir(dir)).find(f => f.includes('_0209_withdrawal_review_hardening'));
+assert.ok(hfile, 'migration 0209 exists');
 const hsql = await readFile(new URL(hfile, dir), 'utf8');
 assert.match(hsql, /WITHDRAWAL_DESTINATION_CHANGED/, 'wallet verification refuses a changed destination');
 assert.match(hsql, /payout destination changed/, 'investment verification refuses a changed destination');
 assert.match(hsql, /revoke all on function public\.verify_wallet_payout_destination_server\(uuid, uuid, text\) from public, anon, authenticated, service_role/, 'unbound wallet verification is closed');
 assert.match(hsql, /revoke all on function public\.verify_payout_destination_server\(uuid, uuid, text\) from public, anon, authenticated, service_role/, 'unbound investment verification is closed');
-assert.ok(!/grant execute on function[^;]*to (anon|authenticated)/i.test(hsql), '0208 grants nothing to browser roles');
-assert.ok(!/create table|alter table|insert into public\.(wallet|investment)_/i.test(hsql.replace(/insert into public\.investment_audit_log[\s\S]*?;/g, '')), '0208 changes no tables or data');
+assert.ok(!/grant execute on function[^;]*to (anon|authenticated)/i.test(hsql), '0209 grants nothing to browser roles');
+assert.ok(!/create table|alter table|insert into public\.(wallet|investment)_/i.test(hsql.replace(/insert into public\.investment_audit_log[\s\S]*?;/g, '')), '0209 changes no tables or data');
 assert.match(opRoute, /verify_reviewed_wallet_payout_destination_server/);
 assert.match(opRoute, /list_pending_wallet_payout_destinations_server/);
 assert.ok(!/from\('wallet_fund_hold_gate_v2'\)/.test(userRoute + opRoute), 'the hold gate is read through the server function, not the table');

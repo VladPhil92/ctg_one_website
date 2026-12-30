@@ -1,4 +1,4 @@
--- 0208 withdrawal_review_hardening
+-- 0209 withdrawal_review_hardening
 -- Findings from the review of the withdrawal application layer (PR 799):
 --   1. Verifying a payout destination must be bound to the destination the operator actually reviewed. The 0202 and 0207
 --      verify functions verify whatever fingerprint is current at execution time, so a holder who changes the destination
