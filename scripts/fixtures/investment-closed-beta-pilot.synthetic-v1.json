@@ -7,9 +7,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "schemaMigration": "0207",
-    "schemaMigrationName": "wallet_withdrawals",
-    "schemaMigrationCount": 206,
+    "schemaMigration": "0208",
+    "schemaMigrationName": "vantage_provider_tracking",
+    "schemaMigrationCount": 207,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

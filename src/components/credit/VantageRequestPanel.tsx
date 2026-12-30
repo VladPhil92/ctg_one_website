@@ -15,7 +15,9 @@ import {
   type VantageProfile,
 } from '@/lib/credit/vantage-credit';
 
-type Req = { id: string; profile_kind: string; entity: string; requested_amount_cop: number; portfolio_purchase_requested: boolean; status: VantageRequestStatus; created_at: string; updated_at: string; decided_at: string | null };
+import { PROVIDER_LABELS, type ProviderSummary } from '@/lib/credit/vantage-provider';
+
+type Req = { id: string; profile_kind: string; entity: string; requested_amount_cop: number; portfolio_purchase_requested: boolean; status: VantageRequestStatus; created_at: string; updated_at: string; decided_at: string | null; provider: ProviderSummary | null };
 type State = { enabled: boolean; kycVerified: boolean; requests: Req[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
 const ERRORS: Record<string, string> = {
   DISABLED: 'La solicitud en línea aún no está activa. Escríbenos por WhatsApp.',
@@ -240,7 +242,7 @@ export function VantageRequestPanel() {
                   <strong className="block text-[#f0c668]">Solicitud {r.id.slice(0, 8).toUpperCase()}</strong>
                   <p className="mt-1">{formatCop(r.requested_amount_cop)} · {r.entity} · {VANTAGE_STATUS_LABELS[r.status] ?? r.status}{r.portfolio_purchase_requested ? ' · compra de cartera' : ''}</p>
                 </div>
-                <span className="rounded-full border border-[#e3b653]/25 px-3 py-1 text-xs">{isVantageOpen(r.status) ? 'En trámite' : 'Finalizada'}</span>
+                <span className="rounded-full border border-[#e3b653]/25 px-3 py-1 text-xs">{isVantageOpen(r.status) ? 'En trámite' : r.status === 'APPROVED' ? 'Estudio finalizado' : 'Finalizada'}</span>
               </div>
               <ol className="mt-4 grid gap-3 sm:grid-cols-2" aria-label="Seguimiento de solicitud">
                 <li className="flex items-start gap-2">
@@ -253,6 +255,12 @@ export function VantageRequestPanel() {
                 </li>}
               </ol>
               <p className="mt-3 text-sm text-white/75">{VANTAGE_STATUS_GUIDANCE[r.status]}</p>
+              {r.status === 'APPROVED' && <div className="mt-3 rounded-xl border border-[#e3b653]/25 bg-[#e3b653]/[.05] p-3">
+                <p className="text-xs font-semibold text-[#f0c668]">Seguimiento con Vantage</p>
+                <strong className="mt-1 block">{r.provider ? PROVIDER_LABELS[r.provider.status] : 'Sin radicación registrada'}</strong>
+                {r.provider && <p className="mt-1 text-xs text-white/65">Fecha informada: {r.provider.occurredOn}</p>}
+                <p className="mt-2 text-xs text-white/70">Información registrada manualmente por CTG One. Vantage confirma y realiza el desembolso directamente en tu cuenta de pagaduría; no se abona al Saldo CTG.</p>
+              </div>}
               {isVantageOpen(r.status) && <button type="button" disabled={busy || refreshing} className="mt-3 min-h-11 rounded-lg border border-white/20 px-3 text-xs disabled:opacity-50" onClick={() => void cancel(r.id)}>Cancelar</button>}
             </article>
           ))}
