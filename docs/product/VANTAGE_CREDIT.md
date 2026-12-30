@@ -8,7 +8,7 @@ CTG One Technology promueve el crédito en convenio con Vantage Libranza Plus. V
 ## Alcance de la fase 1
 - Datos de dominio y elegibilidad preliminar: `src/lib/credit/vantage-credit.ts` (tope «hasta $150.000.000 según estudio»; no hay tasas, plazos ni cuotas).
 - Página pública `/credito-vantage`, sección en la home, `/dashboard/creditos`, tarjeta en Wallet y servicio en el hub del dashboard (`DEVELOPMENT`).
-- Verificador declarativo (nada se guarda): pensionado de pagaduría con convenio o docente público nombrado por concurso de secretaría con convenio; sin embargos; compra de cartera si declara otros créditos.
+- Verificador declarativo (nada se guarda): pensionado de pagaduría con convenio o docente público nombrado por concurso de secretaría con convenio; sin embargos ni procesos activos de insolvencia; compra de cartera si declara otros créditos.
 - Contacto: WhatsApp +57 318 642 8218.
 
 ## Fase 2: solicitud persistida (migración 0204)

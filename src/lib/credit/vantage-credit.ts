@@ -62,17 +62,20 @@ export const VANTAGE_DOCUMENT_LABELS: Readonly<Record<VantageDocumentKind, strin
   DESPRENDIBLE_3: 'Desprendible de pago de hace 3 meses',
 };
 
+/** Aviso visible de exclusión; se muestra en todas las secciones de crédito. */
+export const VANTAGE_EXCLUSION_NOTICE = 'Importante: para solicitar el crédito no debes tener embargos ni procesos activos de insolvencia.';
+
 export type VantageProfile = 'pensionado' | 'docente';
 
 export const VANTAGE_REQUIREMENTS: Readonly<Record<VantageProfile, readonly string[]>> = {
   pensionado: [
     'Ser pensionado de una de las pagadurías con convenio vigente.',
-    'No tener embargos sobre la mesada pensional.',
+    'No tener embargos ni procesos activos de insolvencia.',
     'Aprobar el estudio de crédito según tu capacidad de pago.',
   ],
   docente: [
     'Ser docente del sector público, nombrado por concurso, vinculado a una de las secretarías de educación con convenio vigente.',
-    'No tener embargos sobre el salario.',
+    'No tener embargos ni procesos activos de insolvencia.',
     'Aprobar el estudio de crédito según tu capacidad de pago.',
   ],
 };
@@ -112,14 +115,14 @@ export function evaluateVantageEligibility(input: VantageEligibilityInput): Vant
   if (input.profile === 'docente' && input.appointedByContest === null) {
     return { status: 'incomplete', reasons: ['Indica si fuiste nombrado por concurso.'] };
   }
-  if (input.hasGarnishments === null) return { status: 'incomplete', reasons: ['Indica si tienes embargos.'] };
+  if (input.hasGarnishments === null) return { status: 'incomplete', reasons: ['Indica si tienes embargos o un proceso de insolvencia activo.'] };
   if (input.hasOtherCredits === null) return { status: 'incomplete', reasons: ['Indica si tienes créditos con otras entidades.'] };
 
   const blockers: string[] = [];
   if (input.profile === 'docente' && input.appointedByContest === false) {
     blockers.push('El crédito para docentes aplica solo a docentes del sector público nombrados por concurso.');
   }
-  if (input.hasGarnishments) blockers.push('No puedes tener embargos para solicitar el crédito.');
+  if (input.hasGarnishments) blockers.push('No puedes tener embargos ni procesos activos de insolvencia para solicitar el crédito.');
   if (blockers.length > 0) return { status: 'not_eligible', reasons: blockers };
 
   return {

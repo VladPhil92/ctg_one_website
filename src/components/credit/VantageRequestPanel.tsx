@@ -13,6 +13,7 @@ import {
   formatCop,
   type VantageDocumentKind,
   type VantageProfile,
+  VANTAGE_EXCLUSION_NOTICE,
 } from '@/lib/credit/vantage-credit';
 
 import { PROVIDER_LABELS, type ProviderSummary } from '@/lib/credit/vantage-provider';
@@ -22,7 +23,7 @@ type State = { enabled: boolean; kycVerified: boolean; requests: Req[]; pendingD
 const ERRORS: Record<string, string> = {
   DISABLED: 'La solicitud en línea aún no está activa. Escríbenos por WhatsApp.',
   KYC_REQUIRED: 'Necesitas la identidad verificada para solicitar el estudio.',
-  GARNISHMENT_BLOCKED: 'No puedes solicitar el crédito si tienes embargos.',
+  GARNISHMENT_BLOCKED: 'No puedes solicitar el crédito si tienes embargos o un proceso de insolvencia activo.',
   CONTEST_REQUIRED: 'Solo aplica a docentes nombrados por concurso.',
   OPEN_REQUEST: 'Ya tienes una solicitud abierta.',
   CONSENT_CHANGED: 'Los datos cambiaron. Revisa y acepta de nuevo el consentimiento.',
@@ -172,6 +173,7 @@ export function VantageRequestPanel() {
         <h2>Solicitar mi estudio de crédito</h2>
         <p>Queda registrada en tu cuenta con tu consentimiento. No es una aprobación: depende del estudio y del convenio vigente.</p>
       </div></div>
+      <p role="note" className="mb-3 rounded-xl border border-[#e3b653]/30 bg-[#e3b653]/[.06] p-3 text-sm font-semibold text-[#f0c668]">{VANTAGE_EXCLUSION_NOTICE}</p>
       {msg && <p role="status" className="mb-3 text-sm text-[#f0c668]">{msg}</p>}
       {!state.enabled && <p role="status" className="mb-3 rounded-xl border border-white/15 p-3 text-sm text-white/70">La recepción de nuevas solicitudes está pausada. Puedes seguir consultando tus expedientes existentes.</p>}
       {state.enabled && !hasOpen && !state.kycVerified && (
@@ -196,7 +198,7 @@ export function VantageRequestPanel() {
               </select></label>
           ) : null}
           {profile === 'docente' ? yesNo('¿Nombrado por concurso?', contest, setContest) : null}
-          {profile ? yesNo('¿Tienes embargos?', garnish, setGarnish) : null}
+          {profile ? yesNo('¿Tienes embargos o un proceso de insolvencia activo?', garnish, setGarnish) : null}
           {profile ? yesNo('¿Créditos con otras entidades? (compra de cartera)', others, setOthers) : null}
           <label className="text-xs">Monto a estudiar (COP, hasta {formatCop(VANTAGE_MAX_AMOUNT_COP)})
             <input className={input} inputMode="numeric" value={amount} onChange={(e) => { setAmount(e.target.value.replace(/\D/g, '')); setConsentText(null); }} /></label>
