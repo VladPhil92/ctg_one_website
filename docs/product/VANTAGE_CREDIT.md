@@ -1,6 +1,6 @@
 # Crédito Vantage (libranza)
 
-Estado: **Fase 1** informativa y verificador preliminar (fusionada). **Fase 2** solicitud persistida y panel admin, migración 0204, apagada por defecto. **Avisos por correo**, migración 0205.
+Estado: **Fase 1** informativa y verificador preliminar (fusionada). **Fase 2** solicitud persistida y panel admin, migración 0204, controlada por el interruptor de cada entorno. **Avisos por correo**, migración 0205.
 
 ## Modelo de negocio
 CTG One Technology promueve el crédito en convenio con Vantage Libranza Plus. Vantage aporta el capital y cobra por libranza; CTG One procesa el estudio con código autorizado por Vantage. El desembolso **no** pasa por Saldo CTG / Wallet ni por el ledger canónico.
@@ -11,9 +11,9 @@ CTG One Technology promueve el crédito en convenio con Vantage Libranza Plus. V
 - Verificador declarativo (nada se guarda): pensionado de pagaduría con convenio o docente público nombrado por concurso de secretaría con convenio; sin embargos; compra de cartera si declara otros créditos.
 - Contacto: WhatsApp +57 318 642 8218.
 
-## Fase 2: solicitud persistida (migración 0204, apagada)
+## Fase 2: solicitud persistida (migración 0204)
 - Tablas `vantage_credit_settings` (interruptor, apagado) y `vantage_credit_requests` (hechos inmutables, sin DELETE, una solicitud abierta por usuario, tope 1..150.000.000 COP). RLS sin grants directos; solo funciones `*_server` ejecutables por `service_role`.
-- Reglas en SQL: KYC verificado, embargos declarados bloquean (no se guarda), docente exige nombramiento por concurso, compra de cartera = declara otros créditos, consentimiento versionado con hash y texto exacto (`VANTAGE-CONSENT-v1`), idempotencia.
+- Reglas en SQL: KYC verificado, embargos declarados bloquean (no se guarda), docente exige nombramiento por concurso, compra de cartera = declara otros créditos, consentimiento versionado con hash y texto exacto (`VANTAGE-CONSENT-v2`), idempotencia.
 - Estados: `REQUESTED`, `IN_STUDY`, `APPROVED` (aprobada en el estudio), `REJECTED`, `CANCELLED`. Solo SUPER_ADMIN decide, con nota y auditoría en `admin_audit_log`. No se registra desembolso ni se toca Wallet/ledger/CTGO; no se modelan tasas, plazos ni cuotas.
 - Superficies: `POST/GET /api/credit/vantage`, `/api/admin/vantage-credit`, panel en `/dashboard/creditos` (oculto hasta encender), `/admin/creditos`.
 - Probada en Postgres 16 local con stubs (idempotencia, bloqueos, estados terminales, inmutabilidad, auditoría).
@@ -26,7 +26,7 @@ Para enviar la solicitud: nombre completo, cédula por ambos lados (se vuelve a 
 - Desembolso: si se aprueba, Vantage desembolsa directamente en la cuenta de pagaduría del cliente (pensión o mesada) y cobra por libranza; no pasa por Wallet ni Saldo CTG. Consentimiento `VANTAGE-CONSENT-v2`.
 
 ## Posición en los menús
-Es un servicio de primer nivel: en el menú superior público aparece como **Créditos**, justo después de Wallet y antes de Productos (`PRIMARY_NAV_ITEMS`), y en el dashboard del usuario es la primera opción tras Inicio, además de atajo de inicio y barra móvil. La página pública tiene prioridad 0.9 en el sitemap. Que sea visible no cambia su madurez: sigue en `DEVELOPMENT` y la solicitud en línea apagada hasta cumplir lo pendiente.
+Es un servicio de primer nivel: en el menú superior público aparece como **Créditos**, justo después de Wallet y antes de Productos (`PRIMARY_NAV_ITEMS`), y en el dashboard del usuario es la primera opción tras Inicio, además de atajo de inicio y barra móvil. La página pública tiene prioridad 0.9 en el sitemap. Que sea visible no cambia su madurez: el catálogo mantiene `DEVELOPMENT`. La disponibilidad de solicitudes depende de `vantage_credit_settings.enabled`.
 Protagonismo visual: en la home la sección de crédito es el tercer bloque, justo después de las acciones; en el dashboard hay un banner de crédito (`DashboardCreditBanner`) tras los atajos de inicio; y `/credito-vantage` define tarjeta para compartir (Open Graph y Twitter, con la imagen de la alianza) y datos estructurados `Service` donde Vantage Libranza Plus es el proveedor y CTG One Technology el intermediario, sin tasas, plazos ni precios.
 Antes de pedir documentos, el panel avisa si falta verificar la identidad (`kycVerified` en `GET /api/credit/vantage`); es solo informativo: la base de datos exige KYC en cada subida y en la solicitud.
 
@@ -36,3 +36,9 @@ Los correos son genéricos: ni monto, ni entidad, ni teléfono, ni documentos, n
 
 ## Estado
 La función está encendida. CTG One cuenta con código en la plataforma de Vantage para estudiar y solicitar aprobaciones; convenio y requisitos legales confirmados por Pablo (2026-12-29).
+
+## Validación del recorrido de solicitud
+
+El trabajo de CI de navegador autenticado ejecuta `tests/e2e/vantage-credit.spec.mjs` exclusivamente en el entorno local desechable. Crea identidades ficticias, comprueba el bloqueo previo al KYC y utiliza perfiles de prueba verificados. Prueba los cinco archivos privados, la aceptación del texto revisado, los reintentos, la cancelación y el resultado del estudio. El código corto mostrado identifica visualmente la solicitud. Las operaciones usan siempre su UUID completo.
+
+La prueba de administración usa funciones de servidor en PostgreSQL. Las notificaciones se verifican en la cola local, sin entregar correos. El resultado del estudio no es constancia de desembolso ni de radicación externa en Vantage.

@@ -101,7 +101,8 @@ export async function POST(request: Request) {
       entity, amountCop: body.amountCop, hasOtherCredits: body.hasOtherCredits, acceptedAt,
     });
     // Preview: the exact text the user will accept; nothing is stored until accept === true.
-    if (body.accept !== true) return json({ ok: true, preview: true, consentText: consent.text, acceptedAt: acceptedAt.toISOString() });
+    if (body.accept !== true) return json({ ok: true, preview: true, consentText: consent.text, consentHash: consent.sha256, acceptedAt: acceptedAt.toISOString() });
+    if (body.consentHash !== consent.sha256) return json({ error: 'CONSENT_CHANGED' }, 409);
     const { data, error } = await admin.rpc('vantage_credit_request_server', {
       p_user_id: auth.user.id, p_full_name: fullName, p_profile_kind: profile === 'pensionado' ? 'PENSIONADO' : 'DOCENTE', p_entity: entity,
       p_appointed_by_contest: profile === 'docente' ? true : null, p_has_garnishments: false,

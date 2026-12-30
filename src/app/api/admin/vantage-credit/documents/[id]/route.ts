@@ -15,6 +15,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!doc) return json({ error: 'NOT_FOUND' }, 404);
   const { data, error } = await ctx.admin.storage.from('vantage-credit-documents').createSignedUrl(doc.storage_path, 120);
   if (error || !data?.signedUrl) return json({ error: 'UNAVAILABLE' }, 503);
-  await ctx.admin.from('admin_audit_log').insert({ admin_id: ctx.userId, action: 'view_vantage_credit_document', target_table: 'vantage_credit_documents', target_id: id, details: { request_id: doc.request_id, kind: doc.kind } });
+  const { error: auditError } = await ctx.admin.from('admin_audit_log').insert({ admin_id: ctx.userId, action: 'view_vantage_credit_document', target_table: 'vantage_credit_documents', target_id: id, details: { request_id: doc.request_id, kind: doc.kind } });
+  if (auditError) return json({ error: 'AUDIT_UNAVAILABLE' }, 503);
   return json({ url: data.signedUrl, expiresInSeconds: 120 });
 }

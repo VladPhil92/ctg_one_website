@@ -15,7 +15,7 @@ import {
 } from '@/lib/credit/vantage-credit';
 
 type Req = { id: string; profile_kind: string; entity: string; requested_amount_cop: number; portfolio_purchase_requested: boolean; status: string; created_at: string };
-type State = { enabled: boolean; kycVerified?: boolean; requests: Req[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
+type State = { enabled: boolean; kycVerified: boolean; requests: Req[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
 const STATUS: Record<string, string> = { REQUESTED: 'Recibida', IN_STUDY: 'En estudio', APPROVED: 'Aprobada en estudio', REJECTED: 'No aprobada', CANCELLED: 'Cancelada' };
 const ERRORS: Record<string, string> = {
   DISABLED: 'La solicitud en línea aún no está activa. Escríbenos por WhatsApp.',
@@ -23,6 +23,7 @@ const ERRORS: Record<string, string> = {
   GARNISHMENT_BLOCKED: 'No puedes solicitar el crédito si tienes embargos.',
   CONTEST_REQUIRED: 'Solo aplica a docentes nombrados por concurso.',
   OPEN_REQUEST: 'Ya tienes una solicitud abierta.',
+  CONSENT_CHANGED: 'Los datos cambiaron. Revisa y acepta de nuevo el consentimiento.',
   CONSENT_EXPIRED: 'El consentimiento expiró. Revísalo de nuevo.',
   INVALID_REQUEST: 'Revisa los datos: nombre completo, monto, teléfono de 10 dígitos y entidad.',
   DOCUMENTS_REQUIRED: 'Faltan documentos: cédula por ambos lados y los 3 últimos desprendibles.',
@@ -48,7 +49,7 @@ export function VantageRequestPanel() {
   const [amount, setAmount] = useState('');
   const [phone, setPhone] = useState('');
   const [consentText, setConsentText] = useState<string | null>(null);
-  const [acceptedAt, setAcceptedAt] = useState<string | null>(null);
+  const [review, setReview] = useState<{ acceptedAt: string; consentHash: string; idempotencyKey: string } | null>(null);
   const [accepted, setAccepted] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,14 +58,17 @@ export function VantageRequestPanel() {
     try {
       const res = await fetch('/api/credit/vantage', { credentials: 'same-origin', cache: 'no-store' });
       if (!res.ok) throw new Error('read');
-      setState(await res.json());
+      const data: State = await res.json();
+      if (typeof data.enabled !== 'boolean' || typeof data.kycVerified !== 'boolean' || !Array.isArray(data.requests) || !Array.isArray(data.pendingDocuments)) throw new Error('incomplete');
+      setState(data);
+      setFailed(false);
     } catch { setFailed(true); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
   async function post(body: Record<string, unknown>) {
     const res = await fetch('/api/credit/vantage', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    return { ok: res.ok, body: await res.json().catch(() => ({})) };
+    return { ok: res.ok, body: await res.json() };
   }
 
   const amountCop = Number(amount);
@@ -79,24 +83,52 @@ export function VantageRequestPanel() {
   const payload = { action: 'request', fullName: fullName.trim(), profile, entity, appointedByContest: contest === true, hasGarnishments: garnish === true, hasOtherCredits: others === true, amountCop, contactPhone: phone };
 
   async function preview() {
-    setBusy(true); setMsg(null);
-    const r = await post(payload);
-    setBusy(false);
-    if (r.ok && r.body.consentText) { setConsentText(r.body.consentText); setAcceptedAt(r.body.acceptedAt ?? null); setAccepted(false); } else setMsg(ERRORS[r.body.error] ?? 'No pudimos preparar la solicitud.');
-  }
-  async function submit() {
     setBusy(true);
-    const r = await post({ ...payload, accept: true, acceptedAt, idempotencyKey: crypto.randomUUID() });
-    setBusy(false);
-    if (r.ok) { setConsentText(null); setAmount(''); setMsg('Solicitud recibida. Un asesor de CTG One te contactará por WhatsApp.'); await load(); } else setMsg(ERRORS[r.body.error] ?? 'No pudimos enviar la solicitud.');
+    setMsg(null);
+    setConsentText(null);
+    setAccepted(false);
+    try {
+      const { ok, body } = await post(payload);
+      if (!ok || !body.consentText || !body.acceptedAt || !body.consentHash) {
+        setMsg(ERRORS[body.error] ?? 'No pudimos preparar la solicitud.');
+        return;
+      }
+      setReview({ acceptedAt: body.acceptedAt, consentHash: body.consentHash, idempotencyKey: crypto.randomUUID() });
+      setConsentText(body.consentText);
+    } catch {
+      setMsg('No pudimos preparar la solicitud. Revisa tu conexión y vuelve a intentarlo.');
+    } finally { setBusy(false); }
   }
+
+  async function submit() {
+    if (busy || uploading || !valid || !review || !accepted || !consentText) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      // Keep the same key across retries, including a lost response after commit.
+      const { ok, body } = await post({ ...payload, accept: true, ...review });
+      if (!ok || !body.ok) {
+        if (body.error === 'CONSENT_EXPIRED' || body.error === 'CONSENT_CHANGED') setConsentText(null);
+        setMsg(ERRORS[body.error] ?? 'No pudimos confirmar el envío. Revisa tus solicitudes antes de intentar de nuevo.');
+      } else {
+        setConsentText(null);
+        setAmount('');
+        setMsg('Solicitud recibida. Un asesor de CTG One te contactará por WhatsApp.');
+      }
+      await load();
+    } catch {
+      setMsg('Se interrumpió la conexión. Consulta el estado de tu solicitud antes de volver a enviarla.');
+      await load();
+    } finally { setBusy(false); }
+  }
+
   async function upload(kind: VantageDocumentKind, file: File | undefined) {
-    if (!file) return;
+    if (!file || uploading || busy) return;
     setUploading(kind); setMsg(null); setConsentText(null);
     try {
       const res = await fetch('/api/credit/vantage/documents', {
         method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': file.type, 'x-document-kind': kind, 'x-file-name': file.name }, body: file,
+        headers: { 'Content-Type': file.type, 'x-document-kind': kind, 'x-file-name': file.name.replace(/[^\x20-\x7e]/g, '_') }, body: file,
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) setMsg(ERRORS[body.error] ?? 'No pudimos subir el archivo.');
@@ -104,12 +136,22 @@ export function VantageRequestPanel() {
     } catch { setMsg('No pudimos subir el archivo.'); } finally { setUploading(null); }
   }
   async function cancel(id: string) {
-    const r = await post({ action: 'cancel', id });
-    setMsg(r.ok ? 'Solicitud cancelada.' : 'No pudimos cancelarla.');
-    await load();
+    setBusy(true);
+    try {
+      const r = await post({ action: 'cancel', id });
+      setMsg(r.ok ? 'Solicitud cancelada.' : 'No pudimos cancelarla.');
+    } catch {
+      setMsg('No pudimos confirmar la cancelación. Revisa el estado de tu solicitud.');
+    } finally { await load(); setBusy(false); }
   }
 
-  if (failed || !state || !state.enabled) return null;
+  if (failed) return (
+    <section className="accountPanel" role="alert">
+      <p>No pudimos consultar tus solicitudes de crédito.</p>
+      <button type="button" className="mt-3 min-h-11 rounded-xl border border-white/30 px-4" onClick={() => void load()}>Reintentar consulta</button>
+    </section>
+  );
+  if (!state || !state.enabled) return null;
   const hasOpen = state.requests.some((r) => r.status === 'REQUESTED' || r.status === 'IN_STUDY');
   const yesNo = (label: string, value: boolean | null, set: (v: boolean) => void) => (
     <fieldset className="text-xs"><legend>{label}</legend>
@@ -127,15 +169,15 @@ export function VantageRequestPanel() {
         <p>Queda registrada en tu cuenta con tu consentimiento. No es una aprobación: depende del estudio y del convenio vigente.</p>
       </div></div>
       {msg && <p role="status" className="mb-3 text-sm text-[#f0c668]">{msg}</p>}
-      {!hasOpen && state.kycVerified === false && (
+      {!hasOpen && !state.kycVerified && (
         <div role="status" className="rounded-2xl border border-[#e3b653]/30 bg-[#e3b653]/[.06] p-4 text-sm text-white/85">
           <strong className="block text-[#f0c668]">Primero verifica tu identidad</strong>
           <p className="mt-1">Para solicitar el estudio en línea necesitas la identidad verificada en tu cuenta. Es un solo paso y evita que subas documentos que luego no podamos recibir.</p>
           <a href="/dashboard/kyc" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207]">Verificar mi identidad</a>
         </div>
       )}
-      {!hasOpen && state.kycVerified !== false && (
-        <div className="grid gap-4 sm:grid-cols-2">
+      {!hasOpen && state.kycVerified && (
+        <fieldset disabled={busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
           <label className="text-xs sm:col-span-2">Nombre completo (como aparece en tu cédula)
             <input className={input} autoComplete="name" value={fullName} onChange={(e) => { setFullName(e.target.value.slice(0, 120)); setConsentText(null); }} /></label>
           <label className="text-xs">Soy
@@ -156,7 +198,7 @@ export function VantageRequestPanel() {
           <label className="text-xs">Celular de contacto (10 dígitos)
             <input className={input} inputMode="numeric" value={phone} onChange={(e) => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); setConsentText(null); }} /></label>
           <div className="sm:col-span-2">
-            <p className="text-sm font-medium text-white/85">Documentos obligatorios</p>
+            <p className="text-sm font-medium text-white/85">Documentos obligatorios · {uploaded.size} de {VANTAGE_DOCUMENT_KINDS.length} cargados</p>
             <p className="mt-1 text-xs text-white/60">Aunque ya verificaste tu identidad, en esta solicitud debes subir de nuevo tu cédula por ambos lados y tus 3 últimos desprendibles de pago. JPG, PNG, WebP o PDF, hasta 8 MB cada uno. Se guardan en un espacio privado, visible solo para ti y CTG One.</p>
             <ul className="mt-2 grid gap-2 sm:grid-cols-2">
               {VANTAGE_DOCUMENT_KINDS.map((kind) => (
@@ -170,22 +212,24 @@ export function VantageRequestPanel() {
             </ul>
           </div>
           {eligibility.status === 'not_eligible' ? <p className="text-sm text-amber-300 sm:col-span-2" role="status">{eligibility.reasons.join(' ')}</p> : null}
-          <button type="button" disabled={!valid || busy} onClick={() => void preview()} className="min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207] disabled:opacity-50 sm:col-span-2">Revisar consentimiento</button>
-        </div>
+          <button type="button" disabled={!valid || busy || !!uploading} onClick={() => void preview()} className="min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207] disabled:opacity-50 sm:col-span-2">Revisar consentimiento</button>
+        </fieldset>
       )}
-      {consentText && (
+      {!hasOpen && state.kycVerified && consentText && (
         <div className="mt-4 rounded-2xl border border-white/10 p-4">
           <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-xs leading-5 text-white/80">{consentText}</pre>
           <label className="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} /> Leí y acepto este consentimiento.</label>
-          <button type="button" disabled={!accepted || busy} onClick={() => void submit()} className="mt-3 min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207] disabled:opacity-50">Enviar solicitud</button>
+          <button type="button" disabled={!accepted || busy || !!uploading} onClick={() => void submit()} className="mt-3 min-h-11 rounded-xl bg-[#e3b653] px-4 text-sm font-bold text-[#171207] disabled:opacity-50">Enviar solicitud</button>
         </div>
       )}
       {state.requests.length > 0 && (
         <ul className="mt-4 space-y-2 text-sm">
           {state.requests.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-2">
-              <span>{formatCop(r.requested_amount_cop)} · {r.entity} · {STATUS[r.status] ?? r.status}{r.portfolio_purchase_requested ? ' · compra de cartera' : ''} · {new Date(r.created_at).toLocaleDateString('es-CO')}</span>
-              {(r.status === 'REQUESTED' || r.status === 'IN_STUDY') && <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => void cancel(r.id)}>Cancelar</button>}
+              <span><strong className="block text-[#f0c668]">Solicitud {r.id.slice(0, 8).toUpperCase()}</strong>{formatCop(r.requested_amount_cop)} · {r.entity} · {STATUS[r.status] ?? r.status}{r.portfolio_purchase_requested ? ' · compra de cartera' : ''} · {new Date(r.created_at).toLocaleDateString('es-CO')}
+                {r.status === 'APPROVED' && <small className="mt-1 block">La aprobación del estudio no confirma el desembolso. Vantage te indicará los siguientes pasos.</small>}
+              </span>
+              {(r.status === 'REQUESTED' || r.status === 'IN_STUDY') && <button type="button" disabled={busy} className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => void cancel(r.id)}>Cancelar</button>}
             </li>
           ))}
         </ul>
