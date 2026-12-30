@@ -42,8 +42,7 @@ test.beforeAll(async ({ baseURL }) => {
     const { error } = await service.from(table).select('id').limit(1);
     expect(error, table + ' unavailable to the application server').toBeNull();
   }
-  console.log('Local profile read access', sql(`select r,has_column_privilege(r,'public.profiles','kyc_status','select')
-    from unnest(array['authenticated','service_role']) r;`));
+
 });
 
 for (const profile of ['pensionado', 'docente']) {
@@ -72,7 +71,13 @@ for (const profile of ['pensionado', 'docente']) {
     await expect(panel.getByText('Primero verifica tu identidad')).toBeVisible();
     await expect(files).toHaveCount(0);
     // The identity verification journey is covered separately. Here we test the KYC gate.
-    expect(sql("update public.profiles set kyc_status='verified' where id=:'uid' returning kyc_status;", { uid })).toBe('verified');
+    expect(sql(`
+      begin;
+      insert into private.verified_identity_people(fingerprint,user_id)
+        values (replace(:'uid','-','') || repeat('0',32), :'uid');
+      update public.profiles set kyc_status='verified' where id=:'uid' returning kyc_status;
+      commit;
+    `, { uid })).toBe('verified');
     await page.route('**/api/credit/vantage', route => route.fulfill({ status: 503, json: { error: 'UNAVAILABLE' } }), { times: 1 });
     await page.reload();
     await page.getByRole('button', { name: 'Reintentar consulta' }).click();
