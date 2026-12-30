@@ -335,9 +335,11 @@ jobs:
         run: npx playwright install ffmpeg
 
       - name: Run authenticated KYC and dashboard validation E2E
+        id: authenticated_browser
         run: npx playwright test tests/e2e/critical-authenticated.spec.mjs tests/e2e/dashboard-validation.spec.mjs tests/e2e/critical-journeys.spec.mjs tests/e2e/signup-email-confirmation.spec.mjs --project=chromium
 
       - name: Vantage credit applications with isolated accounts and private Storage
+        if: ${{ !cancelled() && (steps.authenticated_browser.outcome == 'success' || steps.authenticated_browser.outcome == 'failure') }}
         env:
           CTG_FINANCIAL_TEST_TARGET: local-ephemeral-supabase
         run: npx playwright test tests/e2e/vantage-credit.spec.mjs --project=chromium

@@ -20,20 +20,25 @@ test.describe('CTG One authenticated critical journey', () => {
     await page.getByLabel('Contraseña').first().fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.locator('#dashboard-title')).toBeVisible({ timeout: 15000 });
 
     // Cookies without expiry are discarded when the browser closes.
     const session = (await context.cookies()).filter(({ name }) => /^sb-.+-auth-token(\.\d+)?$|^ctg_session_seen$/.test(name));
     expect(session.length).toBeGreaterThan(1);
     expect(session.every(({ expires }) => expires === -1)).toBe(true);
 
-    // Ensure the signed-in navigation and hydration have finished before
-    // simulating expiry. Otherwise a pending navigation can overwrite the
-    // intentionally expired test cookie with its fresh activity timestamp.
-    await page.waitForLoadState('networkidle');
     // An open tab left unused ends by itself and input cannot revive it.
-    await context.addCookies([{ name: 'ctg_session_seen', value: '1', url: new URL(page.url()).origin }]);
-    await page.keyboard.press('Shift');
-    await expect(page).toHaveURL(/\/iniciar-sesion/);
+    // Expire the browser cookie and dispatch the DOM activity event in one
+    // task, so a pending HTTP response cannot refresh it between these steps.
+    await page.evaluate(() => {
+      document.cookie = 'ctg_session_seen=1; Path=/; SameSite=Lax';
+      if (!document.cookie.split('; ').includes('ctg_session_seen=1')) {
+        throw new Error('Expired session fixture was not set');
+      }
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', bubbles: true }));
+    });
+    await expect(page).toHaveURL(/\/iniciar-sesion/, { timeout: 15000 });
+    expect((await context.cookies()).some(({ name }) => /^sb-.+-auth-token(\.\d+)?$/.test(name))).toBe(false);
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Contraseña').first().fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
