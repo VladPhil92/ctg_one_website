@@ -244,6 +244,7 @@ assert.doesNotMatch(
 
 for (const criticalCount of [
   'investmentBeerStyles',
+  'vantageExternalIncidents',
   'vantageDocumentCorrections',
   'vantageIntegrationPreparations',
   'investmentPaymentReceipts',
@@ -295,5 +296,6 @@ assert.match(runbook.toLowerCase(), /storage object recovery:\s*unverified/, 'St
 console.log('Recovery drill automation invariants: PASS');
 
 assert.match(normalizer, /truncate table[^;]*private\.vantage_credit_integration_preparations/, 'Private Vantage preparations must be reset with the parent in the guarded local recovery target.');
+assert.match(workflow, /\.vantageExternalIncidents == 0/, 'Recovery must check that private Vantage external incidents are empty before restore.');
 assert.match(workflow, /\.vantageDocumentCorrections == 0/, 'Recovery must check that private Vantage corrections are empty before restore.');
 assert.match(workflow, /\.vantageIntegrationPreparations == 0/, 'Recovery must check that private Vantage preparations are empty before restore.');

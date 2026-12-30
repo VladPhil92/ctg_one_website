@@ -53,9 +53,14 @@ export async function GET(request: Request) {
   const preflights = approvedIds.length > 0
     ? await ctx.admin.rpc('vantage_credit_preflight_snapshot_server', { p_actor_user_id: ctx.userId, p_request_ids: approvedIds })
     : { data: [], error: null };
+  const incidentData = await ctx.admin.rpc('vantage_credit_incidents_snapshot_server', {
+    p_requester_user_id: ctx.userId, p_request_ids: ids, p_admin: true,
+  });
+  const incidentSnapshot = incidentData.error || !Array.isArray(incidentData.data?.incidents) || !Array.isArray(incidentData.data?.alerts)
+    ? null : incidentData.data;
   const counts = Object.fromEntries(VANTAGE_REQUEST_STATUSES.map((status, index) => [status, totals[index].count]));
   return json({ settings: settings.data, requests: requests.data ?? [], documents: documents.data.documents, corrections: documents.data.corrections, providerEvents: providerEvents.data ?? [], counts,
-    operations: operations.error ? null : operations.data, preflights: preflights.error ? null : preflights.data,
+    operations: operations.error ? null : operations.data, incidentSnapshot, preflights: preflights.error ? null : preflights.data,
     pagination: { page: filters.page, pageSize: VANTAGE_QUEUE_PAGE_SIZE, total: requests.count } });
 }
 

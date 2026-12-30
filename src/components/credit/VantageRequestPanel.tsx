@@ -21,7 +21,7 @@ import type { VantageCorrection } from '@/lib/credit/vantage-corrections';
 import { PROVIDER_LABELS, type ProviderSummary } from '@/lib/credit/vantage-provider';
 
 type Req = { id: string; profile_kind: string; entity: string; requested_amount_cop: number; portfolio_purchase_requested: boolean; status: VantageRequestStatus; created_at: string; updated_at: string; decided_at: string | null; provider: ProviderSummary | null };
-type State = { enabled: boolean; kycVerified: boolean; requests: Req[]; corrections: VantageCorrection[]; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
+type State = { enabled: boolean; kycVerified: boolean; requests: Req[]; corrections: VantageCorrection[]; pendingIncidentRequests: string[] | null; pendingDocuments: Array<{ kind: VantageDocumentKind; original_name: string | null }> };
 const ERRORS: Record<string, string> = {
   DISABLED: 'La solicitud en línea aún no está activa. Escríbenos por WhatsApp.',
   KYC_REQUIRED: 'Necesitas la identidad verificada para solicitar el estudio.',
@@ -265,6 +265,11 @@ export function VantageRequestPanel() {
                 {r.provider && <p className="mt-1 text-xs text-white/65">Fecha informada: {r.provider.occurredOn}</p>}
                 <p className="mt-2 text-xs text-white/70">Información registrada manualmente por CTG One. Vantage confirma y realiza el desembolso directamente en tu cuenta de pagaduría; no se abona al Saldo CTG.</p>
               </div>}
+              {state.pendingIncidentRequests?.includes(r.id)&&<div className="mt-4 rounded-xl border border-amber-300/30 bg-amber-200/5 p-3" role="status">
+                <strong className="text-sm text-amber-200">Seguimiento adicional del expediente</strong>
+                <p className="mt-1 text-xs text-white/70">Hay una gestión pendiente registrada por CTG One. Un asesor confirmará el siguiente paso por un canal autorizado. No necesitas enviar documentos ni realizar pagos desde este aviso.</p>
+              </div>}
+              {state.pendingIncidentRequests === null && r.provider && ['FILED','PROVIDER_APPROVED'].includes(r.provider.status) && <p className="mt-2 text-xs text-white/65">No se pudo consultar el seguimiento adicional. Actualiza el estado.</p>}
               <VantageCorrectionRequest rows={state.corrections.filter(c=>c.requestId===r.id)} open={isVantageOpen(r.status)} kycVerified={state.kycVerified} onChanged={load} />
               {isVantageOpen(r.status) && <button type="button" disabled={busy || refreshing} className="mt-3 min-h-11 rounded-lg border border-white/20 px-3 text-xs disabled:opacity-50" onClick={() => void cancel(r.id)}>Cancelar</button>}
             </article>
