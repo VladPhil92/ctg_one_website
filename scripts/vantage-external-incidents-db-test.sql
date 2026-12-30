@@ -53,7 +53,7 @@ begin
   actor,r,i2,'OPEN','FOLLOWUP','SYNTH-OTHER',day))='VANTAGE_INCIDENT_CONFLICT','one open per request');
  snap:=public.vantage_credit_incidents_snapshot_server(actor,array[r],true);
  perform pg_temp.expect((snap->>'pending')::int=1 and (snap->>'overdue')::int=0 and snap->'incidents'->0->>'evidence'='SYNTH-OPEN','admin history and global count');
- perform pg_temp.expect(snap->'alerts'->0->>'requestId'=r::text and snap->'alerts'::text not like '%SYNTH-OPEN%','global alert privacy');
+ perform pg_temp.expect(snap->'alerts'->0->>'requestId'=r::text and (snap->'alerts')::text not like '%SYNTH-OPEN%','global alert privacy');
  snap:=public.vantage_credit_incidents_snapshot_server(applicant,array[r],false);
  perform pg_temp.expect(snap=jsonb_build_object('pendingRequestIds',jsonb_build_array(r)),'owner sees only own pending ID');
  perform pg_temp.expect(public.vantage_credit_incidents_snapshot_server(actor,array[r],false)=jsonb_build_object('pendingRequestIds','[]'::jsonb),'other owner no read');
