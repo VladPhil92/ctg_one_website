@@ -259,7 +259,7 @@ export default function WalletDashboardPage() {
           </section>
 
           <p className="text-[10px] text-white/55 mt-6 leading-5">
-            Esta pantalla no habilita envío, swap ni postings de journal. Los retiros a tu cuenta bancaria se solicitan en la sección Retiros y los paga y confirma un operador de CTG One con referencia bancaria; ninguna otra capacidad de movimiento está habilitada.
+            Esta fase es de lectura para saldos, inversiones y actividad: la pantalla no habilita envío, swap ni postings de journal. Los retiros a tu cuenta bancaria se solicitan en la sección Retiros y los paga y confirma un operador de CTG One con referencia bancaria; ninguna otra capacidad de movimiento está habilitada.
           </p>
         </Container>
       </main>
