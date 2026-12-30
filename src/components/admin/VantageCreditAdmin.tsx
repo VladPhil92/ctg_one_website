@@ -10,6 +10,8 @@ import {
 
 import { VantageProviderTracking } from '@/components/admin/VantageProviderTracking';
 import { VantageOperationsOverview } from '@/components/admin/VantageOperationsOverview';
+import { VantageIntegrationPreflight } from '@/components/admin/VantageIntegrationPreflight';
+import type { VantagePreflight } from '@/lib/credit/vantage-integration';
 import type { VantageOperationsSnapshot } from '@/lib/credit/vantage-monitoring';
 import type { ProviderAdminEvent } from '@/lib/credit/vantage-provider';
 
@@ -20,7 +22,7 @@ type Req = {
   requested_amount_cop: number; contact_phone: string; status: VantageRequestStatus; study_reference: string | null;
   decision_note: string | null; created_at: string; updated_at: string; decided_at: string | null;
 };
-type Data = { settings: Settings; requests: Req[]; documents: Doc[]; providerEvents: ProviderAdminEvent[]; operations: VantageOperationsSnapshot | null; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
+type Data = { settings: Settings; requests: Req[]; documents: Doc[]; providerEvents: ProviderAdminEvent[]; operations: VantageOperationsSnapshot | null; preflights: VantagePreflight[] | null; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
 type Action = { type: 'settings'; enabled: boolean } | { type: 'decide'; request: Req; status: 'IN_STUDY' | 'APPROVED' | 'REJECTED' };
 const queueLabel: Record<VantageQueueState, string> = { OPEN: 'Abiertas', CLOSED: 'Cerradas', ...VANTAGE_STATUS_LABELS };
 const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm disabled:opacity-40';
@@ -145,6 +147,10 @@ export function VantageCreditAdmin() {
         </div>}
       </section>
       {msg && <p role="status" className="rounded-xl border border-[#e3b653]/30 p-3 text-sm text-[#f0c668]">{msg}</p>}
+      <section className="rounded-2xl border border-[#e3b653]/20 bg-[#111720] p-4 sm:p-5">
+        <h2 className="text-sm font-semibold text-[#f0c668]">Radicación manual en Vantage · Control previo</h2>
+        <p className="mt-1 text-sm text-white/70">Vantage opera mediante su portal autorizado o gestión manual. Verifica y registra la preparación del expediente aquí; después realiza la gestión en Vantage y registra su constancia en Seguimiento externo. No hay envío automático.</p>
+      </section>
       {data && <VantageOperationsOverview snapshot={data.operations} disabled={controlsDisabled} onOpen={openPriority} />}
       {data && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {VANTAGE_REQUEST_STATUSES.map(s => <button key={s} type="button" aria-pressed={status === s} disabled={controlsDisabled}
@@ -210,6 +216,7 @@ export function VantageCreditAdmin() {
                   })}
                 </div>
               </div>
+              {r.status === 'APPROVED' && <VantageIntegrationPreflight preflight={data.preflights?.find(p => p.requestId === r.id)} disabled={controlsDisabled} onChanged={reload} />}
               {r.status === 'APPROVED' && <VantageProviderTracking requestId={r.id} history={data.providerEvents.filter(e => e.request_id === r.id)} disabled={busy} onChanged={reload} />}
               {isVantageOpen(r.status) && <div className="mt-4 flex flex-wrap gap-2">
                 {r.status === 'REQUESTED' && <button type="button" className={primary} disabled={busy} onClick={() => begin({ type: 'decide', request: r, status: 'IN_STUDY' })}><Clock3 size={16} aria-hidden="true" /> Pasar a estudio</button>}
