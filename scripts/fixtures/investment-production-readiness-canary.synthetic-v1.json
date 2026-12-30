@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0212",
-  "expectedMigrationName": "vantage_document_corrections",
-  "expectedMigrationCount": 211,
+  "expectedMigration": "0213",
+  "expectedMigrationName": "vantage_external_incidents",
+  "expectedMigrationCount": 212,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
