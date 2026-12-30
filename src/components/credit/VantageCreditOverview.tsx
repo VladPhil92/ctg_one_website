@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, BadgeCheck, Banknote, ChevronDown, Handshake, Images } from 'lucide-react';
-import { VANTAGE_LEGAL_NOTICE, VANTAGE_MAX_AMOUNT_COP, VANTAGE_PARTNER_NAME, formatCop } from '@/lib/credit/vantage-credit';
+import { VANTAGE_EXCLUSION_NOTICE, VANTAGE_LEGAL_NOTICE, VANTAGE_MAX_AMOUNT_COP, VANTAGE_PARTNER_NAME, formatCop } from '@/lib/credit/vantage-credit';
 import { VantageCreditCarousel, type VantageSlide } from '@/components/sections/VantageCreditCarousel';
 import { VantageDirectory } from './VantageDirectory';
 import styles from './Vantage.module.css';
@@ -29,6 +29,7 @@ export function VantageCreditOverview({ showPieces = true, home = false }: { sho
           <p className="text-[#f1cb81]">Hasta {formatCop(VANTAGE_MAX_AMOUNT_COP)} COP según estudio</p>
         )}
       </div>
+      <p role="note" className="rounded-2xl border border-[#f1cb81]/40 bg-[#f1cb81]/[.07] p-4 text-[.96rem] font-semibold leading-relaxed text-[#f1cb81]">{VANTAGE_EXCLUSION_NOTICE}</p>
       <div className="grid gap-7 md:grid-cols-3">
         {steps.map(({ icon: Icon, title, text }) => (
           <div key={title} className="border-t border-white/15 pt-5">

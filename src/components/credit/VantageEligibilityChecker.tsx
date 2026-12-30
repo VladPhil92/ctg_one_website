@@ -11,6 +11,7 @@ import {
   entitiesFor,
   evaluateVantageEligibility,
   type VantageEligibilityInput,
+  VANTAGE_EXCLUSION_NOTICE,
 } from '@/lib/credit/vantage-credit';
 import styles from './Vantage.module.css';
 
@@ -61,6 +62,7 @@ export function VantageEligibilityChecker() {
           <LockKeyhole size={17} aria-hidden="true" className="mt-1 shrink-0 text-emerald-200" />
           Tus respuestas no se guardan. El resultado es orientativo y no equivale a una aprobación.
         </p>
+        <p role="note" className="mt-4 rounded-xl border border-[#f1cb81]/40 bg-[#f1cb81]/[.07] p-3 text-sm font-semibold text-[#f1cb81]">{VANTAGE_EXCLUSION_NOTICE}</p>
         {input.profile && (
           <div key={input.profile} className={styles.reveal}>
             <h3 className="mb-3 mt-6 text-lg font-semibold">Requisitos para {teacher ? 'docentes' : 'pensionados'}</h3>
@@ -87,6 +89,7 @@ export function VantageEligibilityChecker() {
           </div>
         </fieldset>
 
+        <p role="note" className="mt-4 rounded-xl border border-[#f1cb81]/40 bg-[#f1cb81]/[.07] p-3 text-sm font-semibold text-[#f1cb81]">{VANTAGE_EXCLUSION_NOTICE}</p>
         {input.profile && (
           <div key={input.profile} className={styles.reveal}>
             <div className="my-5 flex items-center gap-4 text-sm text-slate-300">
@@ -103,7 +106,7 @@ export function VantageEligibilityChecker() {
               ¿No aparece? Verifica tu entidad por WhatsApp
             </a>
             {teacher && <Question legend="¿Fuiste nombrado por concurso?" value={input.appointedByContest} onChange={(v) => setInput({ ...input, appointedByContest: v })} />}
-            <Question legend="¿Tienes embargos?" value={input.hasGarnishments} onChange={(v) => setInput({ ...input, hasGarnishments: v })} />
+            <Question legend="¿Tienes embargos o un proceso de insolvencia activo?" value={input.hasGarnishments} onChange={(v) => setInput({ ...input, hasGarnishments: v })} />
             <Question legend="¿Tienes créditos con otras entidades?" value={input.hasOtherCredits} onChange={(v) => setInput({ ...input, hasOtherCredits: v })} />
           </div>
         )}
