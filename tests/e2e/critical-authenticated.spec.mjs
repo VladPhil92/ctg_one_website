@@ -20,7 +20,7 @@ test.describe('CTG One authenticated critical journey', () => {
     await page.getByLabel('Contraseña').first().fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.locator('#dashboard-title')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible({ timeout: 15000 });
 
     // Cookies without expiry are discarded when the browser closes.
     const session = (await context.cookies()).filter(({ name }) => /^sb-.+-auth-token(\.\d+)?$|^ctg_session_seen$/.test(name));
