@@ -69,7 +69,9 @@ declare f text;
 begin
   foreach f in array array[
     'set_wallet_withdrawal_gate_server(uuid,boolean,boolean,text)', 'set_wallet_payout_destination_server(uuid,text,text)',
-    'verify_wallet_payout_destination_server(uuid,uuid,text)', 'request_wallet_withdrawal_server(uuid,bigint,text)',
+    'verify_reviewed_wallet_payout_destination_server(uuid,uuid,text,text)', 'request_wallet_withdrawal_server(uuid,bigint,text)',
+    'get_wallet_withdrawal_status_server()', 'list_pending_wallet_payout_destinations_server(integer)',
+    'verify_reviewed_payout_destination_server(uuid,uuid,text,text)', 'list_pending_payout_destinations_server(integer)',
     'cancel_wallet_withdrawal_server(uuid,uuid)', 'review_wallet_withdrawal_server(uuid,uuid,boolean,text)',
     'confirm_wallet_withdrawal_server(uuid,uuid,text,timestamptz)', 'fail_wallet_withdrawal_server(uuid,uuid,text)',
     'expire_wallet_withdrawals_server(integer)', 'get_wallet_withdrawal_reconciliation_server()'] loop
@@ -109,14 +111,22 @@ set local role service_role;
 select pg_temp.expect_error($$select public.set_wallet_payout_destination_server('34000000-0000-0000-0000-000000000001','Banco 1234567890','fingerprint-aaaa')$$,'payout destination must contain at least three masking characters');
 select public.set_wallet_payout_destination_server('34000000-0000-0000-0000-000000000001','Bancolombia ****1234','fingerprint-aaaa');
 select pg_temp.expect_error($$select public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',10000000,'wd-key-unver-1')$$,'WITHDRAWAL_DESTINATION_UNVERIFIED');
-select pg_temp.expect_error($$select public.verify_wallet_payout_destination_server('34000000-0000-0000-0000-000000000001','34000000-0000-0000-0000-000000000001','certificacion bancaria revisada')$$,'WITHDRAWAL_ACTOR_FORBIDDEN');
-select pg_temp.expect_error($$select public.verify_wallet_payout_destination_server('34000000-0000-0000-0000-000000000002','34000000-0000-0000-0000-000000000001','corto')$$,'WITHDRAWAL_REASON_REQUIRED');
-select public.verify_wallet_payout_destination_server('34000000-0000-0000-0000-000000000002','34000000-0000-0000-0000-000000000001','certificacion bancaria revisada');
+select pg_temp.expect_error($$select public.verify_reviewed_wallet_payout_destination_server('34000000-0000-0000-0000-000000000001','34000000-0000-0000-0000-000000000001','fingerprint-aaaa','certificacion bancaria revisada')$$,'WITHDRAWAL_ACTOR_FORBIDDEN');
+select pg_temp.expect_error($$select public.verify_reviewed_wallet_payout_destination_server('34000000-0000-0000-0000-000000000002','34000000-0000-0000-0000-000000000001','fingerprint-aaaa','corto')$$,'WITHDRAWAL_REASON_REQUIRED');
+-- A review is bound to the destination the operator saw: a changed destination is refused, and the pending queue lists it.
+select pg_temp.expect_error($$select public.verify_reviewed_wallet_payout_destination_server('34000000-0000-0000-0000-000000000002','34000000-0000-0000-0000-000000000001','fingerprint-zzzz','certificacion bancaria revisada')$$,'WITHDRAWAL_DESTINATION_CHANGED');
+select pg_temp.expect((select count(*) from public.list_pending_wallet_payout_destinations_server(200) where user_id = '34000000-0000-0000-0000-000000000001'::uuid)::text, '1', 'unverified destination is in the pending queue');
+select pg_temp.expect((select destination_fingerprint from public.list_pending_wallet_payout_destinations_server(200) where user_id = '34000000-0000-0000-0000-000000000001'::uuid), 'fingerprint-aaaa', 'queue carries the fingerprint to review');
+select pg_temp.expect_error($$select public.list_pending_wallet_payout_destinations_server(0)$$,'WITHDRAWAL_INVALID');
+select pg_temp.expect_error($$select public.verify_reviewed_wallet_payout_destination_server('34000000-0000-0000-0000-000000000002','34000000-0000-0000-0000-000000000001','  ','certificacion bancaria revisada')$$,'WITHDRAWAL_INVALID');
+select public.verify_reviewed_wallet_payout_destination_server('34000000-0000-0000-0000-000000000002','34000000-0000-0000-0000-000000000001','fingerprint-aaaa','certificacion bancaria revisada');
+select pg_temp.expect((select count(*) from public.list_pending_wallet_payout_destinations_server(200) where user_id = '34000000-0000-0000-0000-000000000001'::uuid)::text, '0', 'verified destination leaves the pending queue');
+
 select pg_temp.expect_error($$select public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',10000000,'wd-key-cool-01')$$,'WITHDRAWAL_DESTINATION_COOLDOWN');
 -- Changing the destination later invalidates the verification.
 select public.set_wallet_payout_destination_server('34000000-0000-0000-0000-000000000001','Bancolombia ****9999','fingerprint-bbbb');
 select pg_temp.expect_error($$select public.request_wallet_withdrawal_server('34000000-0000-0000-0000-000000000001',10000000,'wd-key-unver-2')$$,'WITHDRAWAL_DESTINATION_UNVERIFIED');
-select public.verify_wallet_payout_destination_server('34000000-0000-0000-0000-000000000003','34000000-0000-0000-0000-000000000001','certificacion bancaria nueva');
+select public.verify_reviewed_wallet_payout_destination_server('34000000-0000-0000-0000-000000000003','34000000-0000-0000-0000-000000000001','fingerprint-bbbb','certificacion bancaria nueva');
 reset role;
 update public.wallet_payout_destinations set changed_at = now() - interval '3 days' where user_id = '34000000-0000-0000-0000-000000000001';
 set local role service_role;
@@ -227,4 +237,32 @@ do $e$ begin
   begin update public.wallet_withdrawal_requests set status = 'REQUESTED' where status = 'PAID'; raise exception 'terminal states must hold';
   exception when others then if sqlerrm <> 'WALLET_WITHDRAWAL_TERMINAL' then raise; end if; end;
 end $e$;
+-- Status read for the application layer (the hold gate is not readable by service_role).
+set local role service_role;
+select pg_temp.expect((public.get_wallet_withdrawal_status_server() ->> 'hold_gate_enabled'), 'true', 'status reports the hold gate');
+select pg_temp.expect((public.get_wallet_withdrawal_status_server() ->> 'gate_enabled'), 'true', 'status reports the wallet gate');
+select pg_temp.expect((public.get_wallet_withdrawal_status_server() ->> 'policy_enforced'), 'true', 'status reports the policy');
+
+-- The unbound verify functions can no longer be executed by anyone.
+reset role;
+do $u$ begin
+  if has_function_privilege('service_role', 'public.verify_wallet_payout_destination_server(uuid,uuid,text)', 'EXECUTE')
+     or has_function_privilege('service_role', 'public.verify_payout_destination_server(uuid,uuid,text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.verify_reviewed_payout_destination_server(uuid,uuid,text,text)', 'EXECUTE') then
+    raise exception 'unbound verification must not be executable';
+  end if;
+end $u$;
+
+-- Investment destinations: same binding, and the queue is filtered in SQL.
+insert into public.investment_participant_profiles(user_id, investment_role) values ('34000000-0000-0000-0000-000000000001', 'PARTICIPANT') on conflict (user_id) do nothing;
+update public.investment_participant_profiles
+  set bank_account_masked = 'Bancolombia ****1234', payout_destination_fingerprint = 'inv-fingerprint-aaaa', payout_destination_changed_at = now()
+  where user_id = '34000000-0000-0000-0000-000000000001';
+set local role service_role;
+select pg_temp.expect((select count(*) from public.list_pending_payout_destinations_server(200) where user_id = '34000000-0000-0000-0000-000000000001'::uuid)::text, '1', 'investment destination is pending');
+select pg_temp.expect_error($$select public.verify_reviewed_payout_destination_server('34000000-0000-0000-0000-000000000002','34000000-0000-0000-0000-000000000001','inv-fingerprint-zzzz','certificacion bancaria revisada')$$,'payout destination changed');
+select pg_temp.expect_error($$select public.verify_reviewed_payout_destination_server('34000000-0000-0000-0000-000000000001','34000000-0000-0000-0000-000000000001','inv-fingerprint-aaaa','certificacion bancaria revisada')$$,'not authorized');
+select public.verify_reviewed_payout_destination_server('34000000-0000-0000-0000-000000000002','34000000-0000-0000-0000-000000000001','inv-fingerprint-aaaa','certificacion bancaria revisada');
+select pg_temp.expect((select count(*) from public.list_pending_payout_destinations_server(200) where user_id = '34000000-0000-0000-0000-000000000001'::uuid)::text, '0', 'verified investment destination leaves the queue');
+
 rollback;

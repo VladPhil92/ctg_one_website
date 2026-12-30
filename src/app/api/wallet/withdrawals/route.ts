@@ -72,12 +72,12 @@ export async function GET() {
   const ctx = await sessionUser();
   if ('error' in ctx) return ctx.error;
 
-  const [gate, policy, holds, destination, requests] = await Promise.all([
-    ctx.admin.from('wallet_withdrawal_gate').select('enabled').eq('singleton', true).maybeSingle(),
+  const [status, policy, destination, requests] = await Promise.all([
+    // The fund-hold gate is not readable by service_role on purpose (0188): the status comes from a server function.
+    ctx.admin.rpc('get_wallet_withdrawal_status_server'),
     ctx.admin.from('investment_withdrawal_policy')
       .select('enforced, min_amount_cents, max_per_request_cents, max_per_24h_cents, max_per_30d_cents, destination_cooldown_hours, request_expiry_days')
       .eq('singleton', true).maybeSingle(),
-    ctx.admin.from('wallet_fund_hold_gate_v2').select('enabled').maybeSingle(),
     // Own rows only, through the user's session (RLS).
     ctx.supabase.from('wallet_payout_destinations')
       .select('destination_masked, destination_fingerprint, changed_at, verified_at, verified_fingerprint').maybeSingle(),
@@ -85,10 +85,11 @@ export async function GET() {
       .select('id, amount_cents, status, destination_masked, expires_at, created_at, paid_at, review_reason')
       .order('created_at', { ascending: false }).limit(20),
   ]);
-  if (gate.error || policy.error || holds.error || destination.error || requests.error) return json({ error: 'READ_FAILED' }, 503);
+  if (status.error || policy.error || destination.error || requests.error || !status.data) return json({ error: 'READ_FAILED' }, 503);
 
   const p = policy.data;
-  const open = Boolean(gate.data?.enabled && p?.enforced && holds.data?.enabled);
+  const flags = status.data as { gate_enabled: boolean; hold_gate_enabled: boolean };
+  const open = Boolean(flags.gate_enabled && p?.enforced && flags.hold_gate_enabled);
   const d = destination.data;
   const verified = Boolean(d && d.verified_at && d.verified_fingerprint === d.destination_fingerprint);
   const cooldownEndsAt = d && p?.destination_cooldown_hours != null

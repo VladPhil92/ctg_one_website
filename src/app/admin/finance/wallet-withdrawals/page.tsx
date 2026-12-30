@@ -13,7 +13,7 @@ type OpenRow = {
   destinationMasked: string; expiresAt: string; createdAt: string; reviewedBy: string | null; reviewedAt: string | null; reviewedByMe: boolean;
 };
 type RecentRow = { id: string; person: string | null; amountCents: number; status: string; destinationMasked: string; externalReference: string | null; paidAt: string | null; createdAt: string; note: string | null };
-type DestinationRow = { userId: string; person: string | null; kyc: string | null; masked: string; changedAt: string };
+type DestinationRow = { userId: string; person: string | null; kyc: string | null; masked: string; fingerprint: string; changedAt: string };
 type State = {
   role: string; gate: Gate; open: OpenRow[]; recent: RecentRow[]; destinations: DestinationRow[];
   reconciliation: Record<string, number> | null;
@@ -27,6 +27,7 @@ const ERRORS: Record<string, string> = {
   WITHDRAWAL_REASON_REQUIRED: `El motivo es obligatorio (mínimo ${REASON_MIN} caracteres).`,
   WITHDRAWAL_REFERENCE_INVALID: 'La referencia bancaria o la fecha de pago no son válidas.',
   WITHDRAWAL_DESTINATION_UNVERIFIED: 'El destino no está verificado. Verifícalo antes de aprobar.',
+  WITHDRAWAL_DESTINATION_CHANGED: 'La persona cambió su destino mientras lo revisabas. Actualiza la página y revisa el destino nuevo.',
   WITHDRAWAL_KYC_REQUIRED: 'La persona no tiene KYC verificado.',
   WITHDRAWAL_NOT_REQUESTED: 'La solicitud ya no está pendiente de revisión.',
   WITHDRAWAL_NOT_APPROVED: 'La solicitud no está aprobada.',
@@ -119,7 +120,7 @@ export default function WalletWithdrawalsPage() {
   };
   const verify = (row: DestinationRow) => {
     if (!window.confirm(`¿Confirmas que el destino ${row.masked} pertenece a ${row.person ?? 'esta persona'} (verificado con la certificación bancaria u otra prueba)?`)) return;
-    void send({ action: 'verify_destination', userId: row.userId, reason: trimmed }, 'Destino verificado.', { reason: true });
+    void send({ action: 'verify_destination', userId: row.userId, expectedFingerprint: row.fingerprint, reason: trimmed }, 'Destino verificado.', { reason: true });
   };
 
   const paymentReady = reference.trim().length > 0 && paidAt !== '';

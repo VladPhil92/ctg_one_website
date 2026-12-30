@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0207",
-    "schemaMigrationName": "wallet_withdrawals",
-    "schemaMigrationCount": 206,
+    "schemaMigration": "0208",
+    "schemaMigrationName": "withdrawal_review_hardening",
+    "schemaMigrationCount": 207,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

@@ -43,12 +43,8 @@ export async function GET() {
 
   const [policy, pending, audit] = await Promise.all([
     context.admin.from('investment_withdrawal_policy').select('*').eq('singleton', true).maybeSingle(),
-    context.admin
-      .from('investment_participant_profiles')
-      .select('user_id, kyc_status, bank_account_masked, payout_destination_fingerprint, payout_destination_changed_at, payout_destination_verified_fingerprint')
-      .not('payout_destination_fingerprint', 'is', null)
-      .order('payout_destination_changed_at', { ascending: true, nullsFirst: true })
-      .limit(500),
+    // Filtered in SQL before the limit: verified rows can never crowd out newer unverified ones.
+    context.admin.rpc('list_pending_payout_destinations_server', { p_limit: 200 }),
     context.admin
       .from('investment_audit_log')
       .select('id, actor_id, action, entity_id, new_value, created_at')
@@ -58,7 +54,7 @@ export async function GET() {
   ]);
   if (policy.error || pending.error || audit.error || !policy.data) return json({ error: 'READ_FAILED' }, 503);
 
-  const awaiting = (pending.data ?? []).filter(row => row.payout_destination_verified_fingerprint !== row.payout_destination_fingerprint);
+  const awaiting = (pending.data ?? []) as { user_id: string; kyc_status: string; bank_account_masked: string | null; payout_destination_fingerprint: string; payout_destination_changed_at: string | null }[];
   const ids = Array.from(new Set([
     ...awaiting.map(row => row.user_id),
     ...(audit.data ?? []).map(row => row.actor_id),
@@ -92,6 +88,7 @@ export async function GET() {
       person: label(row.user_id),
       kycStatus: row.kyc_status,
       destinationMasked: row.bank_account_masked,
+      fingerprint: row.payout_destination_fingerprint,
       changedAt: row.payout_destination_changed_at,
     })),
     audit: (audit.data ?? []).map(row => ({
@@ -128,15 +125,19 @@ export async function POST(request: NextRequest) {
 
   if (input.action === 'verify_destination') {
     if (typeof input.userId !== 'string' || !UUID.test(input.userId)) return json({ error: 'INVALID_REQUEST' }, 400);
-    const { error } = await context.admin.rpc('verify_payout_destination_server', {
+    // The fingerprint is the destination the operator reviewed; the database refuses the action if it changed since.
+    if (typeof input.expectedFingerprint !== 'string' || input.expectedFingerprint.length < 8 || input.expectedFingerprint.length > 200) return json({ error: 'INVALID_REQUEST' }, 400);
+    const { error } = await context.admin.rpc('verify_reviewed_payout_destination_server', {
       p_actor_user_id: context.userId,
       p_participant_user_id: input.userId,
+      p_expected_fingerprint: input.expectedFingerprint,
       p_note: reason,
     });
     if (error) {
       if (error.message.includes('cannot verify own')) return json({ error: 'OWN_DESTINATION' }, 409);
       if (error.message.includes('not authorized')) return json({ error: 'FORBIDDEN' }, 403);
       if (error.message.includes('no payout destination')) return json({ error: 'NO_DESTINATION' }, 409);
+      if (error.message.includes('payout destination changed')) return json({ error: 'DESTINATION_CHANGED' }, 409);
       return json({ error: 'UPDATE_FAILED' }, 503);
     }
     return json({ ok: true });

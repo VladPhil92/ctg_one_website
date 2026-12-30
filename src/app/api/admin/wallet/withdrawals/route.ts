@@ -14,7 +14,8 @@ const REASON = z.string().trim().min(10).max(500);
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('set_gate'), enabled: z.boolean(), requireSeparatePayer: z.boolean(), reason: REASON }),
-  z.object({ action: z.literal('verify_destination'), userId: z.string().uuid(), reason: REASON }),
+  // The fingerprint is the destination the operator reviewed; the database refuses the action if it changed since.
+  z.object({ action: z.literal('verify_destination'), userId: z.string().uuid(), expectedFingerprint: z.string().trim().min(8).max(200), reason: REASON }),
   z.object({ action: z.literal('approve'), requestId: z.string().uuid() }),
   z.object({ action: z.literal('reject'), requestId: z.string().uuid(), reason: REASON }),
   z.object({
@@ -32,6 +33,7 @@ const ERROR_STATUS: Record<string, number> = {
   WITHDRAWAL_REFERENCE_INVALID: 400,
   WITHDRAWAL_DESTINATION_REQUIRED: 409,
   WITHDRAWAL_DESTINATION_UNVERIFIED: 409,
+  WITHDRAWAL_DESTINATION_CHANGED: 409,
   WITHDRAWAL_KYC_REQUIRED: 409,
   WITHDRAWAL_NOT_FOUND: 404,
   WITHDRAWAL_NOT_REQUESTED: 409,
@@ -76,23 +78,22 @@ export async function GET() {
   const ctx = await requireOperator();
   if ('error' in ctx) return ctx.error;
 
-  const [gate, holdGate, policy, open, recent, destinations, reconciliation] = await Promise.all([
-    ctx.admin.from('wallet_withdrawal_gate').select('enabled, require_separate_payer, reason, changed_at').eq('singleton', true).maybeSingle(),
-    ctx.admin.from('wallet_fund_hold_gate_v2').select('enabled').maybeSingle(),
-    ctx.admin.from('investment_withdrawal_policy').select('enforced').eq('singleton', true).maybeSingle(),
+  const [status, open, recent, destinations, reconciliation] = await Promise.all([
+    ctx.admin.rpc('get_wallet_withdrawal_status_server'),
     ctx.admin.from('wallet_withdrawal_requests')
       .select('id, user_id, amount_cents, status, destination_masked, expires_at, created_at, reviewed_by, reviewed_at')
       .in('status', ['REQUESTED', 'APPROVED']).order('created_at', { ascending: true }).limit(200),
     ctx.admin.from('wallet_withdrawal_requests')
       .select('id, user_id, amount_cents, status, destination_masked, external_reference, paid_at, created_at, review_reason')
       .not('status', 'in', '(REQUESTED,APPROVED)').order('updated_at', { ascending: false }).limit(30),
-    ctx.admin.from('wallet_payout_destinations')
-      .select('user_id, destination_masked, destination_fingerprint, changed_at, verified_fingerprint').order('changed_at', { ascending: true }).limit(500),
+    // Filtered in SQL before the limit: verified rows can never crowd out newer unverified ones.
+    ctx.admin.rpc('list_pending_wallet_payout_destinations_server', { p_limit: 200 }),
     ctx.admin.rpc('get_wallet_withdrawal_reconciliation_server'),
   ]);
-  if ([gate, holdGate, policy, open, recent, destinations, reconciliation].some(r => r.error) || !gate.data) return json({ error: 'READ_FAILED' }, 503);
+  if ([status, open, recent, destinations, reconciliation].some(r => r.error) || !status.data) return json({ error: 'READ_FAILED' }, 503);
 
-  const pending = (destinations.data ?? []).filter(d => d.verified_fingerprint !== d.destination_fingerprint);
+  const pending = (destinations.data ?? []) as { user_id: string; destination_masked: string; destination_fingerprint: string; changed_at: string }[];
+  const gate = status.data as { gate_enabled: boolean; require_separate_payer: boolean; reason: string | null; changed_at: string | null; hold_gate_enabled: boolean; policy_enforced: boolean };
   const ids = Array.from(new Set([
     ...(open.data ?? []).flatMap(r => [r.user_id, r.reviewed_by]),
     ...(recent.data ?? []).map(r => r.user_id),
@@ -109,9 +110,9 @@ export async function GET() {
   return json({
     role: ctx.role,
     gate: {
-      enabled: gate.data.enabled, requireSeparatePayer: gate.data.require_separate_payer,
-      reason: gate.data.reason, changedAt: gate.data.changed_at,
-      policyEnforced: policy.data?.enforced === true, holdGateEnabled: holdGate.data?.enabled === true,
+      enabled: gate.gate_enabled, requireSeparatePayer: gate.require_separate_payer,
+      reason: gate.reason, changedAt: gate.changed_at,
+      policyEnforced: gate.policy_enforced, holdGateEnabled: gate.hold_gate_enabled,
     },
     open: (open.data ?? []).map(r => ({
       id: r.id, userId: r.user_id, person: person(r.user_id), kyc: kyc(r.user_id), amountCents: r.amount_cents, status: r.status,
@@ -122,7 +123,7 @@ export async function GET() {
       id: r.id, person: person(r.user_id), amountCents: r.amount_cents, status: r.status, destinationMasked: r.destination_masked,
       externalReference: r.external_reference, paidAt: r.paid_at, createdAt: r.created_at, note: r.review_reason,
     })),
-    destinations: pending.map(d => ({ userId: d.user_id, person: person(d.user_id), kyc: kyc(d.user_id), masked: d.destination_masked, changedAt: d.changed_at })),
+    destinations: pending.map(d => ({ userId: d.user_id, person: person(d.user_id), kyc: kyc(d.user_id), masked: d.destination_masked, fingerprint: d.destination_fingerprint, changedAt: d.changed_at })),
     reconciliation: reconciliation.data ?? null,
   });
 }
@@ -152,7 +153,9 @@ export async function POST(request: NextRequest) {
       });
       break;
     case 'verify_destination':
-      result = await ctx.admin.rpc('verify_wallet_payout_destination_server', { p_actor_id: ctx.userId, p_user_id: body.userId, p_note: body.reason });
+      result = await ctx.admin.rpc('verify_reviewed_wallet_payout_destination_server', {
+        p_actor_id: ctx.userId, p_user_id: body.userId, p_expected_fingerprint: body.expectedFingerprint, p_note: body.reason,
+      });
       break;
     case 'approve':
       result = await ctx.admin.rpc('review_wallet_withdrawal_server', { p_actor_id: ctx.userId, p_request_id: body.requestId, p_approve: true, p_reason: null });

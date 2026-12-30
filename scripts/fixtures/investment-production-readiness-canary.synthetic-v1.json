@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0207",
-  "expectedMigrationName": "wallet_withdrawals",
-  "expectedMigrationCount": 206,
+  "expectedMigration": "0208",
+  "expectedMigrationName": "withdrawal_review_hardening",
+  "expectedMigrationCount": 207,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",
