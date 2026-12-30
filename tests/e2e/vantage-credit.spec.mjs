@@ -278,9 +278,27 @@ for (const profile of ['pensionado', 'docente']) {
         expect((await record({ ...filing, confirmed: false })).status()).toBe(400);
         expect((await admin.request.post(providerApi, { headers: { Origin: 'https://example.test' }, data: filing })).status()).toBe(403);
         expect((await record({ ...filing, eventType: 'DISBURSED', amountCop: 1000000 })).status()).toBe(409);
+        // Independent synthetic applicant keeps the priority fixture isolated on retries.
+        const priorityUser = await service.auth.admin.createUser({ email: "priority-" + randomUUID() + "@example.test", password: actorPassword, email_confirm: true });
+        expect(priorityUser.error).toBeNull();
+        const priorityId = sql(`insert into public.vantage_credit_requests(user_id,full_name,profile_kind,entity,has_other_credits,portfolio_purchase_requested,
+          requested_amount_cop,contact_phone,consent_version,consent_sha256,consent_snapshot,idempotency_key,created_at)
+          values (:'priorityUser','Operador de prueba','PENSIONADO','Colpensiones',false,false,1000000,'3001234567','VANTAGE-CONSENT-v2',repeat('a',64),repeat('x',80),'priority-'||gen_random_uuid()::text,now()-interval '3 days')
+          returning id;`, { priorityUser: priorityUser.data.user.id });
+        const priority = await admin.request.get(adminApi + '?state=APPROVED&requestId=' + priorityId).then(r => r.json());
+        expect(priority.requests.map(r => r.id)).toEqual([priorityId]);
+        expect(priority.operations.overdue).toBeGreaterThanOrEqual(1);
+        expect(priority.operations.alerts).toEqual(expect.arrayContaining([expect.objectContaining({ requestId: priorityId, stage: 'REQUESTED', targetHours: 48 })]));
+        expect((await admin.request.get(adminApi + '?requestId=invalid')).status()).toBe(400);
         const screen = await admin.newPage();
         await screen.setViewportSize({ width: 390, height: 844 });
         await screen.goto('/admin/creditos');
+        await expect(screen.getByRole('heading', { name: 'Control operativo de créditos' })).toBeVisible();
+        const priorityButton = screen.getByRole('button').filter({ hasText: 'Solicitud ' + priorityId.slice(0,8).toUpperCase() });
+        await priorityButton.click();
+        await expect(screen.getByText('Expediente prioritario ' + priorityId.slice(0,8).toUpperCase())).toBeVisible();
+        await expect(screen.getByText('Operador de prueba', { exact: true })).toBeVisible();
+        await screen.getByRole('button', { name: 'Volver a todos los expedientes' }).click();
         await screen.getByRole('combobox', { name: 'Estado' }).selectOption('APPROVED');
         await expect(screen.getByText('Sin radicación registrada')).toBeVisible();
         await screen.getByRole('button', { name: 'Registrar radicación' }).click();
@@ -318,7 +336,13 @@ for (const profile of ['pensionado', 'docente']) {
         await expect(panel.getByText('Desembolso informado por Vantage', { exact: true })).toBeVisible();
         expect(sql("select count(*) from public.vantage_credit_provider_events where request_id=:'id';", { id })).toBe('5');
         expect(sql("select count(*) from public.admin_audit_log where target_id in (select id from public.vantage_credit_provider_events where request_id=:'id') and action='vantage_provider_event_recorded';", { id })).toBe('5');
-        expect(notices().split('\n')).toHaveLength(4);
+        // Every persisted external event produces one owner-only generic notice, including the correction.
+        expect(notices().split('\n')).toHaveLength(9);
+        expect(notices().split('\n').filter(n => n.startsWith('APPLICANT/PROVIDER_UPDATE_')).sort()).toEqual([1,2,3,4,5].map(n => 'APPLICANT/PROVIDER_UPDATE_' + n));
+        const monitored = await admin.request.get(adminApi + '?state=APPROVED&requestId=' + id).then(r => r.json());
+        expect(monitored.operations.disbursed).toBeGreaterThanOrEqual(1);
+        expect(monitored.operations.disbursedCop).toBeGreaterThanOrEqual(1000000);
+        expect(monitored.operations.notifications.queued).toBeGreaterThanOrEqual(5);
 
       } finally { await admin.close(); }
       expect(sql("select count(*) from public.admin_audit_log where target_id=:'id' and action='vantage_credit_decide';", { id })).toBe('2');

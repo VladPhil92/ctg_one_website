@@ -11,14 +11,22 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 export async function GET(request: Request) {
   const ctx = await requireSuperAdmin();
   if (ctx instanceof NextResponse) return ctx;
-  const filters = parseVantageQueue(new URL(request.url).searchParams);
-  if (!filters) return json({ error: 'INVALID_FILTER' }, 400);
+  const params = new URL(request.url).searchParams;
+  const filters = parseVantageQueue(params);
+  const requestId = params.get('requestId');
+  if (!filters || (requestId !== null && (!uuid.test(requestId) || filters.page !== 1))) return json({ error: 'INVALID_FILTER' }, 400);
   const cols = 'id, full_name, profile_kind, entity, appointed_by_contest, has_other_credits, requested_amount_cop, contact_phone, status, study_reference, decision_note, created_at, updated_at, decided_at';
-  let queue = ctx.admin.from('vantage_credit_requests').select(cols, { count: 'exact' }).in('status', filters.statuses);
-  if (filters.profile !== 'ALL') queue = queue.eq('profile_kind', filters.profile);
-  const [settings, requests, ...totals] = await Promise.all([
+  let queue = ctx.admin.from('vantage_credit_requests').select(cols, { count: 'exact' });
+  // Exact-row selection from a priority alert works even if its status changed in another session.
+  if (requestId) queue = queue.eq('id', requestId);
+  else {
+    queue = queue.in('status', filters.statuses);
+    if (filters.profile !== 'ALL') queue = queue.eq('profile_kind', filters.profile);
+  }
+  const [settings, requests, operations, ...totals] = await Promise.all([
     ctx.admin.from('vantage_credit_settings').select('enabled, reason, updated_at').eq('id', true).maybeSingle(),
     queue.order('created_at', { ascending: filters.oldestFirst }).order('id', { ascending: filters.oldestFirst }).range(filters.from, filters.to),
+    ctx.admin.rpc('vantage_credit_operations_snapshot_server', { p_actor_user_id: ctx.userId }),
     ...VANTAGE_REQUEST_STATUSES.map(status => ctx.admin.from('vantage_credit_requests')
       .select('id', { count: 'exact', head: true }).eq('status', status)),
   ]);
@@ -42,6 +50,7 @@ export async function GET(request: Request) {
   if (providerEvents.error) return json({ error: 'READ_FAILED' }, 503);
   const counts = Object.fromEntries(VANTAGE_REQUEST_STATUSES.map((status, index) => [status, totals[index].count]));
   return json({ settings: settings.data, requests: requests.data ?? [], documents: documents.data ?? [], providerEvents: providerEvents.data ?? [], counts,
+    operations: operations.error ? null : operations.data,
     pagination: { page: filters.page, pageSize: VANTAGE_QUEUE_PAGE_SIZE, total: requests.count } });
 }
 

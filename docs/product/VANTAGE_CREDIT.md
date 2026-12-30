@@ -87,3 +87,37 @@ Las pruebas aisladas verifican permisos, transiciones, correcciones y retención
 navegador usa la sesión real TOTP y un expediente ficticio. Se conserva el estado de madurez
 DEVELOPMENT y el interruptor existente. La API, webhook, expedición automática, sincronización
 y envío de datos a Vantage requieren especificaciones, autorización y pruebas con el proveedor.
+
+## Fase de automatización operativa (migración 0210)
+
+Cada constancia externa futura, incluida una corrección, genera una intención idempotente
+de correo genérico para el solicitante. Reutiliza la cola de 0205, el worker existente,
+su política de reintentos y opt-out; no envía códigos, notas, monto ni resultado. El
+identificador de la intención combina solicitud, secuencia de evento y destinatario.
+No se hace backfill de los eventos históricos ni se envían avisos a Vantage. La
+operación queda registrada aun cuando el correo todavía está en cola; el estado
+SENT indica aceptación del proveedor de correo, no prueba de entrega. Las solicitudes
+vencidas se excluyen del leasing incluso si la purga de documentos se demora.
+
+El superadmin ve un modelo de lectura global de los expedientes dentro de la retención
+del año, independiente de filtros o paginación: conteos de solicitudes, estudios aprobados,
+radicaciones y decisiones externas vigentes, desembolsos informados y suma COP (no saldo
+CTG), promedio de horas de estudio, promedio de días calendario entre radicación y respuesta
+externa con tamaño de muestra, etapas pendientes y estado de los avisos externos. Se
+excluyen los hechos externos anulados y no se duplican los desembolsos.
+
+Alertas internas por antigüedad de etapa: recibida (48 h), en estudio (72 h), por radicar
+(48 h), por confirmar respuesta (120 h) y por confirmar desembolso (120 h). Las horas son
+corridas desde la recepción, actualización interna o registro vigente; no son plazos
+contractuales ni garantizados por Vantage. Se calculan al actualizar la bandeja, con
+conteo global y las 12 de mayor exceso sobre su objetivo, accesibles directamente por
+UUID desde la alerta. El filtro exacto tolera un cambio concurrente de estado. No se
+envían recordatorios automáticos de mora ni se deciden créditos por antigüedad.
+
+La consulta exige SUPER_ADMIN en API (MFA) y SQL, no devuelve códigos de constancias
+ni datos personales como parte del resumen y queda inaccesible a roles del navegador.
+Si falla solo la consulta de indicadores, la bandeja permite seguir operando con
+un aviso explícito, sin presentar ceros ficticios. Las pruebas de PostgreSQL y
+navegador son aisladas y los tests del worker simulan la entrega sin correo real.
+La integración automática con Vantage sigue dependiendo de documentación, autorización
+y pruebas del proveedor.
