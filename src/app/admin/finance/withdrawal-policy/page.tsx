@@ -12,7 +12,7 @@ type Policy = {
   destinationCooldownHours: number | null; requestExpiryDays: number | null;
   reason: string | null; changedAt: string | null; changedBy: string | null;
 };
-type Awaiting = { userId: string; person: string | null; kycStatus: string; destinationMasked: string | null; changedAt: string | null };
+type Awaiting = { userId: string; person: string | null; kycStatus: string; destinationMasked: string | null; fingerprint: string; changedAt: string | null };
 type AuditRow = { id: string; action: string; actor: string | null; details: Record<string, unknown>; createdAt: string };
 
 // Valores propuestos y confirmados por Pablo el 29-dic-2026 (se cargan solo al pulsar el botón; nada se enciende solo).
@@ -26,6 +26,7 @@ const ERRORS: Record<string, string> = {
   CAPS_ORDER: 'Los topes deben ir en orden: mínimo ≤ por solicitud ≤ 24 horas ≤ 30 días.',
   OWN_DESTINATION: 'No puedes verificar tu propio destino.',
   NO_DESTINATION: 'Esa persona no tiene destino registrado.',
+  DESTINATION_CHANGED: 'La persona cambió su destino mientras lo revisabas. Actualiza la página y revisa el destino nuevo.',
   INVALID_REQUEST: 'Revisa los valores ingresados.',
 };
 
@@ -110,7 +111,7 @@ export default function WithdrawalPolicyPage() {
 
   const verify = (row: Awaiting) => {
     if (!window.confirm(`Confirmas que el destino ${row.destinationMasked ?? ''} pertenece a ${row.person ?? 'esta persona'} (verificado con la certificación bancaria u otra prueba)?`)) return;
-    void send({ action: 'verify_destination', userId: row.userId }, 'Destino verificado.');
+    void send({ action: 'verify_destination', userId: row.userId, expectedFingerprint: row.fingerprint }, 'Destino verificado.');
   };
 
   const input = (key: keyof typeof form, label: string, hint: string) => (

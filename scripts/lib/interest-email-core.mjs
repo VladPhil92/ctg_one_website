@@ -130,6 +130,26 @@ export async function sweepExpiredPisaoLoans({ client, log = () => {} }) {
 }
 
 /**
+ * Libera los fondos reservados por retiros sin revisar a tiempo: retiros de inversión (0202) y del Saldo CTG (0207).
+ * Cada función de base de datos es idempotente, solo actúa con la política encendida / sobre solicitudes REQUESTED vencidas
+ * y deja el evento en el historial. Un fallo en uno no impide el otro ni el envío de correos; el log no lleva datos personales.
+ */
+export async function sweepExpiredWithdrawals({ client, log = () => {} }) {
+  let ok = true;
+  for (const [fn, args] of [['expire_stale_withdrawals_server', undefined], ['expire_wallet_withdrawals_server', { p_limit: 200 }]]) {
+    const { data, error } = await client.rpc(fn, args);
+    if (error) {
+      if (['PGRST202', '42883'].includes(error.code)) { log({ event: 'withdrawal_expiry_sweep', fn, skipped: 'not_migrated' }); continue; }
+      log({ event: 'withdrawal_expiry_sweep', fn, error: String(error.message ?? error.code ?? error).slice(0, 300) });
+      ok = false;
+      continue;
+    }
+    log({ event: 'withdrawal_expiry_sweep', fn, ok: true, expired: Number.isInteger(data) ? data : null });
+  }
+  return { ok };
+}
+
+/**
  * Retención de Crédito Vantage: 1 año desde la solicitud (borradores sin enviar: 30 días). Primero se borran los
  * archivos del bucket privado y solo después las filas; si falla el borrado de archivos, las filas se conservan y
  * la próxima corrida reintenta. Un fallo se registra y no detiene el envío de correos. El log no lleva datos personales.

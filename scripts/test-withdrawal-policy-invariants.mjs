@@ -80,3 +80,51 @@ assert.ok(!/delete from public\.wallet_/i.test(wsql), 'no hard delete of withdra
 assert.ok(!/update public\.wallets\b/i.test(wsql), 'wallet cache is touched only by the ledger/hold functions');
 const ci = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
 assert.match(ci, /scripts\/wallet-withdrawals-db-test\.sql/, 'CI runs the database proof');
+
+// Saldo CTG withdrawals, application layer (phase 2D): server boundaries, no service role or raw errors in the browser.
+const userRoute = await readFile(new URL('../src/app/api/wallet/withdrawals/route.ts', import.meta.url), 'utf8');
+const opRoute = await readFile(new URL('../src/app/api/admin/wallet/withdrawals/route.ts', import.meta.url), 'utf8');
+const opPage = await readFile(new URL('../src/app/admin/finance/wallet-withdrawals/page.tsx', import.meta.url), 'utf8');
+const panel = await readFile(new URL('../src/components/dashboard/WalletWithdrawalPanel.tsx', import.meta.url), 'utf8');
+const sweep = await readFile(new URL('../scripts/send-interest-emails.mjs', import.meta.url), 'utf8');
+// The holder always comes from the session, never from the request body.
+assert.match(userRoute, /p_user_id: userId/);
+assert.ok(!/body\.userId|input\.userId|p_user_id: body/.test(userRoute), 'holder is never taken from the body');
+for (const fn of ['request_wallet_withdrawal_server', 'cancel_wallet_withdrawal_server', 'set_wallet_payout_destination_server']) assert.match(userRoute, new RegExp(fn));
+assert.match(userRoute, /Cache-Control', 'private, no-store'/);
+assert.ok(!/error\.message[^;]*\}\s*,\s*\{?\s*status/.test(userRoute) && !/json\(\{ error: (result|error)\.error\.message/.test(userRoute), 'raw database messages never reach the browser');
+assert.ok(!/^export (async )?function (?!GET|POST)/m.test(userRoute + opRoute), 'route files export only HTTP handlers');
+// Operators: role + MFA, actor from the session, money moves only with a reference.
+assert.match(opRoute, /sessionHasMfa/);
+assert.match(opRoute, /p_actor_id: ctx\.userId/);
+assert.ok(!/actorId|body\.actor/.test(opRoute), 'operator identity is never taken from the body');
+assert.match(opRoute, /if \(ctx\.role !== 'SUPER_ADMIN'\) return json\(\{ error: 'FORBIDDEN' \}, 403\)/, 'only SUPER_ADMIN changes the gate');
+assert.match(opRoute, /confirm_wallet_withdrawal_server/);
+assert.match(opRoute, /reference: z\.string\(\)\.trim\(\)\.min\(1\)/, 'a bank reference is mandatory to confirm');
+// Browser code: no service role, no direct table access for the money path.
+for (const [name, text] of [['operator page', opPage], ['user panel', panel]]) {
+  assert.ok(!/createAdminClient|SERVICE_ROLE|createClient\(/.test(text), `${name} has no direct database client`);
+}
+assert.match(opPage, /\/api\/admin\/wallet\/withdrawals/);
+assert.match(panel, /\/api\/wallet\/withdrawals/);
+assert.match(panel, /requestKey/, 'idempotency key on every request');
+assert.match(nav, /'\/admin\/finance\/wallet-withdrawals'/, 'nav entry for the wallet queue');
+assert.match(middleware, /prefix:'\/admin\/finance\/wallet-withdrawals', roles:\['SUPER_ADMIN','FINANCE_ADMIN'\]/, 'middleware gate for the wallet queue');
+assert.match(sweep, /sweepExpiredWithdrawals/, 'expiry sweep runs in the scheduled worker');
+
+// Review hardening (migration 0209): verification bound to the reviewed destination, readable status, SQL-side queues.
+const hfile = (await readdir(dir)).find(f => f.includes('_0209_withdrawal_review_hardening'));
+assert.ok(hfile, 'migration 0209 exists');
+const hsql = await readFile(new URL(hfile, dir), 'utf8');
+assert.match(hsql, /WITHDRAWAL_DESTINATION_CHANGED/, 'wallet verification refuses a changed destination');
+assert.match(hsql, /payout destination changed/, 'investment verification refuses a changed destination');
+assert.match(hsql, /revoke all on function public\.verify_wallet_payout_destination_server\(uuid, uuid, text\) from public, anon, authenticated, service_role/, 'unbound wallet verification is closed');
+assert.match(hsql, /revoke all on function public\.verify_payout_destination_server\(uuid, uuid, text\) from public, anon, authenticated, service_role/, 'unbound investment verification is closed');
+assert.ok(!/grant execute on function[^;]*to (anon|authenticated)/i.test(hsql), '0209 grants nothing to browser roles');
+assert.ok(!/create table|alter table|insert into public\.(wallet|investment)_/i.test(hsql.replace(/insert into public\.investment_audit_log[\s\S]*?;/g, '')), '0209 changes no tables or data');
+assert.match(opRoute, /verify_reviewed_wallet_payout_destination_server/);
+assert.match(opRoute, /list_pending_wallet_payout_destinations_server/);
+assert.ok(!/from\('wallet_fund_hold_gate_v2'\)/.test(userRoute + opRoute), 'the hold gate is read through the server function, not the table');
+assert.match(route, /verify_reviewed_payout_destination_server/);
+assert.match(route, /list_pending_payout_destinations_server/);
+assert.ok(!/rpc\('verify_payout_destination_server'/.test(route), 'investment route uses the reviewed function');

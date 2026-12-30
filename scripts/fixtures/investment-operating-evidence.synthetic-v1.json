@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0208",
-    "schemaMigrationName": "vantage_provider_tracking",
-    "schemaMigrationCount": 207,
+    "schemaMigration": "0209",
+    "schemaMigrationName": "withdrawal_review_hardening",
+    "schemaMigrationCount": 208,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

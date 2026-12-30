@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0208",
-  "expectedMigrationName": "vantage_provider_tracking",
-  "expectedMigrationCount": 207,
+  "expectedMigration": "0209",
+  "expectedMigrationName": "withdrawal_review_hardening",
+  "expectedMigrationCount": 208,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

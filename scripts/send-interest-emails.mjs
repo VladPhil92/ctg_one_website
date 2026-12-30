@@ -1,7 +1,7 @@
 // Worker (scheduled by .github/workflows/interest-email-worker.yml, also runnable by hand): sends generic "your request changed" emails for visible admin
 // status changes of interest requests and admin decisions on PISAO mutuos. Service-role only. Fails closed without a provider key.
 import { createClient } from '@supabase/supabase-js';
-import { PROVIDER_TIMEOUT_MS, buildQueues, runAllQueues, sweepShareReservations, sweepExpiredPisaoLoans, sweepExpiredVantageData } from './lib/interest-email-core.mjs';
+import { PROVIDER_TIMEOUT_MS, buildQueues, runAllQueues, sweepShareReservations, sweepExpiredPisaoLoans, sweepExpiredVantageData, sweepExpiredWithdrawals } from './lib/interest-email-core.mjs';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -50,6 +50,8 @@ await sweepShareReservations({ client, log: (o) => console.log(JSON.stringify(o)
 await sweepExpiredPisaoLoans({ client, log: (o) => console.log(JSON.stringify(o)) });
 // Retención de Crédito Vantage: borra datos y documentos con más de 1 año (borradores sin enviar, 30 días).
 await sweepExpiredVantageData({ client, log: (o) => console.log(JSON.stringify(o)) });
+// Retiros (inversión y Saldo CTG) sin revisar a tiempo: liberan el saldo reservado sin esperar a que alguien abra un panel.
+await sweepExpiredWithdrawals({ client, log: (o) => console.log(JSON.stringify(o)) });
 const errors = await runAllQueues(buildQueues(siteUrl), {
   client, fetchImpl: fetch, resendKey, from, limit, log: (o) => console.log(JSON.stringify(o)),
 });

@@ -28,6 +28,7 @@ import { useWalletOverview } from '@/hooks/useWalletOverview';
 import { CopAccountReadPanel } from '@/components/dashboard/CopAccountReadPanel';
 import { DashboardServiceMaturity } from '@/components/dashboard/DashboardServiceMaturity';
 import { AnimatedAmount, AnimatedCount } from '@/components/dashboard/AnimatedAmount';
+import { WalletWithdrawalPanel } from '@/components/dashboard/WalletWithdrawalPanel';
 import { EmptyState } from '@/components/dashboard/AreaIllustrations';
 import { TapButton } from '@/components/dashboard/TapButton';
 import { WalletActivityChart } from '@/components/dashboard/WalletActivityChart';
@@ -232,6 +233,8 @@ export default function WalletDashboardPage() {
             </article>
           </section>
 
+          <WalletWithdrawalPanel availableCents={overview?.balance.availableBalanceCents ?? null} onChanged={refresh} />
+
           <section className={`${visual.rise} grid sm:grid-cols-4 gap-3`}>
             <Link href="/dashboard/depositos" className={`${visual.card} ${visual.tap} p-4 block`}>
               <p className="text-sm font-medium">Añadir fondos</p>
@@ -256,7 +259,7 @@ export default function WalletDashboardPage() {
           </section>
 
           <p className="text-[10px] text-white/55 mt-6 leading-5">
-            Esta fase es de lectura. CTG One Wallet no habilita envío, swap, retiro automático ni postings de journal desde esta pantalla. Las capacidades de movimiento permanecen fail-closed hasta su fase de intención, firma y reconciliación.
+            Esta fase es de lectura para saldos, inversiones y actividad: la pantalla no habilita envío, swap ni postings de journal. Los retiros a tu cuenta bancaria se solicitan en la sección Retiros y los paga y confirma un operador de CTG One con referencia bancaria; ninguna otra capacidad de movimiento está habilitada.
           </p>
         </Container>
       </main>
