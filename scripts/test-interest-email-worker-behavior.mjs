@@ -1,6 +1,6 @@
 // Behavioral tests for the notice-email worker core, with fake Supabase client and fake provider (no network).
 import assert from 'node:assert/strict';
-import { buildQueues, processQueue, runAllQueues, retryAfterSeconds, sweepShareReservations, sweepExpiredPisaoLoans, sweepExpiredVantageData, DEFAULT_RETRY_SECONDS } from './lib/interest-email-core.mjs';
+import { buildQueues, processQueue, runAllQueues, retryAfterSeconds, sweepShareReservations, sweepExpiredPisaoLoans, sweepExpiredVantageData, sweepExpiredWithdrawals, DEFAULT_RETRY_SECONDS } from './lib/interest-email-core.mjs';
 
 const queues = buildQueues('https://ctgone.test');
 const interest = queues.find((q) => q.name === 'interest');
@@ -209,4 +209,17 @@ console.log('interest email worker behavior tests passed');
   assert.ok(!JSON.stringify(logs).includes('u/K/a.pdf'), 'logs must not carry storage paths');
   const notMigrated = { rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'x' } }) };
   assert.deepEqual(await sweepExpiredVantageData({ client: notMigrated }), { ok: true, skipped: true });
+}
+
+{
+  const calls = [];
+  const ok = { rpc: async (fn, args) => { calls.push([fn, args?.p_limit ?? null]); return { data: 2, error: null }; } };
+  assert.deepEqual(await sweepExpiredWithdrawals({ client: ok }), { ok: true });
+  assert.deepEqual(calls, [['expire_stale_withdrawals_server', null], ['expire_wallet_withdrawals_server', 200]]);
+  const logs = [];
+  const firstFails = { rpc: async (fn) => (fn === 'expire_stale_withdrawals_server' ? { data: null, error: { message: 'boom' } } : { data: 0, error: null }) };
+  assert.deepEqual(await sweepExpiredWithdrawals({ client: firstFails, log: (o) => logs.push(o) }), { ok: false });
+  assert.ok(logs.some((l) => l.fn === 'expire_wallet_withdrawals_server' && l.ok === true), 'a failure in one sweep must not skip the other');
+  const notMigrated = { rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'x' } }) };
+  assert.deepEqual(await sweepExpiredWithdrawals({ client: notMigrated }), { ok: true });
 }

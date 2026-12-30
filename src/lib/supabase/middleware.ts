@@ -26,6 +26,7 @@ const routeRoles: Array<{ prefix:string; roles:InvestmentRole[] }> = [
   { prefix:'/admin/finance/crypto-address-pool', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/finance/topup-single-operator', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/finance/withdrawal-policy', roles:['SUPER_ADMIN'] },
+  { prefix:'/admin/finance/wallet-withdrawals', roles:['SUPER_ADMIN','FINANCE_ADMIN'] },
   { prefix:'/admin/finance/crypto-topups', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/inversion/solicitudes', roles:['SUPER_ADMIN'] },
   { prefix:'/admin/inversion/mutuos', roles:['SUPER_ADMIN'] },
