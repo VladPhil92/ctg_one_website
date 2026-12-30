@@ -54,10 +54,12 @@ export function VantageCreditAdmin() {
       </section>
       <section className="rounded-2xl border border-white/10 p-5">
         <h2 className="text-lg font-semibold">Solicitudes</h2>
+        <p className="mt-1 text-sm text-white/70">Aprobar el estudio no confirma un desembolso de Vantage.</p>
         {requests.length === 0 && <p className="mt-2 text-sm text-white/60">Aún no hay solicitudes.</p>}
         {requests.map((r) => (
           <div key={r.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-sm">
             <span>
+              <strong className="block text-[#f0c668]">Solicitud {r.id.slice(0, 8).toUpperCase()}</strong>
               {r.full_name} · {formatCop(r.requested_amount_cop)} · {r.profile_kind === 'PENSIONADO' ? 'Pensionado' : 'Docente'} · {r.entity} · {r.status}
               {r.has_other_credits ? ' · compra de cartera' : ''} · cel. {r.contact_phone} · {new Date(r.created_at).toLocaleDateString('es-CO')}
               {r.study_reference ? ` · ref. ${r.study_reference}` : ''}
@@ -68,9 +70,9 @@ export function VantageCreditAdmin() {
               ))}
             </span>
             <span className="flex gap-2">
-              {r.status === 'REQUESTED' && <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => { const ref = ask('Referencia de Vantage (opcional, puede ir vacía)'); void post({ action: 'decide', id: r.id, status: 'IN_STUDY', studyReference: ref ?? '', note: '' }); }}>Pasar a estudio</button>}
+              {r.status === 'REQUESTED' && <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => { const ref = window.prompt('Referencia de Vantage (opcional, puede ir vacía)'); if (ref === null) return; void post({ action: 'decide', id: r.id, status: 'IN_STUDY', studyReference: ref.trim(), note: '' }); }}>Pasar a estudio</button>}
               {(r.status === 'REQUESTED' || r.status === 'IN_STUDY') && <>
-                <button type="button" className="min-h-11 rounded-lg bg-[#e3b653] px-3 text-xs font-bold text-[#171207]" onClick={() => { const n = ask('Nota de aprobación del estudio (mín. 10 caracteres)'); if (n) void post({ action: 'decide', id: r.id, status: 'APPROVED', note: n }); }}>Aprobar</button>
+                <button type="button" className="min-h-11 rounded-lg bg-[#e3b653] px-3 text-xs font-bold text-[#171207]" onClick={() => { const n = ask('Nota de aprobación del estudio (mín. 10 caracteres)'); if (n) void post({ action: 'decide', id: r.id, status: 'APPROVED', note: n }); }}>Aprobar estudio</button>
                 <button type="button" className="min-h-11 rounded-lg border border-white/20 px-3 text-xs" onClick={() => { const n = ask('Motivo (mín. 10 caracteres)'); if (n) void post({ action: 'decide', id: r.id, status: 'REJECTED', note: n }); }}>Rechazar</button>
               </>}
             </span>
