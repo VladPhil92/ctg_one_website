@@ -10,6 +10,7 @@ const origin = 'http://127.0.0.1:3000';
 const api = '/api/credit/vantage';
 let actor = '';
 const adminApi = '/api/admin/vantage-credit';
+const providerApi = adminApi + '/provider';
 const actorEmail = 'credit-admin@example.test';
 const actorPassword = 'Ejemplo!' + randomUUID() + 'Aa1';
 const enabled = process.env.E2E_AUTHENTICATED === '1' &&
@@ -52,7 +53,7 @@ test.beforeAll(async ({ baseURL }) => {
     select public.vantage_credit_set_settings_server(:'actor', true, 'Isolated Vantage fixture');
     commit;
   `, { actorEmail });
-  for (const table of ['vantage_credit_settings', 'vantage_credit_requests', 'vantage_credit_documents']) {
+  for (const table of ['vantage_credit_settings', 'vantage_credit_requests', 'vantage_credit_documents', 'vantage_credit_provider_events']) {
     const { error } = await service.from(table).select('id').limit(1);
     expect(error, table + ' unavailable to the application server').toBeNull();
   }
@@ -98,6 +99,7 @@ async function adminContext(browser) {
     expect((await auth.auth.signInWithPassword({ email: actorEmail, password: actorPassword })).error).toBeNull();
     await sync();
     expect((await context.request.get(adminApi, { maxRedirects: 0 })).status()).toBe(403);
+    expect((await context.request.post(providerApi, { headers: { Origin: origin }, data: {} })).status()).toBe(403);
     const factor = await auth.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Isolated Vantage ' + randomUUID() });
     expect(factor.error).toBeNull();
     const challenge = await auth.auth.mfa.challenge({ factorId: factor.data.id });
@@ -216,7 +218,13 @@ for (const profile of ['pensionado', 'docente']) {
       expect(notices().split('\n')).toHaveLength(2);
     } else {
       const admin = await adminContext(browser);
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const filing = { id, eventType: 'FILED', providerReference: 'EXT-' + randomUUID(), evidenceReference: 'PROOF-FILE', occurredOn: day,
+        amountCop: null, expectedVersion: 0, idempotencyKey: randomUUID(), confirmed: true };
+      const record = payload => admin.request.post(providerApi, { headers: { Origin: origin }, data: payload });
+      expect([401, 403]).toContain((await page.request.post(providerApi, { headers: { Origin: origin }, data: filing })).status());
       try {
+        expect((await record(filing)).status()).toBe(409);
         const queue = await admin.request.get(adminApi);
         expect(queue.status()).toBe(200);
         const data = await queue.json();
@@ -266,6 +274,52 @@ for (const profile of ['pensionado', 'docente']) {
         expect(closed.status()).toBe(200);
         expect((await closed.json()).requests).toEqual(expect.arrayContaining([expect.objectContaining({ id, status: 'APPROVED', study_reference: 'REF-TEST' })]));
         expect(await admin.request.get(adminApi + '?state=OPEN').then(r => r.json()).then(d => d.requests.some(r => r.id === id))).toBe(false);
+        // Internal approval is not an external filing. Require explicit confirmation and correct origin.
+        expect((await record({ ...filing, confirmed: false })).status()).toBe(400);
+        expect((await admin.request.post(providerApi, { headers: { Origin: 'https://example.test' }, data: filing })).status()).toBe(403);
+        expect((await record({ ...filing, eventType: 'DISBURSED', amountCop: 1000000 })).status()).toBe(409);
+        const screen = await admin.newPage();
+        await screen.setViewportSize({ width: 390, height: 844 });
+        await screen.goto('/admin/creditos');
+        await screen.getByRole('combobox', { name: 'Estado' }).selectOption('APPROVED');
+        await expect(screen.getByText('Sin radicación registrada')).toBeVisible();
+        await screen.getByRole('button', { name: 'Registrar radicación' }).click();
+        const modal = screen.getByRole('dialog', { name: 'Registrar radicación' });
+        await modal.getByLabel('Referencia externa del expediente').fill(filing.providerReference);
+        await modal.getByLabel('Código de constancia de Vantage').fill(filing.evidenceReference);
+        await modal.getByRole('checkbox').check();
+        const write = screen.waitForResponse(r => r.url() === origin + providerApi && r.request().method() === 'POST');
+        await modal.getByRole('button', { name: 'Confirmar registro' }).click();
+        const receipt = await write;
+        expect(receipt.status()).toBe(200);
+        const original = receipt.request().postDataJSON();
+        await expect(screen.getByText('Radicación registrada', { exact: true })).toBeVisible();
+        await screen.close();
+        const replay = await record(original);
+        expect((await replay.json()).result.replayed).toBe(true);
+        expect((await record({ ...original, evidenceReference: 'DIFFERENT' })).status()).toBe(409);
+        const event = (eventType, expectedVersion, amountCop = null, extra = {}) => record({ ...original,
+          eventType, evidenceReference: 'PROOF-' + eventType, expectedVersion, amountCop, idempotencyKey: randomUUID(), ...extra });
+        expect((await event('PROVIDER_APPROVED', 0)).status()).toBe(409);
+        expect((await event('DISBURSED', 1, 1000000)).status()).toBe(409);
+        expect((await event('PROVIDER_REJECTED', 1)).status()).toBe(200);
+        expect((await event('DISBURSED', 2, 1000000)).status()).toBe(409);
+        expect((await event('VOID_LAST', 2)).status()).toBe(200);
+        expect((await event('PROVIDER_APPROVED', 3)).status()).toBe(200);
+        expect((await event('DISBURSED', 4, 1000000)).status()).toBe(200);
+        expect((await event('DISBURSED', 5, 1000000)).status()).toBe(409);
+        const owned = await page.request.get(api).then(r => r.json());
+        const own = owned.requests.find(r => r.id === id);
+        expect(own.status).toBe('APPROVED');
+        expect(own.provider).toEqual({ status: 'DISBURSED', occurredOn: day });
+        expect(JSON.stringify(owned)).not.toContain(filing.providerReference.toUpperCase());
+        expect(JSON.stringify(owned)).not.toContain('PROOF-');
+        await panel.getByRole('button', { name: 'Actualizar estado' }).click();
+        await expect(panel.getByText('Desembolso informado por Vantage', { exact: true })).toBeVisible();
+        expect(sql("select count(*) from public.vantage_credit_provider_events where request_id=:'id';", { id })).toBe('5');
+        expect(sql("select count(*) from public.admin_audit_log where target_id in (select id from public.vantage_credit_provider_events where request_id=:'id') and action='vantage_provider_event_recorded';", { id })).toBe('5');
+        expect(notices().split('\n')).toHaveLength(4);
+
       } finally { await admin.close(); }
       expect(sql("select count(*) from public.admin_audit_log where target_id=:'id' and action='vantage_credit_decide';", { id })).toBe('2');
       await expect(panel.getByRole('button', { name: 'Cancelar', exact: true })).toHaveCount(0);

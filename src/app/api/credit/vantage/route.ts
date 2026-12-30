@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/auth/account-security';
 import { buildVantageConsent } from '@/lib/credit/vantage-consent';
 import { VANTAGE_MAX_AMOUNT_COP, entitiesFor } from '@/lib/credit/vantage-credit';
+import { providerSummary, PROVIDER_HISTORY_LIMIT, type ProviderPublicEvent } from '@/lib/credit/vantage-provider';
 import { clientIp } from '@/lib/security/client-ip';
 import { createAdminClient, createAuthenticatedRequestContext, isSupabaseConfigured } from '@/lib/supabase/server';
 
@@ -46,11 +47,18 @@ export async function GET(request: Request) {
       auth.supabase.from('profiles').select('kyc_status').eq('id', auth.user.id).maybeSingle(),
     ]);
     if (settings.error || !settings.data || requests.error || pending.error || profile.error) return json({ error: 'UNAVAILABLE' }, 503);
+    const ownRequests = requests.data ?? [];
+    const ids = ownRequests.map(r => r.id);
+    const providerEvents = ids.length > 0
+      ? await admin.from('vantage_credit_provider_events').select('request_id, sequence, event_type, occurred_on, voids_sequence')
+        .in('request_id', ids).limit(20 * PROVIDER_HISTORY_LIMIT)
+      : { data: [], error: null };
+    if (providerEvents.error) return json({ error: 'UNAVAILABLE' }, 503);
     // Informational only, so the form can say up front that identity must be verified first. The database still
     // enforces KYC on every upload and on the request itself.
     return json({
       enabled: settings.data.enabled, kycVerified: profile.data?.kyc_status === 'verified',
-      requests: requests.data ?? [], pendingDocuments: pending.data ?? [],
+      requests: ownRequests.map(r => ({ ...r, provider: providerSummary((providerEvents.data ?? []).filter(e => e.request_id === r.id) as ProviderPublicEvent[]) })), pendingDocuments: pending.data ?? [],
     });
   } catch { return json({ error: 'UNAVAILABLE' }, 503); }
 }
