@@ -244,6 +244,7 @@ assert.doesNotMatch(
 
 for (const criticalCount of [
   'investmentBeerStyles',
+  'vantageOutcomeReviews',
   'vantageExternalIncidents',
   'vantageDocumentCorrections',
   'vantageIntegrationPreparations',
@@ -299,3 +300,6 @@ assert.match(normalizer, /truncate table[^;]*private\.vantage_credit_integration
 assert.match(workflow, /\.vantageExternalIncidents == 0/, 'Recovery must check that private Vantage external incidents are empty before restore.');
 assert.match(workflow, /\.vantageDocumentCorrections == 0/, 'Recovery must check that private Vantage corrections are empty before restore.');
 assert.match(workflow, /\.vantageIntegrationPreparations == 0/, 'Recovery must check that private Vantage preparations are empty before restore.');
+
+assert.match(normalizer, /truncate table[^;]*private\.vantage_credit_outcome_reviews/, 'Private outcome reviews must be included with the parent in the guarded reset.');
+assert.match(workflow, /\.vantageOutcomeReviews == 0/, 'Recovery must check that private outcome reviews are empty before restore.');

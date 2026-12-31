@@ -17,6 +17,8 @@ import { VantageCorrectionPanel } from '@/components/admin/VantageCorrectionPane
 import { hasUnresolvedCorrections, type VantageCorrection } from '@/lib/credit/vantage-corrections';
 import type { VantagePreflight } from '@/lib/credit/vantage-integration';
 import type { VantageOperationsSnapshot } from '@/lib/credit/vantage-monitoring';
+import { VantageOutcomeOverview, VantageOutcomeReview } from '@/components/admin/VantageOutcomeReconciliation';
+import type { OutcomeSnapshot } from '@/lib/credit/vantage-reconciliation';
 import type { ProviderAdminEvent } from '@/lib/credit/vantage-provider';
 
 type Settings = { enabled: boolean; reason: string | null; updated_at: string };
@@ -26,7 +28,7 @@ type Req = {
   requested_amount_cop: number; contact_phone: string; status: VantageRequestStatus; study_reference: string | null;
   decision_note: string | null; created_at: string; updated_at: string; decided_at: string | null;
 };
-type Data = { settings: Settings; requests: Req[]; documents: Doc[]; corrections: VantageCorrection[]; incidentSnapshot: VantageIncidentSnapshot | null; providerEvents: ProviderAdminEvent[]; operations: VantageOperationsSnapshot | null; preflights: VantagePreflight[] | null; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
+type Data = { settings: Settings; requests: Req[]; documents: Doc[]; corrections: VantageCorrection[]; incidentSnapshot: VantageIncidentSnapshot | null; outcomeSnapshot: OutcomeSnapshot | null; providerEvents: ProviderAdminEvent[]; operations: VantageOperationsSnapshot | null; preflights: VantagePreflight[] | null; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
 type Action = { type: 'settings'; enabled: boolean } | { type: 'decide'; request: Req; status: 'IN_STUDY' | 'APPROVED' | 'REJECTED' };
 const queueLabel: Record<VantageQueueState, string> = { OPEN: 'Abiertas', CLOSED: 'Cerradas', ...VANTAGE_STATUS_LABELS };
 const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm disabled:opacity-40';
@@ -156,6 +158,7 @@ export function VantageCreditAdmin() {
         <p className="mt-1 text-sm text-white/70">Vantage opera mediante su portal autorizado o gestión manual. Registra la preparación y completa la revisión humana de calidad del expediente; después realiza la gestión en Vantage y registra su constancia en Seguimiento externo. No hay envío automático.</p>
       </section>
       {data && <VantageOperationsOverview snapshot={data.operations} disabled={controlsDisabled} onOpen={openPriority} />}
+      {data && <VantageOutcomeOverview snapshot={data.outcomeSnapshot ?? null} disabled={controlsDisabled} onOpen={requestId=>openPriority({requestId,status:'APPROVED'})} />}
       {data && <VantageIncidentOverview snapshot={data.incidentSnapshot ?? null} disabled={controlsDisabled} onOpen={requestId=>openPriority({requestId,status:'APPROVED'})}/>}
       {data && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {VANTAGE_REQUEST_STATUSES.map(s => <button key={s} type="button" aria-pressed={status === s} disabled={controlsDisabled}
@@ -225,6 +228,7 @@ export function VantageCreditAdmin() {
               <VantageCorrectionPanel requestId={r.id} rows={corrections} open={isVantageOpen(r.status)} disabled={controlsDisabled} onChanged={reload} onView={id=>void viewDocument(id)} />
               {r.status === 'APPROVED' && <VantageIntegrationPreflight preflight={data.preflights?.find(p => p.requestId === r.id)} disabled={controlsDisabled} onChanged={reload} />}
               {r.status === 'APPROVED' && <VantageProviderTracking requestId={r.id} history={data.providerEvents.filter(e => e.request_id === r.id)} disabled={busy} onChanged={reload} />}
+              {r.status === 'APPROVED' && <VantageOutcomeReview key={r.id+':'+(data.outcomeSnapshot?.rows.find(x=>x.requestId===r.id)?.providerVersion??0)+':'+(data.outcomeSnapshot?.rows.find(x=>x.requestId===r.id)?.revision??0)} row={data.outcomeSnapshot?.rows.find(x=>x.requestId===r.id)??null} history={data.providerEvents.filter(e=>e.request_id===r.id)} disabled={controlsDisabled} onChanged={reload}/>}
               {r.status === 'APPROVED' && data.incidentSnapshot && <VantageExternalIncidents requestId={r.id} rows={data.incidentSnapshot.incidents.filter(i=>i.requestId===r.id)} history={data.providerEvents.filter(e=>e.request_id===r.id)} disabled={controlsDisabled} onChanged={reload}/>}
               {isVantageOpen(r.status) && hasUnresolvedCorrections(corrections) && <p className="mt-3 text-xs text-amber-200">Resuelve los requerimientos documentales antes de aprobar el estudio.</p>}
               {isVantageOpen(r.status) && <div className="mt-4 flex flex-wrap gap-2">

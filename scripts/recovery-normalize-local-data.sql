@@ -56,7 +56,7 @@ begin
   end if;
 
   -- Private tables reference public application rows. Include them in this guarded local-only reset.
-  execute 'truncate table ' || v_tables || ', private.kyc_review_attestations, private.vantage_credit_integration_preparations, private.vantage_credit_document_corrections, private.vantage_credit_external_incidents, dashboard_private.notification_reads restart identity';
+  execute 'truncate table ' || v_tables || ', private.kyc_review_attestations, private.vantage_credit_integration_preparations, private.vantage_credit_document_corrections, private.vantage_credit_external_incidents, private.vantage_credit_outcome_reviews, dashboard_private.notification_reads restart identity';
 
   if exists (select 1 from private.vantage_credit_integration_preparations) then
     raise exception 'recovery normalization failed: private Vantage preparations retained rows';
@@ -68,6 +68,10 @@ begin
 
   if exists (select 1 from private.vantage_credit_external_incidents) then
     raise exception 'recovery normalization failed: private Vantage external incidences retained rows';
+  end if;
+
+  if exists (select 1 from private.vantage_credit_outcome_reviews) then
+    raise exception 'recovery normalization failed: private Vantage outcome reviews retained rows';
   end if;
 
   -- Fail closed if any non-extension application table retained rows. This turns
