@@ -448,6 +448,34 @@ for (const profile of ['pensionado', 'docente']) {
         expect(monitored.operations.quality.filedReviewed).toBeGreaterThanOrEqual(1);
         expect(monitored.operations.disbursedCop).toBeGreaterThanOrEqual(1000000);
         expect(monitored.operations.notifications.queued).toBeGreaterThanOrEqual(5);
+        const outcomeRow=monitored.outcomeSnapshot.rows.find(r=>r.requestId===id);
+        expect(outcomeRow).toMatchObject({state:'PENDING',providerVersion:5,outcomeSequence:5,revision:0,outcome:'DISBURSED'});
+        const reconApi=adminApi+'/reconciliation';
+        const reconBody={id,expectedVersion:5,expectedSequence:5,expectedRevision:0,disposition:'DISCREPANCY',channel:'PORTAL',reason:'AMOUNT',idempotencyKey:randomUUID(),confirmed:true};
+        expect([401,403]).toContain((await page.request.post(reconApi,{headers:{Origin:origin},data:reconBody})).status());
+        expect((await admin.request.post(reconApi,{headers:{Origin:'https://example.invalid'},data:reconBody})).status()).toBe(403);
+        expect((await admin.request.post(reconApi,{headers:{Origin:origin},data:{...reconBody,confirmed:false}})).status()).toBe(400);
+        expect((await admin.request.post(reconApi,{headers:{Origin:origin},data:reconBody})).status()).toBe(200);
+        expect((await (await admin.request.post(reconApi,{headers:{Origin:origin},data:reconBody})).json()).result.replayed).toBe(true);
+        const reconPage=await admin.newPage();
+        await reconPage.setViewportSize({width:390,height:844});
+        await reconPage.goto('/admin/creditos');
+        const reconOverview=reconPage.getByRole('region',{name:'Conciliación de resultados Vantage'});
+        await reconOverview.getByRole('button',{name:new RegExp(id.slice(0,8).toUpperCase())}).click();
+        const reviewRegion=reconPage.getByRole('region',{name:'Conciliación del resultado externo'});
+        await expect(reviewRegion.getByText('Discrepancia',{exact:true})).toBeVisible();
+        await reviewRegion.getByLabel('Canal consultado').selectOption('AUTHORIZED_MANUAL');
+        await reviewRegion.getByRole('checkbox').check();
+        const confirmReview=reconPage.waitForResponse(r=>r.url()===origin+reconApi&&r.request().method()==='POST');
+        await reviewRegion.getByRole('button',{name:'Registrar conciliación'}).click();
+        expect((await confirmReview).status()).toBe(200);
+        await expect(reviewRegion.getByText('Conciliado',{exact:true})).toBeVisible();
+        await reconPage.close();
+        const reconciled=await admin.request.get(adminApi+'?state=APPROVED&requestId='+id).then(r=>r.json());
+        expect(reconciled.outcomeSnapshot.rows.find(r=>r.requestId===id)).toMatchObject({state:'MATCHED',revision:2});
+        expect(sql("select count(*) from private.vantage_credit_outcome_reviews where request_id=:'id';",{id})).toBe('2');
+        expect((await page.request.get(api).then(r=>r.json())).outcomeSnapshot).toBeUndefined();
+        expect(notices().split('\n')).toHaveLength(14);
 
       } finally { await admin.close(); }
       expect(sql("select count(*) from public.admin_audit_log where target_id=:'id' and action='vantage_credit_decide';", { id })).toBe('2');

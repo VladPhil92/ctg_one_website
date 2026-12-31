@@ -107,6 +107,43 @@ begin
   perform pg_temp.expect(not exists(select 1 from public.vantage_credit_provider_events where request_id=old_req),'external history deleted with parent');
   perform pg_temp.expect(not exists(select 1 from public.vantage_credit_email_outbox where request_id=old_req),'notices deleted with parent');
   perform pg_temp.expect(exists(select 1 from public.vantage_credit_provider_events where request_id=r2),'active history retained');
+  -- Phase 0216: manual reconciliation only, append-only and versioned.
+  perform pg_temp.expect(not has_table_privilege('anon','private.vantage_credit_outcome_reviews','SELECT,INSERT,UPDATE,DELETE')
+    and not has_table_privilege('authenticated','private.vantage_credit_outcome_reviews','SELECT,INSERT,UPDATE,DELETE')
+    and not has_table_privilege('service_role','private.vantage_credit_outcome_reviews','SELECT,INSERT,UPDATE,DELETE'),'review table closed');
+  perform pg_temp.expect(not has_function_privilege('authenticated','public.vantage_credit_record_outcome_review_server(uuid,uuid,integer,integer,integer,text,text,text,uuid,boolean)','EXECUTE')
+    and not has_function_privilege('anon','public.vantage_credit_outcome_reviews_snapshot_server(uuid,uuid[])','EXECUTE')
+    and has_function_privilege('service_role','public.vantage_credit_record_outcome_review_server(uuid,uuid,integer,integer,integer,text,text,text,uuid,boolean)','EXECUTE'),'review RPCs server-only');
+  snapshot:=public.vantage_credit_outcome_reviews_snapshot_server(actor,array[r2]);
+  perform pg_temp.expect((snapshot->>'terminal')::int=1 and (snapshot->>'pending')::int=1 and snapshot->'rows'->0->>'state'='PENDING','unreviewed terminal outcome');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_outcome_reviews_snapshot_server(%L,array[%L]::uuid[])',applicant,r2))='ADMIN_ACTOR_FORBIDDEN','nonadmin cannot read review');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_outcome_review_server(%L,%L,3,3,0,%L,%L,null,%L,true)',applicant,r2,'MATCHED','PORTAL',gen_random_uuid()))='ADMIN_ACTOR_FORBIDDEN','nonadmin cannot review');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_outcome_review_server(%L,%L,3,3,0,%L,%L,null,%L,true)',actor,r2,'DISCREPANCY','PORTAL',gen_random_uuid()))='VANTAGE_OUTCOME_INVALID','discrepancy requires reason');
+  k:=gen_random_uuid();
+  perform public.vantage_credit_record_outcome_review_server(actor,r2,3,3,0,'DISCREPANCY','PORTAL','AMOUNT',k,true);
+  perform pg_temp.expect((public.vantage_credit_record_outcome_review_server(actor,r2,3,3,0,'DISCREPANCY','PORTAL','AMOUNT',k,true)->>'replayed')::boolean,'review transport retry');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_outcome_review_server(%L,%L,3,3,0,%L,%L,null,%L,true)',actor,r2,'MATCHED','PORTAL',k))='VANTAGE_OUTCOME_CONFLICT','changed replay refused');
+  snapshot:=public.vantage_credit_outcome_reviews_snapshot_server(actor,'{}');
+  perform pg_temp.expect((snapshot->>'discrepancies')::int=1 and jsonb_array_length(snapshot->'rows')=0 and jsonb_array_length(snapshot->'priorities')=1,'global discrepancy independent of filters');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_outcome_review_server(%L,%L,3,3,0,%L,%L,null,%L,true)',actor,r2,'MATCHED','PORTAL',gen_random_uuid()))='VANTAGE_OUTCOME_CONFLICT','stale review revision refused');
+  perform public.vantage_credit_record_outcome_review_server(actor,r2,3,3,1,'MATCHED','AUTHORIZED_MANUAL',null,gen_random_uuid(),true);
+  snapshot:=public.vantage_credit_outcome_reviews_snapshot_server(actor,array[r2]);
+  perform pg_temp.expect((snapshot->>'matched')::int=1 and snapshot->'rows'->0->>'state'='MATCHED' and jsonb_array_length(snapshot->'priorities')=0,'match closes review queue');
+  perform pg_temp.expect(snapshot::text not like '%CASE-01%' and snapshot::text not like '%EVID-%','review snapshot has no external codes');
+  perform pg_temp.expect((select count(*)=2 from private.vantage_credit_outcome_reviews where request_id=r2),'append-only review history');
+  perform pg_temp.expect((select count(*)=2 from public.admin_audit_log where target_id in(select id from private.vantage_credit_outcome_reviews where request_id=r2) and action='vantage_outcome_review_recorded'),'one audit per unique review');
+  perform pg_temp.expect((select count(*)=3 from public.vantage_credit_provider_events where request_id=r2),'review does not write provider events');
+  perform pg_temp.expect((select count(*)=3 from public.vantage_credit_email_outbox where request_id=r2 and event_type like 'PROVIDER_UPDATE_%'),'review does not write notices');
+  perform public.vantage_credit_record_provider_event_server(actor,r2,'VOID_LAST','CASE-01','CORRECT-RESULT',day,null,3,gen_random_uuid(),true);
+  snapshot:=public.vantage_credit_outcome_reviews_snapshot_server(actor,array[r2]);
+  perform pg_temp.expect((snapshot->>'terminal')::int=0,'voided terminal outcome excluded');
+  perform public.vantage_credit_record_provider_event_server(actor,r2,'DISBURSED','CASE-01','CORRECT-AMOUNT',day,900000,4,gen_random_uuid(),true);
+  snapshot:=public.vantage_credit_outcome_reviews_snapshot_server(actor,array[r2]);
+  perform pg_temp.expect((snapshot->>'pending')::int=1 and (snapshot->'rows'->0->>'superseded')::boolean and (snapshot->'rows'->0->>'revision')::int=0,'corrected outcome requires fresh review');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_outcome_review_server(%L,%L,3,3,2,%L,%L,null,%L,true)',actor,r2,'MATCHED','PORTAL',gen_random_uuid()))='VANTAGE_OUTCOME_CONFLICT','old provider version refused');
+  perform public.vantage_credit_record_outcome_review_server(actor,r2,5,5,0,'MATCHED','PORTAL',null,gen_random_uuid(),true);
+  perform pg_temp.expect(exists(select 1 from pg_constraint where conrelid='private.vantage_credit_outcome_reviews'::regclass and confrelid='public.vantage_credit_requests'::regclass and confdeltype='c'),'request retention cascades reviews');
+
 end $$;
 rollback;
 select 'Vantage provider tracking PostgreSQL contract: PASS' as result;

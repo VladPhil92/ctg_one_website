@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0215",
-    "schemaMigrationName": "vantage_pilot_quality",
-    "schemaMigrationCount": 214,
+    "schemaMigration": "0216",
+    "schemaMigrationName": "vantage_outcome_reconciliation",
+    "schemaMigrationCount": 215,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },
