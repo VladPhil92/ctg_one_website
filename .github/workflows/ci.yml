@@ -404,6 +404,10 @@ jobs:
         env:
           PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
         run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/pisao-closed-offer-db-test.sql
+      - name: Verify PISAO rate by term (migration 0218) on real PostgreSQL
+        env:
+          PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
+        run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/pisao-rate-by-term-db-test.sql
       - name: Verify PISAO installment usury review (migration 0196) on real PostgreSQL
         env:
           PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase

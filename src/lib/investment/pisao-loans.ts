@@ -36,7 +36,7 @@ export function parseLoanSelection(body: unknown): { amount: number; term: Finan
 
 export function buildLoanContract(args: { fullName: string; email: string; amount: number; term: FinancingTerm; reference: string; acceptedAt: Date; certification: RateCertification | null }) {
   if (pendingContractFields().length > 0) return null;
-  const classification = classifyProductiveLoan(args.amount, args.certification);
+  const classification = classifyProductiveLoan(args.amount, args.certification, args.term);
   if (!classification) return null;
   const text = renderPisaoMutuoContract({
     fullName: args.fullName, email: args.email, amountCop: args.amount, termMonths: args.term,

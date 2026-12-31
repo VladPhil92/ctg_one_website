@@ -7,7 +7,7 @@ import { ArrowRight, CalendarCheck, Calculator, LoaderCircle, Sparkles } from 'l
 import { useCountUp } from './useCountUp';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
-import { isValidFinancingAmount, privateFinancing, projectPrivateFinancing, type FinancingTerm } from '@/lib/investment/private-financing';
+import { formatEffectiveAnnualRate, formatMonthlyRate, isValidFinancingAmount, privateFinancing, projectPrivateFinancing, type FinancingTerm } from '@/lib/investment/private-financing';
 
 export function PrivateFinancingSimulator({
   initialAmount = 1_000_000, initialTerm = 12, inPanel = false,
@@ -97,8 +97,8 @@ export function PrivateFinancingSimulator({
           </div>
         </div>
         <p className="mt-4 flex items-start gap-2 text-sm text-white/80"><CalendarCheck size={18} className="mt-0.5 shrink-0 text-[#e3b653]" aria-hidden="true" /><span>{es
-          ? `Tasa del 3% mensual (42,58% efectivo anual) sobre saldo pendiente. Recibes intereses cada mes y tu capital vuelve a ti en los meses ${term - 2}, ${term - 1} y ${term}.`
-          : `3% monthly (42.58% effective annual) on outstanding principal. You receive interest every month and your principal returns in months ${term - 2}, ${term - 1} and ${term}.`}</span></p>
+          ? `Tasa del ${formatMonthlyRate(term)} mensual (${formatEffectiveAnnualRate(term)} efectivo anual) sobre saldo pendiente. Recibes intereses cada mes y tu capital vuelve a ti en los meses ${term - 2}, ${term - 1} y ${term}.`
+          : `${formatMonthlyRate(term, false)} monthly (${formatEffectiveAnnualRate(term, false)} effective annual) on outstanding principal. You receive interest every month and your principal returns in months ${term - 2}, ${term - 1} and ${term}.`}</span></p>
         <details className="group mt-4 rounded-xl border border-white/15 p-3 transition-colors open:border-[#e3b653]/40">
           <summary className="cursor-pointer text-sm font-semibold text-[#e3b653]">{es ? 'Ver calendario mensual' : 'View monthly schedule'}</summary>
           <div className="mt-3 max-h-80 overflow-auto">

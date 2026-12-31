@@ -53,7 +53,7 @@ export function PisaoOfferControls() {
     MISSING: 'Falta la certificación mensual de usura: no se admiten contratos nuevos.',
     EXPIRED: 'La última certificación ya no está vigente: registra la del mes. No se admiten contratos nuevos.',
     EXPIRING_SOON: 'La certificación vence en pocos días: registra la del próximo periodo.',
-    BELOW_AGREED_RATE: 'Algún tope certificado quedó por debajo de 42,58 % E.A.: esos rangos de monto no admiten contratos nuevos.',
+    BELOW_AGREED_RATE: 'Algún tope certificado quedó por debajo de 42,58 % E.A. (tasa a 12 meses): esos rangos de monto no admiten contratos a 12 meses; los de 24 y 36 meses solo se bloquean si bajan de 36,08 % y 31,38 % E.A.',
   };
   return <section className="mt-5 rounded-2xl border border-white/10 bg-[#101315] p-4" aria-label="Oferta cerrada y tope de tasa">
     <h2 className="font-outfit text-lg font-semibold">Oferta cerrada y tope de tasa</h2>
@@ -61,7 +61,7 @@ export function PisaoOfferControls() {
     {data && <p className="mt-1 text-sm text-white/70">Acreedores: <strong>{data.usage.lenders} de {data.usage.maxLenders}</strong> · Obligaciones: <strong>{data.usage.obligations} de {data.usage.maxObligations}</strong></p>}
     <p className="mt-1 text-xs text-white/60">{current
       ? `Última certificación: ${current.resolution}, del ${current.valid_from} al ${current.valid_to}. Topes: ${pct(current.ceiling_up_to_6_bp)} · ${pct(current.ceiling_up_to_25_bp)} · ${pct(current.ceiling_up_to_120_bp)}.`
-      : 'No hay certificación registrada: no se admiten contratos nuevos.'} La tasa pactada es 42,58 % E.A.</p>
+      : 'No hay certificación registrada: no se admiten contratos nuevos.'} Tasas pactadas: 3 % mensual a 12 meses (42,58 % E.A.), 2,6 % a 24 meses (36,08 % E.A.) y 2,3 % a 36 meses (31,38 % E.A.).</p>
     <label className="mt-3 block text-xs text-white/60">Motivo (mínimo 10 caracteres)
       <input value={reason} onChange={e => setReason(e.target.value)} className={input} /></label>
     <label className="mt-3 block text-xs text-white/60">Correo del inversionista

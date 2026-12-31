@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0217",
-    "schemaMigrationName": "vantage_pilot_readiness",
-    "schemaMigrationCount": 216,
+    "schemaMigration": "0218",
+    "schemaMigrationName": "pisao_rate_by_term",
+    "schemaMigrationCount": 217,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

@@ -41,7 +41,12 @@ export type RateCertification = {
   ceiling_up_to_6_bp: number; ceiling_up_to_25_bp: number; ceiling_up_to_120_bp: number;
 };
 
-// 3 % mensual = 42,576 % E.A., redondeado hacia arriba a 4258 puntos básicos (igual que la base de datos, 0191).
+// Tasa efectiva anual pactada por plazo, redondeada hacia arriba a punto básico (igual que la base de datos, 0218):
+// 12 meses 3 % mensual = 42,576 % E.A. → 4258; 24 meses 2,6 % = 36,072 % → 3608; 36 meses 2,3 % = 31,373 % → 3138.
+export const PISAO_AGREED_RATE_BP_BY_TERM = { 12: 4258, 24: 3608, 36: 3138 } as const;
+// Tasa mensual vencida pactada por plazo, en puntos básicos (3 %, 2,6 %, 2,3 %); igual a private-financing.ts.
+export const PISAO_MONTHLY_RATE_BP_BY_TERM = { 12: 300, 24: 260, 36: 230 } as const;
+// La mayor de las tres (12 meses): la usa el panel para el estado general de la certificación.
 export const PISAO_AGREED_RATE_BP = 4258;
 
 export function ceilingBpForBand(cert: RateCertification, band: ProductiveBand): number {
@@ -56,13 +61,13 @@ export type ProductiveClassification = {
 
 // Clasificación que se escribe en el contrato firmado y queda sellada con su hash.
 // Devuelve null (el contrato no se genera) si falta certificación o el tope no cubre la tasa pactada.
-export function classifyProductiveLoan(amountCop: number, cert: RateCertification | null): ProductiveClassification | null {
+export function classifyProductiveLoan(amountCop: number, cert: RateCertification | null, termMonths: 12 | 24 | 36 = 12): ProductiveClassification | null {
   if (!cert) return null;
   const smmlvCop = Number(cert.smmlv_cop);
   const band = productiveBand(amountCop, smmlvCop);
   if (!band) return null;
   const ceilingBp = ceilingBpForBand(cert, band);
-  if (!Number.isSafeInteger(ceilingBp) || ceilingBp < PISAO_AGREED_RATE_BP) return null;
+  if (!Number.isSafeInteger(ceilingBp) || ceilingBp < PISAO_AGREED_RATE_BP_BY_TERM[termMonths]) return null;
   return { band, bandLabel: PRODUCTIVE_BAND_LABEL[band], smmlvCop, ceilingBp, resolution: cert.resolution, validTo: cert.valid_to };
 }
 

@@ -68,8 +68,20 @@ const tr = (p) => ts.transpile(read(p), { module: ts.ModuleKind.ESNext, target: 
 const b64 = (js) => 'data:text/javascript;base64,' + Buffer.from(js).toString('base64');
 const fin = await import(b64(tr('src/lib/investment/private-financing.ts')));
 for (const [balance, expected] of [[100_000, 3_000], [150, 5], [50, 2], [49, 1], [10_000_000, 300_000], [3_333_334, 100_000]]) {
-  assert.equal(fin.monthlyInterestCOP(balance), expected, `interest ${balance}`);
+  assert.equal(fin.monthlyInterestCOP(balance, 12), expected, `interest 3 % ${balance}`);
 }
+// 24 meses 2,6 % y 36 meses 2,3 % (paridad con public._pisao_monthly_interest(saldo, tasa_pb), migración 0218).
+for (const [balance, term, expected] of [[1_000_000, 24, 26_000], [1_000_000, 36, 23_000], [50, 24, 1], [19, 24, 0], [20, 24, 1], [10_000_000, 36, 230_000], [30_000_000, 24, 780_000]]) {
+  assert.equal(fin.monthlyInterestCOP(balance, term), expected, `interest ${term} ${balance}`);
+}
+assert.deepEqual({ ...fin.privateFinancing.monthlyRateBpByTerm }, { 12: 300, 24: 260, 36: 230 });
+for (const term of [12, 24, 36]) {
+  const ea = Math.ceil(((1 + fin.privateFinancing.monthlyRateBpByTerm[term] / 10_000) ** 12 - 1) * 10_000 - 1e-9);
+  assert.equal(fin.privateFinancing.effectiveAnnualBpByTerm[term], ea, `effective annual bp ${term}`);
+}
+assert.equal(fin.formatMonthlyRate(24), '2,6 %');
+assert.equal(fin.formatEffectiveAnnualRate(36), '31,38 %');
+assert.equal(fin.formatMonthlyRate(12, false), '3%');
 for (const term of [12, 24, 36]) {
   for (const amount of [100_000, 1_000_001, 7_777_777, 100_000_000]) {
     const p = fin.projectPrivateFinancing(amount, term);
@@ -97,7 +109,7 @@ assert.equal(c.renderPisaoMutuoContract(base, { ...LOADED, platformCompensation:
 assert.deepEqual(c.pendingContractFields(filled), []);
 const text = c.renderPisaoMutuoContract(base, filled);
 assert.ok(text && !/\[|\bnull\b|undefined/.test(text), 'rendered contract has no placeholders');
-for (const must of ['COP 12.345.000', '24 meses', '3 %) mensual', '42,58', 'PISAO-AAAAAAAA', '2026-12-21 10:00:00', 'Ley 527 de 1999', 'mutuo mercantil', 'desarrollo económico y expansión comercial', 'meses 22 a 24', 'exceda', 'primeros 21 meses']) {
+for (const must of ['COP 12.345.000', '24 meses', '2,6 %) mensual', '36,08', 'PISAO-AAAAAAAA', '2026-12-21 10:00:00', 'Ley 527 de 1999', 'mutuo mercantil', 'desarrollo económico y expansión comercial', 'meses 22 a 24', 'exceda', 'primeros 21 meses']) {
   if (must === 'exceda') continue;
   assert.ok(text.includes(must), `contract must state: ${must}`);
 }

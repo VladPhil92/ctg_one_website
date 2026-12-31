@@ -15,9 +15,9 @@ export const commercialFiches = {
   },
   financiamiento: {
     title: 'Financiamiento privado',
-    summary: 'Interés mensual propuesto del 3% (42,58% efectivo anual). Consulta los plazos y las condiciones aplicables.',
+    summary: 'Interés mensual propuesto: 3% a 12 meses, 2,6% a 24 meses y 2,3% a 36 meses. Consulta los plazos y las condiciones aplicables.',
     options: ['12 meses', '24 meses', '36 meses'],
-    details: 'El contrato propuesto es un mutuo mercantil con interés que se declara siempre como crédito empresarial de fortalecimiento y expansión económica, no como préstamo de consumo ordinario. La tasa propuesta es del 3% mensual (42,58% efectivo anual), sujeta a la clasificación y al límite legal aplicable a cada operación. Se propone devolver el capital durante los tres últimos meses, con intereses sobre el saldo pendiente.',
+    details: 'El contrato propuesto es un mutuo mercantil con interés que se declara siempre como crédito empresarial de fortalecimiento y expansión económica, no como préstamo de consumo ordinario. La tasa propuesta depende del plazo: 3% mensual a 12 meses (42,58% efectivo anual), 2,6% a 24 meses (36,08%) y 2,3% a 36 meses (31,38%), sujeta a la clasificación y al límite legal aplicable a cada operación. Se propone devolver el capital durante los tres últimos meses, con intereses sobre el saldo pendiente.',
     action: 'Consultar condiciones',
   },
 } as const;
