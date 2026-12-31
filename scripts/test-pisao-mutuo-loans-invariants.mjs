@@ -70,7 +70,7 @@ const fin = await import(b64(tr('src/lib/investment/private-financing.ts')));
 for (const [balance, expected] of [[100_000, 3_000], [150, 5], [50, 2], [49, 1], [10_000_000, 300_000], [3_333_334, 100_000]]) {
   assert.equal(fin.monthlyInterestCOP(balance, 12), expected, `interest 3 % ${balance}`);
 }
-// 24 meses 2,6 % y 36 meses 2,3 % (paridad con public._pisao_monthly_interest(saldo, tasa_pb), migración 0218).
+// 24 meses 2,6 % y 36 meses 2,3 % (paridad con public._pisao_monthly_interest(saldo, tasa_pb), migración 0219).
 for (const [balance, term, expected] of [[1_000_000, 24, 26_000], [1_000_000, 36, 23_000], [50, 24, 1], [19, 24, 0], [20, 24, 1], [10_000_000, 36, 230_000], [30_000_000, 24, 780_000]]) {
   assert.equal(fin.monthlyInterestCOP(balance, term), expected, `interest ${term} ${balance}`);
 }

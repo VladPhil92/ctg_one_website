@@ -1,4 +1,4 @@
--- Behaviour proof for migration 0218 (rate by term: 12 m 3 %, 24 m 2.6 %, 36 m 2.3 % monthly).
+-- Behaviour proof for migration 0219 (rate by term: 12 m 3 %, 24 m 2.6 %, 36 m 2.3 % monthly).
 -- Disposable database only, after all migrations. Everything is rolled back.
 \set ON_ERROR_STOP on
 begin;
@@ -93,7 +93,7 @@ begin
   if (select interest_cop from public.pisao_loan_installments where loan_id = v_id and month_no = 1) <> 780000 then raise exception 'first interest'; end if;
   if (select count(*) from public.pisao_loan_installments where loan_id = v_id) <> 24 then raise exception 'installments'; end if;
 
-  -- An already signed loan keeps 3 %: legacy rows (rate 300 on a 24 month loan, inserted before 0218) stay valid on update.
+  -- An already signed loan keeps 3 %: legacy rows (rate 300 on a 24 month loan, inserted before 0219) stay valid on update.
   alter table public.pisao_loans disable trigger pisao_loans_rate_for_term;
   insert into public.pisao_loans(user_id, amount_cop, term_months, payment_reference, contract_version, contract_sha256,
     contract_snapshot, accepted_at, expires_at, idempotency_key, monthly_rate_bp)

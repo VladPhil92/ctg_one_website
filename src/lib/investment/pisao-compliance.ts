@@ -41,7 +41,7 @@ export type RateCertification = {
   ceiling_up_to_6_bp: number; ceiling_up_to_25_bp: number; ceiling_up_to_120_bp: number;
 };
 
-// Tasa efectiva anual pactada por plazo, redondeada hacia arriba a punto básico (igual que la base de datos, 0218):
+// Tasa efectiva anual pactada por plazo, redondeada hacia arriba a punto básico (igual que la base de datos, 0219):
 // 12 meses 3 % mensual = 42,576 % E.A. → 4258; 24 meses 2,6 % = 36,072 % → 3608; 36 meses 2,3 % = 31,373 % → 3138.
 export const PISAO_AGREED_RATE_BP_BY_TERM = { 12: 4258, 24: 3608, 36: 3138 } as const;
 // Tasa mensual vencida pactada por plazo, en puntos básicos (3 %, 2,6 %, 2,3 %); igual a private-financing.ts.

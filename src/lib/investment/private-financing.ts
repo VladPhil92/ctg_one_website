@@ -1,6 +1,6 @@
 // Tasa mensual vencida por plazo (decisión de Pablo, 2026-12-31): 12 meses 3 %, 24 meses 2,6 %, 36 meses 2,3 %.
 // En puntos básicos (enteros) para no usar punto flotante en el cálculo autoritativo. Debe coincidir con
-// public._pisao_rate_bp_for_term (migración 0218).
+// public._pisao_rate_bp_for_term (migración 0219).
 export const privateFinancing = {
   monthlyRateBpByTerm: { 12: 300, 24: 260, 36: 230 } as const,
   // Tasa efectiva anual equivalente, redondeada hacia arriba a punto básico (se compara con el tope de usura).
@@ -42,7 +42,7 @@ export function formatEffectiveAnnualRate(term: FinancingTerm, es = true): strin
 }
 
 // Integer round-half-up of balance * rate_bp / 10000. Mirrors public._pisao_monthly_interest(balance, rate_bp)
-// (migration 0218). 12 → 300 bp (3 %), 24 → 260 bp (2,6 %), 36 → 230 bp (2,3 %).
+// (migration 0219). 12 → 300 bp (3 %), 24 → 260 bp (2,6 %), 36 → 230 bp (2,3 %).
 export function monthlyInterestCOP(balance: number, term: FinancingTerm): number {
   return Math.floor((balance * monthlyRateBpForTerm(term) + 5_000) / 10_000);
 }

@@ -1,4 +1,4 @@
--- 0218: PISÁO mutuo — la tasa de interés depende del plazo (decisión de Pablo, 2026-12-31).
+-- 0219: PISÁO mutuo — la tasa de interés depende del plazo (decisión de Pablo, 2026-12-31).
 --
 -- Tasas mensuales vencidas sobre saldo: 12 meses 3 % (300 pb), 24 meses 2,6 % (260 pb), 36 meses 2,3 % (230 pb).
 -- Efectivo anual equivalente redondeado hacia arriba a punto básico: 4258 / 3608 / 3138 pb.
@@ -97,7 +97,7 @@ begin
     when p_amount_cop <= 25 * v_cert.smmlv_cop then v_cert.ceiling_up_to_25_bp
     when p_amount_cop <= 120 * v_cert.smmlv_cop then v_cert.ceiling_up_to_120_bp
   end;
-  -- The rate depends on the term (0218): 12 months 3 %, 24 months 2.6 %, 36 months 2.3 % monthly. Its effective
+  -- The rate depends on the term (0219): 12 months 3 %, 24 months 2.6 %, 36 months 2.3 % monthly. Its effective
   -- annual equivalent, rounded up to a basis point, is 4258 / 3608 / 3138 and must not exceed the certified ceiling.
   v_rate_bp := public._pisao_rate_bp_for_term(p_term_months);
   v_ea_bp := public._pisao_effective_annual_bp_for_term(p_term_months);
@@ -211,7 +211,7 @@ declare
   v_rate_bp integer;
   r record;
 begin
-  -- Interest is recalculated at the rate fixed in this loan's contract (it depends on the term, 0218).
+  -- Interest is recalculated at the rate fixed in this loan's contract (it depends on the term, 0219).
   select monthly_rate_bp into v_rate_bp from public.pisao_loans where id = p_loan_id;
   if v_rate_bp is null then raise exception 'ACCELERATE_SCHEDULE_INVARIANT'; end if;
   select jsonb_agg(jsonb_build_object('month_no', month_no, 'opening', opening_balance_cop, 'interest', interest_cop, 'principal', principal_cop) order by month_no),
