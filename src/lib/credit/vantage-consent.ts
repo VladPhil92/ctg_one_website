@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { VANTAGE_PARTNER_NAME, formatCop } from './vantage-credit';
 
 /** Must match vantage_credit_settings.consent_version; the database refuses a mismatch. */
-export const VANTAGE_CONSENT_VERSION = 'VANTAGE-CONSENT-v2' as const;
+export const VANTAGE_CONSENT_VERSION = 'VANTAGE-CONSENT-v3' as const;
 
 export type VantageConsentInput = {
   fullName: string;
@@ -29,7 +29,7 @@ export function buildVantageConsent(input: VantageConsentInput) {
     `Monto que solicito estudiar: ${formatCop(input.amountCop)} (el monto final depende del estudio de crédito)`,
     `Declaro créditos con otras entidades: ${input.hasOtherCredits ? 'sí, y solicito consultar la compra de cartera' : 'no'}`,
     `1. Solicito a CTG One Technology que procese el estudio de mi crédito en convenio con ${VANTAGE_PARTNER_NAME}, que es quien aporta el capital y cobra por libranza.`,
-    '2. Declaro que no tengo embargos y que la información entregada es veraz. CTG One puede rechazar la solicitud si no es verificable.',
+    '2. Declaro que no tengo embargos ni procesos activos de insolvencia y que la información entregada es veraz. CTG One puede rechazar la solicitud si no es verificable.',
     '3. Esta solicitud no es una aprobación ni una oferta de crédito: queda sujeta al estudio de crédito y al convenio vigente.',
     '4. Autorizo el tratamiento de los datos de esta solicitud, incluidas las imágenes de mi cédula por ambos lados y mis tres últimos desprendibles de pago, únicamente para el estudio y el contacto por el teléfono indicado.',
     '5. Si el crédito es aprobado, Vantage Libranza Plus lo desembolsa directamente en mi cuenta de pagaduría (pensión o mesada) y cobra las cuotas por libranza. Nada se acredita en mi Wallet ni en Saldo CTG.',

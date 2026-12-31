@@ -66,9 +66,9 @@ assert.match(userApi, /body\.accept === true && \(typeof body\.idempotencyKey/, 
 assert.match(userApi, /CONSENT_EXPIRED/, 'Aceptar reutiliza el instante de la vista previa.');
 assert.match(adminApi, /parseVantageQueue/, 'La cola admin filtra y pagina en servidor.');
 assert.match(adminApi, /requireSuperAdmin/); assert.match(adminApi, /sameOrigin/);
-assert.match(consent, /VANTAGE-CONSENT-v2/);
+assert.match(consent, /VANTAGE-CONSENT-v3/);
 const retMig = await readFile(new URL((await readdir(migDir)).find((f) => f.includes('_0206_vantage_credit_retention')), migDir), 'utf8');
-assert.match(retMig, /consent_version = 'VANTAGE-CONSENT-v2'/, 'Versión de consentimiento alineada (0206).');
+assert.match(await readFile(new URL('../supabase/migrations/20261231180000_0218_vantage_consent_v3.sql', import.meta.url), 'utf8'), /consent_version = 'VANTAGE-CONSENT-v3'/, 'Versión de consentimiento alineada (0218).');
 assert.match(retMig, /interval '1 year'/, 'Retención de 1 año.');
 assert.match(retMig, /app\.vantage_purge/, 'El borrado solo se permite dentro de la función de purga.');
 assert.match(retMig, /grant execute on function public\.vantage_credit_purge_expired_server\(uuid\[\]\) to service_role/);
