@@ -81,6 +81,27 @@ export function VantageOperationsOverview({ snapshot, disabled, onOpen }: {
           </div>}
       </div>
     </div>
+    <section className="rounded-xl border border-[#e3b653]/20 bg-black/20 p-4" aria-label="Indicadores del piloto">
+      <h3 className="text-sm font-semibold text-[#f0c668]">Conversión y calidad del piloto</h3>
+      <p className="mt-1 text-xs text-white/65">Base: expedientes retenidos y constancias externas vigentes. No es una proyección ni una tasa garantizada.</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {([
+          ['Estudios aprobados / solicitudes', snapshot.studyApproved, snapshot.total],
+          ['Radicaciones / estudios aprobados', snapshot.filed, snapshot.studyApproved],
+          ['Desembolsos / radicaciones', snapshot.disbursed, snapshot.filed],
+          ['Desembolsos / solicitudes', snapshot.disbursed, snapshot.total],
+        ] as const).map(([label,n,d])=><div key={label} className="rounded-lg border border-white/10 p-3">
+          <p className="text-xs text-white/65">{label}</p>
+          <strong className="mt-1 block text-lg tabular-nums">{d>0?(100*n/d).toLocaleString('es-CO',{maximumFractionDigits:1})+' %':'Sin base'}</strong>
+          <p className="text-xs text-white/60">{integer(n)} de {integer(d)}</p>
+        </div>)}
+      </div>
+      {snapshot.quality?<div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-lg border border-emerald-300/20 p-3"><p className="text-xs text-white/65">Radicaciones con revisión previa registrada</p><strong className="mt-1 block text-lg text-emerald-200 tabular-nums">{integer(snapshot.quality.filedReviewed)}</strong></div>
+        <div className="rounded-lg border border-amber-300/25 p-3"><p className="text-xs text-white/65">Radicaciones sin constancia previa</p><strong className="mt-1 block text-lg text-amber-200 tabular-nums">{integer(snapshot.quality.filedUnreviewed)}</strong></div>
+        <p className="text-xs text-white/60 sm:col-span-2">La revisión se compara con la fecha del registro local de radicación. Incluye casos históricos; no acredita la fecha de la gestión en el portal.</p>
+      </div>:<p className="mt-3 text-xs text-amber-200">Indicadores de calidad no disponibles.</p>}
+    </section>
     <div className="rounded-xl border border-white/10 p-4">
       <h3 className="flex items-center gap-2 text-sm font-semibold"><Mail size={17} aria-hidden="true" /> Avisos automáticos y seguimiento externo</h3>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">

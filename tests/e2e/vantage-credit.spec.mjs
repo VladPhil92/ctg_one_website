@@ -12,6 +12,7 @@ let actor = '';
 const adminApi = '/api/admin/vantage-credit';
 const providerApi = adminApi + '/provider';
 const integrationApi = adminApi + '/integration';
+const qualityApi = adminApi + '/quality';
 const actorEmail = 'credit-admin@example.test';
 const actorPassword = 'Ejemplo!' + randomUUID() + 'Aa1';
 const enabled = process.env.E2E_AUTHENTICATED === '1' &&
@@ -355,6 +356,23 @@ for (const profile of ['pensionado', 'docente']) {
         expect(sql("select count(*) from private.vantage_credit_integration_preparations where request_id=:'id';", { id })).toBe('1');
         expect(sql("select count(*) from public.vantage_credit_provider_events where request_id=:'id';", { id })).toBe('0');
         expect(notices().split('\n')).toHaveLength(7);
+        const quality = approvedCase.getByRole('region', {name:'Control de calidad del expediente'});
+        const qualityButton=quality.getByRole('button',{name:'Registrar revisión de calidad'});
+        await expect(qualityButton).toBeDisabled();
+        const qualityBody={id,expectedVersion:0,fingerprint:preflight.fingerprint,expectedRevision:0,action:'REVIEW',
+          checks:{identityMatch:true,incomeDocuments:true,requirementsReviewed:true,authorizedChannel:true},confirmed:true};
+        const review=data=>admin.request.post(qualityApi,{headers:{Origin:origin},data});
+        expect((await review({...qualityBody,checks:{identityMatch:true}})).status()).toBe(400);
+        expect((await review({...qualityBody,fingerprint:'f'.repeat(64)})).status()).toBe(409);
+        expect((await admin.request.post(qualityApi,{headers:{Origin:'https://example.test'},data:qualityBody})).status()).toBe(403);
+        expect([401,403]).toContain((await page.request.post(qualityApi,{headers:{Origin:origin},data:qualityBody})).status());
+        for(const box of await quality.getByRole('group').getByRole('checkbox').all()) await box.check();
+        await quality.getByLabel(/Confirmo que realicé personalmente/).check();
+        await qualityButton.click();
+        await expect(quality.getByText('Revisión de calidad registrada',{exact:true})).toBeVisible();
+        expect((await (await review(qualityBody)).json()).result.replayed).toBe(true);
+        expect(sql("select quality_revision from private.vantage_credit_integration_preparations where request_id=:'id';",{id})).toBe('1');
+        expect(notices().split('\n')).toHaveLength(7);
         await approvedCase.getByRole('button', { name: 'Registrar radicación' }).click();
         const modal = screen.getByRole('dialog', { name: 'Registrar radicación' });
         await modal.getByLabel('Referencia externa del expediente').fill(filing.providerReference);
@@ -367,6 +385,8 @@ for (const profile of ['pensionado', 'docente']) {
         const original = receipt.request().postDataJSON();
         await expect(screen.getByText('Radicación registrada', { exact: true })).toBeVisible();
         await expect(approvedCase.getByText('Radicación ya registrada', { exact: true })).toBeVisible();
+        await expect(quality.getByText('Revisión registrada antes de la constancia de radicación',{exact:true})).toBeVisible();
+        expect((await review(qualityBody)).status()).toBe(409);
         expect((await prepare(preparation)).status()).toBe(409);
         const incidentRegion = approvedCase.getByRole('region', { name: 'Gestión de incidencias externas' });
         await incidentRegion.getByRole('button', { name: 'Registrar incidencia' }).click();
@@ -425,6 +445,7 @@ for (const profile of ['pensionado', 'docente']) {
         expect(notices().split('\n').filter(n => n.startsWith('APPLICANT/PROVIDER_UPDATE_')).sort()).toEqual([1,2,3,4,5].map(n => 'APPLICANT/PROVIDER_UPDATE_' + n));
         const monitored = await admin.request.get(adminApi + '?state=APPROVED&requestId=' + id).then(r => r.json());
         expect(monitored.operations.disbursed).toBeGreaterThanOrEqual(1);
+        expect(monitored.operations.quality.filedReviewed).toBeGreaterThanOrEqual(1);
         expect(monitored.operations.disbursedCop).toBeGreaterThanOrEqual(1000000);
         expect(monitored.operations.notifications.queued).toBeGreaterThanOrEqual(5);
 

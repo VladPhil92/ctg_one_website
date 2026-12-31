@@ -11,6 +11,9 @@ export type VantagePreflight = {
   storageObjectCount: number;
   fingerprint: string | null;
   preparedAt: string | null;
+  qualityState: VantageQualityState;
+  qualityRevision: number | null;
+  qualityReviewedAt: string | null;
 };
 
 export const VANTAGE_PREFLIGHT_LABELS: Record<VantagePreflightState, string> = {
@@ -21,3 +24,12 @@ export const VANTAGE_PREFLIGHT_LABELS: Record<VantagePreflightState, string> = {
   READY: 'Disponible para preparación interna',
   PREPARED: 'Preparación interna registrada',
 };
+
+export const VANTAGE_QUALITY_CHECKS = {
+  identityMatch: 'Comparé identidad, datos declarados y ambos lados del documento legible.',
+  incomeDocuments: 'Revisé legibilidad, vigencia y correspondencia de los tres desprendibles.',
+  requirementsReviewed: 'Comprobé manualmente los requisitos vigentes del convenio y las inconsistencias del expediente.',
+  authorizedChannel: 'Verifiqué la autorización aplicable y el canal permitido para la gestión manual; no autoriza el envío automático.',
+} as const;
+export type VantageQualityCheck = keyof typeof VANTAGE_QUALITY_CHECKS;
+export type VantageQualityState = 'UNAVAILABLE' | 'PENDING' | 'REVIEWED' | 'WITHDRAWN' | 'FILED_REVIEWED' | 'FILED_UNREVIEWED';

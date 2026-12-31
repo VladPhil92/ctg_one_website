@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { CheckCircle2, CircleAlert, FileCheck2, LockKeyhole } from 'lucide-react';
+import { VantagePilotQuality } from '@/components/admin/VantagePilotQuality';
 import { VANTAGE_PREFLIGHT_LABELS, type VantagePreflight } from '@/lib/credit/vantage-integration';
 
 export function VantageIntegrationPreflight({ preflight, disabled, onChanged }: {
@@ -65,10 +66,11 @@ export function VantageIntegrationPreflight({ preflight, disabled, onChanged }: 
         disabled={!confirmed || disabled || busy} onClick={() => void prepare()}>{busy ? 'Registrando…' : 'Registrar preparación interna'}</button>
     </div>}
     {preflight.state === 'PREPARED' && preflight.preparedAt && <p className="text-xs text-white/65">
-      Registrada el {new Date(preflight.preparedAt).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' })}. La huella se vincula a la versión {preflight.providerVersion} del historial externo. Verifica el expediente en el canal autorizado de Vantage y registra después la constancia recibida en Seguimiento externo.
+      Registrada el {new Date(preflight.preparedAt).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' })}. La huella se vincula a la versión {preflight.providerVersion} del historial externo. Completa la revisión de calidad antes de gestionar la radicación manual. Si ya existe una actuación real, registra su constancia sin inventar una revisión previa.
     </p>}
     {preflight.state === 'ALREADY_FILED' && <p className="text-xs text-white/65">Hay una constancia de radicación vigente. No corresponde preparar otro expediente.</p>}
     {preflight.state === 'BLOCKED' && preflight.providerVersion >= 30 && <p className="text-xs text-amber-200">Historial al límite; requiere revisión de soporte.</p>}
+    <VantagePilotQuality key={preflight.providerVersion + ':' + preflight.qualityRevision + ':' + preflight.qualityState} preflight={preflight} disabled={disabled} onChanged={onChanged}/>
     {error && <p role="alert" className="text-sm text-amber-200">{error}</p>}
   </section>;
 }
