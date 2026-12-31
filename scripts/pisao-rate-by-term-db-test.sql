@@ -68,7 +68,7 @@ begin
   perform public.record_pisao_rate_certification_server(a, today, today, 'synthetic 3', 1000000, 9000, 6000, 3100, 'disposable database test');
   perform pg_temp.expect(pg_temp.ask(3, 30000000, 36, 'rate-key-36c'), 'PISAO_RATE_ABOVE_LIMIT', '36 months blocked at 31,00 %');
 
-  -- The trigger rejects a rate that does not belong to the term; the constraint rejects any other rate.
+  -- The trigger (first) and the constraint (second line of defense) reject a rate that does not belong to the term.
   begin
     insert into public.pisao_loans(user_id, amount_cop, term_months, payment_reference, contract_version, contract_sha256,
       contract_snapshot, accepted_at, expires_at, idempotency_key, monthly_rate_bp)
@@ -80,7 +80,7 @@ begin
       contract_snapshot, accepted_at, expires_at, idempotency_key, monthly_rate_bp)
     values (pg_temp.uid(3), 1000000, 12, 'PISAO-YYYYYYYY', 'vtest', repeat('a', 64), repeat('x', 300), now(), now() + interval '1 day', 'rate-bad-2', 250);
     raise exception 'constraint missed';
-  exception when check_violation then null; end;
+  exception when others then if sqlerrm <> 'PISAO_RATE_TERM_MISMATCH' and sqlstate <> '23514' then raise; end if; end;
 
   -- Schedule generated at activation uses the loan's own rate: 24 months at 2,6 % on 30.000.000 → 780.000 per month.
   select id into v_id from public.pisao_loans where user_id = pg_temp.uid(1) and term_months = 24;
