@@ -197,3 +197,33 @@ En la bandeja protegida, el superadmin con MFA consulta la confirmación de Vant
 Cada revisión es una constancia humana, no una certificación independiente. Se vincula a la secuencia efectiva del resultado y a la versión completa del historial externo. Una nueva revisión conserva las anteriores y su actor; un evento o corrección posterior invalida la cobertura anterior, aunque restaure un resultado previo. Las solicitudes sin revisar siguen pendientes; no se concilian retroactivamente. Los reintentos con la misma clave y datos no duplican registros, y las versiones desactualizadas se rechazan. La discrepancia no altera el resultado que ya fue informado; si existe constancia de corrección, el operador utiliza el flujo de seguimiento externo y vuelve a conciliar la nueva versión.
 
 El resumen global cuenta resultados terminales vigentes dentro del año, conciliados, pendientes y discrepancias, con hasta doce prioridades (primero discrepancias, después antigüedad del registro). Sin resultados no hay base de cobertura. No se guarda texto libre ni se copian constancias en la revisión. No hay acceso directo desde roles de aplicación; las RPC verifican superadmin y las rutas exigen MFA y mismo origen. La retención de las revisiones acompaña a la solicitud. No se envían correos, documentos o instrucciones a Vantage, no se cambian estados de crédito ni saldos, y no se habilita ninguna operación comercial adicional.
+
+### 0217 — Aceptación operativa del piloto
+
+La bandeja superadmin (MFA) muestra la preparación objetiva del piloto sobre todos
+los expedientes retenidos (un año), sin depender de los filtros: al menos un
+desembolso conciliado, cero radicaciones efectivas sin revisión de calidad previa
+al registro local, cero resultados terminales sin conciliación, cero incidencias
+abiertas, cero subsanaciones pendientes y cero etapas con seguimiento vencido
+(objetivos de 0215). Son criterios internos iniciales, no requisitos contractuales
+de Vantage ni prueba estadística de preparación para operación a escala.
+
+Además, el responsable debe comprobar personalmente evidencia real del piloto,
+convenio y canal autorizado con consentimiento aplicable, responsable y capacidad
+operativa, y contingencia/pausa. Se conservan en auditoría solo las comprobaciones
+booleanas, conteos, huella SHA-256 del estado operativo y versión de criterios; no
+se conservan identificadores de casos, constancias, importes ni datos de clientes
+en esta auditoría. La huella vincula la población retenida, estados, versiones
+efectivas y controles de vencimiento. Una modificación de esa evidencia o un
+bloqueo posterior deja la aceptación obsoleta en la siguiente lectura. Una
+aceptación puede retirarse incluso si la evidencia cambió. El servidor vuelve a
+calcular los controles al registrar, exige versión esperada y confirmación expresa,
+serializa las decisiones e impide duplicados por clave de idempotencia.
+La aceptación representa un corte de evidencia, no un bloqueo global de escrituras
+ni un permiso para prestar, desembolsar, enviar archivos o lanzar comercialmente.
+
+Sin expedientes reales conciliados se muestra pendiente; las pruebas sintéticas
+solo existen en CI. La recepción conserva su configuración anterior y el operador
+puede utilizar la pausa existente. El trámite con Vantage sigue siendo manual;
+la ampliación de captación requiere decisión separada. No hay cambios de wallet,
+ledger, comunicaciones al proveedor ni datos de solicitantes.
