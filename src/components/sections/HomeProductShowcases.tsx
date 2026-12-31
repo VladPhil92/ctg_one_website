@@ -227,10 +227,10 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
         {!business && <m.aside
           {...reveal}
           data-technology-project="ctgo"
-          className="mt-5 overflow-hidden rounded-[26px] border border-[#d6ae56]/20 bg-gradient-to-br from-[#171309] to-[#0b0d10] p-6 sm:p-8 lg:grid lg:grid-cols-[auto_1fr] lg:gap-9"
+          className="mt-5 overflow-hidden rounded-[26px] border border-white/10 bg-[#111820] p-5 sm:p-6 lg:grid lg:grid-cols-[auto_1fr] lg:gap-7"
           aria-label={es ? 'Estado público de CTGO' : 'CTGO public status'}
         >
-          <div className="mx-auto mb-6 h-24 w-24 shrink-0 sm:h-28 sm:w-28 lg:mb-0">
+          <div className="mx-auto mb-4 h-16 w-16 shrink-0 sm:h-20 sm:w-20 lg:mb-0">
             <Image
               src="/images/logo/ctg-one-coin-icon.png"
               alt={es ? 'Moneda dorada de CTG One con la mariamulata' : 'CTG One gold coin with the mariamulata bird'}
@@ -240,11 +240,14 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
             />
           </div>
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#f1c75b]">CTGO · {ctgoStatusLabel}</p>
+            <p className="text-xs font-semibold text-slate-300">CTGO · {ctgoStatusLabel}</p>
             <h3 className="mt-2 text-xl font-semibold text-white sm:text-2xl">
               {es ? 'CTGO, la moneda de uso del ecosistema CTG One' : 'CTGO, the everyday-use coin of the CTG One ecosystem'}
             </h3>
-            <div className="mt-4 grid gap-4 text-sm leading-6 text-white/60 md:grid-cols-3">
+            <p className="mt-3 text-sm leading-6 text-slate-300">{es ? 'Activo digital diseñado para el ecosistema. Sin venta pública ni mercado abierto actualmente; sus funciones se habilitan por fases.' : 'A digital asset designed for the ecosystem. No public sale or open market today; functions roll out in phases.'}</p>
+            <details className="mt-4 border-t border-white/10 pt-2">
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-slate-300">{es ? 'Consultar utilidad y detalles técnicos' : 'Review utility and technical details'}</summary>
+            <div className="mt-2 grid gap-4 text-sm leading-6 text-slate-300 md:grid-cols-3">
               <div>
                 <p className="font-semibold text-white/85">{es ? '¿Qué es?' : 'What is it?'}</p>
                 <p className="mt-1">
@@ -270,12 +273,13 @@ export const HomeProductShowcases: React.FC<{ mode?: ShowcaseMode }> = ({ mode =
                 </p>
               </div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/45">
+            <p className="mt-4 break-all text-xs leading-5 text-slate-300">
               {es
                 ? 'Su valor depende de la oferta y la demanda y no se garantiza un precio fiat fijo. CTGO ya está desplegado y verificado en Polygon PoS. Contrato: 0xe4200d6beD0DB8E720Cbb840c572182676515132. Liquidez, gobierno e indexación de precio continúan en consolidación.'
                 : 'Its value depends on supply and demand, and no fixed fiat price is guaranteed. CTGO is deployed and verified on Polygon PoS. Contract: 0xe4200d6beD0DB8E720Cbb840c572182676515132. Liquidity, governance, and price indexing remain under consolidation.'}
             </p>
-            <div className="mt-5">
+            </details>
+            <div className="mt-4">
               <LinkButton href="/ctgotoken" accent="outline">{es ? 'Ver CTGO' : 'View CTGO'}</LinkButton>
             </div>
           </div>

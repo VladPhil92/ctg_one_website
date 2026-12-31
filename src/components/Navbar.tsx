@@ -38,7 +38,7 @@ export const Navbar: React.FC = () => {
   const logoLabel = locale === 'es' ? 'CTG One Technology, ir al inicio' : 'CTG One Technology, go to home';
   const openMenuLabel = locale === 'es' ? 'Abrir menú' : 'Open menu';
   const closeMenuLabel = locale === 'es' ? 'Cerrar menú' : 'Close menu';
-  const platformsLabel = locale === 'es' ? 'Explorar' : 'Explore';
+  const platformsLabel = locale === 'es' ? 'Ecosistema' : 'Ecosystem';
   const productsLabel = locale === 'es' ? 'Productos' : 'Products';
   const contentStartLabel = locale === 'es' ? 'Inicio del contenido' : 'Start of content';
   const isPlatformActive = PLATFORM_NAV_ITEMS.some((item) => isRouteActive(pathname, item.href));
@@ -90,15 +90,15 @@ export const Navbar: React.FC = () => {
     };
   }, [isOpen]);
 
-  const desktopLinkItems = PRIMARY_NAV_ITEMS.filter((item) => item.href !== '/contact' && item.href !== '/products' && item.href !== '/about');
+  const desktopLinkItems = PRIMARY_NAV_ITEMS.filter((item) => item.href !== '/' && item.href !== '/contact' && item.href !== '/products' && item.href !== '/about');
   const contactItem = PRIMARY_NAV_ITEMS.find((item) => item.href === '/contact') ?? PRIMARY_NAV_ITEMS[PRIMARY_NAV_ITEMS.length - 1];
   const aboutItem = PRIMARY_NAV_ITEMS.find((item) => item.href === '/about');
-  const navLinkClass = (active: boolean) => `relative inline-flex min-h-11 items-center text-sm uppercase tracking-[0.105em] font-semibold transition-colors duration-200 ${active ? 'text-[#f1c75b]' : 'text-text-dim hover:text-white'}`;
+  const navLinkClass = (active: boolean) => `relative inline-flex min-h-11 items-center text-sm uppercase tracking-[0.055em] font-semibold transition-colors duration-200 ${active ? 'text-[#f1c75b]' : 'text-text-dim hover:text-white'}`;
 
   const renderDesktopLink = (item: NavMenuItem) => {
     const isActive = isRouteActive(pathname, item.href);
     return (
-      <Link key={item.href} href={item.href} aria-current={isActive ? 'page' : undefined} className={navLinkClass(isActive)}>
+      <Link key={item.href} href={item.href} onClick={() => setOpenMenu(null)} aria-current={isActive ? 'page' : undefined} className={navLinkClass(isActive)}>
         {t(item.label)}
         {isActive && <><span className="absolute -bottom-0.5 left-1/2 h-px w-full -translate-x-1/2 bg-gradient-to-r from-transparent via-[#f1c75b] to-transparent" aria-hidden="true" /><span className="absolute -bottom-2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#f1c75b] shadow-[0_0_12px_rgba(241,199,91,.8)]" aria-hidden="true" /></>}
       </Link>
@@ -116,10 +116,10 @@ export const Navbar: React.FC = () => {
         {open && (
           <div id={menuId} role="menu" aria-label={label} className="absolute left-1/2 top-[calc(100%+18px)] w-72 max-h-[calc(100dvh-7.5rem)] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-[#d6ae56]/20 bg-[#050a10]/[.985] p-2.5 shadow-[0_30px_90px_rgba(0,0,0,.55)] backdrop-blur-2xl">
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#d6ae56]/[.055] via-transparent to-[#248cff]/[.035]" aria-hidden="true" />
-            {items.map((item, index) => {
+            {items.map((item) => {
               const itemActive = isRouteActive(pathname, item.href);
               const external = item.href.startsWith('http');
-              return <Link key={item.href} href={item.href} role="menuitem" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} aria-current={itemActive ? 'page' : undefined} className={`relative flex min-h-11 items-center justify-between rounded-xl px-4 text-sm font-medium transition-colors ${itemActive ? 'bg-[#d6ae56]/[.09] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.05] hover:text-white'}`}><span>{t(item.label)}</span><span className="font-mono text-[9px] tracking-[.12em] text-text-dim">0{index + 1}</span></Link>;
+              return <Link key={item.href} href={item.href} role="menuitem" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} aria-current={itemActive ? 'page' : undefined} className={`relative flex min-h-11 items-center justify-between rounded-xl px-4 text-sm font-medium transition-colors ${itemActive ? 'bg-[#d6ae56]/[.09] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.05] hover:text-white'}`}><span>{t(item.label)}</span></Link>;
             })}
           </div>
         )}
@@ -148,7 +148,7 @@ export const Navbar: React.FC = () => {
           <div className="relative z-10 flex min-h-[60px] items-center justify-between gap-2 sm:min-h-[72px] sm:gap-4 lg:min-h-[78px]">
             <Link href="/" className="z-10 flex min-h-12 shrink-0 items-center" aria-label={logoLabel}><BrandLogo priority className="transition-transform duration-300 hover:-translate-y-px" /></Link>
 
-            <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 xl:flex 2xl:gap-5" ref={menuRootRef}>
+            <div className="hidden min-w-0 flex-1 items-center justify-center gap-2.5 xl:flex 2xl:gap-4" ref={menuRootRef}>
               {desktopLinkItems.map((item) => renderDesktopLink(item))}
               {renderDropdown('products', PRODUCTS_MENU_ID, productsLabel, PRODUCT_NAV_ITEMS, isProductsActive)}
               {aboutItem && renderDesktopLink(aboutItem)}
@@ -188,7 +188,7 @@ export const Navbar: React.FC = () => {
                     return (
                       <React.Fragment key={item.href}>
                         {item.href === '/contact' && renderMobileGroup(platformsLabel, PLATFORM_NAV_ITEMS)}
-                        <Link ref={index === 0 ? firstMobileLinkRef : undefined} href={item.href} aria-current={active ? 'page' : undefined} onClick={() => setIsOpen(false)} className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-sm font-semibold uppercase tracking-[0.12em] ${active ? 'bg-[#d6ae56]/[.08] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.035] hover:text-white'}`}><span>{t(item.label)}</span><span className="font-mono text-[9px] text-text-dim">0{index + 1}</span></Link>
+                        <Link ref={index === 0 ? firstMobileLinkRef : undefined} href={item.href} aria-current={active ? 'page' : undefined} onClick={() => setIsOpen(false)} className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-sm font-semibold uppercase tracking-[0.12em] ${active ? 'bg-[#d6ae56]/[.08] text-[#f1c75b]' : 'text-text-muted hover:bg-white/[.035] hover:text-white'}`}><span>{t(item.label)}</span></Link>
                         {item.href === '/products' && renderMobileGroup(productsLabel, PRODUCT_NAV_ITEMS.slice(1))}
                       </React.Fragment>
                     );

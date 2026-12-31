@@ -55,7 +55,7 @@ const HOME_FEATURED_SERVICE_IDS = new Set(['world-makers', 'craft-beer', 'nvet',
 const STATUS_LABELS_ES: Record<DashboardServiceStatus, string> = {
   LIVE: 'Disponible',
   ACCOUNT: 'Disponible con cuenta',
-  BETA: 'Beta pública',
+  BETA: 'En prueba',
   PARTIAL: 'Implementación parcial',
   'IN DEVELOPMENT': 'En desarrollo',
   PILOT: 'Piloto',
@@ -67,7 +67,7 @@ const STATUS_LABELS_ES: Record<DashboardServiceStatus, string> = {
 const STATUS_LABELS_EN: Record<DashboardServiceStatus, string> = {
   LIVE: 'Available',
   ACCOUNT: 'Available with account',
-  BETA: 'Public beta',
+  BETA: 'In testing',
   PARTIAL: 'Partial implementation',
   'IN DEVELOPMENT': 'In development',
   PILOT: 'Pilot',
@@ -76,11 +76,11 @@ const STATUS_LABELS_EN: Record<DashboardServiceStatus, string> = {
   ROADMAP: 'Roadmap',
 };
 
-const AVAILABLE_STATUSES = new Set<DashboardServiceStatus>(['LIVE', 'ACCOUNT', 'BETA', 'PILOT']);
+const AVAILABLE_STATUSES = new Set<DashboardServiceStatus>(['LIVE', 'ACCOUNT']);
 
 type EcosystemDirectoryMode = 'home' | 'full';
 
-const ServiceCard = ({ service, label, es, evolving = false }: { service: DashboardService; label: string; es: boolean; evolving?: boolean }) => {
+const ServiceCard = ({ service, label, es, evolving = false, compact = false }: { service: DashboardService; label: string; es: boolean; evolving?: boolean; compact?: boolean }) => {
   const step = PROGRESS_STEPS[service.status] ?? 1;
   const Icon = SERVICE_ICONS[service.id] ?? BrainCircuit;
   const href = service.publicHref ?? service.href;
@@ -90,6 +90,25 @@ const ServiceCard = ({ service, label, es, evolving = false }: { service: Dashbo
   const isVertice = service.id === 'vertice';
 
   const available = AVAILABLE_STATUSES.has(service.status);
+  // Public discovery of the investment program is available; new contributions
+  // are still controlled. Match the legal and risk disclosures.
+  const displayLabel = service.id === 'investment' && service.status === 'BETA'
+    ? (es ? 'Beta cerrada' : 'Closed beta')
+    : label;
+  if (compact) return (
+    <article className="group flex h-full flex-col rounded-2xl border border-white/10 bg-[#101820] p-5 transition-colors hover:border-white/25">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[.06] text-slate-300"><Icon size={19} aria-hidden="true" /></span>
+        <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${available ? 'border-emerald-400/25 text-emerald-200' : 'border-white/15 text-slate-300'}`}>{displayLabel}</span>
+      </div>
+      <h3 className="font-outfit text-lg font-semibold text-white">{service.title}</h3>
+      <p className="mt-2 flex-1 text-sm leading-6 text-slate-300">{description}</p>
+      <a href={href} data-service-key={service.serviceKey} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener noreferrer' : undefined}
+        className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-200 hover:text-[#f1d59a]">
+        {cta}<ArrowUpRight size={15} aria-hidden="true" />
+      </a>
+    </article>
+  );
   const onMove = (event: React.PointerEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
@@ -122,7 +141,7 @@ const ServiceCard = ({ service, label, es, evolving = false }: { service: Dashbo
       </div>
       <div className={styles.body}>
         {/* Badge lives beside the title in the DOM (stable a11y/test contract) but is positioned over the illustration. */}
-        <span className={`${styles.badge} ${available ? '' : styles.badgeMuted}`}>{label}</span>
+        <span className={`${styles.badge} ${available ? '' : styles.badgeMuted}`}>{displayLabel}</span>
         <h3 className="font-outfit text-xl font-semibold tracking-[-0.025em] text-white">{service.title}</h3>
         <p className="mt-2 flex-1 text-sm leading-6 text-white/55">{description}</p>
         <a
@@ -154,7 +173,7 @@ export const EcosystemDirectorySection: React.FC<{ mode?: EcosystemDirectoryMode
   const evolvingServices = visibleServices.filter((service) => !AVAILABLE_STATUSES.has(service.status));
 
   return (
-    <section className="relative overflow-hidden border-y border-white/[0.05] bg-[#050709] py-20 sm:py-24" aria-labelledby="ecosystem-directory-title">
+    <section className={`relative overflow-hidden border-y border-white/[0.05] bg-[#050709] ${isFullDirectory ? "py-20 sm:py-24" : "py-14 sm:py-20"}`} aria-labelledby="ecosystem-directory-title">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,rgba(214,174,86,.08),transparent_32%),radial-gradient(circle_at_85%_80%,rgba(36,140,255,.05),transparent_34%)]" aria-hidden="true" />
       <Container size="large" className="relative z-10">
         <FadeInSection>
@@ -163,7 +182,7 @@ export const EcosystemDirectorySection: React.FC<{ mode?: EcosystemDirectoryMode
               <h2 id="ecosystem-directory-title" className="font-outfit text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">
                 {isFullDirectory
                   ? (es ? 'Todo el ecosistema, con su estado real.' : 'The full ecosystem, with its real status.')
-                  : (es ? 'Entra a lo que ya puedes usar.' : 'Enter what you can use today.')}
+                  : (es ? 'Servicios y disponibilidad' : 'Services and availability')}
               </h2>
               <p className="mt-5 max-w-2xl text-sm leading-7 text-text-muted sm:text-base">
                 {isFullDirectory
@@ -192,8 +211,8 @@ export const EcosystemDirectorySection: React.FC<{ mode?: EcosystemDirectoryMode
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {availableServices.map((service, index) => (
-                <FadeInSection key={service.id} delay={Math.min(index * 0.09, 0.45)} className="h-full">
-                  <ServiceCard service={service} label={labels[service.status]} es={es} />
+                <FadeInSection key={service.id} delay={Math.min(index * 0.06, 0.24)} className="h-full">
+                  <ServiceCard service={service} label={labels[service.status]} es={es} compact={!isFullDirectory} />
                 </FadeInSection>
               ))}
             </div>
@@ -217,10 +236,10 @@ export const EcosystemDirectorySection: React.FC<{ mode?: EcosystemDirectoryMode
                 {es ? 'Consultar estado técnico' : 'View technical status'} <ArrowUpRight size={13} aria-hidden="true" />
               </Link>
             </div>
-            <div className={styles.evolveGrid}>
+            <div className={isFullDirectory ? styles.evolveGrid : "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"}>
               {evolvingServices.map((service, index) => (
-                <FadeInSection key={service.id} delay={Math.min(index * 0.09, 0.45)} className="h-full">
-                  <ServiceCard service={service} label={labels[service.status]} es={es} evolving />
+                <FadeInSection key={service.id} delay={Math.min(index * 0.06, 0.24)} className="h-full">
+                  <ServiceCard service={service} label={labels[service.status]} es={es} evolving compact={!isFullDirectory} />
                 </FadeInSection>
               ))}
             </div>

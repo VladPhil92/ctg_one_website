@@ -29,7 +29,7 @@ export const NAV_ITEMS = [
   { label: 'Contact', href: '/contact' },
 ] as const;
 
-// The top bar holds only broad categories: Home, Wallet and Credit (the Vantage
+// The top bar holds only broad categories: Home (via the logo on desktop), Investment, Wallet and Credit (the Vantage
 // payroll-deduction credit service, deliberately placed in the privileged slot next
 // to Wallet), Products, About, Explore and Contact. Individual products and
 // brands live inside the Products menu and the /products catalog; the Explore
@@ -37,6 +37,7 @@ export const NAV_ITEMS = [
 // appears in both. Wallet points directly to its canonical production origin.
 export const PRIMARY_NAV_ITEMS = [
   { label: 'Home', href: '/' },
+  { label: 'Investment', href: '/#oportunidades-societarias' },
   { label: 'Wallet', href: CTG_WALLET_URL },
   { label: 'Credit', href: '/credito-vantage' },
   { label: 'Products', href: '/products' },

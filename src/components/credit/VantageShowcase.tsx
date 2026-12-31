@@ -3,11 +3,14 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 import styles from './VantageShowcase.module.css';
 
 type Portrait = { file: string; title: string; alt: string };
 
 export function VantageShowcase({ portraits }: { portraits: readonly Portrait[] }) {
+  const { locale } = useLanguage();
+  const es = locale === 'es';
   const stage = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -71,16 +74,16 @@ export function VantageShowcase({ portraits }: { portraits: readonly Portrait[] 
           alt="CTG One Technology en alianza con Vantage The Finance Practice" width={576} height={576}
           sizes="(max-width:760px) 34vw, 220px" unoptimized />
       </div>
-      <fieldset className={styles.controls} aria-label="Fotografías de Crédito Vantage">
-        <span aria-live={playing ? 'off' : 'polite'}>{portraits[index].title}</span>
+      <fieldset className={styles.controls} aria-label={es ? "Fotografías de Crédito Vantage" : "Vantage credit photos"}>
+        <span aria-live={playing ? 'off' : 'polite'}>{es ? portraits[index].title : ({ pareja: 'Pensioners', maestra: 'Teachers', mesada: 'Debt consolidation' } as Record<string, string>)[portraits[index].file] ?? portraits[index].title}</span>
         {!reduced && (
           <button type="button" onClick={() => setPaused(value => !value)}
-            aria-label={paused ? 'Reanudar presentación' : 'Pausar presentación'}>
+            aria-label={es ? (paused ? 'Reanudar presentación' : 'Pausar presentación') : (paused ? 'Resume slideshow' : 'Pause slideshow')}>
             {paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
           </button>
         )}
-        <button type="button" aria-label="Foto anterior" onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button>
-        <button type="button" aria-label="Foto siguiente" onClick={() => move(1)}><ChevronRight aria-hidden="true" /></button>
+        <button type="button" aria-label={es ? "Foto anterior" : "Previous photo"} onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button>
+        <button type="button" aria-label={es ? "Foto siguiente" : "Next photo"} onClick={() => move(1)}><ChevronRight aria-hidden="true" /></button>
       </fieldset>
     </div>
   );

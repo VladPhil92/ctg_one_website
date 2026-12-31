@@ -35,6 +35,6 @@ assert.doesNotMatch(fiche, /modalidad === 'acciones'\) && <PisaoPhotoGallery/, '
 const galleries = await read('src/lib/investment/offering-galleries.ts');
 for (const photo of PISAO_PHOTOS) assert.ok(galleries.includes(photo.src.split('/').pop().replace('.webp', '')), `${photo.id} is in the Mall Plaza offer gallery`);
 const home = await read('src/app/page.tsx');
-assert.ok(home.indexOf('<ShareOfferingsSection />') < home.indexOf('<PataconFestivalGallery />') && home.indexOf('<PataconFestivalGallery />') < home.indexOf('<AccountValueSection />'), 'festival photos sit between "Hazte socio" and "Un ecosistema"');
+assert.ok(home.indexOf('<WalletCardsSection />') < home.indexOf('<PataconFestivalGallery />') && home.indexOf('<PataconFestivalGallery />') < home.indexOf('<TechnologyDevelopmentIntro />'), 'festival photos are grouped with business showcases after financial services');
 assert.match(gallery, /alt=\{photo\.alt\}/, 'every image renders its description');
 console.log('PISÁO photos invariants passed');

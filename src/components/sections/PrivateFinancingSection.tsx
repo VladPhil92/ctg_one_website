@@ -11,7 +11,7 @@ export function PrivateFinancingSection() {
 
   return (
     <section id="financiamiento-privado" aria-labelledby="private-financing-title"
-      className="border-y border-white/10 bg-[#0b1015] py-16 text-white sm:py-20">
+      className="scroll-mt-28 border-y border-white/10 bg-[#0b1015] py-16 text-white sm:py-20">
       <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-12">
         <div>
           <h2 id="private-financing-title" className="font-outfit text-3xl font-semibold leading-tight sm:text-5xl">
@@ -46,14 +46,12 @@ export function PrivateFinancingSection() {
           <p className="mt-4 text-sm leading-relaxed text-white/65">
             {es ? 'La tasa propuesta y la disponibilidad dependen de la clasificación legal y del límite vigente para cada operación.' : 'The proposed rate and availability depend on the legal classification and applicable limit for each operation.'}
           </p>
-          <p className="mt-5 text-sm leading-relaxed text-white/65">
+          <p className="mt-5 rounded-xl border border-white/15 bg-white/[.035] p-4 text-sm leading-relaxed text-slate-200">
             {es
               ? 'El capital permanece comprometido durante el plazo. Existe riesgo de incumplimiento. La tasa, las fechas y las cuotas de devolución deben constar en el contrato.'
               : 'Capital is committed for the term. There is a risk of default. The rate, dates and principal repayments must be specified in the contract.'}
           </p>
-          <p className="mt-5 text-sm leading-relaxed text-white/65">
-            {es ? 'El capital permanece comprometido durante el plazo. Existe riesgo de incumplimiento.' : 'Capital is committed for the term. There is a risk of default.'}
-          </p>
+
         </div>
         <PrivateFinancingSimulator />
       </div>

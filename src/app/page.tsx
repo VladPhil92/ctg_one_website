@@ -19,6 +19,7 @@ const TechnologyDevelopmentIntro = dynamic(() => import('@/components/sections/T
 const WorldMakersFeaturedSection = dynamic(() => import('@/components/sections/WorldMakersFeaturedSection').then((m) => m.WorldMakersFeaturedSection));
 const HomeProductShowcases = dynamic(() => import('@/components/sections/HomeProductShowcases').then((m) => m.HomeProductShowcases));
 const EcosystemDirectorySection = dynamic(() => import('@/components/sections/EcosystemDirectorySection').then((m) => m.EcosystemDirectorySection));
+const HomeTrustSection = dynamic(() => import('@/components/sections/HomeTrustSection').then((m) => m.HomeTrustSection));
 const AccountCtaSection = dynamic(() => import('@/components/sections/AccountCtaSection').then((m) => m.AccountCtaSection));
 
 export default function Home() {
@@ -34,17 +35,18 @@ export default function Home() {
         <HeroSection />
         <ShareOfferingsSection />
         <VantageCreditSection />
-        <PataconFestivalGallery />
-        <AccountValueSection />
         <PrivateFinancingSection />
         <WalletCardsSection />
+        <AccountValueSection />
         <HomeProductShowcases mode="business" />
+        <PataconFestivalGallery />
         <section id="desarrollo-tecnologico" aria-labelledby="technology-development-title" className="scroll-mt-28 bg-[#05080d]">
           <TechnologyDevelopmentIntro />
           <WorldMakersFeaturedSection />
           <HomeProductShowcases mode="technology" />
         </section>
         <EcosystemDirectorySection />
+        <HomeTrustSection />
         <AccountCtaSection />
       </main>
       <Footer />

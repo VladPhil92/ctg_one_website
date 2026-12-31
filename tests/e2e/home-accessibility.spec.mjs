@@ -76,7 +76,7 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
     await expect(technologySection.getByRole('img', { name: /Ilustración de VÉRTICE sobre/ })).toHaveAttribute('src', '/images/vertice/cartagena-civic-panorama-dark.svg');
     await expect(technologySection.getByRole('link', { name: 'Explorar VÉRTICE' })).toHaveAttribute('href', 'https://vertice.ctgone.com');
     await expect(technologySection.getByRole('link', { name: 'Explorar New Vets Care App' })).toHaveAttribute('href', '/nvetcareapp');
-    await expect(page.getByRole('heading', { name: 'Entra a lo que ya puedes usar.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Servicios y disponibilidad' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Disponible ahora' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'En evolución' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Una cuenta. Una Wallet. Menos fricción.' })).toHaveCount(0);
@@ -88,7 +88,7 @@ test.describe('CTG One home UI/UX accessibility contract', () => {
       'One ecosystem. More opportunities.',
       'Start with what you need',
       'One account connecting different experiences.',
-      'Enter what you can use today.',
+      'Services and availability',
       'Available now',
       'In evolution',
       'One account. One Wallet. Less friction.',
@@ -321,6 +321,8 @@ test('ecosystem stage previews focused nodes and offers a mobile category list',
   await expect(hero.getByRole('link', { name: 'Abrir proceso', exact: true })).toHaveAttribute('href', '/ecosystem/process/hospitality');
   await page.setViewportSize({ width: 390, height: 844 });
   const categories = hero.getByRole('navigation', { name: 'Categorías del ecosistema' });
+  await expect(categories).toBeHidden();
+  await hero.getByText('Ver categorías en lista').click();
   await expect(categories.getByRole('link')).toHaveCount(8);
   await expect(categories.getByRole('link', { name: 'Hospitalidad' })).toBeVisible();
   await hero.getByText('Ver categorías en lista').click();
@@ -395,4 +397,27 @@ test('portrait experience photos use original assets and retain a safe frame', a
       expect(inner.y + inner.height).toBeLessThan(outer.y + outer.height);
     }
   }
+});
+
+test('home exposes six informational business summaries and keeps financial details behind the account', async ({ page }) => {
+  await preferSpanish(page);
+  await page.goto('/');
+  const offers = page.locator('#oportunidades-societarias');
+  const cards = offers.getByRole('region', { name: 'Negocios disponibles para consulta' });
+  await expect(cards.getByRole('article')).toHaveCount(6);
+  const bocagrande = cards.getByRole('article').filter({ hasText: 'Bocagrande, Cartagena' });
+  await expect(bocagrande.getByText('Concepto PISÁO Gastrobar en Bocagrande.')).toBeVisible();
+  await expect(bocagrande.getByRole('link')).toHaveAttribute('href', '/socios/pisao-bocagrande');
+  await expect(cards.getByText('Importes y documentos con tu cuenta')).toHaveCount(6);
+  await expect(offers.getByRole('link', { name: 'Consultar simulador' })).toHaveAttribute('href', '#financiamiento-privado');
+  await expect(page.locator('#confianza').getByRole('link', { name: 'Peticiones, quejas y reclamos' })).toHaveAttribute('href', '/pqr');
+  const directory = page.getByRole('region', { name: 'Servicios y disponibilidad' });
+  const beta = directory.getByRole('article').filter({ hasText: 'CTG Craft Beer Inversión' });
+  await expect(beta.getByText('Beta cerrada', { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(cards.getByRole('article')).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(361);
+  await page.getByRole('button', { name: 'Inglés' }).click();
+  await expect(offers.getByRole('heading', { name: 'Share in the profits of our businesses' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Services and availability' })).toBeVisible();
 });
