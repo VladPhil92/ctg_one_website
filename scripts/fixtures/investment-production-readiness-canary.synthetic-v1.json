@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0218",
-  "expectedMigrationName": "vantage_consent_v3",
-  "expectedMigrationCount": 217,
+  "expectedMigration": "0219",
+  "expectedMigrationName": "pisao_rate_by_term",
+  "expectedMigrationCount": 218,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

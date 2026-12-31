@@ -8,7 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { PISAO_LOAN_STATUS_LABEL, isPisaoLoanStatus, type PisaoLoanStatus } from '@/lib/investment/pisao-loans';
 import { formatCOP, groupCopDigits, parseAmountDigits } from '@/lib/investment/interest-format';
 import { PISAO_AFFILIATION_DISCLOSURE, PISAO_RISK_WARNINGS_ES } from '@/lib/investment/pisao-compliance';
-import { isFinancingTerm, isValidFinancingAmount, projectPrivateFinancing } from '@/lib/investment/private-financing';
+import { formatEffectiveAnnualRate, formatMonthlyRate, isFinancingTerm, isValidFinancingAmount, projectPrivateFinancing } from '@/lib/investment/private-financing';
 
 type Loan = {
   id: string; amount_cop: number; term_months: number; status: string; payment_reference: string; accepted_at: string; expires_at: string;
@@ -171,7 +171,7 @@ export function PisaoLoanFlow({ initialAmount, initialTerm }: { initialAmount?: 
           <div><dt className="text-xs text-white/60">Interés mensual inicial</dt><dd className="font-semibold">{formatCOP(projection.rows[0].interest)}</dd></div>
           <div><dt className="text-xs text-white/60">Total estimado</dt><dd className="font-semibold text-[#e3b653]">{formatCOP(projection.totalReceived)}</dd></div>
         </dl>
-        <p className="mt-3 text-xs text-white/65">3% mensual (42,58% efectivo anual) sobre saldo pendiente. Tu capital vuelve en los meses {term - 2}, {term - 1} y {term}. El calendario definitivo consta en el contrato.</p>
+        <p className="mt-3 text-xs text-white/65">{isFinancingTerm(term) ? `${formatMonthlyRate(term)} mensual (${formatEffectiveAnnualRate(term)} efectivo anual)` : ''} sobre saldo pendiente. Tu capital vuelve en los meses {term - 2}, {term - 1} y {term}. El calendario definitivo consta en el contrato.</p>
       </div>}
       <button type="button" disabled={busy || !selectionValid} onClick={() => void post(false)} className="mt-4 min-h-12 w-full rounded-xl bg-[#e3b653] px-5 text-base font-bold text-[#171207] transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#e3b653]/20 disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto">{busy ? 'Preparando tu contrato…' : 'Continuar al contrato'}</button>
     </div>}

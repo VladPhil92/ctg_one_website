@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { formatCOP } from './interest-format';
-import { PISAO_AFFILIATION_DISCLOSURE, formatBp, type ProductiveClassification } from './pisao-compliance';
+import { PISAO_AFFILIATION_DISCLOSURE, PISAO_AGREED_RATE_BP_BY_TERM, PISAO_MONTHLY_RATE_BP_BY_TERM, formatBp, type ProductiveClassification } from './pisao-compliance';
 
 // Contrato de mutuo mercantil con interés entre el usuario (Mutuante) y Grupo PISÁO Food & Drinks S.A.S.
 // (Mutuario). El texto jurídico está redactado aquí; solo los DATOS DE HECHO que el código no puede conocer
@@ -9,7 +9,11 @@ import { PISAO_AFFILIATION_DISCLOSURE, formatBp, type ProductiveClassification }
 // v1.2 (aprobada por el abogado de Pablo, concepto Fase 03 del 22-dic-2026; vigente en producción desde el 24-dic-2026):
 // revela la vinculación societaria, quita la redacción de independencia de la cláusula 1 y registra la clasificación
 // de crédito productivo urbano.
-export const PISAO_MUTUO_CONTRACT_VERSION = 'v1.2';
+// v1.3 (2026-12-31): la tasa depende del plazo (12 meses 3 %, 24 meses 2,6 %, 36 meses 2,3 % mensual vencido).
+// Texto modificado: requiere la aprobación del abogado antes de habilitar esta versión en /admin/inversion/mutuos.
+export const PISAO_MUTUO_CONTRACT_VERSION = 'v1.3';
+
+const RATE_WORDS: Record<number, string> = { 300: 'tres por ciento (3 %)', 260: 'dos coma seis por ciento (2,6 %)', 230: 'dos coma tres por ciento (2,3 %)' };
 
 export const PISAO_MUTUO_TERMS = {
   mutuarioName: 'GRUPO PISÁO FOOD & DRINKS S.A.S.',
@@ -47,6 +51,8 @@ export function renderPisaoMutuoContract(input: MutuoContractInput, terms: Pisao
   const t = terms;
   const capitalStart = input.termMonths - 2;
   const amount = formatCOP(input.amountCop);
+  const rateWords = RATE_WORDS[PISAO_MONTHLY_RATE_BP_BY_TERM[input.termMonths]];
+  const agreedEa = formatBp(PISAO_AGREED_RATE_BP_BY_TERM[input.termMonths]);
   return [
     `CONTRATO DE MUTUO MERCANTIL CON INTERÉS — CRÉDITO EMPRESARIAL DE FORTALECIMIENTO Y EXPANSIÓN ECONÓMICA`,
     `Referencia ${input.reference} · Versión ${PISAO_MUTUO_CONTRACT_VERSION} · Aceptación electrónica: ${input.acceptedAtIso}`,
@@ -57,9 +63,9 @@ export function renderPisaoMutuoContract(input: MutuoContractInput, terms: Pisao
 
     `CLÁUSULA 3. OBJETO Y DESTINO DE LOS FONDOS. El Mutuante entrega a PISÁO, a título de mutuo mercantil (crédito empresarial de fortalecimiento y expansión económica), la suma de ${amount} pesos colombianos (el "Capital"), y PISÁO se obliga a restituirla con los intereses pactados. PISÁO se obliga a destinar el Capital exclusivamente a fortalecer y expandir su operación: capital de trabajo, inventarios, adecuaciones, apertura y expansión de sedes y demás necesidades de la operación comercial de su objeto social, y no a fines de consumo ni a actividades ilícitas. CLASIFICACIÓN: PISÁO declara que la actividad financiada es productiva, de carácter urbano (domicilio en ${t.mutuarioDomicile}), y la plataforma la registra como ${input.classification.bandLabel}, con salario mínimo mensual de ${formatCOP(input.classification.smmlvCop)} aplicado a la fecha de aceptación.`,
 
-    `CLÁUSULA 4. MONTO, TASA Y PLAZO FIJADOS POR LA PLATAFORMA. Monto: ${amount}. Plazo: ${input.termMonths} meses contados desde la Fecha de Desembolso. Interés remuneratorio: tres por ciento (3 %) mensual vencido, equivalente a 42,58 % efectivo anual, sobre el saldo de capital pendiente al inicio de cada periodo mensual. Estos valores los calcula y fija la plataforma al momento de la aceptación a partir de la solicitud del Mutuante y no pueden modificarse de forma unilateral. Los cálculos se hacen en pesos enteros, con redondeo al peso más cercano (mitad hacia arriba).`,
+    `CLÁUSULA 4. MONTO, TASA Y PLAZO FIJADOS POR LA PLATAFORMA. Monto: ${amount}. Plazo: ${input.termMonths} meses contados desde la Fecha de Desembolso. Interés remuneratorio: ${rateWords} mensual vencido, equivalente a ${agreedEa} efectivo anual, sobre el saldo de capital pendiente al inicio de cada periodo mensual. Estos valores los calcula y fija la plataforma al momento de la aceptación a partir de la solicitud del Mutuante y no pueden modificarse de forma unilateral. Los cálculos se hacen en pesos enteros, con redondeo al peso más cercano (mitad hacia arriba).`,
 
-    `CLÁUSULA 5. LÍMITE LEGAL DE INTERESES. Las partes declaran que la tasa pactada no excede el límite legal certificado por la Superintendencia Financiera de Colombia para esta clase de operación a la fecha de aceptación. A la aceptación, el tope certificado para esta clasificación es de ${formatBp(input.classification.ceilingBp)} efectivo anual (${input.classification.resolution}, vigente hasta el ${input.classification.validTo}); la tasa pactada de 42,58 % efectivo anual no lo excede. La plataforma verifica cada certificación mensual y no admite contratos nuevos si el tope queda por debajo de la tasa. Si en cualquier momento resultara superior al límite legal, se entenderá reducida de pleno derecho a ese límite, y lo cobrado en exceso se imputará a capital o se restituirá (Código de Comercio, art. 884; Ley 45 de 1990).`,
+    `CLÁUSULA 5. LÍMITE LEGAL DE INTERESES. Las partes declaran que la tasa pactada no excede el límite legal certificado por la Superintendencia Financiera de Colombia para esta clase de operación a la fecha de aceptación. A la aceptación, el tope certificado para esta clasificación es de ${formatBp(input.classification.ceilingBp)} efectivo anual (${input.classification.resolution}, vigente hasta el ${input.classification.validTo}); la tasa pactada de ${agreedEa} efectivo anual no lo excede. La plataforma verifica cada certificación mensual y no admite contratos nuevos si el tope queda por debajo de la tasa. Si en cualquier momento resultara superior al límite legal, se entenderá reducida de pleno derecho a ese límite, y lo cobrado en exceso se imputará a capital o se restituirá (Código de Comercio, art. 884; Ley 45 de 1990).`,
 
     `CLÁUSULA 6. DESEMBOLSO. El Mutuante pagará el Capital, en una sola transferencia, mediante el código QR de pago de PISÁO que muestra la plataforma, incluyendo en el mensaje la referencia ${input.reference}. Subirá en la plataforma el comprobante dentro de las 48 horas siguientes a la aceptación; vencido ese plazo sin comprobante la solicitud caduca sin efecto ni costo para ninguna parte. El comprobante es solo evidencia aportada por el Mutuante. La Fecha de Desembolso es aquella en que PISÁO verifica en su cuenta bancaria que recibió exactamente ${amount} y lo confirma en la plataforma. Si el valor recibido no coincide con el pactado, el contrato no se desembolsa y los fondos recibidos se devolverán al Mutuante sin descuento por la vía por la cual llegaron.`,
 

@@ -10,12 +10,12 @@
 1.5 SEPARACIÓN PATRIMONIAL Y RESPONSABILIDADES [ABOGADO: matriz del punto 6]: antes del desembolso los fondos son del Mutuante y siguen su suerte en embargo o sucesión; la plataforma y el aliado responden por fallas técnicas, errores de procesamiento o brechas de seguridad atribuibles a sus sistemas; tras el desembolso el Mutuante tiene un derecho de crédito quirografario frente a PISÁO, transmisible a sus herederos y sujeto a la Ley 1116 de 2006.
 
 ## Cláusula 4. Monto, plazo y clasificación del crédito
-4.1 Monto, plazo y tasa los fija la plataforma al aceptar (monto $100.000 a $100.000.000; 12, 24 o 36 meses; 3 % mensual vencido, 42,58 % E.A. sobre saldo).
+4.1 Monto, plazo y tasa los fija la plataforma al aceptar (monto $100.000 a $100.000.000; 12, 24 o 36 meses; tasa mensual vencida según el plazo: 3 % a 12 meses (42,58 % E.A.), 2,6 % a 24 meses (36,08 % E.A.) y 2,3 % a 36 meses (31,38 % E.A.), sobre saldo).
 4.2 CLASIFICACIÓN: crédito productivo urbano o de mayor monto según el rango en SMMLV a la fecha de aceptación (hasta 6; más de 6 a 25; más de 25 a 120), con el SMMLV y la certificación aplicados registrados en el contrato. PISÁO declara la destinación productiva y la ubicación urbana de la actividad financiada y acreditará la destinación cuando se le solicite [ABOGADO: documentos de acreditación].
 4.3 No es crédito de consumo, microcrédito ni captación de ahorro.
 
 ## Cláusula 5. Límite de usura y ajuste mensual
-5.1 La tasa aplicable es la menor entre 3 % mensual (42,58 % E.A.) y el tope de usura vigente para la clasificación de la cláusula 4.
+5.1 La tasa aplicable es la menor entre la tasa pactada según el plazo (3 %, 2,6 % o 2,3 % mensual) y el tope de usura vigente para la clasificación de la cláusula 4.
 5.2 La plataforma registra cada certificación mensual de la Superintendencia Financiera y no admite contratos nuevos si el tope queda por debajo de la tasa ofertada.
 5.3 Todo exceso cobrado se imputa a capital o se reintegra de oficio (art. 884 C.Co.; art. 72 Ley 45 de 1990) [ABOGADO: confirmar mecanismo y si aplica a cada cuota de contratos en curso; hoy no está implementado].
 

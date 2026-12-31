@@ -27,6 +27,14 @@ assert.equal(k.classifyProductiveLoan(100_000_000, { ...cert, ceiling_up_to_120_
 assert.equal(k.classifyProductiveLoan(100_000_000, { ...cert, ceiling_up_to_120_bp: 4258 })?.ceilingBp, 4258, 'tope igual a la tasa: permitido');
 assert.equal(k.classifyProductiveLoan(100_000, null), null, 'sin certificación no hay contrato');
 assert.equal(k.PISAO_AGREED_RATE_BP, 4258);
+assert.deepEqual({ ...k.PISAO_AGREED_RATE_BP_BY_TERM }, { 12: 4258, 24: 3608, 36: 3138 });
+assert.deepEqual({ ...k.PISAO_MONTHLY_RATE_BP_BY_TERM }, { 12: 300, 24: 260, 36: 230 });
+// La tasa depende del plazo: un tope de 40,00 % bloquea 12 meses pero admite 24 y 36.
+assert.equal(k.classifyProductiveLoan(100_000_000, { ...cert, ceiling_up_to_120_bp: 4000 }, 12), null);
+assert.equal(k.classifyProductiveLoan(100_000_000, { ...cert, ceiling_up_to_120_bp: 4000 }, 24)?.ceilingBp, 4000);
+assert.equal(k.classifyProductiveLoan(100_000_000, { ...cert, ceiling_up_to_120_bp: 3200 }, 24), null);
+assert.equal(k.classifyProductiveLoan(100_000_000, { ...cert, ceiling_up_to_120_bp: 3200 }, 36)?.ceilingBp, 3200);
+assert.equal(k.classifyProductiveLoan(100_000_000, { ...cert, ceiling_up_to_120_bp: 3137 }, 36), null);
 
 // Salud de la certificación mensual.
 assert.equal(k.certificationHealth(null, '2026-12-10').health, 'MISSING');

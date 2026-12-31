@@ -9,9 +9,9 @@
     "provider": "ci",
     "branch": "synthetic",
     "commit": "cccccccccccccccccccccccccccccccccccccccc",
-    "schemaMigration": "0218",
-    "schemaMigrationName": "vantage_consent_v3",
-    "schemaMigrationCount": 217,
+    "schemaMigration": "0219",
+    "schemaMigrationName": "pisao_rate_by_term",
+    "schemaMigrationCount": 218,
     "schemaCompatible": true,
     "productionReadinessVerified": false
   },

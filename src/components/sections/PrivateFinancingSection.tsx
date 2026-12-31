@@ -3,7 +3,7 @@
 import { CalendarDays, Wallet } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { PrivateFinancingSimulator } from '@/components/investment/PrivateFinancingSimulator';
-import { effectiveAnnualRate, privateFinancing } from '@/lib/investment/private-financing';
+import { formatEffectiveAnnualRate, formatMonthlyRate, privateFinancing } from '@/lib/investment/private-financing';
 
 export function PrivateFinancingSection() {
   const { locale } = useLanguage();
@@ -24,11 +24,17 @@ export function PrivateFinancingSection() {
           </p>
           <div className="mt-6 rounded-2xl border border-[#e3b653]/35 bg-[#e3b653]/[0.06] p-5">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#e3b653]">{es ? 'Interés mensual propuesto' : 'Proposed monthly interest'}</p>
-            <p className="mt-1 font-outfit text-4xl font-semibold text-[#e3b653]">{(privateFinancing.monthlyRate * 100).toFixed(0)}%</p>
-            <p className="mt-2 text-sm text-white/70">
-              {es ? 'Equivalente a ' : 'Equivalent to '}
-              {new Intl.NumberFormat(es ? 'es-CO' : 'en-US', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(effectiveAnnualRate(privateFinancing.monthlyRate))}
-              {es ? ' efectivo anual. Calculado sobre el saldo de capital pendiente.' : ' effective annually. Calculated on outstanding principal.'}
+            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+              {privateFinancing.terms.map(term => (
+                <li key={term} className="rounded-xl bg-black/20 p-3">
+                  <p className="text-xs text-white/65">{es ? `Plazo de ${term} meses` : `${term}-month term`}</p>
+                  <p className="mt-1 font-outfit text-3xl font-semibold text-[#e3b653]">{formatMonthlyRate(term, es)}</p>
+                  <p className="mt-1 text-xs text-white/65">{formatEffectiveAnnualRate(term, es)} {es ? 'efectivo anual' : 'effective annual'}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm text-white/70">
+              {es ? 'Mensual vencido, calculado sobre el saldo de capital pendiente. A mayor plazo, menor tasa.' : 'Monthly in arrears, calculated on outstanding principal. The longer the term, the lower the rate.'}
             </p>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">

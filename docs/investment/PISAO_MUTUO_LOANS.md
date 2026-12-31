@@ -58,3 +58,18 @@ disclosure, withholding (set to 4 % on 2026-12-29, see `PISAO_WITHHOLDING_RATE_P
 ## Concepto jurídico Fase 03 (22-dic-2026)
 
 El texto del contrato pasó a `v1.2` (aprobada por el abogado de Pablo; vigente en producción desde 2026-12-24; retención fijada en 4 % el 2026-12-29): revela la vinculación PISÁO–CTG One, registra la clasificación de crédito productivo urbano (rango en SMMLV, tope certificado) y menciona la retención en la fuente. El campo `platformCompensation` de `PISAO_MUTUO_TERMS` declara la comisión confirmada por Pablo el 2026-12-23 (2 % del monto de cada mutuo, pagada por PISÁO); si vuelve a `null` el contrato no se genera. Detalle, mapa de condiciones y dependencias de terceros: `docs/compliance/PISAO_FASE03_CONCEPTO_JURIDICO.md`.
+
+## Tasa según el plazo (decisión de Pablo, 2026-12-31; migración 0219, contrato v1.3)
+
+La tasa de interés es mensual vencida sobre el saldo de capital pendiente y depende del plazo:
+
+| Plazo | Mensual | Puntos básicos | Efectivo anual (redondeado hacia arriba a pb) |
+|---|---|---|---|
+| 12 meses | 3 % | 300 | 42,58 % (4258) |
+| 24 meses | 2,6 % | 260 | 36,08 % (3608) |
+| 36 meses | 2,3 % | 230 | 31,38 % (3138) |
+
+- Fuentes únicas: `src/lib/investment/private-financing.ts` (cálculo y pantallas), `pisao-compliance.ts` (tope de usura por plazo y contrato) y, en la base de datos, `public._pisao_rate_bp_for_term`, `_pisao_effective_annual_bp_for_term` y `_pisao_monthly_interest(saldo, tasa_pb)` (0219). Un test de invariantes verifica que coinciden.
+- La tasa se guarda en `pisao_loans.monthly_rate_bp` al firmar; el calendario de cuotas y la aceleración de Accelerate la leen de allí. Los mutuos firmados antes de 0219 conservan 3 % (300 pb) y sus cuotas no se recalculan.
+- Tope de usura: al crear la solicitud, el tope certificado de la banda debe cubrir el efectivo anual del plazo elegido (24 y 36 meses tienen más holgura que 12). El estado general de la certificación (`BELOW_AGREED_RATE`) sigue midiéndose contra la tasa mayor (12 meses).
+- El texto del contrato cambió (cláusulas 4 y 5), por lo que la versión pasó a `v1.3`: el abogado debe aprobarla y Pablo habilitarla en /admin/inversion/mutuos antes de aceptar solicitudes nuevas.
