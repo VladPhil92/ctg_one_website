@@ -8,6 +8,7 @@
   "expectedBranch": "main",
   "expectedMigration": "0218",
   "expectedMigrationName": "pisao_rate_by_term",
+  "expectedMigrationName": "vantage_consent_v3",
   "expectedMigrationCount": 217,
   "observed": {
     "readinessHttp": 200,

@@ -9,6 +9,7 @@
     "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "schemaMigration": "0218",
     "schemaMigrationName": "pisao_rate_by_term",
+    "schemaMigrationName": "vantage_consent_v3",
     "schemaMigrationCount": 217,
     "schemaCompatible": true,
     "productionReadinessVerified": false

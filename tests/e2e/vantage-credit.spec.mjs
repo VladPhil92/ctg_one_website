@@ -179,7 +179,7 @@ for (const profile of ['pensionado', 'docente']) {
     await expect(preview).toBeDisabled();
     await answer(/Tienes embargos/, 'No');
     await preview.click();
-    await expect(panel.locator('pre')).toContainText('VANTAGE-CONSENT-v2');
+    await expect(panel.locator('pre')).toContainText('VANTAGE-CONSENT-v3');
     const consent = await panel.locator('pre').textContent();
     const submit = panel.getByRole('button', { name: 'Enviar solicitud' });
     await expect(submit).toBeDisabled();
