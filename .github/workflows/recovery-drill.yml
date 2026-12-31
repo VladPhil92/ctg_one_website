@@ -185,6 +185,7 @@ jobs:
             .kycSubmissions == 0 and
             .kycDocuments == 0 and
             .adminAuditEntries == 0 and
+            .vantageOutcomeReviews == 0 and
             .vantageExternalIncidents == 0 and
             .vantageDocumentCorrections == 0 and
             .vantageIntegrationPreparations == 0 and
@@ -241,6 +242,7 @@ jobs:
             .kycSubmissions == 0 and
             .kycDocuments == 0 and
             .adminAuditEntries == 0 and
+            .vantageOutcomeReviews == 0 and
             .vantageExternalIncidents == 0 and
             .vantageDocumentCorrections == 0 and
             .vantageIntegrationPreparations == 0 and

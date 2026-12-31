@@ -8,6 +8,7 @@ select json_build_object(
   'transactions', (select count(*) from public.transactions),
   'kycSubmissions', (select count(*) from public.kyc_submissions),
   'kycDocuments', (select count(*) from public.kyc_documents),
+  'vantageOutcomeReviews', (select count(*) from private.vantage_credit_outcome_reviews),
   'vantageExternalIncidents', (select count(*) from private.vantage_credit_external_incidents),
   'vantageDocumentCorrections', (select count(*) from private.vantage_credit_document_corrections),
   'vantageIntegrationPreparations', (select count(*) from private.vantage_credit_integration_preparations),
