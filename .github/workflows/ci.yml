@@ -423,7 +423,7 @@ jobs:
         env:
           PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
         run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/vantage-provider-db-test.sql
-      - name: Verify Vantage integration preparation (migration 0211) on real PostgreSQL
+      - name: Verify Vantage integration preparation and pilot quality (migrations 0211–0215) on real PostgreSQL
         env:
           PGOPTIONS: -c search_path=public,extensions -c ctg.financial_test_target=local-ephemeral-supabase
         run: psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -X -q -v ON_ERROR_STOP=1 -f scripts/vantage-integration-preflight-db-test.sql

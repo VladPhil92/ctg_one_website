@@ -6,9 +6,9 @@
   "result": "PASS",
   "expectedSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "expectedBranch": "main",
-  "expectedMigration": "0214",
-  "expectedMigrationName": "vantage_followup_escalation",
-  "expectedMigrationCount": 213,
+  "expectedMigration": "0215",
+  "expectedMigrationName": "vantage_pilot_quality",
+  "expectedMigrationCount": 214,
   "observed": {
     "readinessHttp": 200,
     "readinessStatus": "ready",

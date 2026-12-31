@@ -27,5 +27,6 @@ export type VantageOperationsSnapshot = {
   providerSample: number;
   stages: Record<VantagePendingStage, number>;
   alerts: { requestId: string; status: VantageRequestStatus; stage: VantagePendingStage; elapsedHours: number; targetHours: number }[];
+  quality?: { filedReviewed: number; filedUnreviewed: number };
   notifications: { queued: number; processing: number; accepted: number; failed: number; skipped: number };
 };

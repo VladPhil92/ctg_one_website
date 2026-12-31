@@ -153,7 +153,7 @@ export function VantageCreditAdmin() {
       {msg && <p role="status" className="rounded-xl border border-[#e3b653]/30 p-3 text-sm text-[#f0c668]">{msg}</p>}
       <section className="rounded-2xl border border-[#e3b653]/20 bg-[#111720] p-4 sm:p-5">
         <h2 className="text-sm font-semibold text-[#f0c668]">Radicación manual en Vantage · Control previo</h2>
-        <p className="mt-1 text-sm text-white/70">Vantage opera mediante su portal autorizado o gestión manual. Verifica y registra la preparación del expediente aquí; después realiza la gestión en Vantage y registra su constancia en Seguimiento externo. No hay envío automático.</p>
+        <p className="mt-1 text-sm text-white/70">Vantage opera mediante su portal autorizado o gestión manual. Registra la preparación y completa la revisión humana de calidad del expediente; después realiza la gestión en Vantage y registra su constancia en Seguimiento externo. No hay envío automático.</p>
       </section>
       {data && <VantageOperationsOverview snapshot={data.operations} disabled={controlsDisabled} onOpen={openPriority} />}
       {data && <VantageIncidentOverview snapshot={data.incidentSnapshot ?? null} disabled={controlsDisabled} onOpen={requestId=>openPriority({requestId,status:'APPROVED'})}/>}

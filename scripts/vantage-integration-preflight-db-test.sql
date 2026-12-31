@@ -30,6 +30,8 @@ declare
   r uuid; old_r uuid; bad_r uuid; kind text; path text; state jsonb; result jsonb; fingerprint text; second_fp text;
   consent text := repeat('synthetic consent for the study only. ',3);
   day date := (now() at time zone 'America/Bogota')::date;
+  quality_checks jsonb := '{"identityMatch":true,"incomeDocuments":true,"requirementsReviewed":true,"authorizedChannel":true}'::jsonb;
+  quality_fn text := 'public.vantage_credit_record_quality_server(uuid,uuid,integer,text,integer,text,jsonb,boolean)';
   prep_fn text := 'public.vantage_credit_prepare_integration_server(uuid,uuid,integer,text,boolean)';
   read_fn text := 'public.vantage_credit_preflight_snapshot_server(uuid,uuid[])';
 begin
@@ -70,6 +72,11 @@ begin
   perform pg_temp.expect((public.vantage_credit_preflight_snapshot_server(actor,array[r])->0->>'state')='BLOCKED','KYC rechecked');
   perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_prepare_integration_server(%L,%L,0,%L,true)',actor,r,fingerprint))='VANTAGE_PREFLIGHT_CONFLICT','revoked KYC blocks write');
   update public.profiles set kyc_status='verified' where id=applicant;
+  perform pg_temp.expect(not has_function_privilege('authenticated',quality_fn,'EXECUTE')
+    and not has_function_privilege('anon',quality_fn,'EXECUTE') and has_function_privilege('service_role',quality_fn,'EXECUTE')
+    and not has_function_privilege('service_role','private.vantage_quality_state(uuid,jsonb)','EXECUTE'),'quality access restricted');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_quality_server(%L,%L,0,%L,0,%L,%L,true)',
+    actor,r,fingerprint,'REVIEW',quality_checks))='VANTAGE_QUALITY_CONFLICT','quality requires preparation');
   result := public.vantage_credit_prepare_integration_server(actor,r,0,fingerprint,true);
   perform pg_temp.expect(result->'preflight'->>'state'='PREPARED' and (result->>'replayed')::boolean=false,'prepare stored');
   perform pg_temp.expect((public.vantage_credit_prepare_integration_server(actor,r,0,fingerprint,true)->>'replayed')::boolean,'idempotent replay');
@@ -78,8 +85,38 @@ begin
     (select id from private.vantage_credit_integration_preparations where request_id=r)),'one audit entry');
   perform pg_temp.expect(not exists(select 1 from public.vantage_credit_provider_events where request_id=r)
     and not exists(select 1 from public.vantage_credit_email_outbox where request_id=r and event_type like 'PROVIDER_UPDATE_%'),'preparation does not file or notify');
+  state:=public.vantage_credit_preflight_snapshot_server(actor,array[r])->0;
+  perform pg_temp.expect(state->>'qualityState'='PENDING' and (state->>'qualityRevision')::int=0,'legacy/prepared rows unreviewed');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_quality_server(%L,%L,0,%L,0,%L,%L,true)',
+    applicant,r,fingerprint,'REVIEW',quality_checks))='ADMIN_ACTOR_FORBIDDEN','nonadmin quality write blocked');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_quality_server(%L,%L,0,%L,0,%L,%L,true)',
+    actor,r,fingerprint,'REVIEW',quality_checks-'authorizedChannel'))='VANTAGE_QUALITY_INVALID','all four attestations required');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_quality_server(%L,%L,0,%L,0,%L,%L,false)',
+    actor,r,fingerprint,'REVIEW',quality_checks))='VANTAGE_QUALITY_INVALID','explicit confirmation required');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_quality_server(%L,%L,0,%L,0,%L,%L,true)',
+    actor,r,repeat('f',64),'REVIEW',quality_checks))='VANTAGE_QUALITY_CONFLICT','stale fingerprint rejected');
+  result:=public.vantage_credit_record_quality_server(actor,r,0,fingerprint,0,'REVIEW',quality_checks,true);
+  perform pg_temp.expect(result->'quality'->>'qualityState'='REVIEWED' and (result->>'replayed')::boolean=false,'quality saved');
+  perform pg_temp.expect((public.vantage_credit_record_quality_server(actor,r,0,fingerprint,0,'REVIEW',quality_checks,true)->>'replayed')::boolean,'quality replay');
+  result:=public.vantage_credit_record_quality_server(actor,r,0,fingerprint,1,'WITHDRAW','{}',true);
+  perform pg_temp.expect(result->'quality'->>'qualityState'='WITHDRAWN' and (result->'quality'->>'qualityRevision')::int=2,'withdrawn locally');
+  perform pg_temp.expect((public.vantage_credit_record_quality_server(actor,r,0,fingerprint,1,'WITHDRAW','{}',true)->>'replayed')::boolean,'withdraw replay');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_quality_server(%L,%L,0,%L,0,%L,%L,true)',
+    actor,r,fingerprint,'REVIEW',quality_checks))='VANTAGE_QUALITY_CONFLICT','old revision rejected');
+  perform public.vantage_credit_record_quality_server(actor,r,0,fingerprint,2,'REVIEW',quality_checks,true);
+  update public.profiles set kyc_status='pending' where id=applicant;
+  perform pg_temp.expect((public.vantage_credit_preflight_snapshot_server(actor,array[r])->0->>'qualityState')='UNAVAILABLE','blocked preflight hides quality');
+  update public.profiles set kyc_status='verified' where id=applicant;
+  perform pg_temp.expect((select count(*)=3 from public.admin_audit_log where action in('vantage_pilot_quality_reviewed','vantage_pilot_quality_withdrawn')
+    and target_id in(select id from private.vantage_credit_integration_preparations where request_id=r)),'three distinct audited transitions');
+  perform pg_temp.expect(not exists(select 1 from public.vantage_credit_provider_events where request_id=r)
+    and not exists(select 1 from public.vantage_credit_email_outbox where request_id=r and event_type like 'PROVIDER_UPDATE_%'),'quality does not file or notify');
   perform public.vantage_credit_record_provider_event_server(actor,r,'FILED','PREFLIGHT-CASE','EVIDENCE-1',day,null,0,gen_random_uuid(),true);
   perform pg_temp.expect((public.vantage_credit_preflight_snapshot_server(actor,array[r])->0->>'state')='ALREADY_FILED','manual filing reconciled');
+  perform pg_temp.expect((public.vantage_credit_preflight_snapshot_server(actor,array[r])->0->>'qualityState')='FILED_REVIEWED','prior review linked to effective filing');
+  perform pg_temp.expect((public.vantage_credit_operations_snapshot_server(actor)->'quality'->>'filedReviewed')::int=1,'review coverage aggregate');
+  perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_record_quality_server(%L,%L,0,%L,3,%L,%L,true)',
+    actor,r,fingerprint,'WITHDRAW','{}'))='VANTAGE_QUALITY_CONFLICT','cannot change historical review after filing');
   perform pg_temp.expect(pg_temp.attempt(format('select public.vantage_credit_prepare_integration_server(%L,%L,0,%L,true)',actor,r,fingerprint))='VANTAGE_PREFLIGHT_CONFLICT','no repeat preparation after filing');
   perform public.vantage_credit_record_provider_event_server(actor,r,'VOID_LAST','PREFLIGHT-CASE','EVIDENCE-2',day,null,1,gen_random_uuid(),true);
   state := public.vantage_credit_preflight_snapshot_server(actor,array[r])->0;
@@ -87,6 +124,10 @@ begin
   perform pg_temp.expect(state->>'state'='READY' and (state->>'providerVersion')::int=2 and second_fp<>fingerprint,'correction invalidates preparation');
   perform pg_temp.expect((public.vantage_credit_prepare_integration_server(actor,r,2,second_fp,true)->'preflight'->>'state')='PREPARED','fresh review after correction');
   perform pg_temp.expect((select count(*)=2 from private.vantage_credit_integration_preparations where request_id=r),'both versions retained');
+  perform pg_temp.expect((public.vantage_credit_preflight_snapshot_server(actor,array[r])->0->>'qualityState')='PENDING','new preparation requires fresh human review');
+  perform public.vantage_credit_record_provider_event_server(actor,r,'FILED','PREFLIGHT-CASE','EVIDENCE-3',day,null,2,gen_random_uuid(),true);
+  perform pg_temp.expect((public.vantage_credit_preflight_snapshot_server(actor,array[r])->0->>'qualityState')='FILED_UNREVIEWED','real filing without review remains recordable');
+  perform pg_temp.expect((public.vantage_credit_operations_snapshot_server(actor)->'quality')=jsonb_build_object('filedReviewed',0,'filedUnreviewed',1),'voided filing excluded from quality coverage');
 
   insert into public.vantage_credit_requests(user_id,full_name,profile_kind,entity,has_other_credits,portfolio_purchase_requested,
     requested_amount_cop,contact_phone,consent_version,consent_sha256,consent_snapshot,idempotency_key,status,decided_by,decided_at,decision_note)
@@ -105,4 +146,4 @@ begin
   perform pg_temp.expect((select count(*)=2 from private.vantage_credit_integration_preparations where request_id=r),'active preparation retained');
 end $$;
 rollback;
-select 'Vantage integration preflight PostgreSQL contract: PASS' as result;
+select 'Vantage integration preflight and pilot quality PostgreSQL contract: PASS' as result;
