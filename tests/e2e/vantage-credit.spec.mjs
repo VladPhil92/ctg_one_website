@@ -239,6 +239,15 @@ for (const profile of ['pensionado', 'docente']) {
         expect(queue.status()).toBe(200);
         const data = await queue.json();
         expect(data.counts.REQUESTED).toBeGreaterThanOrEqual(1);
+        expect(data.pilotReadiness.eligible).toBe(false);
+        expect(data.pilotReadiness.counts.reconciledDisbursements).toBe(0);
+        const pilotApi=adminApi+'/pilot-readiness';
+        const pilotBody={fingerprint:data.pilotReadiness.fingerprint,expectedDecision:data.pilotReadiness.acceptance.id,action:'ACCEPT',
+          checks:{realPilotEvidence:true,authorizedChannelAndConsent:true,operationalOwnership:true,contingencyReviewed:true},idempotencyKey:randomUUID(),confirmed:true};
+        expect([401,403]).toContain((await page.request.post(pilotApi,{headers:{Origin:origin},data:pilotBody})).status());
+        expect((await admin.request.post(pilotApi,{headers:{Origin:'https://example.invalid'},data:pilotBody})).status()).toBe(403);
+        expect((await admin.request.post(pilotApi,{headers:{Origin:origin},data:{...pilotBody,confirmed:false}})).status()).toBe(400);
+        expect((await admin.request.post(pilotApi,{headers:{Origin:origin},data:pilotBody})).status()).toBe(409);
         expect(data.pagination).toMatchObject({ page: 1, pageSize: 20 });
         expect(data.requests).toEqual(expect.arrayContaining([expect.objectContaining({ id, status: 'REQUESTED' })]));
         expect(data.documents.filter(d => d.request_id === id)).toHaveLength(5);
@@ -253,6 +262,9 @@ for (const profile of ['pensionado', 'docente']) {
         await operator.setViewportSize({ width: 390, height: 844 });
         await operator.goto('/admin/creditos');
         await expect(operator.getByRole('heading', { name: 'Bandeja de estudios' })).toBeVisible();
+        await expect(operator.getByRole('heading',{name:'Aceptación operativa del piloto Vantage'})).toBeVisible();
+        await expect(operator.getByText('Piloto pendiente de validación',{exact:true})).toBeVisible();
+        await expect(operator.getByRole('button',{name:'Registrar aceptación interna'})).toHaveCount(0);
         await expect(operator.getByText('Solicitud ' + id.slice(0, 8).toUpperCase())).toBeVisible();
         await operator.getByRole('button', { name: 'Pasar a estudio' }).click();
         await expect(operator.getByRole('dialog')).toBeVisible();
@@ -475,6 +487,7 @@ for (const profile of ['pensionado', 'docente']) {
         expect(reconciled.outcomeSnapshot.rows.find(r=>r.requestId===id)).toMatchObject({state:'MATCHED',revision:2});
         expect(sql("select count(*) from private.vantage_credit_outcome_reviews where request_id=:'id';",{id})).toBe('2');
         expect((await page.request.get(api).then(r=>r.json())).outcomeSnapshot).toBeUndefined();
+        expect((await page.request.get(api).then(r=>r.json())).pilotReadiness).toBeUndefined();
         expect(notices().split('\n')).toHaveLength(14);
 
       } finally { await admin.close(); }

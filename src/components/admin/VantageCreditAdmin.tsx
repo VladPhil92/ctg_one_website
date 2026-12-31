@@ -18,6 +18,8 @@ import { hasUnresolvedCorrections, type VantageCorrection } from '@/lib/credit/v
 import type { VantagePreflight } from '@/lib/credit/vantage-integration';
 import type { VantageOperationsSnapshot } from '@/lib/credit/vantage-monitoring';
 import { VantageOutcomeOverview, VantageOutcomeReview } from '@/components/admin/VantageOutcomeReconciliation';
+import { VantagePilotReadiness } from '@/components/admin/VantagePilotReadiness';
+import type { PilotReadiness } from '@/lib/credit/vantage-pilot-readiness';
 import type { OutcomeSnapshot } from '@/lib/credit/vantage-reconciliation';
 import type { ProviderAdminEvent } from '@/lib/credit/vantage-provider';
 
@@ -28,7 +30,7 @@ type Req = {
   requested_amount_cop: number; contact_phone: string; status: VantageRequestStatus; study_reference: string | null;
   decision_note: string | null; created_at: string; updated_at: string; decided_at: string | null;
 };
-type Data = { settings: Settings; requests: Req[]; documents: Doc[]; corrections: VantageCorrection[]; incidentSnapshot: VantageIncidentSnapshot | null; outcomeSnapshot: OutcomeSnapshot | null; providerEvents: ProviderAdminEvent[]; operations: VantageOperationsSnapshot | null; preflights: VantagePreflight[] | null; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
+type Data = { settings: Settings; requests: Req[]; documents: Doc[]; corrections: VantageCorrection[]; incidentSnapshot: VantageIncidentSnapshot | null; outcomeSnapshot: OutcomeSnapshot | null; pilotReadiness: PilotReadiness | null; providerEvents: ProviderAdminEvent[]; operations: VantageOperationsSnapshot | null; preflights: VantagePreflight[] | null; counts: Record<VantageRequestStatus, number>; pagination: { page: number; pageSize: number; total: number } };
 type Action = { type: 'settings'; enabled: boolean } | { type: 'decide'; request: Req; status: 'IN_STUDY' | 'APPROVED' | 'REJECTED' };
 const queueLabel: Record<VantageQueueState, string> = { OPEN: 'Abiertas', CLOSED: 'Cerradas', ...VANTAGE_STATUS_LABELS };
 const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-sm disabled:opacity-40';
@@ -157,6 +159,7 @@ export function VantageCreditAdmin() {
         <h2 className="text-sm font-semibold text-[#f0c668]">Radicación manual en Vantage · Control previo</h2>
         <p className="mt-1 text-sm text-white/70">Vantage opera mediante su portal autorizado o gestión manual. Registra la preparación y completa la revisión humana de calidad del expediente; después realiza la gestión en Vantage y registra su constancia en Seguimiento externo. No hay envío automático.</p>
       </section>
+      {data && <VantagePilotReadiness key={(data.pilotReadiness?.fingerprint ?? "unavailable")+":"+(data.pilotReadiness?.acceptance.id ?? "none")} snapshot={data.pilotReadiness ?? null} disabled={controlsDisabled} onChanged={reload} />}
       {data && <VantageOperationsOverview snapshot={data.operations} disabled={controlsDisabled} onOpen={openPriority} />}
       {data && <VantageOutcomeOverview snapshot={data.outcomeSnapshot ?? null} disabled={controlsDisabled} onOpen={requestId=>openPriority({requestId,status:'APPROVED'})} />}
       {data && <VantageIncidentOverview snapshot={data.incidentSnapshot ?? null} disabled={controlsDisabled} onOpen={requestId=>openPriority({requestId,status:'APPROVED'})}/>}

@@ -23,10 +23,11 @@ export async function GET(request: Request) {
     queue = queue.in('status', filters.statuses);
     if (filters.profile !== 'ALL') queue = queue.eq('profile_kind', filters.profile);
   }
-  const [settings, requests, operations, ...totals] = await Promise.all([
+  const [settings, requests, operations, readiness, ...totals] = await Promise.all([
     ctx.admin.from('vantage_credit_settings').select('enabled, reason, updated_at').eq('id', true).maybeSingle(),
     queue.order('created_at', { ascending: filters.oldestFirst }).order('id', { ascending: filters.oldestFirst }).range(filters.from, filters.to),
     ctx.admin.rpc('vantage_credit_operations_snapshot_server', { p_actor_user_id: ctx.userId }),
+    ctx.admin.rpc('vantage_credit_pilot_readiness_server', { p_actor_user_id: ctx.userId }),
     ...VANTAGE_REQUEST_STATUSES.map(status => ctx.admin.from('vantage_credit_requests')
       .select('id', { count: 'exact', head: true }).eq('status', status)),
   ]);
@@ -65,7 +66,7 @@ export async function GET(request: Request) {
     ? null : outcomeData.data;
   const counts = Object.fromEntries(VANTAGE_REQUEST_STATUSES.map((status, index) => [status, totals[index].count]));
   return json({ settings: settings.data, requests: requests.data ?? [], documents: documents.data.documents, corrections: documents.data.corrections, providerEvents: providerEvents.data ?? [], counts,
-    operations: operations.error ? null : operations.data, incidentSnapshot, outcomeSnapshot, preflights: preflights.error ? null : preflights.data,
+    operations: operations.error ? null : operations.data, pilotReadiness: readiness.error ? null : readiness.data, incidentSnapshot, outcomeSnapshot, preflights: preflights.error ? null : preflights.data,
     pagination: { page: filters.page, pageSize: VANTAGE_QUEUE_PAGE_SIZE, total: requests.count } });
 }
 
