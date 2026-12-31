@@ -1,0 +1,82 @@
+/* Home-only visual system. The gold accent is reserved for a primary action. */
+.heroShortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1.25rem;
+  margin-top: 1.1rem;
+}
+.heroShortcuts a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .55rem;
+  color: #c9d4df;
+  font-size: .875rem;
+  font-weight: 600;
+  transition: color 220ms ease;
+}
+.heroShortcuts a svg:last-child { transition: transform 220ms ease; }
+.heroShortcuts a:hover { color: #fff; }
+.heroShortcuts a:hover svg:last-child { transform: translate(2px,-2px); }
+
+.offerSection {
+  background: radial-gradient(ellipse at 85% 4%, #172937 0%, transparent 42%), #0b1015;
+}
+.offerCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(150deg,#17212a,#10171e 70%);
+  border: 1px solid #ffffff16;
+  border-radius: 1.25rem;
+  transition: border-color .28s, box-shadow .28s, transform .35s cubic-bezier(.22,1,.36,1);
+}
+.offerMedia { position: relative; aspect-ratio: 16/9; overflow: hidden; background: #101922; }
+.offerMedia img { transition: transform .65s cubic-bezier(.22,1,.36,1); }
+.offerMedia::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 32%; pointer-events: none;
+  background: linear-gradient(transparent,#10171e66);
+}
+.offerCard:focus-within { border-color: #e3b65380; }
+@media (hover:hover) and (pointer:fine) {
+  .offerCard:hover { transform: translateY(-4px); border-color: #b4c7d44a; box-shadow: 0 20px 35px #0004; }
+  .offerCard:hover .offerMedia img { transform: scale(1.035); }
+}
+.offerAction {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  min-height: 44px; padding: .75rem 0 0;
+  border-top: 1px solid #ffffff17;
+  color: #e8eef4; font-size: .875rem; font-weight: 600;
+  transition: color .2s;
+}
+.offerAction svg { flex-shrink: 0; color: #b8c9d7; transition: transform .25s; }
+.offerAction:hover { color: #f1d59a; }
+.offerAction:hover svg { transform: translate(2px,-2px); color: #f1d59a; }
+.pathCard {
+  display: flex; align-items: flex-start; gap: .85rem;
+  min-width: 0; padding: 1rem; border: 1px solid #ffffff16; border-radius: 1rem;
+  background: #111a23; transition: background .25s, border-color .25s;
+}
+.pathCard:hover, .pathCard:focus-within { background: #182530; border-color: #b4c7d44a; }
+.pathIcon { display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: #ffffff0b; color: #a6c0d5; }
+.pathLink { display: inline-flex; min-height: 44px; align-items:center; gap: .4rem; font-size: .875rem; font-weight: 600; color: #f1d59a; }
+.pathLink:hover { color: #fff; }
+
+.trust { background: radial-gradient(ellipse at 8% 0%, #213440 0%, transparent 52%), #101820; }
+.trustLink { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height: 44px; padding: 1rem; border:1px solid #ffffff1c; border-radius: .9rem; background: #ffffff05; transition: background .2s,border-color .2s; }
+.trustLink:hover { background: #ffffff0d; border-color: #d6ae5666; }
+
+@media (prefers-reduced-motion: reduce) {
+  .heroShortcuts a, .heroShortcuts a svg, .offerCard, .offerMedia img, .offerAction, .offerAction svg, .pathCard, .trustLink { transition: none; }
+  .offerCard:hover, .offerCard:hover .offerMedia img, .offerAction:hover svg, .heroShortcuts a:hover svg { transform: none; }
+}
+
+@media (max-width: 639px) {
+  .offerCard { display: grid; grid-template-columns: minmax(94px, 30%) minmax(0,1fr); }
+  .offerMedia { aspect-ratio: auto; min-height: 100%; }
+  .offerCard > div:last-child { padding: 1rem; }
+  .offerCard h3 { font-size: 1.15rem; }
+  .offerMedia::after { display:none; }
+  .offerAction { font-size:.8rem; }
+}

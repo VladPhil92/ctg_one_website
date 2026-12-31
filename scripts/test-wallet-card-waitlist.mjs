@@ -6,7 +6,7 @@ const section = read('src/components/sections/WalletCardsSection.tsx');
 const route = read('src/app/api/wallet/card-waitlist/route.ts');
 const sql = read('supabase/migrations/20261221140022_0178_wallet_card_waitlist.sql');
 assert.match(home, /<PrivateFinancingSection \/>\s*<WalletCardsSection \/>/);
-assert.match(section, /Abre tu cuenta en CTG, paga, ahorra e invierte/);
+assert.match(section, /Tu cuenta y tus activos en CTG One/);
 assert.match(section, /En desarrollo/);
 assert.match(section, /No implica compra, pago, depósito ni aprobación/);
 for (const model of ['black', 'titanium', 'pearl']) {

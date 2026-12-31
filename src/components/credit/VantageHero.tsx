@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
 import { VANTAGE_MAX_AMOUNT_COP, VANTAGE_PARTNER_NAME, VANTAGE_WHATSAPP_E164, formatCop } from '@/lib/credit/vantage-credit';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { VantageShowcase } from './VantageShowcase';
 import styles from './Vantage.module.css';
 
@@ -30,6 +31,8 @@ function Coastline() {
 }
 
 export function VantageHero({ home = false }: { home?: boolean }) {
+  const { locale } = useLanguage();
+  const es = !home || locale === 'es';
   const [index, setIndex] = useState(0);
   const portrait = portraits[index];
   const Heading = home ? 'h2' : 'h1';
@@ -47,24 +50,24 @@ export function VantageHero({ home = false }: { home?: boolean }) {
       )}
       <div className={styles.copy}>
         <p className={styles.kicker}>{VANTAGE_PARTNER_NAME}</p>
-        <Heading id="vantage-credit-title" className={styles.title}>Crédito por <em>libranza</em></Heading>
-        <p className={styles.lead}>Para pensionados y docentes del sector público.</p>
-        <p className={styles.amount}>Hasta <strong>{formatCop(VANTAGE_MAX_AMOUNT_COP)}</strong> COP</p>
-        <p className="text-sm text-slate-300">Según estudio de crédito y capacidad de pago.</p>
+        <Heading id="vantage-credit-title" className={styles.title}>{es ? 'Crédito por' : 'Payroll and pension'} <em>{es ? 'libranza' : 'loans'}</em></Heading>
+        <p className={styles.lead}>{es ? 'Para pensionados y docentes del sector público.' : 'For pensioners and public school teachers.'}</p>
+        <p className={styles.amount}>{es ? 'Hasta' : 'Up to'} <strong>{formatCop(VANTAGE_MAX_AMOUNT_COP)}</strong> COP</p>
+        <p className="text-sm text-slate-300">{es ? 'Según estudio de crédito y capacidad de pago.' : 'Subject to credit assessment and ability to pay.'}</p>
         <div className={styles.actions}>
           {home ? (
-            <Link href="/credito-vantage" className={styles.primary}>Ver requisitos y convenios <ArrowRight size={19} aria-hidden="true" /></Link>
+            <Link href="/credito-vantage" className={styles.primary}>{es ? 'Ver requisitos y convenios' : 'View requirements and agreements'} <ArrowRight size={19} aria-hidden="true" /></Link>
           ) : (
             <a href="#verificar" className={styles.primary}>Verificar requisitos <ArrowDown size={18} aria-hidden="true" /></a>
           )}
           {home ? (
-            <Link className={styles.secondary} href="/dashboard/creditos">Solicitar desde mi cuenta</Link>
+            <Link className={styles.secondary} href="/dashboard/creditos">{es ? 'Solicitar desde mi cuenta' : 'Apply from my account'}</Link>
           ) : (
             <a className={styles.secondary} href="#vantage-convenios">Ver convenios</a>
           )}
         </div>
         <a className={styles.contact} href={`https://wa.me/${VANTAGE_WHATSAPP_E164}`} target="_blank" rel="noopener noreferrer">
-          <MessageCircle size={18} aria-hidden="true" /> Hablar con un asesor por WhatsApp
+          <MessageCircle size={18} aria-hidden="true" /> {es ? 'Hablar con un asesor por WhatsApp' : 'Talk to an advisor on WhatsApp'}
         </a>
       </div>
       {!home && (

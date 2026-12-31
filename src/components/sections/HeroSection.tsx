@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, WalletCards, Building2 } from 'lucide-react';
 import { Container } from '@/components/ui';
 import { FadeInSection } from '@/components/ui/FadeInSection';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +12,7 @@ import { HERO_ECOSYSTEM_PREVIEWS } from '@/data/hero-ecosystem-previews';
 import { getCapabilityProof, getPublicProofStatus } from '@/data/technology-proof';
 import { useLanguage } from '@/contexts/LanguageContext';
 import styles from '@/styles/CommandCenter.module.css';
+import homeStyles from './HomeExperience.module.css';
 
 export const HeroSection: React.FC = () => {
   const { locale, t } = useLanguage();
@@ -75,7 +76,7 @@ export const HeroSection: React.FC = () => {
       <div className={styles.heroSweep} aria-hidden="true" />
 
       <Container size="large" className="relative z-10">
-        <div className="grid grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-8 xl:gap-12">
+        <div className="grid grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-[1.18fr_0.82fr] lg:gap-8 xl:gap-12">
           <div className="order-1 max-w-2xl">
             <FadeInSection delay={0.02} distance={20} duration={0.85}>
               <h1 className={styles.heroTitle}>
@@ -122,6 +123,10 @@ export const HeroSection: React.FC = () => {
                 </Button>
               </div>
             </FadeInSection>
+            <nav className={homeStyles.heroShortcuts} aria-label={es ? 'Accesos directos' : 'Quick links'}>
+              <a href="/wallet"><WalletCards size={18} aria-hidden="true" />{es ? 'Conocer CTG Wallet' : 'Discover CTG Wallet'}<ArrowUpRight size={14} aria-hidden="true" /></a>
+              <a href="/ecosystem"><Building2 size={18} aria-hidden="true" />{es ? 'Conocer nuestras empresas' : 'Discover our businesses'}<ArrowUpRight size={14} aria-hidden="true" /></a>
+            </nav>
           </div>
 
           <div className="order-2 flex min-w-0 justify-center lg:justify-end">
@@ -142,7 +147,7 @@ export const HeroSection: React.FC = () => {
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 </div>
-                <details open className={styles.stageMobileNav}>
+                <details className={styles.stageMobileNav}>
                   <summary>{es ? 'Ver categorías en lista' : 'View categories as a list'}</summary>
                   <nav aria-label={es ? 'Categorías del ecosistema' : 'Ecosystem categories'}>
                     {HERO_ECOSYSTEM_PREVIEWS.map((unit) => (

@@ -73,18 +73,19 @@ export function WalletCardsSection() {
           <div>
             <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#e3b653]"><WalletCards size={20} aria-hidden="true" /> CTG One Wallet</p>
             <h2 id="wallet-cards-title" className="max-w-3xl font-outfit text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
-              {es ? 'Abre tu cuenta en CTG, paga, ahorra e invierte.' : 'Open your CTG account, pay, save and invest.'}
+              {es ? 'Tu cuenta y tus activos en CTG One.' : 'Your account and assets in CTG One.'}
             </h2>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/75">
-              {es ? 'Consulta tu saldo y movimientos desde CTG One Wallet y descubre las opciones de inversión del ecosistema. Las funciones de pago y ahorro estarán sujetas a su disponibilidad y a las condiciones de cada servicio.' : 'View your balance and activity in CTG One Wallet and explore investment options across the ecosystem. Payment and savings features are subject to availability and service terms.'}
+              {es ? 'Consulta tu saldo y movimientos cuando estén habilitados para tu cuenta. Las funciones de pago, ahorro y otras operaciones se habilitan por fases. Conoce las opciones de inversión y las condiciones de cada servicio.' : 'View your balance and activity when enabled for your account. Payments, savings and other operations roll out in phases. Explore investment options and the terms of each service.'}
             </p>
             <div className="mt-6 flex flex-col flex-wrap gap-3 sm:flex-row">
               <Link href={isAuthenticated ? '/dashboard' : '/registro'} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#e3b653] px-5 py-3 font-semibold text-[#101010] transition-colors hover:bg-[#f0ce80]">
                 {isAuthenticated ? (es ? 'Ir a mi cuenta' : 'Go to my account') : (es ? 'Abrir mi cuenta' : 'Open my account')} <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
               <a href={CTG_WALLET_URL} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 px-5 py-3 font-semibold transition-colors hover:bg-white/10">
-                {es ? 'Explorar Wallet' : 'Explore Wallet'} <ArrowUpRight size={17} aria-hidden="true" />
+                {es ? 'Abrir Wallet' : 'Open Wallet'} <ArrowUpRight size={17} aria-hidden="true" />
               </a>
+              <Link href="/wallet" className="inline-flex min-h-12 items-center gap-2 px-2 text-sm font-semibold text-slate-200 underline underline-offset-4">{es ? 'Ver funciones disponibles' : 'View available features'}</Link>
             </div>
           </div>
           <div className="rounded-2xl border border-[#e3b653]/30 bg-[#e3b653]/[0.055] p-5 sm:p-6">
@@ -117,10 +118,10 @@ export function WalletCardsSection() {
             </div>
           </div>
         </div>
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {cards.map((card) => (
-            <figure key={card.name} className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#111c28]">
-              <Image src={`/images/wallet/${card.image}`} alt={`CTG One ${card.name} — ${es ? card.es : card.en}`} width={1200} height={800} sizes="(max-width: 639px) 100vw, 33vw" className="h-auto w-full object-contain" />
+            <figure key={card.name} className="group min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#111c28] transition-colors hover:border-white/30">
+              <Image src={`/images/wallet/${card.image}`} alt={`CTG One ${card.name} — ${es ? card.es : card.en}`} width={1200} height={800} sizes="(max-width: 639px) 100vw, 33vw" className="aspect-[3/2] max-h-56 w-full object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]" />
               <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-4">
                 <span className="font-outfit text-lg font-semibold">CTG One {card.name}</span>
                 <span className="text-sm text-white/65">{es ? card.es : card.en}</span>

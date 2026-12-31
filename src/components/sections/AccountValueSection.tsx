@@ -89,7 +89,7 @@ export const AccountValueSection: React.FC = () => {
                   href="/inversion"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.025] px-5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:border-[#d6ae56]/35 hover:bg-white/[0.05]"
                 >
-                  {es ? 'Ver oportunidades de inversión' : 'View investment opportunities'}
+                  {es ? 'Ver lotes de CTG Craft Beer' : 'View CTG Craft Beer batches'}
                 </Link>
               </div>
             </div>
@@ -135,7 +135,7 @@ export const AccountValueSection: React.FC = () => {
                 <p className="text-sm font-semibold text-white">CTG Rewards</p>
                 <p className="mt-1 max-w-3xl text-xs leading-relaxed text-white/48 sm:text-sm">
                   {es
-                    ? 'CTG Rewards ya tiene Foundation v1 en desarrollo: tu cuenta off-chain y la trazabilidad existen, pero todavía no hay acumulación ni redención comercial activas.'
+                    ? 'CTG Rewards ya tiene Foundation v1 en desarrollo: tu cuenta digital y su historial existen, pero todavía no hay acumulación ni redención comercial activas.'
                     : 'CTG Rewards now has Foundation v1 in development: the off-chain account and audit foundation exist, but commercial earning and redemption are still inactive.'}
                 </p>
               </div>

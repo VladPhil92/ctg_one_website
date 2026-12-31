@@ -19,7 +19,7 @@ for (const invalid of [0, 99_999, 100_000_001, 100_000.5, NaN, Infinity]) {
   assert.equal(illustrativeMonthlyAmount(invalid), null);
 }
 const page = await readFile(new URL('../src/app/page.tsx', import.meta.url), 'utf8');
-assert.match(page, /<AccountValueSection \/>\s*<PrivateFinancingSection \/>/);
+assert.match(page, /<VantageCreditSection \/>\s*<PrivateFinancingSection \/>/);
 console.log('Private financing preview: PASS');
 
 for (const term of [12, 24, 36]) {
