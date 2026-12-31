@@ -88,7 +88,7 @@ begin
     proof_mime = 'image/png', proof_original_name = 'x.png', proof_submitted_at = now() where id = v_id;
   perform public.confirm_pisao_loan_payment_server(a, v_id, 30000000, 'disposable database test');
   for v_inst in select month_no, opening_balance_cop, interest_cop from public.pisao_loan_installments where loan_id = v_id order by month_no loop
-    if v_inst.interest_cop <> (v_inst.opening_balance_cop * 260 + 5000) / 10000 then raise exception 'interest at 2.6 % month %', v_inst.month_no; end if;
+    if v_inst.interest_cop <> (v_inst.opening_balance_cop * 260 + 5000) / 10000 then raise exception 'interest at 2.6 %% month %', v_inst.month_no; end if;
   end loop;
   if (select interest_cop from public.pisao_loan_installments where loan_id = v_id and month_no = 1) <> 780000 then raise exception 'first interest'; end if;
   if (select count(*) from public.pisao_loan_installments where loan_id = v_id) <> 24 then raise exception 'installments'; end if;
@@ -104,7 +104,7 @@ begin
   update public.pisao_loans set status = 'PAYMENT_SUBMITTED', proof_storage_path = 'p/legacy', proof_sha256 = repeat('c', 64),
     proof_mime = 'image/png', proof_original_name = 'x.png', proof_submitted_at = now() where id = v_id;
   perform public.confirm_pisao_loan_payment_server(a, v_id, 1000000, 'disposable database test');
-  if (select interest_cop from public.pisao_loan_installments where loan_id = v_id and month_no = 1) <> 30000 then raise exception 'legacy loan keeps 3 %'; end if;
+  if (select interest_cop from public.pisao_loan_installments where loan_id = v_id and month_no = 1) <> 30000 then raise exception 'legacy loan keeps 3 %%'; end if;
 
   if has_function_privilege('authenticated', 'public._pisao_monthly_interest(bigint,integer)', 'execute')
      or has_function_privilege('service_role', 'public._pisao_rate_bp_for_term(integer)', 'execute') then raise exception 'exposed'; end if;
